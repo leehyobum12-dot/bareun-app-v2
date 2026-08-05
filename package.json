@@ -36,6 +36,8 @@
   "devDependencies": {
     "@capacitor/cli": "^8.5.0",
     "@vitejs/plugin-react": "^4.3.1",
+    "eslint": "^10.8.0",
+    "eslint-plugin-react-hooks": "^7.1.1",
     "supabase": "^2.111.0",
     "typescript": "^7.0.2",
     "vite": "^5.4.8",

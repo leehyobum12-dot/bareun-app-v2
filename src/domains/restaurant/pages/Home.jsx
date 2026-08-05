@@ -20,6 +20,7 @@ import { DISEASE_CATEGORIES } from '@/domains/onboarding/constants';
 import { RestaurantApi } from '../api/restaurant.api';
 import { buildAvoidTags } from '../lib/avoidTags';
 import { getCurrentPosition } from '@/core/utils/geo';
+import { SIDO_SHORT } from '@/core/utils/address';
 import { isSafeUrl } from '@/core/security/validators';
 import { PAGE_SIZE } from '../constants';
 import { useFilterStore } from '../stores/filterStore';
@@ -54,11 +55,13 @@ export default function Home() {
 
   const filters = useMemo(() => ({
     district: district !== '전체 지역' ? district : null,
+    sigungu: sigungu,                                   // ✅ (현재 null, 향후 개방)
     emd: district !== '전체 지역' && emd !== '전체 동네' ? emd : null,
     bizType: bizType !== '전체' ? bizType : null,
     avoidTags: buildAvoidTags(user?.healthProfile),
     keyword: debounced.trim() || null,
-  }), [district, emd, bizType, debounced, user?.healthProfile]);
+  }), [district, sigungu, emd, bizType, debounced, user?.healthProfile]);
+
 
   /*
    * [TanStack Query] 식당 목록 — 무한 스크롤
@@ -198,7 +201,9 @@ export default function Home() {
         {/* ── 지역 + 업종 ── */}
         <div className="filterbar reveal" style={{ '--d': '100ms' }}>
           <select value={district} onChange={e => setDistrict(e.target.value)} aria-label="지역">
-            {DISTRICTS.map(d => <option key={d} value={d}>{d}</option>)}
+            {DISTRICTS.map(d => (
+              <option key={d} value={d}>{d === '전체 지역' ? d : (SIDO_SHORT[d] ?? d)}</option>
+            ))}
           </select>
           {district !== '전체 지역' && (
             <select value={emd} onChange={e => setEmd(e.target.value)} aria-label="동네">
@@ -242,11 +247,9 @@ export default function Home() {
           ) : (
             restaurants.map((r, i) => {
               // ✅ DB의 distance_meters 활용 (PostGIS ST_Distance)
-              const dist = userLoc && r.distance_meters != null
-                ? r.distance_meters < 1000
-                  ? `${Math.round(r.distance_meters)}m`
-                  : `${(r.distance_meters / 1000).toFixed(1)}km`
-                : r.si;
+              const dist = r.distance_meters != null
+                ? (r.distance_meters < 1000 ? `${Math.round(r.distance_meters)}m` : `${(r.distance_meters / 1000).toFixed(1)}km`)
+                : (SIDO_SHORT[r.si] ?? r.si);
               return (
                 <article key={r.id} className="card card-hover r-card reveal" style={{ '--d': `${Math.min(i, 8) * 45}ms` }}>
                   {/* ① 뱃지 좌상 / 업종 우상 */}
@@ -266,7 +269,7 @@ export default function Home() {
                         <h3>{r.store_name}</h3>
                         <span className="r-card-dist">🚶 {dist}</span>
                       </div>
-                      <p className="r-card-addr">📍 {r.emd ? `${r.si ?? ''} ${r.emd}`.trim() : (r.road_name || r.si)}</p>
+                      <p className="r-card-addr">📍 {r.region || `${r.si ?? ''} ${r.emd ?? ''}`.trim()}</p>
                       <p className="r-card-menu">{r.main_menu}</p>
                     </div>
                   </div>

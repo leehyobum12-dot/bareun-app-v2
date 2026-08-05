@@ -17,13 +17,14 @@ export const RestaurantApi = {
    */
   async listNearby({ lat, lng, filters, page, radiusMeters = 3000 }) {
     return rpc('get_nearby_restaurants', {
-      user_lat: lat, 
+      user_lat: lat,
       user_lng: lng,
       p_radius_meters: radiusMeters,  // ✅ 추가: 기본 3km
-      p_si: filters.district, 
+      p_si: filters.district,
+      p_sigungu: filters.sigungu,
       p_emd: filters.emd,
-      p_biz: filters.bizType, 
-      p_avoid: filters.avoidTags, 
+      p_biz: filters.bizType,
+      p_avoid: filters.avoidTags,
       p_keyword: filters.keyword,
     }, '식당 목록을 불러오지 못했습니다.');
   },
@@ -36,7 +37,7 @@ export const RestaurantApi = {
       .eq('is_verified', true)
       .eq('is_closed', false)
       .maybeSingle();
-    
+
     if (error) throw error;
     return data;
   },
@@ -50,6 +51,7 @@ export const RestaurantApi = {
       .eq('is_verified', true)
       .eq('is_closed', false);
 
+    if (filters.sigungu) q = q.eq('sigungu', filters.sigungu);
     if (filters.district) q = q.eq('si', filters.district);
     if (filters.emd) q = q.eq('emd', filters.emd);
     if (filters.bizType) q = q.like('biz_type', `%${filters.bizType}%`);

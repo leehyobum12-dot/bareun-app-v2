@@ -48,6 +48,7 @@ export default function StoreRegistration({ initialData, onBack, onDone }) {
       road_name: initialData?.road_name ?? '',
       lot_num: initialData?.lot_num ?? '',
       si: initialData?.si ?? '',
+      sigungu: initialData?.sigungu ?? '',
       emd: initialData?.emd ?? '',
       lat: initialData?.lat ?? null,
       lng: initialData?.lng ?? null,
@@ -182,8 +183,9 @@ export default function StoreRegistration({ initialData, onBack, onDone }) {
   const handleAddressComplete = (addressData) => {
     setValue('road_name', addressData.road_name, { shouldValidate: true })
     setValue('lot_num', addressData.lot_num)
-    setValue('si', addressData.si)
-    setValue('emd', addressData.emd)
+    setValue('si', addressData.si, { shouldValidate: true })
+    setValue('sigungu', addressData.sigungu)
+    setValue('emd', addressData.emd, { shouldValidate: true })
     setValue('lat', addressData.lat)
     setValue('lng', addressData.lng)
 
@@ -205,6 +207,7 @@ export default function StoreRegistration({ initialData, onBack, onDone }) {
         road_name: data.road_name,
         lot_num: data.lot_num,
         si: data.si,
+        sigungu: data.sigungu || null,
         emd: data.emd,
         lat: data.lat,
         lng: data.lng,
@@ -396,19 +399,15 @@ export default function StoreRegistration({ initialData, onBack, onDone }) {
               <label className="label">가게 주소 <span className="req">*</span></label>
               {/* ✅ 수정: onClick → setShowAddr(true) */}
               {!isClaim && (
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="sm"
-                  onClick={() => setShowAddr(true)}
-                  style={{ marginBottom: 10 }}
-                >
+                <Button type="button" variant="ghost" size="sm"
+                  onClick={() => setShowAddr(true)} style={{ marginBottom: 10 }}>
                   🔎 주소 검색
                 </Button>
               )}
               <input type="hidden" {...register('road_name')} />
               <input type="hidden" {...register('lot_num')} />
               <input type="hidden" {...register('si')} />
+              <input type="hidden" {...register('sigungu')} />
               <input type="hidden" {...register('emd')} />
               <input type="hidden" {...register('lat')} />
               <input type="hidden" {...register('lng')} />

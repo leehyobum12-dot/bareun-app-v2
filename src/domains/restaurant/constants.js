@@ -11,7 +11,7 @@ export const PAGE_SIZE = 20
  */
 export const RESTAURANT_PUBLIC_COLUMNS = [
   'id', 'store_name', 'biz_type', 'phone',
-  'road_name', 'lot_num', 'si', 'emd', 'lat', 'lng',
-  'main_menu', 'est_sodium_mg', 'is_measurable', 'certs', 'naver_url',
+  'road_name', 'lot_num', 'si', 'sigungu', 'emd', 'region',   // ✅ v3.3
+  'lat', 'lng', 'main_menu', 'est_sodium_mg', 'is_measurable', 'certs', 'naver_url',
   'business_days', 'open_time', 'close_time', 'closed_days',
 ].join(', ');

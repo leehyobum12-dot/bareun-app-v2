@@ -43,6 +43,7 @@ export default function StoreEdit({ store, onBack, onChanged, onDisconnected }) 
       road_name: store?.road_name ?? '',
       lot_num: store?.lot_num ?? '',
       si: store?.si ?? '',
+      sigungu: store?.sigungu ?? '', 
       emd: store?.emd ?? '',
       lat: store?.lat ?? null,
       lng: store?.lng ?? null,
@@ -67,6 +68,7 @@ export default function StoreEdit({ store, onBack, onChanged, onDisconnected }) 
     setValue('road_name', addressData.road_name, { shouldValidate: true })
     setValue('lot_num', addressData.lot_num, { shouldValidate: true })
     setValue('si', addressData.si, { shouldValidate: true })
+    setValue('sigungu', addressData.sigungu, { shouldValidate: true })
     setValue('emd', addressData.emd, { shouldValidate: true })
     setValue('lat', addressData.lat, { shouldValidate: true })
     setValue('lng', addressData.lng, { shouldValidate: true })
@@ -97,6 +99,7 @@ export default function StoreEdit({ store, onBack, onChanged, onDisconnected }) 
         road_name: data.road_name,
         lot_num: data.lot_num,
         si: data.si,
+        sigungu: data.sigungu || null,
         emd: data.emd,
         lat: data.lat,
         lng: data.lng,
@@ -187,6 +190,7 @@ export default function StoreEdit({ store, onBack, onChanged, onDisconnected }) 
 
               {/* 숨겨진 필드들 (서버 전송용) */}
               <input type="hidden" {...register('si')} />
+              <input type="hidden" {...register('sigungu')} />
               <input type="hidden" {...register('emd')} />
               <input type="hidden" {...register('road_name')} />
               <input type="hidden" {...register('lot_num')} />
