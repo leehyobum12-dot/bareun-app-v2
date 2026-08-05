@@ -81,6 +81,7 @@ export const RestaurantApi = {
       .eq('is_closed', false);
 
     if (filters.district) q = q.eq('si', filters.district);
+    if (filters.sigungu) q = q.eq('sigungu', filters.sigungu);
     if (filters.emd) q = q.eq('emd', filters.emd);
     if (filters.bizType) q = q.like('biz_type', `%${filters.bizType}%`);
     if (filters.avoidTags?.length) {
