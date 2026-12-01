@@ -105,10 +105,18 @@
     
     restaurants
     ├── si          text  (시도 정식명칭: "제주특별자치도")
-    ├── sigungu     text  (시군구: "제주시")  ← v3.3 신설
-    ├── emd         text  (읍면동: "연동")
-    └── region      text  (자동 생성: "제주특별자치도 제주시 연동")
-    ↑ tr_update_restaurant_meta 트리거
+    ├── sigungu     text  (시군구: "제주시")  ← 009에서 실제 추가·백필
+    ├── emd         text  (읍면동, 법정동 표기: "삼도일동")
+    └── region      text  (자동 생성: "제주시 삼도일동" = sigungu + emd)
+    ↑ tr_restaurants_region 트리거 (009)
+
+- **3.2-b 마이그레이션 009 (2026-12-01, 스키마 SSOT = `supabase/migrations/`)**
+    - 확장 컬럼: `dedup_key`(unique), `data_source`, `quality_score`, 태그 7종(`text[]`+GIN), `menus`, `photos`, `business_hours`, `hygiene_grade`, `operational_status`, `last_verified_at`, `created_at/updated_at`
+    - `certs`는 표준 이름 쉼표 문자열 유지 (`normalize_certs()`), 프론트는 `parseCerts()`로 읽음
+    - RPC: `get_nearby_restaurants(… p_si, p_sigungu, p_emd …)`, `list_region_options()` (지역 드롭다운), `bulk_upsert_restaurants(payload)` (파이프라인 전용, service_role)
+    - 보안: `tr_restrict_restaurant_update` — 관리자/RPC 외에는 `is_verified, owner_id, dedup_key, data_source, quality_score` 변경 불가
+    - 취향: `user_preferences`, `user_tag_signals`, `taste_view_log`, `record_taste_signal()`
+    - 설계: `docs/superpowers/specs/2026-12-01-schema-alignment-design.md`
     
 - **3.3 인덱스 전략**
     
