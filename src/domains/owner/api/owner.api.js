@@ -47,13 +47,28 @@ export const OwnerApi = {
    * 
    * 변경: Storage 로직을 StorageService로 위임
    */
-  async submitRegistration({ userId, storePayload, bizRegFile, certFiles, initialStoreId }) {
+  async submitRegistration({ userId, storePayload, bizRegFile, certFiles, initialStoreId, alreadyOwned = false }) {
     const uploaded = []
+    let claimedNow = false          // 이번 호출에서 새로 연동했는지 (실패 시 롤백 대상)
+    let previousFiles = []          // 재제출 시 대체될 이전 서류 (성공 후 정리)
     try {
       const { biz_reg_number, ...restaurantPayload } = storePayload
 
-      if (initialStoreId) {
+      if (initialStoreId && !alreadyOwned) {
         await rpc('claim_restaurant', { p_restaurant_id: initialStoreId }, '가게 연동에 실패했습니다.')
+        claimedNow = true
+      }
+
+      if (initialStoreId && alreadyOwned) {
+        const { data: prev } = await from('owner_verifications')
+          .select('biz_reg_url, cert_paths')
+          .eq('restaurant_id', initialStoreId)
+          .eq('owner_id', userId)
+          .maybeSingle()
+        if (prev) {
+          previousFiles = [prev.biz_reg_url, ...Object.values(prev.cert_paths || {})]
+            .filter((p) => typeof p === 'string' && p)
+        }
       }
 
       // ✅ StorageService로 위임
@@ -108,10 +123,23 @@ export const OwnerApi = {
         throw new Error(`심사 접수에 실패했습니다: ${verErr.message}`)
       }
 
+      // 재제출 성공 → 새 서류로 대체된 이전 파일 정리 (best-effort, 고아 파일 방지)
+      const replaced = previousFiles.filter((p) => !uploaded.includes(p))
+      if (replaced.length) await StorageService.removeFiles(replaced)
+
       return storeId
     } catch (e) {
       // ✅ StorageService로 위임 (best-effort)
       await StorageService.removeFiles(uploaded)
+
+      // 이번에 새로 연동했는데 이후 단계가 실패 → 소유권만 남지 않도록 연동 해제
+      if (claimedNow) {
+        try {
+          await rpc('cancel_claim', { p_restaurant_id: initialStoreId }, '연동 롤백 실패')
+        } catch (rollbackErr) {
+          console.error('[OwnerApi] 연동 롤백 실패:', rollbackErr)
+        }
+      }
       throw e
     }
   },

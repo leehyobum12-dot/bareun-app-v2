@@ -40,9 +40,10 @@ export default function HealthStep2() {
     setBusy(true)
     try {
       await OnboardingApi.saveHealthProfile(user.id, { diseases, stages })
+      const isEdit = !!user?.onboardingCompleted
       await refresh()
-      toast.success('건강 프로필이 완성되었습니다.')
-      navigate('/', { replace: true })
+      toast.success(isEdit ? '건강 정보가 저장되었습니다.' : '건강 프로필이 완성되었습니다.')
+      navigate(isEdit ? '/mypage' : '/', { replace: true })
     } catch (e) {
       toast.error(e.message)
     } finally {

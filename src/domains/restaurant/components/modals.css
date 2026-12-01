@@ -1,0 +1,59 @@
+/* src/domains/restaurant/components/modals.css
+ * [v3.4] 식당 도메인 모달 3종 전용 시트
+ * - DirectionsModal / RestaurantDetailModal / MapExpandModal
+ * - TODO(v3.5): owner.css의 .ow-addrmodal과 통합 → shared/ui/sheet.css
+ */
+
+/* ── 공통 바텀시트 ── */
+.dir-overlay{position:fixed;inset:0;z-index:9999;display:flex;flex-direction:column;
+  justify-content:flex-end;background:rgba(20,12,8,0);visibility:hidden;opacity:0;
+  pointer-events:none;transition:background .28s ease,opacity .28s ease,visibility 0s linear .28s}
+.dir-overlay.open{background:rgba(20,12,8,.55);visibility:visible;opacity:1;
+  pointer-events:auto;transition:background .28s ease,opacity .28s ease,visibility 0s}
+.dir-card{display:flex;flex-direction:column;width:100%;max-height:85dvh;
+  background:var(--surface);border-radius:20px 20px 0 0;transform:translateY(100%);
+  transition:transform .34s cubic-bezier(.22,1,.36,1);
+  box-shadow:0 -12px 40px rgba(20,12,8,.18);overflow:hidden}
+.dir-overlay.open .dir-card{transform:translateY(0)}
+.dir-head{display:flex;align-items:center;justify-content:space-between;
+  padding:16px 20px;border-bottom:1px solid var(--line)}
+.dir-head strong{font-family:var(--font-display);font-size:var(--text-base);
+  font-weight:800;color:var(--ink-900)}
+.dir-close{width:36px;height:36px;border:0;border-radius:50%;background:var(--bg);
+  color:var(--ink-500);font-size:18px;cursor:pointer;display:grid;place-items:center;
+  transition:transform .2s ease,background .2s ease,color .2s ease}
+.dir-close:hover{background:var(--brand-50);color:var(--brand-700);transform:rotate(90deg)}
+.dir-close:active{transform:rotate(90deg) scale(.9)}
+
+/* ── 길찾기 모달 ── */
+.dir-map{height:300px;min-height:0}
+.dir-loading{display:grid;place-items:center;padding:60px 20px;color:var(--ink-500);
+  font-size:var(--text-sm);gap:12px}
+.dir-summary{display:flex;align-items:center;justify-content:center;gap:24px;
+  padding:16px 20px;border-bottom:1px solid var(--line)}
+.dir-summary-item{display:flex;flex-direction:column;align-items:center;gap:4px}
+.dir-summary-label{font-size:var(--text-xs);color:var(--ink-300);font-weight:600}
+.dir-summary-item strong{font-size:var(--text-lg);font-weight:800;color:var(--brand-600)}
+.dir-summary-divider{width:1px;height:32px;background:var(--line)}
+.dir-actions{padding:16px 20px calc(16px + env(safe-area-inset-bottom))}
+
+/* ── 상세 모달 ── */
+.rd-body{padding:4px 20px calc(20px + env(safe-area-inset-bottom));overflow-y:auto}
+.rd-list{margin:16px 0;display:flex;flex-direction:column;gap:12px}
+.rd-row{display:flex;gap:12px;font-size:var(--text-sm)}
+.rd-row dt{flex:none;width:92px;color:var(--ink-300);font-weight:700}
+.rd-row dd{flex:1;color:var(--ink-900);margin:0;line-height:1.5}
+.rd-actions{display:flex;flex-direction:column;gap:8px;margin-top:8px}
+
+/* ── 전체화면 지도 모달 ── */
+.mapfs-overlay{position:fixed;inset:0;z-index:4000;background:rgba(20,12,8,0);
+  visibility:hidden;opacity:0;transition:opacity .25s,visibility 0s .25s}
+.mapfs-overlay.open{background:rgba(20,12,8,.6);visibility:visible;opacity:1;transition:opacity .25s}
+.mapfs-card{position:absolute;inset:0;display:flex;flex-direction:column;background:var(--surface)}
+.mapfs-head{display:flex;justify-content:space-between;align-items:center;
+  padding:14px 16px;border-bottom:1px solid var(--line)}
+.mapfs-head strong{font-size:var(--text-base);font-weight:800}
+.mapfs-body{flex:1;min-height:0}
+.mapfs-body .leaflet-container{height:100%;width:100%}
+.mapfs-hint{padding:8px 16px calc(8px + env(safe-area-inset-bottom));
+  font-size:var(--text-xs);color:var(--ink-300);text-align:center}

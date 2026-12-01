@@ -8,6 +8,12 @@ export default function AddressSearchModal({ isOpen, onClose, onComplete }) {
     const postcodeRef = useRef(null)
     const [isProcessing, setIsProcessing] = useState(false)
 
+    // 부모가 인라인 콜백을 넘겨도 검색창이 다시 embed 되지 않도록 ref로 최신값만 참조
+    const onCompleteRef = useRef(onComplete)
+    const onCloseRef = useRef(onClose)
+    onCompleteRef.current = onComplete
+    onCloseRef.current = onClose
+
     useEffect(() => {
         if (!isOpen) return
 
@@ -36,8 +42,8 @@ export default function AddressSearchModal({ isOpen, onClose, onComplete }) {
                     }
 
                     setIsProcessing(false)
-                    onComplete(result)
-                    onClose()
+                    onCompleteRef.current(result)
+                    onCloseRef.current()
                 },
                 width: '100%',
                 height: '100%',
@@ -59,7 +65,7 @@ export default function AddressSearchModal({ isOpen, onClose, onComplete }) {
         script.src = scriptSrc
         script.onload = loadPostcode  // ✅ 수정: load → loadPostcode
         document.body.appendChild(script)
-    }, [isOpen, onComplete, onClose])
+    }, [isOpen])
 
     if (!isOpen) return null
 

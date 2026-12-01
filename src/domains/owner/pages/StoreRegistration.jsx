@@ -6,6 +6,7 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import MobileFrame from '@/shared/ui/MobileFrame'
 import Button from '@/shared/ui/Button'
 import CertBadge from '@/shared/ui/CertBadge'
+import { parseCerts } from '@/shared/lib/certs'
 import { useAuth } from '@/domains/auth'
 import { useToast } from '@/app/providers/ToastProvider'
 import { BIZ_TYPE } from '@/shared/constants/tag'
@@ -15,6 +16,7 @@ import { CERT_OPTIONS, CERT_NAME_TO_KEY } from '@/shared/constants/cert'
 import { storeRegistrationSchema } from '../schemas/storeSchemas'
 import { useAutoFormat } from '@/core/hooks/useAutoFormat'
 import AddressSearchModal from '../components/AddressSearchModal'
+import { geocodeAddress } from '@/core/lib/geocode'
 import './owner.css'
 
 export default function StoreRegistration({ initialData, onBack, onDone }) {
@@ -56,7 +58,7 @@ export default function StoreRegistration({ initialData, onBack, onDone }) {
       open_time: initialData?.open_time?.substring(0, 5) ?? '',
       close_time: initialData?.close_time?.substring(0, 5) ?? '',
       closed_days: initialData?.closed_days ?? '',
-      certs: initialData?.certs ? initialData.certs.split(',').filter(Boolean) : [],
+      certs: parseCerts(initialData?.certs),
       biz_reg_number: '',
     },
     mode: 'onBlur',
@@ -74,12 +76,21 @@ export default function StoreRegistration({ initialData, onBack, onDone }) {
   const [bizPreview, setBizPreview] = useState('')
   const [certFiles, setCertFiles] = useState({}) // { '식품안심업소': { file, preview }, ... }
 
+  /*
+   * 언마운트 시에만 미리보기 URL 해제.
+   * (deps에 상태를 넣으면 상태가 바뀔 때마다 cleanup이 돌아
+   *  아직 화면에 표시 중인 미리보기까지 revoke되어 이미지가 깨짐)
+   * 교체·삭제 시점의 revoke는 각 핸들러가 직접 처리한다.
+   */
+  const previewsRef = useRef({ bizPreview, certFiles })
+  previewsRef.current = { bizPreview, certFiles }
   useEffect(() => {
     return () => {
-      if (bizPreview) URL.revokeObjectURL(bizPreview)
-      Object.values(certFiles).forEach((f) => f.preview && URL.revokeObjectURL(f.preview))
+      const { bizPreview: biz, certFiles: certs } = previewsRef.current
+      if (biz) URL.revokeObjectURL(biz)
+      Object.values(certs).forEach((f) => f.preview && URL.revokeObjectURL(f.preview))
     }
-  }, [bizPreview, certFiles])
+  }, [])
 
   const toggleDay = (d) => {
     const next = businessDays.includes(d)
@@ -199,6 +210,28 @@ export default function StoreRegistration({ initialData, onBack, onDone }) {
 
     setBusy(true)
     try {
+      /*
+       * 좌표 보장: 좌표가 없으면 지도 마커·내 주변 검색에서 가게가 빠진다.
+       * - 주소 검색 때 좌표 변환이 실패했거나, 공공데이터에 좌표가 없는 가게(연동)일 수 있음
+       * - 제출 직전에 한 번 더 서버 지오코딩을 시도
+       */
+      let { lat, lng } = data
+      if (lat == null || lng == null) {
+        try {
+          ({ lat, lng } = await geocodeAddress(data.road_name || data.lot_num))
+        } catch {
+          lat = null; lng = null
+        }
+      }
+      if (lat == null || lng == null) {
+        if (!isClaim) {
+          toast.error('주소의 좌표를 찾지 못했습니다. 주소 검색을 다시 해 주세요.')
+          return
+        }
+        // 연동은 주소 수정이 불가 → 제출은 허용하고 관리자 심사 때 보정
+        toast.info('좌표를 찾지 못해 지도 표시가 늦어질 수 있어요. 심사 중 관리자가 보정합니다.')
+      }
+
       const payload = {
         owner_id: user.id,
         store_name: data.store_name,
@@ -209,8 +242,8 @@ export default function StoreRegistration({ initialData, onBack, onDone }) {
         si: data.si,
         sigungu: data.sigungu || null,
         emd: data.emd,
-        lat: data.lat,
-        lng: data.lng,
+        lat,
+        lng,
         business_days: data.business_days,
         open_time: data.open_time ? `${data.open_time}:00` : null,
         close_time: data.close_time ? `${data.close_time}:00` : null,
@@ -238,6 +271,7 @@ export default function StoreRegistration({ initialData, onBack, onDone }) {
         bizRegFile: bizFile,
         certFiles: certPayload,
         initialStoreId: isClaim ? initial.id : null,
+        alreadyOwned: isClaim && initial.owner_id === user.id,   // 재제출(pending/rejected)
       })
 
       toast.success(isClaim ? '서류가 다시 접수되었습니다.' : '신규 가게 등록이 접수되었습니다. (영업일 1~2일 내 승인)')

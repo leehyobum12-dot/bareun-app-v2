@@ -24,9 +24,16 @@ export async function openDriveNavigation({ name, lat, lng }) {
   const naverApp  = `nmap://route/car?dlat=${lat}&dlng=${lng}&dname=${enc}&appname=com.bareun.restaurant`
 
   if (Capacitor.isNativePlatform()) {
-    const { App } = await import('@capacitor/app')
-    if ((await App.canOpenUrl({ url: kakaoApp })).value) return App.openUrl({ url: kakaoApp })
-    if ((await App.canOpenUrl({ url: naverApp })).value) return App.openUrl({ url: naverApp })
+    // canOpenUrl/openUrl 은 @capacitor/app 이 아니라 @capacitor/app-launcher 에 있음
+    // (스킴 조회 허용: AndroidManifest <queries>, iOS LSApplicationQueriesSchemes)
+    try {
+      const { AppLauncher } = await import('@capacitor/app-launcher')
+      for (const url of [kakaoApp, naverApp]) {
+        if ((await AppLauncher.canOpenUrl({ url })).value) return AppLauncher.openUrl({ url })
+      }
+    } catch (e) {
+      console.warn('[openDriveNavigation] 앱 실행 실패, 웹으로 대체:', e)
+    }
     const { Browser } = await import('@capacitor/browser')
     return Browser.open({ url: kakaoWeb })
   }

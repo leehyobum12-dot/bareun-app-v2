@@ -8,11 +8,22 @@ import { create } from 'zustand'
  * - reset: 전체 필터 초기화 (EmptyState "전체 지역으로" 버튼)
  */
 export const useFilterStore = create((set) => ({
-  search: '', district: '전체 지역', sigungu: null, emd: '전체 동네', bizType: '전체',
+  search: '',
+  district: '전체 지역',
+  sigungu: null,
+  emd: '전체 동네',
+  bizType: '전체',
+  radius: 3000,                      // ✅ B-2: 검색 반경(m), 기본 3km
+
   setSearch: (v) => set({ search: v }),
   setDistrict: (v) => set({ district: v, sigungu: null, emd: '전체 동네' }),
-  setSigungu: (v) => set({ sigungu: v, emd: '전체 동네' }),   // ✅ 3계층 UI는 향후 개방
+  setSigungu: (v) => set({ sigungu: v, emd: '전체 동네' }),
   setEmd: (v) => set({ emd: v }),
   setBizType: (v) => set({ bizType: v }),
-  reset: () => set({ search: '', district: '전체 지역', sigungu: null, emd: '전체 동네', bizType: '전체' }),
+  setRadius: (v) => set({ radius: v }),   // ✅ 추가
+
+  reset: () => set({
+    search: '', district: '전체 지역', sigungu: null,
+    emd: '전체 동네', bizType: '전체', radius: 3000,   // ✅ radius 포함
+  }),
 }))

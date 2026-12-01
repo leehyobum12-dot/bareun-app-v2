@@ -7,6 +7,7 @@ import MobileFrame from '@/shared/ui/MobileFrame'
 import Button from '@/shared/ui/Button'
 import SodiumBadge from '@/shared/ui/SodiumBadge'
 import CertBadge from '@/shared/ui/CertBadge'
+import { parseCerts } from '@/shared/lib/certs'
 import { useAuth } from '@/domains/auth'
 import { useToast } from '@/app/providers/ToastProvider'
 import { OwnerApi } from '../api/owner.api'
@@ -197,7 +198,7 @@ export default function OwnerDashboard() {
             <div className="r-card-badges">
               <div className="r-card-badges-left">
                 <SodiumBadge sodium={store.est_sodium_mg} isMeasurable={store.is_measurable} />
-                {(store.certs ?? '').split(',').map((c) => c.trim()).filter(Boolean).map((c) => <CertBadge key={c} cert={c} />)}
+                {parseCerts(store.certs).map((c) => <CertBadge key={c} cert={c} />)}
               </div>
               <span className="r-card-biz">{store.biz_type}</span>
             </div>

@@ -14,6 +14,9 @@ export default function HealthStep1() {
   const navigate = useNavigate()
   const [selected, setSelected] = useState(user?.healthProfile?.diseases ?? [])
   const [busy, setBusy] = useState(false)
+  // 온보딩 완료 사용자 = 마이페이지에서 들어온 "수정" 모드
+  const isEdit = !!user?.onboardingCompleted
+  const doneTo = isEdit ? '/mypage' : '/'
 
   const toggle = (d) => setSelected((p) => (p.includes(d) ? p.filter((x) => x !== d) : [...p, d]))
 
@@ -22,13 +25,15 @@ export default function HealthStep1() {
     try {
       if (selected.length === 0) {
         await OnboardingApi.saveHealthProfile(user.id, { diseases: [], stages: {} })
-        await refresh(); navigate('/'); return
+        await refresh()
+        if (isEdit) toast.success('건강 정보가 저장되었습니다.')
+        navigate(doneTo, { replace: isEdit }); return
       }
       if (selected.some((d) => DISEASES_WITH_STAGES.includes(d))) {
         navigate('/health/step2', { state: { diseases: selected } })
       } else {
         await OnboardingApi.saveHealthProfile(user.id, { diseases: selected, stages: {} })
-        await refresh(); toast.success('건강 프로필이 저장되었습니다.'); navigate('/')
+        await refresh(); toast.success('건강 프로필이 저장되었습니다.'); navigate(doneTo, { replace: isEdit })
       }
     } catch (e) { toast.error(e.message) }
     finally { setBusy(false) }
@@ -66,7 +71,7 @@ export default function HealthStep1() {
         ))}
 
         <Button size="lg" block disabled={busy} onClick={handleNext} style={{ marginTop: 8 }}>
-          {busy ? '저장 중…' : selected.length ? '다음 단계' : '건너뛰기'}
+          {busy ? '저장 중…' : selected.length ? '다음 단계' : isEdit ? '질환 없음으로 저장' : '건너뛰기'}
         </Button>
       </div>
     </MobileFrame>

@@ -87,6 +87,18 @@ function RequireOnboarding() {
 }
 
 /* ──────────────────────────────────────────────
+   Guard 2-b: 약관 동의 필수 (건강정보 입력·수정용)
+   - 온보딩 중인 사용자: 최초 입력
+   - 온보딩 완료 사용자: 마이페이지 → 건강정보 수정
+   ────────────────────────────────────────────── */
+function RequireTerms() {
+  const { user, loading } = useAuth()
+  if (loading) return <Loader />
+  if (!user?.termsAgreed) return <Navigate to="/terms" replace />
+  return <Outlet />
+}
+
+/* ──────────────────────────────────────────────
    Guard 3: 온보딩 완료 전용
    ────────────────────────────────────────────── */
 function RequireOnboarded() {
@@ -138,6 +150,13 @@ const router = createBrowserRouter([
         element: <RequireOnboarding />,
         children: [
           { path: '/terms', element: page(Terms) },
+        ],
+      },
+
+      /* 건강정보: 최초 입력(온보딩) + 수정(마이페이지) 공용 */
+      {
+        element: <RequireTerms />,
+        children: [
           { path: '/health/step1', element: page(HealthStep1) },
           { path: '/health/step2', element: page(HealthStep2) },
         ],

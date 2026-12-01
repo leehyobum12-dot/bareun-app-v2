@@ -15,18 +15,19 @@ import { useFilterStore } from '../stores/filterStore'
  *   - TanStack Query로 무한 스크롤 관리
  *   - restaurants 배열 반환
  */
-export function useRestaurantFeed(user, userLoc) {
+export function useRestaurantFeed(user, userLoc, radius = 3000) {
   const { search, district, sigungu, emd, bizType } = useFilterStore()
   const debounced = useDebounce(search, 500)
 
-  const filters = useMemo(() => ({
-    district: district !== '전체 지역' ? district : null,
-    sigungu: sigungu,
-    emd: district !== '전체 지역' && emd !== '전체 동네' ? emd : null,
-    bizType: bizType !== '전체' ? bizType : null,
-    avoidTags: buildAvoidTags(user?.healthProfile),
-    keyword: debounced.trim() || null,
-  }), [district, sigungu, emd, bizType, debounced, user?.healthProfile])
+ const filters = useMemo(() => ({
+  district: userLoc ? null : (district !== '전체 지역' ? district : null),
+  sigungu:  userLoc ? null : sigungu,
+  // ✅ 읍면동은 시군구 선택 후에만 의미 있음 (동명 충돌 방지)
+  emd:      userLoc ? null : (sigungu && emd !== '전체 동네' ? emd : null),
+  bizType: bizType !== '전체' ? bizType : null,
+  avoidTags: buildAvoidTags(user?.healthProfile),
+  keyword: debounced.trim() || null,
+}), [userLoc, district, sigungu, emd, bizType, debounced, user?.healthProfile])
 
   const {
     data,
@@ -37,10 +38,16 @@ export function useRestaurantFeed(user, userLoc) {
     isError,
     error,
   } = useInfiniteQuery({
-    queryKey: ['restaurants', filters, userLoc],
-    queryFn: ({ pageParam = 0 }) =>
+    // radius는 내 주변 모드에서만 결과에 영향 → 지역 모드에서는 키에서 제외(불필요한 refetch 방지)
+    queryKey: ['restaurants', filters, userLoc, userLoc ? radius : null],
+    initialPageParam: 0,
+    queryFn: ({ pageParam }) =>
       userLoc
-        ? RestaurantApi.listNearby({ lat: userLoc[0], lng: userLoc[1], filters, page: pageParam })
+        ? RestaurantApi.listNearby({
+          lat: userLoc[0], lng: userLoc[1],
+          filters, page: pageParam,
+          radiusMeters: radius,
+        })
         : RestaurantApi.listByFilter({ filters, page: pageParam }),
     getNextPageParam: (lastPage, allPages) => {
       if (userLoc) return undefined

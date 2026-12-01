@@ -1,29 +1,40 @@
 // src/domains/restaurant/components/DirectionsModal.jsx
 
-import { useState, useEffect } from 'react'
-import { MapContainer, TileLayer, Marker, Popup, Polyline, useMap } from 'react-leaflet'
-import L from 'leaflet'
+import { useState, useEffect, useCallback } from 'react'
+import { MapContainer, TileLayer, Marker, Popup, Polyline } from 'react-leaflet'
 import Button from '@/shared/ui/Button'
 import { useToast } from '@/app/providers/ToastProvider'
 import { getDirections } from '../api/directions.api'
 import { openDriveNavigation } from '@/core/utils/openLink'
+import { getCurrentPosition } from '@/core/utils/geo'
+import { FitBounds } from './MapHelpers'
+import './modals.css'
 
-/* 지도 범위를 경로 전체에 자동 맞춤 */
-function FitBounds({ points }) {
-  const map = useMap()
-  useEffect(() => {
-    if (points.length > 1) {
-      map.fitBounds(L.latLngBounds(points), { padding: [50, 50] })
-    }
-  }, [points, map])
-  return null
-}
-
-export default function DirectionsModal({ restaurant, userLoc, onClose }) {
+export default function DirectionsModal({ restaurant, userLoc: initialLoc, onClose }) {
   const toast = useToast()
   const [path, setPath] = useState([])
   const [summary, setSummary] = useState(null)
   const [loading, setLoading] = useState(true)
+
+  /*
+   * 현재 위치: Home에서 받은 좌표가 없으면(내 주변 OFF 상태에서 길찾기)
+   * 모달이 직접 위치 권한을 요청한다.
+   */
+  const [userLoc, setUserLoc] = useState(initialLoc ?? null)
+  const [locError, setLocError] = useState(null)
+  const locate = useCallback(async () => {
+    setLocError(null)
+    setLoading(true)
+    try {
+      setUserLoc(await getCurrentPosition())
+    } catch (e) {
+      setLocError(e.message)
+      setLoading(false)
+    }
+  }, [])
+  useEffect(() => {
+    if (!initialLoc) locate()
+  }, [initialLoc, locate])
 
   /*
    * [애니메이션] 마운트 시 open 클래스 지연 추가 → 슬라이드업 재생
@@ -42,10 +53,12 @@ export default function DirectionsModal({ restaurant, userLoc, onClose }) {
   useEffect(() => {
     let cancelled = false
     const fetchRoute = async () => {
-      if (!userLoc || !restaurant.lat || !restaurant.lng) {
+      if (!userLoc) return               // 위치 확보 대기 (locate가 loading 관리)
+      if (!restaurant.lat || !restaurant.lng) {
         setLoading(false)
         return
       }
+      setLoading(true)
       try {
         const data = await getDirections(
           { lat: userLoc[0], lng: userLoc[1] },
@@ -95,8 +108,11 @@ export default function DirectionsModal({ restaurant, userLoc, onClose }) {
           </div>
         ) : !userLoc ? (
           <div className="dir-loading">
-            <p>📍 현재 위치를 먼저 불러와 주세요.</p>
-            <Button variant="ghost" size="sm" onClick={handleClose} style={{ marginTop: 12 }}>닫기</Button>
+            <p>📍 {locError ?? '현재 위치를 불러오지 못했습니다.'}</p>
+            <div style={{ display: 'flex', gap: 8, marginTop: 12 }}>
+              <Button size="sm" onClick={locate}>위치 다시 요청</Button>
+              <Button variant="ghost" size="sm" onClick={handleClose}>닫기</Button>
+            </div>
           </div>
         ) : (
           <>
@@ -109,7 +125,7 @@ export default function DirectionsModal({ restaurant, userLoc, onClose }) {
                 zoomControl={false}
               >
                 <TileLayer url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png" />
-                <FitBounds points={mapPoints} />
+                <FitBounds points={mapPoints} padding={50} />
 
                 {/* 현재 위치 마커 */}
                 <Marker position={userLoc}>

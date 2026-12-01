@@ -31,6 +31,14 @@ export const CERT_NAME_TO_KEY = {
 }
 
 /**
+ * 구 표기 → 표준 이름 (과거 공공데이터 적재분 호환)
+ * DB 마이그레이션 009 normalize_certs() 와 같은 규칙
+ */
+export const CERT_ALIASES = {
+  '나트륨줄이기': '나트륨 줄이기 실천음식점',
+}
+
+/**
  * DB JSONB 키 → 한글 배지 이름 매핑 (역방향)
  */
 export const CERT_KEY_TO_NAME = {

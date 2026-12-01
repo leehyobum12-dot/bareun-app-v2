@@ -29,6 +29,11 @@ export const RestaurantApi = {
     }, '식당 목록을 불러오지 못했습니다.');
   },
 
+  /** 지역 드롭다운 옵션 (공개 가게 기준 si/sigungu/emd/cnt) */
+  async listRegionOptions() {
+    return (await rpc('list_region_options', {}, '지역 목록을 불러오지 못했습니다.')) ?? [];
+  },
+
   /* [7-c-1b] 인바운드 딥링크용 단건 조회 */
   async getById(id) {
     const { data, error } = await from('restaurants')
