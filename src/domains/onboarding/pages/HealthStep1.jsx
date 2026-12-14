@@ -14,6 +14,9 @@ export default function HealthStep1() {
   const navigate = useNavigate()
   const [selected, setSelected] = useState(user?.healthProfile?.diseases ?? [])
   const [busy, setBusy] = useState(false)
+  // 온보딩을 마친 사용자 = 마이페이지에서 들어온 수정 화면.
+  // 이때 질환을 모두 해제하고 누르면 건너뛰기가 아니라 "모두 지우고 저장"이라 글자를 "저장"으로 보여 줌
+  const isEditing = !!user?.onboardingCompleted
 
   const toggle = (d) => setSelected((p) => (p.includes(d) ? p.filter((x) => x !== d) : [...p, d]))
 
@@ -66,7 +69,7 @@ export default function HealthStep1() {
         ))}
 
         <Button size="lg" block disabled={busy} onClick={handleNext} style={{ marginTop: 8 }}>
-          {busy ? '저장 중…' : selected.length ? '다음 단계' : '건너뛰기'}
+          {busy ? '저장 중…' : selected.length ? '다음 단계' : isEditing ? '저장' : '건너뛰기'}
         </Button>
       </div>
     </MobileFrame>
