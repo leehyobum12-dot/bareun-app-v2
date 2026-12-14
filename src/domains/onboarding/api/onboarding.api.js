@@ -43,30 +43,38 @@ export const OnboardingApi = {
    * [기존 로직 유지]
    * - user_type을 건드리지 않으므로 C-2 영향 없음
    * - updated_at 추가 (원본에 누락)
+   *
+   * [마이페이지 수정 대응]
+   * - 질환을 모두 해제하면 예전 질환·단계를 비움 (전에는 그대로 남았음)
+   *   행이 없으면(처음부터 건너뛴 사용자) 아무것도 바뀌지 않음
+   * - 선택에서 뺀 질환의 단계 값은 저장하지 않음
    */
   async saveHealthProfile(userId, { diseases, stages }) {
-    const hasHealthData =
-      (Array.isArray(diseases) && diseases.length > 0) ||
-      Object.keys(stages || {}).length > 0
+    const selected = Array.isArray(diseases) ? diseases : []
+    const keptStages = Object.fromEntries(
+      Object.entries(stages || {}).filter(([d]) => selected.includes(d))
+    )
 
-    if (!hasHealthData) {
-      return run(
-        from('profiles')
-          .update({
-            onboarding_completed: true,
-            updated_at: new Date().toISOString(),
-          })
+    if (selected.length === 0) {
+      await run(
+        from('user_health')
+          .update({ diseases: [], stages: {} })
           .eq('id', userId),
-        '온보딩 완료 처리에 실패했습니다.'
+        '건강 정보 삭제에 실패했습니다.'
+      )
+    } else {
+      const payload = {
+        id: userId,
+        diseases: selected,
+        stages: keptStages,
+        health_data_agreed: true,
+      }
+
+      await run(
+        from('user_health').upsert([payload], { onConflict: 'id' }),
+        '건강 정보 저장에 실패했습니다.'
       )
     }
-
-    const payload = { id: userId, diseases, stages, health_data_agreed: true }
-
-    await run(
-      from('user_health').upsert([payload], { onConflict: 'id' }),
-      '건강 정보 저장에 실패했습니다.'
-    )
 
     await run(
       from('profiles')
