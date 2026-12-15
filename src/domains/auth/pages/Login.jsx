@@ -50,7 +50,7 @@ export default function Login() {
           <p className="login-sub">
             혈압·당뇨·신장 건강이 걱정되시나요?
             <br />
-            나트륨을 걸러서, 믿을 수 있는 인증 식당만 추천해 드려요.
+            질환에 맞지 않는 음식을 걸러내고, 국가 인증 식당을 보여드려요.
           </p>
         </div>
 

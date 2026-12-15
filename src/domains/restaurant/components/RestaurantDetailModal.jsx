@@ -3,6 +3,7 @@ import Button from '@/shared/ui/Button'
 import SodiumBadge from '@/shared/ui/SodiumBadge'
 import CertBadge from '@/shared/ui/CertBadge'
 import { parseCerts } from '@/shared/utils/certs'
+import { hasAvoidTagInfo } from '../lib/avoidTags'
 import { isSafeUrl } from '@/core/security/validators'
 import { openExternalLink, openDriveNavigation } from '@/core/utils/openLink'
 
@@ -12,7 +13,7 @@ import { openExternalLink, openDriveNavigation } from '@/core/utils/openLink'
  * - dir-overlay/dir-card 스타일 재사용 (Home.css)
  * - URL 동기화(/r/:storeId)는 7-c-1b에서 추가
  */
-export default function RestaurantDetailModal({ restaurant: r, onClose, onDirections }) {
+export default function RestaurantDetailModal({ restaurant: r, onClose, onDirections, healthFilterActive = false }) {
   const [show, setShow] = useState(false)
   useEffect(() => { requestAnimationFrame(() => setShow(true)) }, [])
   const handleClose = () => { setShow(false); setTimeout(onClose, 300) }
@@ -32,6 +33,9 @@ export default function RestaurantDetailModal({ restaurant: r, onClose, onDirect
           <div className="r-card-badges">
             <div className="r-card-badges-left">
               <SodiumBadge sodium={r.est_sodium_mg} isMeasurable={r.is_measurable} />
+              {healthFilterActive && !hasAvoidTagInfo(r) && (
+                <span className="na-badge na-unknown"><span className="dot" />건강 정보 확인 중</span>
+              )}
               {certs.map(c => <CertBadge key={c} cert={c} />)}
             </div>
             <span className="r-card-biz">{r.biz_type}</span>
@@ -42,6 +46,12 @@ export default function RestaurantDetailModal({ restaurant: r, onClose, onDirect
             <div className="rd-row">
               <dt>📍 주소</dt>
               <dd>{r.road_name || `${r.si ?? ''} ${r.emd ?? ''}`.trim()}</dd>
+            </div>
+            <div className="rd-row">
+              <dt>🧂 나트륨</dt>
+              <dd>{r.est_sodium_mg > 0
+                ? `${r.is_measurable ? '' : '추정 '}${Number(r.est_sodium_mg).toLocaleString('ko-KR')}mg${r.is_measurable ? ' (실측)' : ' (공공데이터 추정치로 실제와 다를 수 있어요)'}`
+                : '정보 없음'}</dd>
             </div>
             {r.main_menu && (
               <div className="rd-row"><dt>🍽️ 대표 메뉴</dt><dd>{r.main_menu}</dd></div>

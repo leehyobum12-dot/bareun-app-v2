@@ -19,7 +19,7 @@ import { DISTRICTS, EMD_BY_DISTRICT } from '@/shared/constants/region';
 import { BIZ_TYPE } from '@/shared/constants/tag';
 import { DISEASE_CATEGORIES } from '@/domains/onboarding/constants';
 import { RestaurantApi } from '../api/restaurant.api';
-import { buildAvoidTags } from '../lib/avoidTags';
+import { buildAvoidTags, unmappedDiseases, hasAvoidTagInfo, sortKnownAvoidTagsFirst } from '../lib/avoidTags';
 import { getCurrentPosition } from '@/core/utils/geo';
 import { isSafeUrl } from '@/core/security/validators';
 import { PAGE_SIZE } from '../constants';
@@ -87,7 +87,13 @@ export default function Home() {
     },
   });
 
-  const restaurants = data?.pages.flat() ?? [];
+  const rawRestaurants = data?.pages.flat() ?? [];
+  // 건강 필터 적용 시 정보 확인된 식당 먼저, 정보 없는 식당은 뒤로 (제외하지 않음)
+  const restaurants = useMemo(
+    () => (filters.avoidTags ? sortKnownAvoidTagsFirst(rawRestaurants) : rawRestaurants),
+    [rawRestaurants, filters.avoidTags],
+  );
+  const unmapped = unmappedDiseases(user?.healthProfile);
 
   /*
    * [TanStack Query] 지도 마커 — 별도 쿼리
@@ -177,15 +183,22 @@ export default function Home() {
               ? <><em style={{ color: diseaseColor }}>{diseases.join('·')}</em> 관리 중이신<br />{user?.name}님을 위한 식탁</>
               : <>오늘은 <em>{user?.name}</em>님을 위한<br />순한 한 끼를 골랐어요</>}
           </h1>
-          <div className="guide-meter" aria-hidden>
-            <div className="guide-meter-track"><i /></div>
-            <p>오늘 추천 기준 · 나트륨 <b>800mg 이하</b> 우선</p>
+          <div className="guide-meter">
+            <div className="guide-meter-track" aria-hidden><i /></div>
+            <p>{diseases.length > 0
+              ? '질환별 회피 태그로 걸러낸 식당부터 보여드려요. 정보가 없는 식당은 뒤에 표시돼요.'
+              : '국가 인증 식당을 보여드려요. 나트륨 수치는 추정값이에요.'}</p>
           </div>
           {diseases.length > 0 && (
             <div className="guide-tags">
               <span className="guide-tags-label">나의 건강 필터</span>
               {diseases.map(d => <span key={d} className="guide-tag">{d}</span>)}
             </div>
+          )}
+          {unmapped.length > 0 && (
+            <p className="guide-unmapped">
+              {unmapped.join('·')}은(는) 아직 회피 태그 기준이 없어 필터에 반영되지 않아요.
+            </p>
           )}
         </section>
 
@@ -229,7 +242,7 @@ export default function Home() {
         {/* ── 피드 ── */}
         <div className="feed">
           <div className="feed-head">
-            <h2>필터링 안심 식당</h2>
+            <h2>건강 필터 식당</h2>
             <span>{restaurants.length}곳</span>
           </div>
 
@@ -254,6 +267,9 @@ export default function Home() {
                   <div className="r-card-badges r-card-badges-top">
                     <div className="r-card-badges-left">
                       <SodiumBadge sodium={r.est_sodium_mg} isMeasurable={r.is_measurable} />
+                      {filters.avoidTags && !hasAvoidTagInfo(r) && (
+                        <span className="na-badge na-unknown"><span className="dot" />건강 정보 확인 중</span>
+                      )}
                       {parseCerts(r.certs).map(c => <CertBadge key={c} cert={c} />)}
                     </div>
                     <span className="r-card-biz">{r.biz_type}</span>
@@ -314,6 +330,7 @@ export default function Home() {
       {detailTarget && (
         <RestaurantDetailModal
           restaurant={detailTarget}
+          healthFilterActive={Boolean(filters.avoidTags)}
           onClose={() => navigate('/')}
           onDirections={(r) => { navigate('/'); setDirectionsTarget(r); }}
         />
