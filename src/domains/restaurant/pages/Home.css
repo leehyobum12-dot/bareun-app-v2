@@ -514,3 +514,10 @@
   gap: 8px;
   margin-top: 8px;
 }
+
+/* 매핑 없는 질환 안내 */
+.guide-unmapped {
+  margin: 10px 0 0;
+  font-size: var(--text-xs);
+  color: rgba(255,255,255,.75);
+}
