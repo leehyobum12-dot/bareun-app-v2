@@ -1,6 +1,7 @@
 // src/domains/onboarding/api/onboarding.api.js
 
 import { from, run } from '@/core/lib/api'
+import { validateHealthProfile } from '../lib/healthProfile'
 
 export const OnboardingApi = {
   /**
@@ -50,10 +51,10 @@ export const OnboardingApi = {
    * - 선택에서 뺀 질환의 단계 값은 저장하지 않음
    */
   async saveHealthProfile(userId, { diseases, stages }) {
-    const selected = Array.isArray(diseases) ? diseases : []
-    const keptStages = Object.fromEntries(
-      Object.entries(stages || {}).filter(([d]) => selected.includes(d))
-    )
+    // 저장 전에 허용목록·단계 필수 여부를 검증한다.
+    // 검증 실패 시 아무것도 쓰지 않으므로 부분 반영이 생기지 않는다.
+    const { diseases: selected, stages: keptStages } =
+      validateHealthProfile({ diseases, stages })
 
     if (selected.length === 0) {
       await run(
@@ -76,14 +77,25 @@ export const OnboardingApi = {
       )
     }
 
-    await run(
-      from('profiles')
-        .update({
-          onboarding_completed: true,
-          updated_at: new Date().toISOString(),
-        })
-        .eq('id', userId),
-      '온보딩 완료 처리에 실패했습니다.'
-    )
+    // 건강정보와 완료 표시는 서로 다른 테이블이라 프론트만으로는
+    // 원자적으로 묶을 수 없다. 완료 표시가 실패하면 건강정보는 이미
+    // 저장된 상태임을 알리고, 같은 저장을 재시도하면 멱등하게
+    // 완료까지 이어지도록 한다. (RPC 신설은 SQL 작업 범위)
+    try {
+      await run(
+        from('profiles')
+          .update({
+            onboarding_completed: true,
+            updated_at: new Date().toISOString(),
+          })
+          .eq('id', userId),
+        '온보딩 완료 처리에 실패했습니다.'
+      )
+    } catch (error) {
+      console.error('[OnboardingApi] onboarding completion failed', error)
+      throw new Error(
+        '건강 정보는 저장됐지만 완료 처리에 실패했습니다. 다시 시도해 주세요.'
+      )
+    }
   },
 }

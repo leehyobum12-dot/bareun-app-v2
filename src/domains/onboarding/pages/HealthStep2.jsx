@@ -8,6 +8,7 @@ import { useAuth } from '@/domains/auth'
 import { useToast } from '@/app/providers/ToastProvider'
 import { STAGE_QUESTIONS } from '../constants'
 import { OnboardingApi } from '../api/onboarding.api'
+import { allowedStagesFor } from '../lib/healthProfile'
 import './onboarding.css'
 
 export default function HealthStep2() {
@@ -18,7 +19,14 @@ export default function HealthStep2() {
 
   const diseases = location.state?.diseases ?? user?.healthProfile?.diseases ?? []
   const targets = diseases.filter((d) => STAGE_QUESTIONS[d])
-  const [stages, setStages] = useState(user?.healthProfile?.stages ?? {}) // hook
+  // 기존 저장값 중 허용목록에 있는 단계만 초기값으로 쓴다
+  const [stages, setStages] = useState(() =>
+    Object.fromEntries(
+      Object.entries(user?.healthProfile?.stages ?? {}).filter(
+        ([d, v]) => allowedStagesFor(d).includes(v)
+      )
+    )
+  )
   const [busy, setBusy] = useState(false)                                 // hook
 
   /*
@@ -36,11 +44,14 @@ export default function HealthStep2() {
 
   const select = (d, v) => setStages((p) => ({ ...p, [d]: v }))
 
+  // 단계 질문이 있는 질환은 단계 선택 전까지 완료할 수 없다
+  const allStagesSelected = targets.every((d) => stages[d])
+
   const handleComplete = async () => {
     setBusy(true)
     try {
       await OnboardingApi.saveHealthProfile(user.id, { diseases, stages })
-      await refresh()
+      if (!(await refresh())) return
       toast.success('건강 프로필이 완성되었습니다.')
       navigate('/', { replace: true })
     } catch (e) {
@@ -94,7 +105,7 @@ export default function HealthStep2() {
 
         <Button
           className="btn-primary btn-lg"
-          disabled={busy}
+          disabled={busy || !allStagesSelected}
           onClick={handleComplete}
         >
           {busy ? '저장 중…' : '완료하기'}

@@ -9,6 +9,7 @@ import {
   useLocation,
 } from 'react-router-dom'
 import { useAuth } from '@/domains/auth'
+import { getOnboardingResumePath } from '@/domains/onboarding/lib/resume'
 
 /* ── Lazy Pages ── */
 const Login = lazy(() => import('@/domains/auth/pages/Login'))
@@ -60,8 +61,8 @@ function RequireGuest() {
   const { user, loading } = useAuth()
   if (loading) return <Loader />
   if (user) {
-    const target = user.onboardingCompleted ? '/' : '/terms'
-    return <Navigate to={target} replace />
+    // 약관 동의 후 이탈한 사용자는 약관이 아니라 건강정보 입력부터 이어간다
+    return <Navigate to={getOnboardingResumePath(user)} replace />
   }
   return <Outlet />
 }
@@ -83,6 +84,8 @@ function RequireOnboarding() {
   const { user, loading } = useAuth()
   if (loading) return <Loader />
   if (user?.onboardingCompleted) return <Navigate to="/" replace />
+  // 이미 약관에 동의했으면 약관 화면을 건너뛰고 건강정보 입력으로
+  if (user?.termsAgreed) return <Navigate to="/health/step1" replace />
   return <Outlet />
 }
 
@@ -104,7 +107,9 @@ function RequireTerms() {
 function RequireOnboarded() {
   const { user, loading } = useAuth()
   if (loading) return <Loader />
-  if (!user?.onboardingCompleted) return <Navigate to="/terms" replace />
+  if (!user?.onboardingCompleted) {
+    return <Navigate to={getOnboardingResumePath(user)} replace />
+  }
   return <Outlet />
 }
 
