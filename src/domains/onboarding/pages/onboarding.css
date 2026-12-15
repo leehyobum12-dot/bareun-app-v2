@@ -35,10 +35,3 @@
 .ob-stage-opt b{display:block;font-size:var(--text-base);color:var(--ink-900)}
 .ob-stage-opt small{display:block;font-size:var(--text-xs);color:var(--ink-300);margin-top:2px}
 .ob-stage-opt.on b{color:var(--brand-700)}.consent-link{background:none;border:0;font:inherit;cursor:pointer}
-.disclaimer-overlay{position:fixed;inset:0;background:rgba(20,16,12,.55);display:flex;align-items:flex-end;justify-content:center;z-index:1000}
-.disclaimer-sheet{background:var(--surface);border-radius:var(--r-lg) var(--r-lg) 0 0;padding:24px;max-height:85dvh;overflow-y:auto;width:100%;max-width:560px}
-.disclaimer-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px}
-.disclaimer-head h2{font-family:var(--font-display);font-size:var(--text-xl);color:var(--ink-900)}
-.disclaimer-close{background:none;border:0;font-size:var(--text-lg);color:var(--ink-500);cursor:pointer;padding:8px;flex:none}
-.disclaimer-clauses{padding-left:20px;margin-bottom:24px;display:flex;flex-direction:column;gap:12px}
-.disclaimer-clauses li{font-size:var(--text-base);color:var(--ink-700);line-height:1.65}
