@@ -1,17 +1,19 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import MobileFrame from '@/shared/ui/MobileFrame'
 import Button from '@/shared/ui/Button'
 import { useAuth } from '@/domains/auth'
 import { useToast } from '@/app/providers/ToastProvider'
 import { OnboardingApi } from '../api/onboarding.api'
+import { DISCLAIMER_CLAUSES, DISCLAIMER_TITLE } from '../lib/disclaimerContent'
 import './onboarding.css'
 
 const CONSENTS = [
   { key: 'terms', label: '서비스 이용약관 동의', url: 'https://beaded-aunt-cf4.notion.site/3a9f7c49537680de991feab579b9f46c' },
   { key: 'location', label: '위치기반서비스 이용약관 동의', url: 'https://beaded-aunt-cf4.notion.site/3a9f7c49537680798c21c33f5162d9a3' },
   { key: 'privacy', label: '민감정보(건강정보) 수집 동의', url: 'https://app.notion.com/p/3a8f7c4953768059a409ce14d13ae4ea' },
-  { key: 'disclaimer', label: '건강 필터링 면책 조항 동의', url: 'https://beaded-aunt-cf4.notion.site/3abf7c49537680f7b293f2a76c8aed74' },
+  // 면책 조항은 필수 동의 문구라 외부 링크 대신 앱 내 모달로 전문을 보여준다
+  { key: 'disclaimer', label: '건강 필터링 면책 조항 동의', embedded: true },
 ]
 
 export default function Terms() {
@@ -20,6 +22,16 @@ export default function Terms() {
   const navigate = useNavigate()
   const [agreed, setAgreed] = useState({ terms: false, location: false, privacy: false, disclaimer: false })
   const [busy, setBusy] = useState(false)
+  const [showDisclaimer, setShowDisclaimer] = useState(false)
+  const disclaimerCloseRef = useRef(null)
+
+  useEffect(() => {
+    if (!showDisclaimer) return
+    disclaimerCloseRef.current?.focus()
+    const onKeyDown = (e) => { if (e.key === 'Escape') setShowDisclaimer(false) }
+    window.addEventListener('keydown', onKeyDown)
+    return () => window.removeEventListener('keydown', onKeyDown)
+  }, [showDisclaimer])
   const allAgreed = Object.values(agreed).every(Boolean)
 
   const toggle = (key) => setAgreed((p) => ({ ...p, [key]: !p[key] }))
@@ -61,7 +73,11 @@ export default function Terms() {
                   <input type="checkbox" checked={agreed[c.key]} onChange={() => toggle(c.key)} />
                   <span>[필수] {c.label}</span>
                 </label>
-                <a href={c.url} target="_blank" rel="noreferrer" className="consent-link">보기</a>
+                {c.embedded ? (
+                  <button type="button" className="consent-link" onClick={() => setShowDisclaimer(true)}>보기</button>
+                ) : (
+                  <a href={c.url} target="_blank" rel="noreferrer" className="consent-link">보기</a>
+                )}
               </div>
             ))}
           </div>
@@ -71,6 +87,37 @@ export default function Terms() {
           className="reveal" style={{ '--d': '140ms', marginTop: 24 }}>
           {busy ? '저장 중…' : '동의하고 계속하기'}
         </Button>
+
+        {showDisclaimer && (
+          <div className="disclaimer-overlay" onClick={() => setShowDisclaimer(false)}>
+            <div
+              className="disclaimer-sheet"
+              role="dialog"
+              aria-modal="true"
+              aria-labelledby="disclaimer-title"
+              onClick={(e) => e.stopPropagation()}
+            >
+              <div className="disclaimer-head">
+                <h2 id="disclaimer-title">{DISCLAIMER_TITLE}</h2>
+                <button
+                  type="button"
+                  ref={disclaimerCloseRef}
+                  className="disclaimer-close"
+                  aria-label="면책 조항 닫기"
+                  onClick={() => setShowDisclaimer(false)}
+                >
+                  ✕
+                </button>
+              </div>
+              <ol className="disclaimer-clauses">
+                {DISCLAIMER_CLAUSES.map((clause) => (
+                  <li key={clause}>{clause}</li>
+                ))}
+              </ol>
+              <Button size="lg" block onClick={() => setShowDisclaimer(false)}>확인</Button>
+            </div>
+          </div>
+        )}
       </div>
     </MobileFrame>
   )
