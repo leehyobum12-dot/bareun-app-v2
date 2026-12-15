@@ -1,16 +1,135 @@
-# React + Vite
+# 바른인증식당 (Bareun Certified Restaurant Guide)
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+만성질환이 있는 사용자가 **질환에 맞지 않는 음식을 내는 식당은 걸러 내고**, **국가 인증을 받은 식당**을 찾을 수 있게 돕는 외식 가이드 PWA입니다. 서비스 지역은 제주(제주시 · 서귀포시)입니다.
 
-Currently, two official plugins are available:
+- **서비스**: [bareun-restaurant.shop](https://bareun-restaurant.shop)
+- **기간**: 앱 개발 2026-07-31 ~ 2026-08-05 (첫 운영 배포 2026-08-03) · 데이터 수집 저장소 2026-08-07 ~ 2026-08-25 · 2026-12 건강 정보 수정 버그 수정
+- **인원**: 개인 프로젝트
+- **데이터 수집 저장소**: [leehyobum12-dot/python](https://github.com/leehyobum12-dot/python)
+- **포트폴리오**: [효범's Dashboard (Notion)](https://beaded-aunt-cf4.notion.site/s-Dashboard-286f7c49537680fc8ec9fc62a4dc2319?source=copy_link) · 대표 GitHub [hyobeom00](https://github.com/hyobeom00)
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+---
 
-## React Compiler
+## ✨ 주요 기능
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+| 사용자 | 기능 |
+|---|---|
+| **이용자** | 카카오 · 구글 로그인 → 약관 4가지 동의(서비스 이용약관 · 위치기반서비스 · 민감정보(건강정보) 수집 · 건강 필터링 면책) → 건강 정보 2단계(질환 4분류 10종, 고혈압 · 당뇨는 단계 선택) |
+| | 홈: 내 질환과 건강 필터를 보여 주는 오늘의 식단 가이드, 가게 이름 · 대표 메뉴 검색, 지역(제주시 · 서귀포시) → 동네(읍면동) · 업종 필터 |
+| | 지도: 필터에 맞는 식당을 Leaflet 지도에 마커로 표시 |
+| | 내 위치: 반경 3km 안의 식당과 거리 표시. 위치를 쓰지 않을 때 목록은 20곳씩 무한 스크롤 |
+| | 식당 카드: 나트륨 배지(800mg 이하 안전 · 1,500mg 이하 주의 · 그 이상 위험)와 국가 인증 배지 4종(식품안심업소 · 모범음식점 · 나트륨 줄이기 실천음식점 · 안심식당) |
+| | 가게 상세(주소 `/r/:storeId`로 바로 열림), 예약하기(가게의 네이버 링크), 길찾기(네이버 자동차 경로의 예상 시간 · 거리와 지도 위 경로선) |
+| | 마이페이지: 건강 정보 수정, 회원 탈퇴 |
+| **사장님** | 공공데이터에 있는 우리 가게 찾기(주인이 없고 영업 중인 가게) → 내 가게로 연동, 또는 새 가게 등록(주소는 Daum 우편번호 검색) |
+| | 사업자등록증 · 인증 마크 서류 제출, 대표 메뉴 · 나트륨 함량 입력(배지 미리보기), 가게 정보 · 운영 시간 · 휴무일 수정, 연동 해제 · 폐업 처리 |
+| **관리자** | 사장님 인증 심사: 제출 서류를 5분 동안만 열리는 서명 URL로 확인하고 승인 · 반려(반려 사유 필수) |
 
-## Expanding the Oxlint configuration
+**질환별 필터**: 질환마다 피할 음식 태그를 `src/domains/restaurant/lib/avoidTags.js` 한 곳에 정해 두었습니다(고혈압 · 만성콩팥병 → 고나트륨, 당뇨 → 단순당, 고지혈증 → 고지방). 이 태그가 붙은 식당은 목록과 지도 마커 조회에서 빠지고, 내 위치 검색은 같은 태그를 DB 함수에 넘겨 거릅니다.
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and Oxlint's TypeScript related rules in your project.
+## 🛠️ 기술 스택
+
+| 영역 | 기술 |
+|---|---|
+| Frontend | React 18, Vite 5, vite-plugin-pwa, React Router 6, TanStack Query 5, Zustand 5, React Hook Form 7 + Zod 4, Leaflet 1.9 (react-leaflet · OpenStreetMap 타일) |
+| Backend (BaaS) | Supabase — PostgreSQL (PostGIS), Auth, RPC, Storage, Edge Functions (Deno) |
+| 인증 | Supabase Auth OAuth (Kakao · Google) |
+| 외부 API (앱) | Naver Maps API (Geocoding · Directions) — Edge Function을 거쳐 호출, Daum 우편번호 서비스 |
+| 데이터 수집 (별도 저장소) | Python 3.11+, Pydantic 2, httpx · asyncio, pandas, Prefect 3, spaCy, 공공데이터포털 API, 한국관광공사 TourAPI, Naver Geocoding |
+| 배포 | Vercel (GitHub `main`에 합치면 운영 배포) |
+
+## 🧱 구조
+
+도메인 단위 **수직 슬라이스**로 나눴습니다. 도메인마다 화면(`pages`) · API 호출(`api`) · 훅(`hooks`)을 한 폴더에 둡니다.
+
+```
+src/
+├─ app/            App, 라우터(단계별 가드), providers
+├─ core/           config(env), lib(api · supabase · geocode · push · sentry), security(validators · cleanup), utils
+├─ shared/         ui(배지 · 버튼 · 빈 화면 등), hooks, constants(지역 · 인증 · 태그)
+├─ domains/        도메인 단위 수직 슬라이스
+│  ├─ auth/          로그인
+│  ├─ onboarding/    약관 · 건강 정보
+│  ├─ restaurant/    홈 (검색 · 필터 · 지도 · 상세 · 길찾기)
+│  ├─ account/       마이페이지 · 알림 · 탈퇴
+│  ├─ owner/         사장님 (가게 찾기 · 등록 · 수정, 메뉴 관리)
+│  └─ admin/         관리자 (인증 심사)
+└─ sw.js           서비스 워커
+supabase/functions/  Edge Functions: geocode-proxy, directions-proxy, delete-account, send-push
+android/ · ios/      Capacitor 프로젝트
+```
+
+## 🔐 설계에서 신경 쓴 점
+
+- **거리 계산은 DB에서**: 근처 식당은 Supabase RPC(`get_nearby_restaurants`)에 반경(기본 3,000m)을 넘겨 DB에서 찾고, 거리(`distance_meters`)도 DB가 계산해 돌려줍니다. 화면은 받은 값을 보여 주기만 합니다.
+- **외부 API 키는 서버에만**: 네이버 지오코딩 · 길찾기는 Edge Function(`geocode-proxy`, `directions-proxy`)이 Supabase 비밀 값으로 대신 호출해, API 키가 브라우저에 내려가지 않습니다.
+- **손님에게 보여 줄 컬럼만 조회**: 손님용 조회는 공개 컬럼 목록(`RESTAURANT_PUBLIC_COLUMNS`)만 가져오고, `owner_id` · `is_verified` · `is_closed` 같은 내부 컬럼은 넣지 않습니다.
+- **단계별 접근 막기**: 라우터 가드가 로그인 → 약관 → 건강 정보 → 서비스 순서를 강제합니다. 관리자 화면은 역할 계층(관리자 ⊃ 사장님 ⊃ 이용자)으로 검사하고, 로그인 방식도 허용 목록(카카오 · 구글)으로 검사합니다.
+- **인증 응답은 캐시하지 않음**: 서비스 워커는 Supabase API 응답을 캐시하지 않고(NetworkOnly), 바뀌지 않는 지도 타일만 캐시합니다(CacheFirst). 인증 토큰이 담긴 응답이 기기에 남지 않게 하려고요.
+- **서류 업로드 되돌리기**: 가게 등록 중 심사 접수가 실패하면, 그때까지 올린 서류 파일을 지워 Storage에 남지 않게 합니다.
+- **탈퇴는 한 번에 정리**: 회원 탈퇴는 Edge Function(`delete-account`)이 제출 서류 파일, 인증 심사 기록, 가게 연결을 정리한 뒤 계정을 지웁니다.
+
+## 🔧 데이터 파이프라인 (데이터 수집 저장소)
+
+- **흐름**: 수집(Adapters) → 원본 보존(Bronze) → 정제 · 병합(Silver) → 변환(Gold) → Supabase 적재
+- **수집 원천 6종** (제주 기준 건수, 저장소의 2026-08-23 인계 문서 기준, 합계 약 2,575건)
+
+  | 원천 | 제주 건수 |
+  |---|---|
+  | 안심식당 | 약 1,123건 |
+  | 관광정보 (한국관광공사 TourAPI) | 약 716건 |
+  | 모범음식점 (CSV 파일) | 약 415건 |
+  | 일반음식점 인허가 | 1회 약 205건 (전체 229만 건 중 일부) |
+  | 나트륨 줄이기 실천음식점 | 약 71건 |
+  | 위생등급 | 약 45건 |
+
+- **같은 식당 합치기**: 관광정보와 인증 데이터를 맞출 때 500m 안의 후보만 비교하고, `이름 유사도 × 0.5 + 주소 유사도 × 0.3 + 좌표 근접도 × 0.2` 점수가 0.6 이상이면 같은 식당으로 합칩니다(0.8 이상은 높은 신뢰로 따로 셉니다). 거리 계산은 numpy로 한 번에 하고, 관광정보가 50건을 넘으면 스레드 8개로 나눠 매칭합니다.
+- **데이터 품질 점수 (0~100)**: 이름 · 주소 · 전화 · 대표 메뉴 각 10점, 주소 5단계(시도 · 시군구 · 읍면동 · 도로명 · 지번) 각 5점, 좌표 15점, 메뉴 출처 최대 10점, 인증 개수 × 3점(최대 10점)으로 계산합니다.
+- **영업 상태**: 인허가 데이터의 폐업일자와 영업 상태로 폐업을 판정합니다. DB는 영업 · 일시 휴업 · 폐업 3가지 상태를 두고, 데이터로 알 수 없는 일시 휴업은 사장님이나 관리자가 정합니다.
+- **외부 API 보호**: 동시 요청을 3개로 제한하고(asyncio Semaphore), 요청 타임아웃은 30초로 두었습니다. 429 응답에는 지수 백오프로 다시 시도하고, 네이버 지오코딩 · 지역 검색은 연속 5번 실패하면 5분 동안 호출을 멈추는 서킷 브레이커를 두었습니다. 관광공사 API는 하루 1,000건 한도를 미리 검사하고, `content_id` 체크포인트로 이어서 수집합니다.
+- **자동 실행**: Prefect 플로우 2개를 cron으로 정의했습니다(전국 파이프라인 매일 KST 04:00, 메뉴 보강 매일 KST 01:00). CLI로 직접 실행할 수도 있습니다.
+
+자세한 내용은 [데이터 수집 저장소](https://github.com/leehyobum12-dot/python)에 있습니다.
+
+## 🗺️ 완성 전인 기능
+
+코드는 있지만 아직 완성하지 않았거나 운영 서비스에서 켜지 않은 기능입니다.
+
+- **푸시 알림 (Web Push)**: 마이페이지의 알림 켜기 · 끄기와 받은 알림 목록, 관리자가 승인 · 반려하면 사장님에게 보내는 알림(`send-push` Edge Function) 코드가 있지만 아직 완성 전입니다.
+- **오류 모니터링 (Sentry)**: 앱 시작 때 초기화하는 코드는 있지만, 운영 배포판에는 DSN이 없어 꺼져 있습니다(2026-12-15 운영 사이트에서 확인).
+- **앱 출시 (Capacitor 8)**: Android · iOS 프로젝트(`com.bareun.restaurant`)를 만들어 둔 단계입니다.
+
+## ▶️ 실행 방법
+
+```bash
+npm install
+npm run dev
+```
+
+프로젝트 루트에 `.env.local`을 만들고 아래 값을 넣습니다. 실제 값은 저장소에 올리지 않습니다(`.gitignore`에 있음).
+
+```
+VITE_SUPABASE_URL=
+VITE_SUPABASE_ANON_KEY=
+VITE_OAUTH_REDIRECT_URL=
+
+# 선택: 푸시 알림 · Sentry를 켤 때만
+VITE_VAPID_PUBLIC_KEY=
+VITE_SENTRY_DSN=
+```
+
+Edge Function이 쓰는 키는 Supabase Edge Function의 비밀 값(Secrets)에 넣습니다.
+
+- `geocode-proxy`: `NAVER_MAP_CLIENT_ID`, `NAVER_MAP_CLIENT_SECRET`
+- `directions-proxy`: `NAVER_DIRECTION_CLIENT_ID`, `NAVER_DIRECTION_CLIENT_SECRET`
+- `send-push`: `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`
+
+## 📌 알려진 한계
+
+- **일시 휴업은 자동으로 알 수 없습니다**: 공공데이터로는 폐업만 판정할 수 있어, 일시 휴업은 사장님이나 관리자가 직접 바꿔야 합니다.
+- **일반음식점은 일부만 수집합니다**: 전국 229만 건 전체가 아니라, 실행 한 번에 일부(제주 약 205건)만 가져옵니다.
+- **관광정보는 하루 1,000건 한도가 있습니다**: 그래서 체크포인트로 나눠 이어서 수집합니다.
+
+---
+
+이 README는 이 저장소와 데이터 수집 저장소의 코드 · 커밋 · GitHub 배포 기록, 2026-12-15 운영 사이트에서 확인한 내용으로 썼습니다. 푸시 알림이 완성 전이라는 것만 개발자 확인입니다.
