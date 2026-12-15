@@ -2,6 +2,25 @@
 
 import { rpc, from } from '@/core/lib/api';
 import { PAGE_SIZE, RESTAURANT_PUBLIC_COLUMNS } from '../constants';
+import { containsPattern, orIlikePattern, orArrayLiteral } from '@/shared/utils/postgrestSearch';
+
+/**
+ * 지역·업종·회피 태그·키워드 필터 공통 적용.
+ * 사용자 입력은 LIKE 와일드카드와 or() 구분자로 해석되지 않게 이스케이프한다.
+ */
+function applySearchFilters(q, filters) {
+  if (filters.district) q = q.eq('si', filters.district);
+  if (filters.emd) q = q.eq('emd', filters.emd);
+  if (filters.bizType) q = q.like('biz_type', containsPattern(filters.bizType));
+  if (filters.avoidTags?.length) {
+    q = q.or(`avoid_tags.is.null,avoid_tags.not.ov.${orArrayLiteral(filters.avoidTags)}`);
+  }
+  if (filters.keyword) {
+    const pattern = orIlikePattern(filters.keyword);
+    q = q.or(`store_name.ilike.${pattern},main_menu.ilike.${pattern}`);
+  }
+  return q;
+}
 
 /**
  * [계약] 페이지는 이 객체만 압니다.
@@ -50,16 +69,7 @@ export const RestaurantApi = {
       .eq('is_verified', true)
       .eq('is_closed', false);
 
-    if (filters.district) q = q.eq('si', filters.district);
-    if (filters.emd) q = q.eq('emd', filters.emd);
-    if (filters.bizType) q = q.like('biz_type', `%${filters.bizType}%`);
-    if (filters.avoidTags?.length) {
-      const avoidSet = `{${filters.avoidTags.join(',')}}`;
-      q = q.or(`avoid_tags.is.null,avoid_tags.not.ov.${avoidSet}`);
-    }
-    if (filters.keyword) {
-      q = q.or(`store_name.ilike.%${filters.keyword}%,main_menu.ilike.%${filters.keyword}%`);
-    }
+    q = applySearchFilters(q, filters);
 
     const { data, error } = await q
       .order('id')
@@ -78,16 +88,7 @@ export const RestaurantApi = {
       .eq('is_verified', true)
       .eq('is_closed', false);
 
-    if (filters.district) q = q.eq('si', filters.district);
-    if (filters.emd) q = q.eq('emd', filters.emd);
-    if (filters.bizType) q = q.like('biz_type', `%${filters.bizType}%`);
-    if (filters.avoidTags?.length) {
-      const avoidSet = `{${filters.avoidTags.join(',')}}`;
-      q = q.or(`avoid_tags.is.null,avoid_tags.not.ov.${avoidSet}`);
-    }
-    if (filters.keyword) {
-      q = q.or(`store_name.ilike.%${filters.keyword}%,main_menu.ilike.%${filters.keyword}%`);
-    }
+    q = applySearchFilters(q, filters);
 
     const { data, error } = await q;
     if (error) throw error;

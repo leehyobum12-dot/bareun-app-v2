@@ -12,6 +12,7 @@ import { BIZ_TYPE } from '@/shared/constants/tag'
 import { OwnerApi } from '../api/owner.api'
 import { DAYS_OF_WEEK } from '../constants'
 import { CERT_OPTIONS, CERT_NAME_TO_KEY } from '@/shared/constants/cert'
+import { parseCerts } from '@/shared/utils/certs'
 import { storeRegistrationSchema } from '../schemas/storeSchemas'
 import { useAutoFormat } from '@/core/hooks/useAutoFormat'
 import AddressSearchModal from '../components/AddressSearchModal'
@@ -55,7 +56,7 @@ export default function StoreRegistration({ initialData, onBack, onDone }) {
       open_time: initialData?.open_time?.substring(0, 5) ?? '',
       close_time: initialData?.close_time?.substring(0, 5) ?? '',
       closed_days: initialData?.closed_days ?? '',
-      certs: initialData?.certs ? initialData.certs.split(',').filter(Boolean) : [],
+      certs: parseCerts(initialData?.certs).filter((c) => CERT_OPTIONS.includes(c)),
       biz_reg_number: '',
     },
     mode: 'onBlur',

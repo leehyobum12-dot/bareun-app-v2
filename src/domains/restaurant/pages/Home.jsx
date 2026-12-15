@@ -8,6 +8,7 @@ import 'leaflet/dist/leaflet.css';
 import MobileFrame from '@/shared/ui/MobileFrame';
 import SodiumBadge from '@/shared/ui/SodiumBadge';
 import CertBadge from '@/shared/ui/CertBadge';
+import { parseCerts } from '@/shared/utils/certs';
 import EmptyState from '@/shared/ui/EmptyState';
 import { SkeletonCard } from '@/shared/ui/Skeleton';
 import Button from '@/shared/ui/Button';
@@ -253,7 +254,7 @@ export default function Home() {
                   <div className="r-card-badges r-card-badges-top">
                     <div className="r-card-badges-left">
                       <SodiumBadge sodium={r.est_sodium_mg} isMeasurable={r.is_measurable} />
-                      {(r.certs ?? '').split(',').map(c => c.trim()).filter(Boolean).map(c => <CertBadge key={c} cert={c} />)}
+                      {parseCerts(r.certs).map(c => <CertBadge key={c} cert={c} />)}
                     </div>
                     <span className="r-card-biz">{r.biz_type}</span>
                   </div>

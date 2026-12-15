@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react'
 import Button from '@/shared/ui/Button'
 import SodiumBadge from '@/shared/ui/SodiumBadge'
 import CertBadge from '@/shared/ui/CertBadge'
+import { parseCerts } from '@/shared/utils/certs'
 import { isSafeUrl } from '@/core/security/validators'
 import { openExternalLink, openDriveNavigation } from '@/core/utils/openLink'
 
@@ -16,7 +17,7 @@ export default function RestaurantDetailModal({ restaurant: r, onClose, onDirect
   useEffect(() => { requestAnimationFrame(() => setShow(true)) }, [])
   const handleClose = () => { setShow(false); setTimeout(onClose, 300) }
 
-  const certs = (r.certs ?? '').split(',').map(c => c.trim()).filter(Boolean)
+  const certs = parseCerts(r.certs)
 
   return (
     <div className={`dir-overlay ${show ? 'open' : ''}`} onClick={handleClose}>

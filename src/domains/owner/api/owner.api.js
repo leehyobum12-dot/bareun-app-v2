@@ -3,6 +3,7 @@
 import { from, rpc, run } from '@/core/lib/api'
 import { supabase } from '@/core/lib/supabase'
 import { CERT_NAME_TO_KEY } from '@/shared/constants/cert'
+import { containsPattern } from '@/shared/utils/postgrestSearch'
 
 const generateUuid = () => {
   if (typeof crypto?.randomUUID === 'function') return crypto.randomUUID();
@@ -32,9 +33,15 @@ export const OwnerApi = {
   },
 
   async searchPublicStores(keyword) {
+    // 검색 결과 표시와 연동 시 등록 폼 초기값에 쓰는 컬럼만 조회한다.
+    const columns = [
+      'id', 'store_name', 'biz_type', 'phone',
+      'road_name', 'lot_num', 'si', 'emd', 'lat', 'lng',
+      'certs', 'business_days', 'open_time', 'close_time', 'closed_days',
+    ].join(', ')
     const { data } = await run(
-      from('restaurants').select('*')
-        .ilike('store_name', `%${keyword}%`).is('owner_id', null).eq('is_closed', false).eq('is_verified', true).limit(20),
+      from('restaurants').select(columns)
+        .ilike('store_name', containsPattern(keyword)).is('owner_id', null).eq('is_closed', false).eq('is_verified', true).limit(20),
       '가게 검색에 실패했습니다.'
     )
     return data ?? []
