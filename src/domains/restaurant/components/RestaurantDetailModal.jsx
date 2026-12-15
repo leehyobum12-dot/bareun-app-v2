@@ -3,6 +3,7 @@ import Button from '@/shared/ui/Button'
 import SodiumBadge from '@/shared/ui/SodiumBadge'
 import CertBadge from '@/shared/ui/CertBadge'
 import { parseCerts } from '@/shared/utils/certs'
+import { sodiumDailyPercent } from '@/shared/utils/sodium'
 import { hasAvoidTagInfo } from '../lib/avoidTags'
 import { isSafeUrl } from '@/core/security/validators'
 import { openExternalLink, openDriveNavigation } from '@/core/utils/openLink'
@@ -50,7 +51,7 @@ export default function RestaurantDetailModal({ restaurant: r, onClose, onDirect
             <div className="rd-row">
               <dt>🧂 나트륨</dt>
               <dd>{r.est_sodium_mg > 0
-                ? `${r.is_measurable ? '' : '추정 '}${Number(r.est_sodium_mg).toLocaleString('ko-KR')}mg${r.is_measurable ? ' (실측)' : ' (공공데이터 추정치로 실제와 다를 수 있어요)'}`
+                ? `${r.is_measurable ? '' : '추정 '}${Number(r.est_sodium_mg).toLocaleString('ko-KR')}mg · 하루 권고량의 약 ${sodiumDailyPercent(r.est_sodium_mg)}%${r.is_measurable ? ' (실측)' : ' (공공데이터 추정치로 실제와 다를 수 있어요)'}`
                 : '정보 없음'}</dd>
             </div>
             {r.main_menu && (
