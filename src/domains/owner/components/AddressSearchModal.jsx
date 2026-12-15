@@ -62,7 +62,7 @@ export default function AddressSearchModal({ isOpen, onClose, onComplete }) {
             }).embed(postcodeRef.current)
         }
 
-        if (window.daum?.Postcode) { load(); return }
+        if (window.daum?.Postcode) { loadPostcode(); return }
 
         const scriptSrc = 'https://t1.daumcdn.net/mapjsapi/bundle/postcode/prod/postcode.v2.js'
         const existing = document.querySelector(`script[src="${scriptSrc}"]`)
