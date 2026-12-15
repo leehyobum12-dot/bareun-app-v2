@@ -4,11 +4,14 @@ import { useState, useEffect } from 'react'
 import MobileFrame from '@/shared/ui/MobileFrame'
 import { useToast } from '@/app/providers/ToastProvider'
 import { AuthApi } from '../api/auth.api'
+import { SERVICE_TERMS_DOC, PRIVACY_DOC } from '@/shared/legal/termsContent'
+import LegalModal from '@/shared/ui/LegalModal'
 import './Login.css'
 
 export default function Login() {
   const toast = useToast()
   const [pending, setPending] = useState(false)
+  const [openDoc, setOpenDoc] = useState(null)
   /**
      * [v3.2] 탈퇴 완료 플래그 확인
      * performFullCleanup에서 localStorage가 삭제되므로
@@ -77,25 +80,19 @@ export default function Login() {
 
         <p className="login-terms reveal" style={{ '--d': '200ms' }}>
           로그인 시 바른인증식당의{' '}
-          <a
-            href="https://beaded-aunt-cf4.notion.site/3a9f7c49537680de991feab579b9f46c"
-            target="_blank"
-            rel="noreferrer"
-          >
+          <button type="button" className="login-terms-link" onClick={() => setOpenDoc(SERVICE_TERMS_DOC)}>
             이용약관
-          </a>{' '}
+          </button>{' '}
           및{' '}
-          <a
-            href="https://app.notion.com/p/3a8f7c4953768059a409ce14d13ae4ea"
-            target="_blank"
-            rel="noreferrer"
-          >
+          <button type="button" className="login-terms-link" onClick={() => setOpenDoc(PRIVACY_DOC)}>
             개인정보처리방침
-          </a>
+          </button>
           에
           <br />
           동의하는 것으로 간주합니다.
         </p>
+
+        {openDoc && <LegalModal doc={openDoc} onClose={() => setOpenDoc(null)} />}
 
         <div className="login-trust reveal" style={{ '--d': '260ms' }}>
           <span>🩺</span> 공공데이터 기반 영양 정보 · 의료 진단을 대신하지 않습니다
