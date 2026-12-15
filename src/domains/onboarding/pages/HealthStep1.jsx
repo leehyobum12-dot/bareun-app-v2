@@ -25,13 +25,17 @@ export default function HealthStep1() {
     try {
       if (selected.length === 0) {
         await OnboardingApi.saveHealthProfile(user.id, { diseases: [], stages: {} })
-        await refresh(); navigate('/'); return
+        if (await refresh()) navigate('/')
+        return
       }
       if (selected.some((d) => DISEASES_WITH_STAGES.includes(d))) {
         navigate('/health/step2', { state: { diseases: selected } })
       } else {
         await OnboardingApi.saveHealthProfile(user.id, { diseases: selected, stages: {} })
-        await refresh(); toast.success('건강 프로필이 저장되었습니다.'); navigate('/')
+        if (await refresh()) {
+          toast.success('건강 프로필이 저장되었습니다.')
+          navigate('/')
+        }
       }
     } catch (e) { toast.error(e.message) }
     finally { setBusy(false) }

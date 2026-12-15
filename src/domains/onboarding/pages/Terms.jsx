@@ -29,7 +29,8 @@ export default function Terms() {
     setBusy(true)
     try {
       await OnboardingApi.saveTermsAgreement(user.id)
-      await refresh()
+      // refresh가 실패하면 이동하지 않는다 (동의는 저장돼 있어 재시도 가능)
+      if (!(await refresh())) return
       toast.success('동의가 완료되었습니다.')
       navigate('/health/step1')
     } catch (e) { toast.error(e.message) }

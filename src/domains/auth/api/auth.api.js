@@ -9,7 +9,16 @@ import { OAUTH_REDIRECT_URL } from '@/core/config/env'
  * - 임의 문자열 전달 방지
  * - 카카오 OAuth 지원 (Q3 답변)
  */
-const ALLOWED_PROVIDERS = ['google', 'kakao']
+export const ALLOWED_PROVIDERS = ['google', 'kakao']
+
+/**
+ * 기존 세션에도 같은 허용목록을 적용하기 위한 판정.
+ * provider 정보가 없는 세션은 판정 근거가 없어 막지 않는다.
+ */
+export function isAllowedProvider(provider) {
+  if (!provider) return true
+  return ALLOWED_PROVIDERS.includes(provider)
+}
 
 export const AuthApi = {
   /**
