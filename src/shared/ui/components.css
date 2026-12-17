@@ -25,8 +25,12 @@
 
 /* 나트륨 신호등 */
 .na-badge{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:999px;
-  font-weight:800;font-size:var(--text-sm);white-space:nowrap}
-.na-badge .dot{width:9px;height:9px;border-radius:50%;background:currentColor}
+  font-weight:800;font-size:var(--text-sm);white-space:nowrap;max-width:100%}
+/* 비율 포함 배지는 두 줄로 나눠 카드 폭을 넘치지 않게 한다 */
+.na-badge-two-line{flex-wrap:wrap;white-space:normal;border-radius:16px;row-gap:2px}
+.na-badge-main{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.na-badge-percent{flex-basis:100%;white-space:nowrap}
+.na-badge .dot{width:9px;height:9px;border-radius:50%;background:currentColor;flex:none}
 .na-safe{background:var(--safe-100);color:var(--safe-600)}
 .na-warn{background:var(--warn-100);color:var(--warn-600)}
 .na-danger{background:var(--danger-100);color:var(--danger-600);animation:pulse-danger 1.8s infinite}
