@@ -24,12 +24,12 @@ export const OwnerApi = {
     return data?.[0] ?? null
   },
 
-  async getVerificationStatus(restaurantId) {
+  async getVerification(restaurantId) {
     const { data } = await run(
-      from('owner_verifications').select('status').eq('restaurant_id', restaurantId).order('created_at', { ascending: false }).limit(1),
+      from('owner_verifications').select('status, reject_reason').eq('restaurant_id', restaurantId).order('created_at', { ascending: false }).limit(1),
       '인증 상태를 불러오지 못했습니다.'
     )
-    return data?.[0]?.status ?? 'approved'
+    return data?.[0] ?? { status: 'approved', reject_reason: null }
   },
 
   async searchPublicStores(keyword) {

@@ -12,24 +12,20 @@ export function useAutoFormat(setValue) {
   const createHandler = useCallback((fieldName, formatter) => {
     return (e) => {
       const input = e.target
-      const cursorPosition = input.selectionStart
       const oldValue = input.value
       const formatted = formatter(oldValue)
-      
-      if (oldValue !== formatted) {
-        let newCursorPosition = cursorPosition
-        if (formatted.length > oldValue.length) {
-          const addedHyphens = formatted.slice(0, cursorPosition).split('-').length - 
-                              oldValue.slice(0, cursorPosition).split('-').length
-          newCursorPosition += addedHyphens
-        }
-        
-        setValue(fieldName, formatted, { shouldValidate: false })
-        
-        requestAnimationFrame(() => {
-          input.setSelectionRange(newCursorPosition, newCursorPosition)
-        })
+      if (oldValue === formatted) return
+
+      // 커서 앞의 숫자 개수를 기준으로 새 위치를 잡는다.
+      // 하이픈 개수로 계산하면 자동으로 붙은 하이픈 앞에 커서가 남아 숫자 순서가 뒤섞인다.
+      const digitsBefore = oldValue.slice(0, input.selectionStart).replace(/\D/g, '').length
+      let cursor = 0
+      for (let seen = 0; cursor < formatted.length && seen < digitsBefore; cursor++) {
+        if (/\d/.test(formatted[cursor])) seen++
       }
+
+      setValue(fieldName, formatted, { shouldValidate: false })
+      input.setSelectionRange(cursor, cursor)
     }
   }, [setValue])
 

@@ -14,6 +14,7 @@ import { DAYS_OF_WEEK } from '../constants'
 import { CERT_OPTIONS, CERT_NAME_TO_KEY } from '@/shared/constants/cert'
 import { parseCerts } from '@/shared/utils/certs'
 import { storeRegistrationSchema } from '../schemas/storeSchemas'
+import { districtOf } from '@/shared/constants/region'
 import { useAutoFormat } from '@/core/hooks/useAutoFormat'
 import AddressSearchModal from '../components/AddressSearchModal'
 import './owner.css'
@@ -48,7 +49,7 @@ export default function StoreRegistration({ initialData, onBack, onDone }) {
       phone: initialData?.phone ?? '',
       road_name: initialData?.road_name ?? '',
       lot_num: initialData?.lot_num ?? '',
-      si: initialData?.si ?? '',
+      si: districtOf(initialData) || initialData?.si || '',
       emd: initialData?.emd ?? '',
       lat: initialData?.lat ?? null,
       lng: initialData?.lng ?? null,
@@ -278,7 +279,7 @@ export default function StoreRegistration({ initialData, onBack, onDone }) {
             </div>
           )}
 
-          <form onSubmit={handleSubmit(onSubmit)} className="card reveal" style={{ '--d': '80ms', padding: 24 }}>
+          <form onSubmit={handleSubmit(onSubmit, () => toast.error('빠진 항목이 있어요. 빨간 글씨를 확인해 주세요.'))} className="card reveal" style={{ '--d': '80ms', padding: 24 }}>
             <h3 className="ow-section">🔐 사업자 신원 인증</h3>
             <div className="field">
               <label className="label">사업자등록번호 <span className="req">*</span></label>
