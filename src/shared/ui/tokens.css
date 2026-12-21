@@ -8,7 +8,9 @@
 :root {
   /* Brand — 감홍(감주황) */
   --brand-700:#A83208; --brand-600:#C63D0F; --brand-500:#E8541F;
-  --brand-400:#F2703D; --brand-100:#FFE3D3; --brand-50:#FFF4EC;
+  --brand-400:#F2703D; --brand-300:#FFB27A; --brand-200:#FFD9B8;
+  --brand-100:#FFE3D3; --brand-50:#FFF4EC;
+  --brand-950:#2C1A0E; /* 히어로 그라데이션의 가장 어두운 끝 */
 
   /* Ink — 따뜻한 먹색 */
   --ink-900:#1E1310; --ink-700:#43302A; --ink-500:#6E5A52;
@@ -17,12 +19,25 @@
   /* Surface */
   --bg:#FAF6EF; --surface:#FFFFFF; --surface-warm:#FFF9F4;
   --line:#EDE4DC; --line-strong:#D9CCC2;
+  --skeleton-base:#EFE7DD; --skeleton-shine:#F8F3EB;
+  --neutral-100:#EFEAE4; /* 정보 없음 배지 등 중립 배경 */
+  --on-color:#FFFFFF;    /* 브랜드·먹색·신호색 위에 올리는 글자/테두리 */
+  --on-color-muted:rgba(255,255,255,.75);
+  --glass:rgba(255,255,255,.18);        /* 어두운 배경 위 반투명 칩·버튼 */
+  --glass-line:rgba(255,255,255,.7);
+  --overlay:rgba(20,12,8,.55);          /* 모달·바텀시트 뒤 딤 */
+  --overlay-strong:rgba(30,19,16,.7);   /* 이미지 미리보기처럼 더 어둡게 */
+  --toast-bg:rgba(30,19,16,.94);
 
   /* Semantic — 나트륨 신호등 (WHO 기준) */
   --safe-600:#1B7A43;  --safe-100:#DFF2E6;
-  --warn-600:#B26A00;  --warn-100:#FCEFD3;
-  --danger-600:#C73325; --danger-100:#FBE2DE;
-  --info-600:#1F6FB2;  --info-100:#E1EEF9;
+  --warn-800:#7A5A1A;  --warn-600:#B26A00;  --warn-200:#F3DFA8;  --warn-100:#FCEFD3;
+  --danger-800:#8C2B22; --danger-600:#C73325; --danger-200:#FAD2CF; --danger-100:#FBE2DE; --danger-50:#FFF7F7;
+  --info-600:#1F6FB2;  --info-200:#C9E2F5;  --info-100:#E1EEF9;
+
+  /* 외부 브랜드 (로그인 버튼 가이드 색) */
+  --kakao-bg:#FEE500; --kakao-ink:#191919;
+  --google-bg:#E8F0FE; --google-ink:#1A73E8;
 
   --font-display:'GmarketSans','Pretendard Variable',sans-serif;
   --font-body:'Pretendard Variable',Pretendard,-apple-system,sans-serif;
@@ -36,6 +51,10 @@
   --shadow-1:0 1px 3px rgba(30,19,16,.06);
   --shadow-2:0 8px 24px -8px rgba(30,19,16,.14);
   --shadow-3:0 20px 48px -16px rgba(30,19,16,.22);
+  --shadow-sheet:0 -12px 40px rgba(20,12,8,.18);   /* 아래에서 올라오는 시트 */
+  --shadow-brand:0 6px 18px -6px rgba(198,61,15,.5);
+  --shadow-ink:0 6px 18px -6px rgba(30,19,16,.5);
+  --ring-brand:0 0 0 3px rgba(232,84,31,.14);      /* 입력창 포커스 링 */
 }
 
 *,*::before,*::after{box-sizing:border-box}
@@ -70,5 +89,5 @@ input,select,textarea{font:inherit}
 .scroll-x::-webkit-scrollbar{display:none}
 
 /* 스켈레톤 */
-.skeleton{background:linear-gradient(90deg,#EFE7DD 25%,#F8F3EB 50%,#EFE7DD 75%);
+.skeleton{background:linear-gradient(90deg,var(--skeleton-base) 25%,var(--skeleton-shine) 50%,var(--skeleton-base) 75%);
   background-size:800px 100%;animation:shimmer 1.4s infinite linear;border-radius:var(--r-sm)}

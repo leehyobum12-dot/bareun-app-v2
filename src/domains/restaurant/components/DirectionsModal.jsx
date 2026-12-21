@@ -4,9 +4,10 @@ import { useState, useEffect } from 'react'
 import { MapContainer, TileLayer, Marker, Popup, Polyline, useMap } from 'react-leaflet'
 import L from 'leaflet'
 import Button from '@/shared/ui/Button'
-import { useToast } from '@/app/providers/ToastProvider'
+import { useToast } from '@/shared/ui/ToastProvider'
 import { getDirections } from '../api/directions.api'
 import { openDriveNavigation } from '@/core/utils/openLink'
+import Icon from '@/shared/ui/Icon'
 
 /* 지도 범위를 경로 전체에 자동 맞춤 */
 function FitBounds({ points }) {
@@ -85,7 +86,7 @@ export default function DirectionsModal({ restaurant, userLoc, onClose }) {
         {/* 헤더 */}
         <div className="dir-head">
           <strong>🗺️ {restaurant.store_name}</strong>
-          <button className="dir-close" onClick={handleClose} aria-label="닫기">✕</button>
+          <button className="dir-close" onClick={handleClose} aria-label="닫기"><Icon name="close" size={20} /></button>
         </div>
 
         {loading ? (
@@ -126,7 +127,7 @@ export default function DirectionsModal({ restaurant, userLoc, onClose }) {
                   <Polyline
                     positions={path}
                     pathOptions={{
-                      color: '#C63D0F',
+                      className: 'dir-route', // 색은 Home.css에서 토큰(--brand-600)으로 지정
                       weight: 5,
                       opacity: 0.85,
                       lineJoin: 'round',

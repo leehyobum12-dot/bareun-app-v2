@@ -11,7 +11,7 @@ import { CERT_TOKENS, CERT_ICONS } from '@/shared/constants/cert'
  */
 export default function CertBadge({ cert, showIcon = false }) {
   const t = CERT_TOKENS[cert] ?? { 
-    bg: '#EFEAE4', 
+    bg: 'var(--neutral-100)', 
     color: 'var(--ink-500)', 
     icon: '🏷️' 
   }

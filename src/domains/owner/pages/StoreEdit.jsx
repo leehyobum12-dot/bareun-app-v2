@@ -5,11 +5,12 @@ import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import MobileFrame from '@/shared/ui/MobileFrame'
 import Button from '@/shared/ui/Button'
-import { useToast } from '@/app/providers/ToastProvider'
+import { useToast } from '@/shared/ui/ToastProvider'
 import { OwnerApi } from '../api/owner.api'
 import { storeEditSchema } from '../schemas/storeSchemas'
 import AddressSearchModal from '../components/AddressSearchModal' // [추가] 공용 주소 모달
 import { useAutoFormat } from '@/core/hooks/useAutoFormat'
+import Icon from '@/shared/ui/Icon'
 import './owner.css'
 
 const parseTime = (t) => (t ? t.substring(0, 5) : '')
@@ -132,7 +133,7 @@ export default function StoreEdit({ store, onBack, onChanged, onDisconnected }) 
     <>
       <MobileFrame>
         <header className="ow-subheader">
-          <button className="ow-back" onClick={onBack} aria-label="뒤로">←</button>
+          <button className="ow-back" onClick={onBack} aria-label="뒤로"><Icon name="arrow-left" size={24} /></button>
           <h1>가게 정보 수정</h1>
         </header>
         <main className="ow-main">

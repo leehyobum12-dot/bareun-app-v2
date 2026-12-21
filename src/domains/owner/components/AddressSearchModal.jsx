@@ -2,6 +2,7 @@
 import { useRef, useState, useEffect } from 'react'
 import Button from '@/shared/ui/Button'
 import { geocodeAddress } from '@/core/lib/geocode'
+import Icon from '@/shared/ui/Icon'
 
 /**
  * [v3.2] 공용 주소 검색 모달
@@ -83,7 +84,7 @@ export default function AddressSearchModal({ isOpen, onClose, onComplete }) {
                     <strong>{isProcessing ? '좌표 변환 중...' : '도로명 주소 검색'}</strong>
                     <Button variant="ghost" onClick={onClose} aria-label="닫기"
                         style={{ minWidth: 'auto', padding: '8px 12px', position: 'absolute', top: 12, right: 12 }}>
-                        ✕
+                        <Icon name="close" size={18} />
                     </Button>
                 </div>
                 <div ref={postcodeRef} className="ow-addrmodal-body" />

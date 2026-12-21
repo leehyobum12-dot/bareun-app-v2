@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react'
 import Button from './Button'
+import Icon from '@/shared/ui/Icon'
 
 // 약관·면책 전문을 보여주는 공용 모달.
 // doc: { title, sections: [{ heading?, paragraphs?, list? }] }
@@ -33,7 +34,7 @@ export default function LegalModal({ doc, onClose }) {
             aria-label={`${doc.title} 닫기`}
             onClick={onClose}
           >
-            ✕
+            <Icon name="close" size={22} />
           </button>
         </div>
         <div className="legal-body">

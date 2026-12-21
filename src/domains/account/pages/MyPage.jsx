@@ -2,12 +2,13 @@ import { useState, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
 import MobileFrame from '@/shared/ui/MobileFrame'
 import { useAuth } from '@/domains/auth'
-import { useToast } from '@/app/providers/ToastProvider'
+import { useToast } from '@/shared/ui/ToastProvider'
 import { DISEASE_CATEGORIES } from '@/domains/onboarding/constants'
 import { AccountApi } from '../api/account.api'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { requestPushPermission, getPushState, disablePush } from '@/core/lib/push'
 import { supabase } from '@/core/lib/supabase'
+import Icon from '@/shared/ui/Icon'
 import './account.css'
 
 const STAGE_LABEL = { stage1: '1단계', stage2: '2단계', grade1: '1등급', grade2: '2등급' }
@@ -99,7 +100,7 @@ export default function MyPage() {
   return (
     <MobileFrame>
       <div className="mp-topbar">
-        <button className="ow-back" onClick={() => navigate('/')} aria-label="뒤로">←</button>
+        <button className="ow-back" onClick={() => navigate('/')} aria-label="뒤로"><Icon name="arrow-left" size={24} /></button>
         <strong>마이페이지</strong>
       </div>
 
@@ -150,11 +151,11 @@ export default function MyPage() {
       <section className="mp-section reveal" style={{ '--d': '100ms' }}>
         {isOwner ? (
           <button className="mp-cta mp-cta-dark" onClick={() => navigate('/owner')}>
-            <span>👔 사장님 라운지로 돌아가기</span><span>→</span>
+            <span>👔 사장님 라운지로 돌아가기</span><Icon name="arrow-right" size={20} />
           </button>
         ) : (
           <button className="mp-cta" onClick={() => navigate('/owner')}>
-            <span>🏪 가게 등록하고 사장님 되기</span><span>→</span>
+            <span>🏪 가게 등록하고 사장님 되기</span><Icon name="arrow-right" size={20} />
           </button>
         )}
       </section>
@@ -192,7 +193,7 @@ export default function MyPage() {
           <div key={m.title} className="mp-menu-row" onClick={m.onClick}>
             <span className="mp-menu-ic">{m.icon}</span>
             <div><strong>{m.title}</strong><small>{m.desc}</small></div>
-            <span className="mp-menu-chev">›</span>
+            <Icon name="chevron-right" size={22} className="mp-menu-chev" />
           </div>
         ))}
         {/* 로그아웃 행은 기존 그대로 유지 */}
@@ -206,7 +207,7 @@ export default function MyPage() {
         >
           <span className="mp-menu-ic">🚪</span>
           <div><strong>로그아웃</strong><small>현재 계정에서 로그아웃합니다</small></div>
-          <span className="mp-menu-chev">›</span>
+          <Icon name="chevron-right" size={22} className="mp-menu-chev" />
         </div>
       </section>
 

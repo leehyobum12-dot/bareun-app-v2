@@ -3,9 +3,10 @@ import { useNavigate } from 'react-router-dom'
 import MobileFrame from '@/shared/ui/MobileFrame'
 import Button from '@/shared/ui/Button'
 import { useAuth } from '@/domains/auth'
-import { useToast } from '@/app/providers/ToastProvider'
+import { useToast } from '@/shared/ui/ToastProvider'
 import { DISEASE_CATEGORIES, DISEASES_WITH_STAGES } from '../constants'
 import { OnboardingApi } from '../api/onboarding.api'
+import Icon from '@/shared/ui/Icon'
 import './onboarding.css'
 
 export default function HealthStep1() {
@@ -64,7 +65,7 @@ export default function HealthStep1() {
                   <button key={d} type="button" className={`ob-disease ${on ? 'on' : ''}`}
                     style={on ? { borderColor: cat.color, background: cat.bg, color: cat.color } : undefined}
                     onClick={() => toggle(d)}>
-                    {on && <span className="ob-disease-check">✓</span>}{d}
+                    {on && <Icon name="check" size={18} strokeWidth={3} className="ob-disease-check" />}{d}
                   </button>
                 )
               })}
