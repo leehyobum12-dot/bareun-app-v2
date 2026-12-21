@@ -132,6 +132,7 @@ export default function Home() {
     isFetchingNextPage,
     isLoading,
     isError,
+    refetch,
     error,
   } = useInfiniteQuery({
     queryKey: ['restaurants', filters, userLoc],
@@ -202,7 +203,7 @@ export default function Home() {
     );
     obs.observe(sentinelRef.current);
     return () => obs.disconnect();
-  }, [hasNextPage, isFetchingNextPage, isLoading, fetchNextPage, userLoc]);
+  }, [hasNextPage, isFetchingNextPage, isLoading, fetchNextPage, userLoc, viewMode]);
 
   // 내 위치 켜기/끄기 — 켜면 가까운 순, 끄면 원래 필터 목록으로
   const [locating, setLocating] = useState(false);
@@ -223,6 +224,9 @@ export default function Home() {
 
   const openDetail = (id) => navigate(`/r/${id}`);
 
+  // 전체 식당 수: 내 위치가 꺼져 있으면 지도 마커 수(전체), 켜져 있으면 근처 목록 수
+  const totalCount = userLoc ? restaurants.length : (markers.length || restaurants.length);
+
   const diseases = user?.healthProfile?.diseases ?? [];
   const diseaseColor = diseases.length
     ? DISEASE_CATEGORIES.find(c => c.diseases.includes(diseases[0]))?.color ?? 'var(--brand-600)'
@@ -230,7 +234,7 @@ export default function Home() {
 
   return (
     <MobileFrame>
-      <div className="home">
+      <div className={`home ${viewMode === 'map' ? 'home--map' : ''}`}>
         {/* ── 헤더 ── */}
         <header className={`home-header ${scrolled ? 'scrolled' : ''}`}>
           <div className="home-header-inner">
@@ -315,7 +319,7 @@ export default function Home() {
           </button>
           <button type="button" role="tab" aria-selected={viewMode === 'list'}
             className={viewMode === 'list' ? 'on' : ''} onClick={() => setViewMode('list')}>
-            ☰ 목록 ({restaurants.length})
+            ☰ 목록 ({totalCount})
           </button>
         </div>
 
@@ -340,11 +344,14 @@ export default function Home() {
         <div className="feed">
           <div className="feed-head">
             <h2>{userLoc ? '내 주변 식당' : '건강 필터 식당'}</h2>
-            <span>{restaurants.length}곳</span>
+            <span>{totalCount}곳</span>
           </div>
 
           {isLoading ? (
             <>{[0, 1, 2].map(i => <SkeletonCard key={i} />)}</>
+          ) : isError && restaurants.length === 0 ? (
+            <EmptyState icon="⚠️" title="식당을 불러오지 못했어요" description="인터넷 연결을 확인한 뒤 다시 시도해 주세요."
+              actionLabel="다시 시도" onAction={() => refetch()} />
           ) : restaurants.length === 0 ? (
             debounced
               ? <EmptyState icon="🔍" title={`'${search}' 검색 결과가 없어요`} description="다른 키워드로 검색해 보세요." />
