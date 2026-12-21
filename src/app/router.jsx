@@ -1,14 +1,17 @@
 // src/app/router.jsx
 
-import { lazy, Suspense } from 'react'
+import { lazy, Suspense, useEffect, useRef } from 'react'
 import {
   createBrowserRouter,
   RouterProvider,
   Navigate,
   Outlet,
   useLocation,
+  useRouteError,
 } from 'react-router-dom'
 import { useAuth } from '@/domains/auth'
+import { ErrorFallback } from '@/shared/ui/ErrorBoundary'
+import { Sentry } from '@/core/lib/sentry'
 import { getOnboardingResumePath } from '@/domains/onboarding/lib/resume'
 
 /* ── Lazy Pages ── */
@@ -40,14 +43,18 @@ const page = (Component) => (
  *
  * [우회] admin이 손님 홈을 봐야 할 때: /?guest=1
  * (AdminDashboard의 '손님 모드' 버튼이 이 경로를 사용)
+ * 상세를 닫으면 주소가 '/'로 바뀌므로, 한 번 들어온 손님 모드는 홈을 떠날 때까지 기억한다.
  */
 function Landing() {
   const { user, loading } = useAuth()
-  const { search } = useLocation()
+  const { pathname, search } = useLocation()
+  const guestMode = useRef(false)
+  if (new URLSearchParams(search).get('guest') === '1' || pathname !== '/') {
+    guestMode.current = true
+  }
   if (loading) return <Loader />
 
-  const forceGuest = new URLSearchParams(search).get('guest') === '1'
-  if (user?.userType === 'admin' && !forceGuest) {
+  if (user?.userType === 'admin' && !guestMode.current) {
     return <Navigate to="/admin" replace />
   }
   return page(Home)
@@ -132,10 +139,20 @@ function RequireRole({ role }) {
   return <Outlet />
 }
 
+/*
+ * 화면을 그리다 난 오류는 라우터가 먼저 잡아 영어로 된 기본 오류 화면을 띄운다.
+ * 앱의 오류 안내 화면을 대신 보여주고 Sentry에도 남긴다.
+ */
+function RouteError() {
+  const error = useRouteError()
+  useEffect(() => { Sentry.captureException(error) }, [error])
+  return <ErrorFallback />
+}
+
 /* ──────────────────────────────────────────────
    Router 정의
    ────────────────────────────────────────────── */
-const router = createBrowserRouter([
+const routes = [
 
   /* ── 공개 라우트 (비로그인 전용) ── */
   {
@@ -171,8 +188,18 @@ const router = createBrowserRouter([
       {
         element: <RequireOnboarded />,
         children: [
-          { path: '/', element: <Landing /> },
-          { path: '/r/:storeId', element: page(Home) },
+          /*
+           * 홈과 상세(/r/:storeId)는 같은 Home 인스턴스를 공유한다.
+           * 따로 두면 상세를 열고 닫을 때마다 홈이 새로 마운트되어
+           * 내 위치·지도 위치·스크롤이 사라지고 상세의 길찾기도 열리지 않는다.
+           */
+          {
+            element: <Landing />,
+            children: [
+              { path: '/', element: null },
+              { path: '/r/:storeId', element: null },
+            ],
+          },
           { path: '/mypage', element: page(MyPage) },
 
           /*
@@ -197,7 +224,9 @@ const router = createBrowserRouter([
 
   /* Fallback */
   { path: '*', element: <Navigate to="/" replace /> },
-])
+]
+
+const router = createBrowserRouter([{ errorElement: <RouteError />, children: routes }])
 
 export default function AppRouter() {
   return <RouterProvider router={router} />
