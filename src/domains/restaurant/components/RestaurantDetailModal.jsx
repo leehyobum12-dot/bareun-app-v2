@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import Button from '@/shared/ui/Button'
 import SodiumBadge from '@/shared/ui/SodiumBadge'
 import CertBadge from '@/shared/ui/CertBadge'
@@ -7,6 +7,13 @@ import { sodiumDailyPercent } from '@/shared/utils/sodium'
 import { hasAvoidTagInfo } from '../lib/avoidTags'
 import { isSafeUrl } from '@/core/security/validators'
 import { openExternalLink, openDriveNavigation } from '@/core/utils/openLink'
+import { useModalA11y } from '@/shared/hooks/useModalA11y'
+
+/* 전화번호 → tel: 링크 (숫자와 + 만 남김) */
+const toTelHref = (phone) => {
+  const digits = String(phone).replace(/[^\d+]/g, '')
+  return digits ? `tel:${digits}` : null
+}
 
 /*
  * 가게 상세 모달 (옵션 A)
@@ -19,14 +26,27 @@ export default function RestaurantDetailModal({ restaurant: r, onClose, onDirect
   useEffect(() => { requestAnimationFrame(() => setShow(true)) }, [])
   const handleClose = () => { setShow(false); setTimeout(onClose, 300) }
 
+  const cardRef = useRef(null)
+  const closeRef = useRef(null)
+  useModalA11y(cardRef, handleClose, { initialFocusRef: closeRef, visible: show })
+
   const certs = parseCerts(r.certs)
+  const telHref = r.phone ? toTelHref(r.phone) : null
 
   return (
     <div className={`dir-overlay ${show ? 'open' : ''}`} onClick={handleClose}>
-      <div className="dir-card" onClick={(e) => e.stopPropagation()}>
+      <div
+        className="dir-card"
+        ref={cardRef}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="rd-title"
+        tabIndex={-1}
+        onClick={(e) => e.stopPropagation()}
+      >
         <div className="dir-head">
-          <strong>🍲 {r.store_name}</strong>
-          <button className="dir-close" onClick={handleClose} aria-label="닫기">✕</button>
+          <strong id="rd-title"><span aria-hidden="true">🍲 </span>{r.store_name}</strong>
+          <button type="button" ref={closeRef} className="dir-close" onClick={handleClose} aria-label={`${r.store_name} 상세 닫기`}>✕</button>
         </div>
 
         <div className="rd-body">
@@ -58,7 +78,14 @@ export default function RestaurantDetailModal({ restaurant: r, onClose, onDirect
               <div className="rd-row"><dt>🍽️ 대표 메뉴</dt><dd>{r.main_menu}</dd></div>
             )}
             {r.phone && (
-              <div className="rd-row"><dt>📞 연락처</dt><dd>{r.phone}</dd></div>
+              <div className="rd-row">
+                <dt>📞 연락처</dt>
+                <dd>
+                  {telHref
+                    ? <a className="rd-tel" href={telHref} aria-label={`${r.store_name}에 전화 걸기 ${r.phone}`}>{r.phone}</a>
+                    : r.phone}
+                </dd>
+              </div>
             )}
             {r.open_time && (
               <div className="rd-row"><dt>⏰ 영업시간</dt><dd>{r.open_time} ~ {r.close_time}</dd></div>
