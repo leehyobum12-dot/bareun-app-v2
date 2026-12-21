@@ -5,6 +5,9 @@ import { useInfiniteQuery, useQuery } from '@tanstack/react-query';
 import { MapContainer, TileLayer, Marker, Popup, useMap } from 'react-leaflet';
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
+import 'leaflet.markercluster';
+import 'leaflet.markercluster/dist/MarkerCluster.css';
+import 'leaflet.markercluster/dist/MarkerCluster.Default.css';
 import MobileFrame from '@/shared/ui/MobileFrame';
 import SodiumBadge from '@/shared/ui/SodiumBadge';
 import CertBadge from '@/shared/ui/CertBadge';
@@ -44,6 +47,50 @@ function MapRecenter({ position }) {
   useEffect(() => {
     if (position) map.flyTo(position, Math.max(map.getZoom(), 14), { duration: 0.6 });
   }, [position, map]);
+  return null;
+}
+
+/*
+ * 식당 마커 — leaflet.markercluster로 묶어서 표시 (공개 식당 650여 곳)
+ * - 같은 좌표의 식당은 최대 확대 시 거미줄처럼 펼쳐져 하나씩 누를 수 있음
+ * - 마커 팝업의 "가게 상세보기" → onOpen(id) (상세 모달 /r/:id)
+ * - fit: 마커가 바뀌면 전체가 보이도록 지도 범위를 맞춤
+ */
+function RestaurantClusters({ markers, onOpen, fit }) {
+  const map = useMap();
+  const onOpenRef = useRef(onOpen);
+  onOpenRef.current = onOpen;
+
+  useEffect(() => {
+    const group = L.markerClusterGroup({
+      showCoverageOnHover: false,
+      spiderfyOnMaxZoom: true,
+      maxClusterRadius: 50,
+    });
+    const valid = markers.filter(m => m.lat && m.lng);
+    valid.forEach(m => {
+      const box = document.createElement('div');
+      box.className = 'map-pop';
+      const name = document.createElement('strong');
+      name.textContent = m.store_name;
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'map-pop-btn';
+      btn.textContent = '가게 상세보기';
+      btn.addEventListener('click', () => onOpenRef.current(m.id));
+      box.append(name, btn);
+      group.addLayer(
+        L.marker([m.lat, m.lng], { title: m.store_name, alt: m.store_name })
+          .bindPopup(box, { closeButton: false }),
+      );
+    });
+    map.addLayer(group);
+    if (fit && valid.length) {
+      map.fitBounds(group.getBounds(), { padding: [24, 24], maxZoom: 15 });
+    }
+    return () => { map.removeLayer(group); };
+  }, [markers, fit, map]);
+
   return null;
 }
 
@@ -279,18 +326,7 @@ export default function Home() {
               <TileLayer url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png" />
               <MapRecenter position={userLoc} />
               {userLoc && <Marker position={userLoc}><Popup>내 위치</Popup></Marker>}
-              {markers.map(m => (m.lat && m.lng) && (
-                <Marker key={m.id} position={[m.lat, m.lng]} title={m.store_name}>
-                  <Popup closeButton={false}>
-                    <div className="map-pop">
-                      <strong>{m.store_name}</strong>
-                      <button type="button" className="map-pop-btn" onClick={() => openDetail(m.id)}>
-                        가게 상세보기
-                      </button>
-                    </div>
-                  </Popup>
-                </Marker>
-              ))}
+              <RestaurantClusters markers={markers} onOpen={openDetail} fit={!userLoc} />
             </MapContainer>
             <p className="map-hint">지도에 {markers.length}곳 · 식당 표시를 누르면 상세 정보를 볼 수 있어요</p>
           </div>

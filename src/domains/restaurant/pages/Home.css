@@ -596,3 +596,18 @@
   font-size: var(--text-xs);
   color: rgba(255,255,255,.75);
 }
+
+/* 지도 마커 묶음 — 브랜드 색으로 */
+.map-full .marker-cluster-small,
+.map-full .marker-cluster-medium,
+.map-full .marker-cluster-large {
+  background-color: rgba(232, 84, 31, .25);
+}
+.map-full .marker-cluster-small div,
+.map-full .marker-cluster-medium div,
+.map-full .marker-cluster-large div {
+  background-color: var(--brand-600);
+  color: #fff;
+  font-weight: 800;
+  font-size: 14px;
+}
