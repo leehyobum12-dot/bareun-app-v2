@@ -47,7 +47,6 @@ function MapRecenter({ position }) {
   useEffect(() => {
     if (!position) return;
     map.flyTo(position, Math.max(map.getZoom(), 14), { duration: 0.6 });
-    return () => { map.stop(); }; // 이동 중 지도가 사라질 때 애니메이션 정리
   }, [position, map]);
   return null;
 }
