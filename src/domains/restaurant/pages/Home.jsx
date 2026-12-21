@@ -257,11 +257,12 @@ export default function Home() {
           ) : (
             restaurants.map((r, i) => {
               // ✅ DB의 distance_meters 활용 (PostGIS ST_Distance)
+              // 거리를 알 때만 표시한다 (시 이름은 주소 줄에 이미 있다)
               const dist = userLoc && r.distance_meters != null
                 ? r.distance_meters < 1000
                   ? `${Math.round(r.distance_meters)}m`
                   : `${(r.distance_meters / 1000).toFixed(1)}km`
-                : r.si;
+                : null;
               return (
                 <article key={r.id} className="card card-hover r-card reveal" style={{ '--d': `${Math.min(i, 8) * 45}ms` }}>
                   {/* ① 뱃지 좌상 / 업종 우상 */}
@@ -286,7 +287,7 @@ export default function Home() {
                             {r.store_name}
                           </button>
                         </h3>
-                        <span className="r-card-dist">🚶 {dist}</span>
+                        {dist && <span className="r-card-dist">🚶 {dist}</span>}
                       </div>
                       <p className="r-card-addr">📍 {r.emd ? `${r.si ?? ''} ${r.emd}`.trim() : (r.road_name || r.si)}</p>
                       <p className="r-card-menu">{r.main_menu}</p>
