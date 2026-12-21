@@ -261,7 +261,31 @@
 }
 
 .r-card {
+  position: relative;
   padding: 18px;
+  cursor: pointer;
+}
+.r-card:active {
+  transform: scale(0.99);
+}
+/* 이름 버튼을 카드 전체로 늘린다 (stretched link). 키보드·스크린리더에는 이름 하나만 보인다 */
+.r-card-link {
+  all: unset;
+  cursor: pointer;
+}
+.r-card-link::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: var(--r-lg);
+  z-index: 1;
+}
+.r-card-link:focus-visible {
+  outline: none;
+}
+.r-card-link:focus-visible::after {
+  outline: 3px solid var(--brand-500);
+  outline-offset: 2px;
 }
 .r-card-top {
   display: flex;
@@ -335,12 +359,23 @@
 }
 .r-card-actions {
   display: flex;
-  gap: 8px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
   margin-top: 14px;
 }
+.r-card-more {
+  font-size: var(--text-sm);
+  font-weight: 700;
+  color: var(--ink-500);
+}
+/* 길찾기는 카드 덮개보다 위에 둬서 따로 눌린다 */
 .r-card-btn {
-  flex: 1;
-  min-height: var(--touch-sm);
+  position: relative;
+  z-index: 2;
+  flex: none;
+  min-width: 132px;
+  min-height: var(--touch-md);
 }
 
 .disclaimer {
@@ -473,11 +508,6 @@
 .r-card-badges-top {
   margin-top: 0;
   margin-bottom: 12px;
-}
-.r-card-detail {
-  min-height: var(--touch-md);
-  margin-bottom: 8px;
-  font-weight: 800;
 }
 
 /* ── 상세 모달 ── */

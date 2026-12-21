@@ -21,12 +21,10 @@ import { DISEASE_CATEGORIES } from '@/domains/onboarding/constants';
 import { RestaurantApi } from '../api/restaurant.api';
 import { buildAvoidTags, unmappedDiseases, hasAvoidTagInfo, sortKnownAvoidTagsFirst } from '../lib/avoidTags';
 import { getCurrentPosition } from '@/core/utils/geo';
-import { isSafeUrl } from '@/core/security/validators';
 import { PAGE_SIZE } from '../constants';
 import { useFilterStore } from '../stores/filterStore';
 import './Home.css';
 import DirectionsModal from '../components/DirectionsModal';
-import { openExternalLink } from '@/core/utils/openLink';
 import RestaurantDetailModal from '../components/RestaurantDetailModal';
 
 delete L.Icon.Default.prototype._getIconUrl;
@@ -100,7 +98,7 @@ export default function Home() {
    * - filters만 의존 (userLoc 무관)
    * - 식당 목록과 독립적으로 캐싱
    */
-  const { data: markers = [] } = useQuery({
+  const { data: markers = [], isSuccess: markersReady } = useQuery({
     queryKey: ['markers', filters],
     queryFn: () => RestaurantApi.listMarkers({ filters }),
   });
@@ -243,7 +241,10 @@ export default function Home() {
         <div className="feed">
           <div className="feed-head">
             <h2>건강 필터 식당</h2>
-            <span>{restaurants.length}곳</span>
+            {/* 총 개수: 근처 모드는 3km 안 전체를 한 번에 받고, 그 외에는 지도 마커 쿼리가 필터에 맞는 전체 목록이다 */}
+            {!isLoading && (userLoc || markersReady) && (
+              <span>{userLoc ? `내 주변 3km · 총 ${restaurants.length}곳` : `총 ${markers.length}곳`}</span>
+            )}
           </div>
 
           {isLoading ? (
@@ -275,12 +276,16 @@ export default function Home() {
                     <span className="r-card-biz">{r.biz_type}</span>
                   </div>
 
-                  {/* ② 이름 + 거리 + 주소 축약 1줄 */}
+                  {/* ② 이름 + 거리 + 주소 축약 1줄 — 이름 버튼이 카드 전체를 덮어 어디를 눌러도 상세가 열린다 */}
                   <div className="r-card-top">
-                    <div className="r-card-emoji">🍲</div>
+                    <div className="r-card-emoji" aria-hidden="true">🍲</div>
                     <div className="r-card-body">
                       <div className="r-card-name-row">
-                        <h3>{r.store_name}</h3>
+                        <h3>
+                          <button type="button" className="r-card-link" onClick={() => navigate(`/r/${r.id}`)}>
+                            {r.store_name}
+                          </button>
+                        </h3>
                         <span className="r-card-dist">🚶 {dist}</span>
                       </div>
                       <p className="r-card-addr">📍 {r.emd ? `${r.si ?? ''} ${r.emd}`.trim() : (r.road_name || r.si)}</p>
@@ -288,17 +293,9 @@ export default function Home() {
                     </div>
                   </div>
 
-                  {/* ③ 가게 상세보기 — full-width, 예약/길찾기 위 */}
-                  <Button variant="ghost" block className="r-card-detail" onClick={() => navigate(`/r/${r.id}`)}>
-                    가게 상세보기
-                  </Button>
-
-                  {/* ④ 예약 / 길찾기 2열 */}
+                  {/* ③ 길찾기 하나만 — 예약은 상세 모달에서 */}
                   <div className="r-card-actions">
-                    <Button variant="ghost" className="r-card-btn" disabled={!isSafeUrl(r.naver_url)}
-                      onClick={() => isSafeUrl(r.naver_url) && openExternalLink(r.naver_url)}>
-                      📅 예약하기
-                    </Button>
+                    <span className="r-card-more" aria-hidden="true">눌러서 자세히 보기 ›</span>
                     <Button className="r-card-btn" disabled={!r.lat || !r.lng}
                       onClick={() => r.lat && r.lng && setDirectionsTarget(r)}>
                       🗺️ 길찾기
