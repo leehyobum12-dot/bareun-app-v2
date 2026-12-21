@@ -260,15 +260,15 @@ export default function Home() {
           ))}
         </nav>
 
-        {/* ── 목록 / 지도 전환 ── */}
+        {/* ── 지도 / 목록 전환 (지도가 기본) ── */}
         <div className="view-toggle reveal" role="tablist" aria-label="보기 방식" style={{ '--d': '180ms' }}>
-          <button type="button" role="tab" aria-selected={viewMode === 'list'}
-            className={viewMode === 'list' ? 'on' : ''} onClick={() => setViewMode('list')}>
-            ☰ 목록으로 보기
-          </button>
           <button type="button" role="tab" aria-selected={viewMode === 'map'}
             className={viewMode === 'map' ? 'on' : ''} onClick={() => setViewMode('map')}>
-            🗺️ 지도로 보기
+            🗺️ 지도
+          </button>
+          <button type="button" role="tab" aria-selected={viewMode === 'list'}
+            className={viewMode === 'list' ? 'on' : ''} onClick={() => setViewMode('list')}>
+            ☰ 목록 ({restaurants.length})
           </button>
         </div>
 
@@ -292,7 +292,7 @@ export default function Home() {
                 </Marker>
               ))}
             </MapContainer>
-            <p className="map-hint">식당 표시를 누르면 상세 정보를 볼 수 있어요 · {markers.length}곳</p>
+            <p className="map-hint">지도에 {markers.length}곳 · 식당 표시를 누르면 상세 정보를 볼 수 있어요</p>
           </div>
         )}
 

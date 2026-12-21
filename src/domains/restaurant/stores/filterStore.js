@@ -14,8 +14,8 @@ export const useFilterStore = create((set) => ({
   district: '전체 지역',
   emd: '전체 동네',
   bizType: '전체',
-  // 홈 화면 보기 방식: 'list'(목록) | 'map'(지도). 상세 갔다 와도 유지
-  viewMode: 'list',
+  // 홈 화면 보기 방식: 'map'(지도, 기본) | 'list'(목록). 상세 갔다 와도 유지
+  viewMode: 'map',
 
   setViewMode: (v) => set({ viewMode: v }),
   setSearch: (v) => set({ search: v }),
