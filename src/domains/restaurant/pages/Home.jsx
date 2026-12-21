@@ -2,7 +2,7 @@
 import { useState, useEffect, useMemo, useRef } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { useInfiniteQuery, useQuery } from '@tanstack/react-query';
-import { MapContainer, TileLayer, Marker, Popup } from 'react-leaflet';
+import { MapContainer, TileLayer, Marker, Popup, useMap } from 'react-leaflet';
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
 import MobileFrame from '@/shared/ui/MobileFrame';
@@ -36,6 +36,17 @@ L.Icon.Default.mergeOptions({
   shadowUrl: 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/images/marker-shadow.png',
 });
 
+const JEJU_CENTER = [33.4996, 126.5312];
+
+// 내 위치를 켜면 지도를 그 위치로 이동
+function MapRecenter({ position }) {
+  const map = useMap();
+  useEffect(() => {
+    if (position) map.flyTo(position, Math.max(map.getZoom(), 14), { duration: 0.6 });
+  }, [position, map]);
+  return null;
+}
+
 export default function Home() {
   const { user } = useAuth();
   const navigate = useNavigate();
@@ -43,7 +54,7 @@ export default function Home() {
   const toast = useToast();
 
   // [Zustand] 필터 상태 — 컴포넌트 내부에서 호출
-  const { search, district, emd, bizType, setSearch, setDistrict, setEmd, setBizType, reset } = useFilterStore();
+  const { search, district, emd, bizType, viewMode, setSearch, setDistrict, setEmd, setBizType, setViewMode, reset } = useFilterStore();
   const debounced = useDebounce(search, 500);
 
   // [useState] 필터 외 UI 상태
@@ -146,13 +157,24 @@ export default function Home() {
     return () => obs.disconnect();
   }, [hasNextPage, isFetchingNextPage, isLoading, fetchNextPage, userLoc]);
 
-  const locate = async () => {
+  // 내 위치 켜기/끄기 — 켜면 가까운 순, 끄면 원래 필터 목록으로
+  const [locating, setLocating] = useState(false);
+  const toggleLocation = async () => {
+    if (userLoc) {
+      setUserLoc(null);
+      toast.success('내 위치를 껐어요. 전체 목록을 보여드려요.');
+      return;
+    }
+    setLocating(true);
     try {
       const loc = await getCurrentPosition();
       setUserLoc(loc);
-      toast.success('현재 위치를 불러왔습니다.');
+      toast.success('내 위치 기준으로 가까운 식당을 보여드려요.');
     } catch (e) { toast.error(e.message); }
+    finally { setLocating(false); }
   };
+
+  const openDetail = (id) => navigate(`/r/${id}`);
 
   const diseases = user?.healthProfile?.diseases ?? [];
   const diseaseColor = diseases.length
@@ -219,7 +241,17 @@ export default function Home() {
               {EMD_BY_DISTRICT[district]?.map(e => <option key={e} value={e}>{e}</option>)}
             </select>
           )}
-          <button className={`locate ${userLoc ? 'on' : ''}`} onClick={locate} aria-label="내 위치">⌖</button>
+          <button
+            type="button"
+            className={`locate ${userLoc ? 'on' : ''}`}
+            onClick={toggleLocation}
+            disabled={locating}
+            aria-pressed={Boolean(userLoc)}
+            aria-label={userLoc ? '내 위치 끄기' : '내 위치 켜기'}
+          >
+            <span aria-hidden>⌖</span>
+            <span className="locate-label">{locating ? '찾는 중' : userLoc ? '내 위치 켬' : '내 위치'}</span>
+          </button>
         </div>
 
         <nav className="scroll-x chips-row reveal" style={{ '--d': '140ms' }} aria-label="업종">
@@ -228,21 +260,47 @@ export default function Home() {
           ))}
         </nav>
 
-        {/* ── 지도 ── */}
-        <div className="map-wrap reveal" style={{ '--d': '180ms' }}>
-          <MapContainer center={userLoc ?? [33.4996, 126.5312]} zoom={12} style={{ width: '100%', height: '100%' }}>
-            <TileLayer url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png" />
-            {userLoc && <Marker position={userLoc}><Popup>내 위치</Popup></Marker>}
-            {markers.map(m => (m.lat && m.lng) && (
-              <Marker key={m.id} position={[m.lat, m.lng]}><Popup closeButton={false}><strong>{m.store_name}</strong></Popup></Marker>
-            ))}
-          </MapContainer>
+        {/* ── 목록 / 지도 전환 ── */}
+        <div className="view-toggle reveal" role="tablist" aria-label="보기 방식" style={{ '--d': '180ms' }}>
+          <button type="button" role="tab" aria-selected={viewMode === 'list'}
+            className={viewMode === 'list' ? 'on' : ''} onClick={() => setViewMode('list')}>
+            ☰ 목록으로 보기
+          </button>
+          <button type="button" role="tab" aria-selected={viewMode === 'map'}
+            className={viewMode === 'map' ? 'on' : ''} onClick={() => setViewMode('map')}>
+            🗺️ 지도로 보기
+          </button>
         </div>
 
+        {/* ── 지도 ── 마커를 누르면 이름과 상세보기 버튼이 뜸 */}
+        {viewMode === 'map' && (
+          <div className="map-wrap map-full">
+            <MapContainer center={userLoc ?? JEJU_CENTER} zoom={12} style={{ width: '100%', height: '100%' }}>
+              <TileLayer url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png" />
+              <MapRecenter position={userLoc} />
+              {userLoc && <Marker position={userLoc}><Popup>내 위치</Popup></Marker>}
+              {markers.map(m => (m.lat && m.lng) && (
+                <Marker key={m.id} position={[m.lat, m.lng]} title={m.store_name}>
+                  <Popup closeButton={false}>
+                    <div className="map-pop">
+                      <strong>{m.store_name}</strong>
+                      <button type="button" className="map-pop-btn" onClick={() => openDetail(m.id)}>
+                        가게 상세보기
+                      </button>
+                    </div>
+                  </Popup>
+                </Marker>
+              ))}
+            </MapContainer>
+            <p className="map-hint">식당 표시를 누르면 상세 정보를 볼 수 있어요 · {markers.length}곳</p>
+          </div>
+        )}
+
         {/* ── 피드 ── */}
+        {viewMode === 'list' && (
         <div className="feed">
           <div className="feed-head">
-            <h2>건강 필터 식당</h2>
+            <h2>{userLoc ? '내 주변 식당' : '건강 필터 식당'}</h2>
             <span>{restaurants.length}곳</span>
           </div>
 
@@ -289,7 +347,7 @@ export default function Home() {
                   </div>
 
                   {/* ③ 가게 상세보기 — full-width, 예약/길찾기 위 */}
-                  <Button variant="ghost" block className="r-card-detail" onClick={() => navigate(`/r/${r.id}`)}>
+                  <Button variant="ghost" block className="r-card-detail" onClick={() => openDetail(r.id)}>
                     가게 상세보기
                   </Button>
 
@@ -313,6 +371,7 @@ export default function Home() {
           {hasNextPage && !isLoading && <div ref={sentinelRef} style={{ height: 10 }} />}
           {!hasNextPage && restaurants.length > 0 && <p className="feed-end">마지막 식당입니다 🍽️</p>}
         </div>
+        )}
 
         <p className="disclaimer">
           ⚠️ 본 서비스는 공공데이터 기반 필터링 정보이며, 의학적 진단·처방을 대신할 수 없습니다. 취식 전 담당 의사와 상의하십시오.
