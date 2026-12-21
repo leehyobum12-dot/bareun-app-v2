@@ -17,7 +17,6 @@ import { useAuth } from '@/domains/auth';
 import { useDebounce } from '@/shared/hooks/useDebounce';
 import { DISTRICTS, EMD_BY_DISTRICT } from '@/shared/constants/region';
 import { BIZ_TYPE } from '@/shared/constants/tag';
-import { DISEASE_CATEGORIES } from '@/domains/onboarding/constants';
 import { RestaurantApi } from '../api/restaurant.api';
 import { buildAvoidTags, unmappedDiseases, hasAvoidTagInfo, sortKnownAvoidTagsFirst } from '../lib/avoidTags';
 import { getCurrentPosition } from '@/core/utils/geo';
@@ -155,9 +154,6 @@ export default function Home() {
   };
 
   const diseases = user?.healthProfile?.diseases ?? [];
-  const diseaseColor = diseases.length
-    ? DISEASE_CATEGORIES.find(c => c.diseases.includes(diseases[0]))?.color ?? 'var(--brand-600)'
-    : 'var(--brand-600)';
 
   return (
     <MobileFrame>
@@ -180,7 +176,7 @@ export default function Home() {
           </p>
           <h1 className="guide-title">
             {diseases.length > 0
-              ? <><em style={{ color: diseaseColor }}>{diseases.join('·')}</em> 관리 중이신<br />{user?.name}님을 위한 식탁</>
+              ? <><em>{diseases.join('·')}</em> 관리 중이신<br />{user?.name}님을 위한 식탁</>
               : <>오늘은 <em>{user?.name}</em>님을 위한<br />순한 한 끼를 골랐어요</>}
           </h1>
           <div className="guide-meter">

@@ -25,6 +25,7 @@
 .ob-disease:active{transform:scale(.96)}
 .ob-disease.on{box-shadow:var(--shadow-1);animation:pop .25s}
 .ob-disease-check{margin-right:8px;font-weight:900}
+.ob-stage{margin-bottom:28px}
 .ob-stage-title{font-size:var(--text-lg);font-weight:800;color:var(--ink-900);margin-bottom:4px}
 .ob-stage-sub{font-size:var(--text-sm);color:var(--ink-300);margin-bottom:16px}
 .ob-stage-list{display:flex;flex-direction:column;gap:10px}
