@@ -45,7 +45,9 @@ const JEJU_CENTER = [33.4996, 126.5312];
 function MapRecenter({ position }) {
   const map = useMap();
   useEffect(() => {
-    if (position) map.flyTo(position, Math.max(map.getZoom(), 14), { duration: 0.6 });
+    if (!position) return;
+    map.flyTo(position, Math.max(map.getZoom(), 14), { duration: 0.6 });
+    return () => { map.stop(); }; // 이동 중 지도가 사라질 때 애니메이션 정리
   }, [position, map]);
   return null;
 }
@@ -86,7 +88,8 @@ function RestaurantClusters({ markers, onOpen, fit }) {
     });
     map.addLayer(group);
     if (fit && valid.length) {
-      map.fitBounds(group.getBounds(), { padding: [24, 24], maxZoom: 15 });
+      // animate: false — 확대 애니메이션 중 지도가 사라지면(목록 탭) _leaflet_pos 오류가 남
+      map.fitBounds(group.getBounds(), { padding: [24, 24], maxZoom: 15, animate: false });
     }
     return () => { map.removeLayer(group); };
   }, [markers, fit, map]);
