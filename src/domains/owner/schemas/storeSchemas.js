@@ -46,7 +46,6 @@ export const menuSchema = z.object({
   est_sodium_mg: z.string()
     .min(1, '나트륨 함량을 입력해 주세요. (모르면 대략적인 추정치)')
     .refine((v) => Number(v) > 0 && Number(v) <= 20000, '1~20,000 사이의 숫자로 입력해 주세요.'),
-  is_measurable: z.boolean(),
   avoid_tags: z.array(z.string()),
 })
 
