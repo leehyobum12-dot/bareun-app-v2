@@ -1,4 +1,45 @@
 {
+  "routes": [
+    {
+      "src": "/(?!robots\\.txt$|ads\\.txt$).*",
+      "has": [
+        {
+          "type": "header",
+          "key": "user-agent",
+          "value": ".*(?:GPTBot|OAI-SearchBot|ChatGPT-User|ChatGPT Agent|ClaudeBot|Claude-User|Claude-SearchBot|Claude-Web|anthropic-ai|PerplexityBot|Perplexity-User|CCBot|Bytespider|TikTokSpider|Amazonbot|Amzn-SearchBot|Amzn-User|[Mm]eta-[Ee]xternal[Aa]gent|[Mm]eta-[Ee]xternal[Ff]etcher|meta-webindexer|FacebookBot|GoogleOther|Google-CloudVertexBot|Google-NotebookLM|GoogleAgent|Gemini-Deep-Research|cohere-ai|cohere-training|DeepSeekBot|MistralAI|DuckAssistBot|YouBot|AI2Bot|Ai2Bot|Diffbot|ExaBot|TavilyBot|FirecrawlAgent|PetalBot|Timpibot|omgili|ImagesiftBot|img2dataset|ChatGLM-Spider|KimiBot|Kimi-User|xAI-Grok|GrokBot|PhindBot|Crawl4AI|ApifyBot).*"
+        }
+      ],
+      "mitigate": {
+        "action": "deny"
+      }
+    },
+    {
+      "src": "/(?!robots\\.txt$|ads\\.txt$).*",
+      "has": [
+        {
+          "type": "header",
+          "key": "user-agent",
+          "value": ".*(?:AhrefsBot|SemrushBot|MJ12bot|DotBot|DataForSeoBot|BLEXBot|serpstatbot).*"
+        }
+      ],
+      "mitigate": {
+        "action": "deny"
+      }
+    },
+    {
+      "src": "/(?!robots\\.txt$|ads\\.txt$).*",
+      "has": [
+        {
+          "type": "header",
+          "key": "user-agent",
+          "value": ".*(?:Scrapy|HTTrack|python-requests|python-httpx|Python-urllib|aiohttp|curl/|Wget/|colly).*"
+        }
+      ],
+      "mitigate": {
+        "action": "deny"
+      }
+    }
+  ],
   "rewrites": [{ "source": "/((?!assets/|sw\\.js|registerSW\\.js).*)", "destination": "/index.html" }],
   "headers": [
     {
