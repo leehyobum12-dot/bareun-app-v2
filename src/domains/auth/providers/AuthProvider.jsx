@@ -26,6 +26,7 @@ import { useToast } from '@/shared/ui/ToastProvider'
 import { run, onSessionExpired } from '@/core/lib/api'
 import { supabase } from '@/core/lib/supabase'
 import { disablePush } from '@/core/lib/push'
+import { sponsorLoaded } from '@/core/lib/sponsor'
 import { performFullCleanup } from '@/core/security/cleanup'
 import { isAllowedProvider } from '../api/auth.api'
 
@@ -212,6 +213,11 @@ export function AuthProvider({ children }) {
           setLoadError(false)
           setLoading(false)
         }
+        return
+      }
+      // 다른 탭에서 로그인하면 이 탭도 회원 화면으로 바뀐다. 광고 코드가 남아 있으면 건강 정보를 부르기 전에 새로 연다
+      if (sponsorLoaded()) {
+        window.location.reload()
         return
       }
       try {

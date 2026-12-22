@@ -99,7 +99,7 @@ precacheAndRoute(self.__WB_MANIFEST)
 
 // SPA 내비게이션 폴백
 try {
-  registerRoute(new NavigationRoute(createHandlerBoundToURL('index.html')))
+  registerRoute(new NavigationRoute(createHandlerBoundToURL('index.html'), { denylist: [/^\/ads\.txt$/] }))
 } catch (e) {
   console.warn('[sw] NavigationRoute 스킵 (dev):', e.message)
 }

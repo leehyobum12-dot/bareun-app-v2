@@ -111,3 +111,22 @@ button.ow-back{display:grid;place-items:center;width:44px;height:44px;margin-lef
 .empty-soban{width:140px;margin:0 auto 12px}
 .empty h3{margin:0 0 6px;font-size:var(--text-lg);font-weight:800}
 .empty p{margin:0 0 20px;font-size:var(--text-sm);line-height:1.6;color:var(--ink-500)}
+
+
+/* 광고 자리. 식당 카드와 헷갈리지 않게 색 없는 바탕에 '광고'라고 적는다 */
+.sponsor-slot{min-width:0;padding:10px 12px 14px;border:1px solid var(--line-strong);border-radius:var(--r-md);background:var(--surface);overflow:hidden}
+.sponsor-slot-label{display:block;margin-bottom:8px;font-size:var(--text-xs);line-height:1.4;color:var(--ink-500)}
+.sponsor-slot > ins,.sponsor-slot-wait,.sponsor-slot-preview{min-height:280px;text-align:center}
+.sponsor-slot-preview{display:grid;place-items:center;max-width:336px;margin:0 auto;border:1px dashed var(--line-strong);border-radius:var(--r-sm);font-size:var(--text-sm);color:var(--ink-500)}
+
+/* 회원에게 보이는 쿠팡 상품 */
+.shop-slot{min-width:0;padding:14px 16px 8px;border:1px solid var(--line-strong);border-radius:var(--r-md);background:var(--surface)}
+.shop-slot-notice{margin:0;font-size:var(--text-sm);line-height:1.5;color:var(--ink-700);word-break:keep-all}
+.shop-slot ul{margin:4px 0 0;padding:0;list-style:none}
+.shop-slot li + li{border-top:1px solid var(--line)}
+.shop-slot a{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:2px 14px;padding:12px 0;color:inherit;text-decoration:none}
+.shop-slot-pic{grid-row:span 2;display:grid;place-items:center;width:64px;height:64px;border-radius:var(--r-sm);background:var(--neutral-100);color:var(--ink-700);overflow:hidden}
+.shop-slot-pic img{width:100%;height:100%;object-fit:cover}
+.shop-slot-text strong{display:block;font-size:var(--text-base);line-height:1.4;overflow-wrap:anywhere}
+.shop-slot-text small{display:block;font-size:var(--text-sm);line-height:1.4;color:var(--ink-700)}
+.shop-slot-go{display:inline-flex;align-items:center;gap:2px;font-size:var(--text-sm);font-weight:700;color:var(--brand-600)}

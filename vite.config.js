@@ -1,13 +1,36 @@
 // vite.config.js
 
-import { defineConfig } from 'vite'
+import { defineConfig, loadEnv } from 'vite'
 import react from '@vitejs/plugin-react'
 import { VitePWA } from 'vite-plugin-pwa'
 import { fileURLToPath, URL } from 'node:url'
 
-export default defineConfig({
+/*
+ * 애드센스 사이트 확인: 게시자 번호(VITE_SPONSOR_CLIENT)가 있을 때만 head의 표시와 /ads.txt를 만든다
+ * https://support.google.com/adsense/answer/12169212
+ */
+function sponsorSite(client) {
+  if (!client) return null
+  if (!/^ca-pub-\d{16}$/.test(client)) throw new Error('VITE_SPONSOR_CLIENT는 ca-pub-로 시작하고 숫자 16자리여야 합니다.')
+  return {
+    name: 'sponsor-site',
+    transformIndexHtml: () => [
+      { tag: 'meta', attrs: { name: 'google-adsense-account', content: client }, injectTo: 'head' },
+    ],
+    generateBundle() {
+      this.emitFile({
+        type: 'asset',
+        fileName: 'ads.txt',
+        source: `google.com, ${client.replace('ca-', '')}, DIRECT, f08c47fec0942fa0\n`,
+      })
+    },
+  }
+}
+
+export default defineConfig(({ mode }) => ({
   plugins: [
     react(),
+    sponsorSite(loadEnv(mode, process.cwd(), 'VITE_').VITE_SPONSOR_CLIENT),
 
     /*
      * [Phase 4] vite-plugin-pwa
@@ -64,4 +87,4 @@ export default defineConfig({
       '@': fileURLToPath(new URL('./src', import.meta.url)),
     },
   },
-})
+}))
