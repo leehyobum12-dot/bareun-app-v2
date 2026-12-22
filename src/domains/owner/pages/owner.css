@@ -442,28 +442,6 @@
     min-width: 0
 }
 
-.ow-switch-row {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-    cursor: pointer
-}
-
-.ow-switch-row span:first-child {
-    font-size: var(--text-base);
-    font-weight: 700;
-    color: var(--ink-900)
-}
-
-.ow-switch-row small {
-    display: block;
-    font-size: var(--text-xs);
-    color: var(--ink-300);
-    font-weight: 500;
-    margin-top: 2px
-}
-
 .ow-tag-grid {
     display: flex;
     flex-wrap: wrap;

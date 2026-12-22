@@ -57,13 +57,6 @@
 .req{color:var(--danger-600)}
 .field-hint{font-size:var(--text-sm);color:var(--ink-500)}
 .field-hint .na-badge{min-width:0}
-.switch{position:relative;display:inline-block;width:52px;height:30px;flex:none}
-.switch input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
-.switch i{display:block;width:100%;height:100%;border-radius:999px;background:var(--line-strong);pointer-events:none;transition:background .2s}
-.switch i::after{content:'';position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:var(--surface);box-shadow:var(--shadow-1);transition:transform .2s}
-.switch input:checked + i{background:var(--brand-600)}
-.switch input:checked + i::after{transform:translateX(22px)}
-.switch input:focus-visible + i{outline:3px solid var(--brand-500);outline-offset:2px}
 
 /* 뒤로 버튼 (마이페이지·사장님 화면 공용) */
 button.ow-back{display:grid;place-items:center;width:44px;height:44px;margin-left:-10px;padding:0;flex:none;

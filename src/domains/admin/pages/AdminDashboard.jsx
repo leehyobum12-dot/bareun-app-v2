@@ -166,7 +166,7 @@ export default function AdminDashboard() {
           return paths[key] ? (
             <Button key={key} variant="ghost" block size="sm" onClick={() => viewDoc(paths[key], name)}>📎 {name}</Button>
           ) : (
-            <span key={key} className="admin-missing">⚠️ {name}: 증명서 없음{item.restaurants?.is_verified && ' (공공데이터에 있던 마크일 수 있음)'}</span>
+            <span key={key} className="admin-missing">⚠️ {name}: 증명서 없음 {item.restaurants?.is_verified ? '(공공데이터에 있던 마크일 수 있음)' : '(승인해도 이 마크는 표시되지 않음)'}</span>
           )
         })}
       </div>
