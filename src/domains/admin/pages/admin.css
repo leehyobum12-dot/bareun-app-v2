@@ -1,10 +1,10 @@
-.ad-header{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;background:var(--ink-900);color:var(--on-color);padding:16px 20px}
+.ad-header{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;background:var(--sun-400);padding:16px 20px}
 .ad-header h1{font-family:var(--font-display);font-size:var(--text-lg)}
 .ad-header-actions{display:flex;gap:8px}
 .ad-header-actions button{min-height:var(--touch-sm);padding:0 14px;border:0;border-radius:999px;background:var(--bg);color:var(--ink-700);font-size:var(--text-xs);font-weight:700;white-space:nowrap}
 .ad-main{padding:20px;display:flex;flex-direction:column;gap:14px;padding-bottom:calc(40px + env(safe-area-inset-bottom))}
 .ad-count{display:flex;align-items:baseline;gap:10px;padding:18px 20px;background:var(--brand-50);border:1px solid var(--brand-100);border-radius:var(--r-lg)}
-.ad-count-num{font-family:var(--font-display);font-size:var(--text-3xl);color:var(--brand-600)}
+.ad-count-num{font-family:var(--font-display);font-size:var(--text-3xl);font-weight:800;color:var(--brand-600)}
 .ad-count span:last-child{font-size:var(--text-sm);font-weight:700;color:var(--ink-700)}
 .ad-item-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
 .ad-new{background:var(--brand-600);color:var(--on-color);font-size:var(--text-xs);font-weight:800;padding:4px 10px;border-radius:6px}
@@ -33,3 +33,11 @@
 .ad-reject p{margin:0 0 12px;font-size:var(--text-sm);color:var(--ink-500)}
 .ad-reject textarea{width:100%;padding:12px;margin-bottom:16px;border:1px solid var(--line-strong);border-radius:var(--r-md);background:var(--surface);color:var(--ink-900);font:inherit;resize:vertical}
 .ad-reject textarea:focus-visible{outline:3px solid var(--brand-500);outline-offset:1px}
+
+/* 태블릿·PC: 심사 카드를 여러 칸으로 놓는다 */
+@media(min-width:768px){
+  .ad-header{padding-inline:max(28px,calc(50% - 560px))}
+  .ad-main{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));align-items:start;gap:20px;
+    padding-inline:max(28px,calc(50% - 560px))}
+  .ad-count,.ad-main > .empty,.ad-main > .ow-loading{grid-column:1 / -1}
+}

@@ -8,7 +8,7 @@
 // 과거 쉼표 문자열이나 한글 배지 이름이 와도 방어적으로 처리하고,
 // 허용목록에 없는 값은 표시하지 않는다.
 
-import { CERT_KEY_TO_NAME, CERT_NAME_TO_KEY } from '../constants/cert.js'
+import { CERT_KEY_TO_NAME, CERT_NAME_TO_KEY, CERT_OPTIONS } from '../constants/cert.js'
 
 // CERT_KEY_TO_NAME에 없는 허용 키의 표시 이름
 const EXTRA_CERT_LABELS = {
@@ -54,3 +54,7 @@ export function parseCerts(value) {
   }
   return labels
 }
+
+/** 국가 인증만 골라낸다 ('관광 정보'·'일반음식점'은 인증이 아니라 분류라 뺀다) */
+export const officialCerts = (value) =>
+  parseCerts(value).filter((label) => CERT_OPTIONS.includes(label) || label.startsWith('위생등급'))

@@ -15,7 +15,7 @@ const config: CapacitorConfig = {
     // 스플래시 스크린
     SplashScreen: {
       launchShowDuration: 2000,
-      backgroundColor: '#FFFBF5',
+      backgroundColor: '#FFF3D9',
       androidSplashResourceName: 'splash',
       splashFullScreen: true,
       splashImmersive: true,
@@ -24,7 +24,7 @@ const config: CapacitorConfig = {
     // 상태바
     StatusBar: {
       style: 'dark',
-      backgroundColor: '#FFFBF5',
+      backgroundColor: '#FFF3D9',
     },
 
     // 키보드 (입력 필드 포커스 시 화면 리사이즈)

@@ -1,11 +1,13 @@
 /* shared/ui/components.css — 컴포넌트 스타일 */
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;
-  min-height:var(--touch-md);padding:0 22px;border:0;border-radius:var(--r-md);
+  min-height:var(--touch-md);padding:0 22px;border:0;border-radius:999px;
   font-weight:700;font-size:var(--text-base);transition:transform .15s,box-shadow .2s,background .2s}
 .btn:active{transform:scale(.97)}
 .btn:disabled{opacity:.45;cursor:not-allowed;transform:none}
-.btn-primary{background:var(--brand-600);color:var(--on-color);box-shadow:var(--shadow-2)}
-.btn-primary:hover:not(:disabled){background:var(--brand-700);box-shadow:var(--shadow-3)}
+.btn-primary{background:var(--brand-600);color:var(--on-color)}
+.btn-primary:hover:not(:disabled){background:var(--brand-700)}
+.btn-soft{background:var(--sun-200);color:var(--ink-900)}
+.btn-soft:hover:not(:disabled){background:var(--sun-400)}
 .btn-dark{background:var(--ink-900);color:var(--on-color)}
 .btn-ghost{background:var(--surface);color:var(--ink-700);border:1.5px solid var(--line-strong)}
 .btn-ghost:hover{border-color:var(--brand-500);color:var(--brand-600)}
@@ -16,12 +18,12 @@
 .btn-sm{min-height:var(--touch-sm);padding:0 14px;font-size:var(--text-sm)}
 
 .chip{flex:none;min-height:var(--touch-sm);padding:0 18px;border-radius:999px;
-  border:1.5px solid var(--line-strong);background:var(--surface);color:var(--ink-500);
+  border:0;background:var(--surface);color:var(--ink-900);
   font-size:var(--text-sm);font-weight:700;transition:all .18s}
-.chip.on{background:var(--brand-600);border-color:var(--brand-600);color:var(--on-color);box-shadow:var(--shadow-1)}
+.chip.on{background:var(--brand-600);color:var(--on-color)}
 .chip:active{transform:scale(.94)}
 
-.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);box-shadow:var(--shadow-1)}
+.card{background:var(--surface);border-radius:var(--r-lg);box-shadow:var(--shadow-1)}
 .card-hover{transition:transform .2s,box-shadow .25s}
 @media(hover:hover){.card-hover:hover{transform:translateY(-3px);box-shadow:var(--shadow-2)}}
 
@@ -92,7 +94,19 @@ button.ow-back{display:grid;place-items:center;width:44px;height:44px;margin-lef
 
 /* 연결 오류 안내 화면 */
 .conn-error{min-height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:32px 24px;text-align:center}
-.conn-error-icon{font-size:56px}
 .conn-error h1{font-family:var(--font-display);font-size:var(--text-xl);color:var(--ink-900);margin:0}
 .conn-error p{color:var(--ink-500);font-size:var(--text-base);line-height:1.6;margin:0 0 12px}
 .conn-error-logout{min-height:var(--touch-sm);padding:0 16px;border:0;background:none;color:var(--ink-500);font-size:var(--text-sm);font-weight:700;text-decoration:underline}
+
+/* 음식 그림 */
+.dish{display:block;flex:none;height:auto;user-select:none}
+.soban{position:relative;aspect-ratio:1}
+.soban > img{display:block;width:100%;height:auto}
+.soban > .dish{position:absolute;left:34%;top:39%;width:45%}
+.brand-mark{flex:none;display:block}
+
+/* 빈 화면 안내 */
+.empty{padding:32px 24px;text-align:center}
+.empty-soban{width:140px;margin:0 auto 12px}
+.empty h3{margin:0 0 6px;font-size:var(--text-lg);font-weight:800}
+.empty p{margin:0 0 20px;font-size:var(--text-sm);line-height:1.6;color:var(--ink-500)}

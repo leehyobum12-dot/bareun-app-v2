@@ -77,9 +77,9 @@ export default function MyPage() {
   }
 
   const providerBadge = (p) => {
-    if (p === 'kakao') return <span className="mp-provider mp-kakao">💬 카카오 계정 연동</span>
-    if (p === 'google') return <span className="mp-provider mp-google">🇬 구글 계정 연동</span>
-    return <span className="mp-provider">📧 이메일 계정</span>
+    if (p === 'kakao') return <span className="mp-provider mp-kakao">카카오 계정 연동</span>
+    if (p === 'google') return <span className="mp-provider mp-google">구글 계정 연동</span>
+    return <span className="mp-provider">이메일 계정</span>
   }
 
   const handleLogout = async () => {
@@ -113,22 +113,25 @@ export default function MyPage() {
   }
 
   return (
-    <MobileFrame as="main">
+    <MobileFrame as="main" wide>
+      <div className="mp">
       <div className="mp-topbar">
         <button className="ow-back" onClick={() => navigate('/')} aria-label="뒤로"><Icon name="arrow-left" size={24} /></button>
         <h1>마이페이지</h1>
       </div>
 
+      <div className="mp-cols">
+      <div>
       <section className="mp-profile reveal">
         <div className="mp-cover">
-          {/* 🔔 알림 On/Off 토글 — 커버 오른쪽 상단 */}
+          {/* 알림 On/Off 토글 — 커버 오른쪽 상단 */}
           <button
             className={`mp-alarm-toggle ${pushOn ? 'on' : ''}`}
             onClick={handleTogglePush}
             disabled={pushBusy}
             aria-label={pushOn ? '알림 끄기' : '알림 켜기'}
           >
-            {pushOn ? '🔔 알림 ON' : '🔕 알림 OFF'}
+            {pushOn ? '알림 켜짐' : '알림 꺼짐'}
           </button>
         </div>
         <div className="mp-avatar">{(user?.name ?? '?').slice(0, 1)}</div>
@@ -141,7 +144,7 @@ export default function MyPage() {
 
       <section className="card mp-section reveal" style={{ '--d': '60ms' }}>
         <div className="mp-section-head">
-          <strong>🩺 건강 정보</strong>
+          <strong><Icon name="heart" size={20} />건강 정보</strong>
           <button className="mp-edit" onClick={() => navigate('/health/step1')}>수정</button>
         </div>
         {user?.healthProfile?.diseases?.length > 0 ? (
@@ -164,22 +167,24 @@ export default function MyPage() {
         )}
       </section>
 
-      <section className="mp-section reveal" style={{ '--d': '100ms' }}>
+      <section className="mp-section mp-section-cta reveal" style={{ '--d': '100ms' }}>
         {isOwner ? (
           <button className="mp-cta mp-cta-dark" onClick={() => navigate('/owner')}>
-            <span>👔 사장님 라운지로 돌아가기</span><Icon name="arrow-right" size={20} />
+            <span>사장님 라운지로 돌아가기</span><Icon name="arrow-right" size={20} />
           </button>
         ) : (
           <button className="mp-cta" onClick={() => navigate('/owner')}>
-            <span>🏪 가게 등록하고 사장님 되기</span><Icon name="arrow-right" size={20} />
+            <span>가게 등록하고 사장님 되기</span><Icon name="arrow-right" size={20} />
           </button>
         )}
       </section>
 
-      {/* 🔔 알림 목록 */}
+      </div>
+      <div>
+      {/* 알림 목록 */}
       <section className="card mp-section reveal" style={{ '--d': '130ms' }}>
         <div className="mp-section-head">
-          <strong>🔔 알림</strong>
+          <strong>알림</strong>
         </div>
         {notiError ? (
           <div className="mp-noti-error">
@@ -228,14 +233,13 @@ export default function MyPage() {
           tabIndex={0}
           aria-label="로그아웃"
         >
-          <span className="mp-menu-ic">🚪</span>
-          <div><strong>로그아웃</strong><small>현재 계정에서 로그아웃합니다</small></div>
+                    <div><strong>로그아웃</strong><small>현재 계정에서 로그아웃합니다</small></div>
           <Icon name="chevron-right" size={22} className="mp-menu-chev" />
         </div>
       </section>
 
       <section className="mp-disclaimer reveal" style={{ '--d': '180ms' }}>
-        <strong>⚠️ 의료/건강 정보 안내</strong>
+        <strong>의료/건강 정보 안내</strong>
         <p>본 서비스의 추천은 공공데이터 기반 일반 영양 정보이며 의학적 진단·처방을 대신할 수 없습니다. 취식 전 반드시 담당 의사와 상의하십시오.</p>
       </section>
 
@@ -243,11 +247,15 @@ export default function MyPage() {
         <button onClick={withdraw} disabled={withdrawing}>{withdrawing ? '탈퇴 처리 중…' : '회원 탈퇴 및 데이터 삭제'}</button>
       </div>
 
+      </div>
+      </div>
+
       <footer className="mp-footer">
         <p>바른인증식당 v2.0 · 운영 책임자 이효범</p>
-        <p>⚠️ 본 서비스의 식재료·영양 정보는 공공데이터 기반 추정치입니다.</p>
+        <p>본 서비스의 식재료·영양 정보는 공공데이터 기반 추정치입니다.</p>
         <p>© 2026 바른인증식당. All rights reserved.</p>
       </footer>
+      </div>
     </MobileFrame>
   )
 }

@@ -53,7 +53,7 @@ export default function Terms() {
         <h1 className="ob-title reveal">서비스 이용을 위해<br />약관에 동의해 주세요</h1>
 
         <div className="ob-disclaimer reveal" style={{ '--d': '60ms' }}>
-          <strong>⚠️ 건강 필터링 서비스 면책 고지</strong>
+          <strong>건강 필터링 서비스 면책 고지</strong>
           <p>본 서비스의 나트륨·식재료 정보는 <b>공공데이터 추정치</b>이며 실제 조리법에 따라 오차가 있을 수 있습니다.
             중증 질환이나 치명적 알레르기가 있으신 경우 취식 전 반드시 식당에 직접 확인해 주세요.</p>
         </div>

@@ -1,7 +1,7 @@
 // src/domains/restaurant/components/DirectionsModal.jsx
 
-import { useState, useEffect, useRef } from 'react'
-import { MapContainer, TileLayer, Marker, Popup, Polyline, useMap } from 'react-leaflet'
+import { useState, useEffect, useMemo, useRef } from 'react'
+import { MapContainer, TileLayer, Marker, Polyline, useMap } from 'react-leaflet'
 import L from 'leaflet'
 import Button from '@/shared/ui/Button'
 import { useToast } from '@/shared/ui/ToastProvider'
@@ -10,7 +10,7 @@ import { openDriveNavigation } from '@/core/utils/openLink'
 import Icon from '@/shared/ui/Icon'
 import { useModalA11y } from '@/shared/hooks/useModalA11y'
 import { useSlideSheet } from '@/shared/hooks/useSlideSheet'
-import { TILE_URL, TILE_ATTRIBUTION } from '../lib/map'
+import { TILE_URL, TILE_ATTRIBUTION, storeIcon, userIcon } from '../lib/map'
 
 /* 지도 범위를 경로 전체에 자동 맞춤 */
 function FitBounds({ points }) {
@@ -61,6 +61,8 @@ export default function DirectionsModal({ restaurant, userLoc, onClose }) {
     return () => { cancelled = true }
   }, [userLoc, restaurant.lat, restaurant.lng, toast])
 
+  const icon = useMemo(() => storeIcon(restaurant), [restaurant])
+
   const mapPoints = [
     userLoc,
     [restaurant.lat, restaurant.lng],
@@ -89,7 +91,7 @@ export default function DirectionsModal({ restaurant, userLoc, onClose }) {
       >
         {/* 헤더 */}
         <div className="dir-head">
-          <strong id="dir-title"><span aria-hidden="true">🗺️ </span>{restaurant.store_name} 길찾기</strong>
+          <strong id="dir-title">{restaurant.store_name} 길찾기</strong>
           <button type="button" ref={closeRef} className="dir-close" onClick={handleClose} aria-label={`${restaurant.store_name} 길찾기 닫기`}><Icon name="close" size={20} /></button>
         </div>
 
@@ -100,7 +102,7 @@ export default function DirectionsModal({ restaurant, userLoc, onClose }) {
           </div>
         ) : !userLoc ? (
           <div className="dir-loading">
-            <p>📍 현재 위치를 먼저 불러와 주세요.</p>
+            <p>현재 위치를 먼저 불러와 주세요.</p>
             <Button variant="ghost" size="sm" onClick={handleClose} style={{ marginTop: 12 }}>닫기</Button>
           </div>
         ) : (
@@ -120,14 +122,10 @@ export default function DirectionsModal({ restaurant, userLoc, onClose }) {
                 <FitBounds points={mapPoints} />
 
                 {/* 현재 위치 마커 */}
-                <Marker position={userLoc}>
-                  <Popup closeButton={false}>📍 내 위치</Popup>
-                </Marker>
+                <Marker position={userLoc} icon={userIcon} title="내 위치" />
 
                 {/* 가게 마커 */}
-                <Marker position={[restaurant.lat, restaurant.lng]}>
-                  <Popup closeButton={false}>🍲 {restaurant.store_name}</Popup>
-                </Marker>
+                <Marker position={[restaurant.lat, restaurant.lng]} icon={icon} title={restaurant.store_name} />
 
                 {/* ★ 경로 폴리라인 */}
                 {path.length > 0 && (
@@ -166,7 +164,7 @@ export default function DirectionsModal({ restaurant, userLoc, onClose }) {
                 block
                 onClick={() => openDriveNavigation({ name: restaurant.store_name, lat: restaurant.lat, lng: restaurant.lng })}
               >
-                🚗 자동차 길찾기 (카카오맵)
+                <Icon name="navigation" size={20} />자동차 길찾기 (카카오맵)
               </Button>
             </div>
           </>

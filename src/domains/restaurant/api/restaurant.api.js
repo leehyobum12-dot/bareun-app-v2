@@ -104,7 +104,7 @@ export const RestaurantApi = {
     for (let start = 0; ; start += MARKER_PAGE) {
       const q = applySearchFilters(
         from('restaurants')
-          .select('id, lat, lng, store_name')
+          .select('id, lat, lng, store_name, biz_type, main_menu')
           .eq('is_verified', true)
           .eq('is_closed', false),
         filters

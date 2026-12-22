@@ -60,7 +60,7 @@ export default function HealthStep1() {
           <div className="ob-progress-track"><i style={{ width: '50%' }} /></div>
           <span>1 / 2</span>
         </div>
-        <h1 className="ob-title reveal">건강 상태를<br />알려주세요 🩺</h1>
+        <h1 className="ob-title reveal">건강 상태를<br />알려주세요</h1>
         <p className="ob-sub reveal" style={{ '--d': '40ms' }}>해당하는 질환을 모두 선택해 주세요.<br />식당을 걸러드릴 때 사용합니다.</p>
 
         {DISEASE_CATEGORIES.map((cat, ci) => (

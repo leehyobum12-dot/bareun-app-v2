@@ -1,6 +1,7 @@
 // shared/ui/ConnectionError.jsx — 로그인은 되어 있는데 회원 정보를 못 불러왔을 때의 안내
 import { useEffect } from 'react'
 import Button from './Button'
+import { Soban } from './Dish'
 import MobileFrame from './MobileFrame'
 
 export default function ConnectionError({ onRetry, onLogout }) {
@@ -13,7 +14,7 @@ export default function ConnectionError({ onRetry, onLogout }) {
   return (
     <MobileFrame as="main">
       <div className="conn-error" role="alert">
-        <div className="conn-error-icon" aria-hidden="true">📡</div>
+        <Soban className="empty-soban" />
         <h1>연결이 원활하지 않아요</h1>
         <p>인터넷 연결을 확인한 뒤 다시 시도해 주세요.<br />로그인은 그대로 유지돼요.</p>
         <Button size="lg" block onClick={onRetry}>다시 시도</Button>

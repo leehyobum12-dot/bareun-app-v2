@@ -1,10 +1,10 @@
 import { useRef } from 'react'
 import Button from '@/shared/ui/Button'
-import SodiumBadge from '@/shared/ui/SodiumBadge'
 import CertBadge from '@/shared/ui/CertBadge'
-import { parseCerts } from '@/shared/utils/certs'
-import { sodiumDailyPercent } from '@/shared/utils/sodium'
-import { hasAvoidTagInfo } from '../lib/avoidTags'
+import { officialCerts, parseCerts } from '@/shared/utils/certs'
+import { sodiumDailyPercent, sodiumLevel } from '@/shared/utils/sodium'
+import { Soban } from '@/shared/ui/Dish'
+import { healthFit } from '../lib/healthFit'
 import { isSafeUrl } from '@/core/security/validators'
 import { openExternalLink, openPlaceSearch } from '@/core/utils/openLink'
 import Icon from '@/shared/ui/Icon'
@@ -19,12 +19,13 @@ const toTelHref = (phone) => {
 }
 
 /*
- * 가게 상세 모달 (옵션 A)
- * - 라우트 페이지 대신 모달로 상세 제공
- * - dir-overlay/dir-card 스타일 재사용 (Home.css)
- * - URL 동기화(/r/:storeId)는 7-c-1b에서 추가
+ * 가게 상세 모달
+ * - 라우트 페이지 대신 모달로 상세 제공 (주소는 /r/:storeId)
+ * - 휴대폰은 아래에서 올라오는 창, 넓은 화면은 목록 자리에 놓이는 옆 창 (Home.css)
+ * - 맨 위 세 칸(국가 인증·나트륨·내 건강 조건)은 이 식당을 골라도 되는지 판단할 근거다.
+ *   앱이 안전을 보증하는 것처럼 보이지 않게, 확인된 사실과 모르는 것만 적는다.
  */
-export default function RestaurantDetailModal({ restaurant: r, onClose, onDirections, healthFilterActive = false }) {
+export default function RestaurantDetailModal({ restaurant: r, onClose, onDirections, avoidTags = null, diseases = [] }) {
   const [show, handleClose] = useSlideSheet(onClose)
 
   const cardRef = useRef(null)
@@ -32,12 +33,23 @@ export default function RestaurantDetailModal({ restaurant: r, onClose, onDirect
   useModalA11y(cardRef, handleClose, { initialFocusRef: closeRef, visible: show })
 
   const certs = parseCerts(r.certs)
+  const official = officialCerts(r.certs)
+  const level = sodiumLevel(r.est_sodium_mg)
+  const sodiumText = level && `${r.is_measurable ? '' : '추정 '}${Number(r.est_sodium_mg).toLocaleString('ko-KR')}mg`
+  const fit = healthFit(r, avoidTags, diseases)
   const telHref = r.phone ? toTelHref(r.phone) : null
+  const hasLocation = Boolean(r.lat && r.lng)
+
+  const facts = [
+    { icon: 'shield', title: '국가 인증', text: official.length ? `${official.length}개 확인` : '확인된 정보 없음', tone: official.length ? 'good' : 'none' },
+    { icon: 'drop', title: level ? `나트륨 ${level.label}` : '나트륨', text: sodiumText ?? '정보 없음', tone: { 'na-safe': 'good', 'na-danger': 'warn' }[level?.cls] ?? 'none' },
+    { icon: 'heart', title: '내 건강 조건', text: fit.text, tone: fit.tone },
+  ]
 
   return (
-    <div className={`dir-overlay ${show ? 'open' : ''}`} onClick={handleClose}>
+    <div className={`dir-overlay rd-overlay ${show ? 'open' : ''}`} onClick={handleClose}>
       <div
-        className="dir-card"
+        className="dir-card rd-card"
         ref={cardRef}
         role="dialog"
         aria-modal="true"
@@ -45,70 +57,72 @@ export default function RestaurantDetailModal({ restaurant: r, onClose, onDirect
         tabIndex={-1}
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="dir-head">
-          <strong id="rd-title"><span aria-hidden="true">🍲 </span>{r.store_name}</strong>
-          <button type="button" ref={closeRef} className="dir-close" onClick={handleClose} aria-label={`${r.store_name} 상세 닫기`}><Icon name="close" size={20} /></button>
+        <button type="button" ref={closeRef} className="dir-close rd-close" onClick={handleClose} aria-label={`${r.store_name} 상세 닫기`}><Icon name="close" size={22} /></button>
+
+        {/* 키보드만 쓰는 사람도 내용을 위아래로 넘길 수 있게 초점을 받는다 */}
+        <div className="rd-scroll" tabIndex={0} role="region" aria-label="가게 정보">
+          <div className="rd-hero"><Soban store={r} /></div>
+
+          <div className="rd-body">
+            <h2 id="rd-title" className="rd-title">{r.store_name}</h2>
+            <p className="rd-sub">{[r.main_menu, r.biz_type].filter(Boolean).join(' · ')}</p>
+
+            <ul className="rd-facts">
+              {facts.map((f) => (
+                <li key={f.icon} className={`rd-fact rd-fact--${f.tone}`}>
+                  <span className="rd-fact-ic"><Icon name={f.icon} size={22} /></span>
+                  <strong>{f.title}</strong>
+                  <span>{f.text}</span>
+                </li>
+              ))}
+            </ul>
+
+            {certs.length > 0 && <div className="rd-certs">{certs.map(c => <CertBadge key={c} cert={c} />)}</div>}
+
+            {/* 상세 필드 — 방어적 렌더링 (없는 필드는 행 자체가 안 보임) */}
+            <dl className="rd-list">
+              <div className="rd-row">
+                <dt>주소</dt>
+                <dd>{r.road_name || `${districtOf(r)} ${r.emd ?? ''}`.trim()}</dd>
+              </div>
+              {level && (
+                <div className="rd-row">
+                  <dt>나트륨</dt>
+                  <dd>{`${sodiumText} · 하루 권고량의 약 ${sodiumDailyPercent(r.est_sodium_mg)}%${r.is_measurable ? ' (실측)' : ' (공공데이터 추정치로 실제와 다를 수 있어요)'}`}</dd>
+                </div>
+              )}
+              {r.phone && (
+                <div className="rd-row">
+                  <dt>연락처</dt>
+                  <dd>
+                    {telHref
+                      ? <a className="rd-tel" href={telHref} aria-label={`${r.store_name}에 전화 걸기 ${r.phone}`}>{r.phone}</a>
+                      : r.phone}
+                  </dd>
+                </div>
+              )}
+              {r.open_time && (
+                <div className="rd-row"><dt>영업시간</dt><dd>{r.open_time} ~ {r.close_time}</dd></div>
+              )}
+              {r.closed_days && (
+                <div className="rd-row"><dt>휴무</dt><dd>{r.closed_days}</dd></div>
+              )}
+            </dl>
+
+            <p className="rd-note">음식 그림은 메뉴에 맞춰 고른 그림이에요. 의학적 조언이 아니니 식단은 의료진과 상의해 주세요.</p>
+          </div>
         </div>
 
-        <div className="rd-body">
-          {/* 뱃지 좌 / 업종 우 */}
-          <div className="r-card-badges">
-            <div className="r-card-badges-left">
-              <SodiumBadge sodium={r.est_sodium_mg} isMeasurable={r.is_measurable} />
-              {healthFilterActive && !hasAvoidTagInfo(r) && (
-                <span className="na-badge na-unknown"><span className="dot" />건강 정보 확인 중</span>
-              )}
-              {certs.map(c => <CertBadge key={c} cert={c} />)}
-            </div>
-            <span className="r-card-biz">{r.biz_type}</span>
-          </div>
-
-          {/* 상세 필드 — 방어적 렌더링 (없는 필드는 행 자체가 안 보임) */}
-          <dl className="rd-list">
-            <div className="rd-row">
-              <dt>📍 주소</dt>
-              <dd>{r.road_name || `${districtOf(r)} ${r.emd ?? ''}`.trim()}</dd>
-            </div>
-            <div className="rd-row">
-              <dt>🧂 나트륨</dt>
-              <dd>{r.est_sodium_mg > 0
-                ? `${r.is_measurable ? '' : '추정 '}${Number(r.est_sodium_mg).toLocaleString('ko-KR')}mg · 하루 권고량의 약 ${sodiumDailyPercent(r.est_sodium_mg)}%${r.is_measurable ? ' (실측)' : ' (공공데이터 추정치로 실제와 다를 수 있어요)'}`
-                : '정보 없음'}</dd>
-            </div>
-            {r.main_menu && (
-              <div className="rd-row"><dt>🍽️ 대표 메뉴</dt><dd>{r.main_menu}</dd></div>
-            )}
-            {r.phone && (
-              <div className="rd-row">
-                <dt>📞 연락처</dt>
-                <dd>
-                  {telHref
-                    ? <a className="rd-tel" href={telHref} aria-label={`${r.store_name}에 전화 걸기 ${r.phone}`}>{r.phone}</a>
-                    : r.phone}
-                </dd>
-              </div>
-            )}
-            {r.open_time && (
-              <div className="rd-row"><dt>⏰ 영업시간</dt><dd>{r.open_time} ~ {r.close_time}</dd></div>
-            )}
-            {r.closed_days && (
-              <div className="rd-row"><dt>🗓️ 휴무</dt><dd>{r.closed_days}</dd></div>
-            )}
-          </dl>
-
-          {/* 행동 버튼 */}
-          <div className="rd-actions">
-            {isSafeUrl(r.naver_url) ? (
-              <Button block onClick={() => openExternalLink(r.naver_url)}>📅 예약하기</Button>
-            ) : (
-              // 예약 주소가 없는 가게는 전화번호·영업시간을 찾아볼 수 있게 지도 검색으로 잇는다
-              <Button block onClick={() => openPlaceSearch(`${districtOf(r)} ${r.store_name}`.trim())}>🔎 카카오맵에서 보기</Button>
-            )}
-            <Button block variant="ghost" disabled={!r.lat || !r.lng}
-              onClick={() => r.lat && r.lng && onDirections(r)}>
-              🗺️ 길찾기
-            </Button>
-          </div>
+        <div className="rd-actions">
+          {isSafeUrl(r.naver_url) ? (
+            <Button variant="soft" size="lg" onClick={() => openExternalLink(r.naver_url)}><Icon name="calendar" size={20} />예약하기</Button>
+          ) : (
+            // 예약 주소가 없는 가게는 전화번호·영업시간을 찾아볼 수 있게 지도 검색으로 잇는다
+            <Button variant="soft" size="lg" onClick={() => openPlaceSearch(`${districtOf(r)} ${r.store_name}`.trim())}><Icon name="search" size={20} />카카오맵</Button>
+          )}
+          <Button size="lg" disabled={!hasLocation} onClick={() => hasLocation && onDirections(r)}>
+            <Icon name="navigation" size={20} />길찾기
+          </Button>
         </div>
       </div>
     </div>
