@@ -1,9 +1,8 @@
 // src/domains/restaurant/api/restaurant.api.js
 
-import { rpc, from, run } from '@/core/lib/api';
+import { from, run } from '@/core/lib/api';
 import { PAGE_SIZE, RESTAURANT_PUBLIC_COLUMNS } from '../constants';
-import { districtOf } from '@/shared/constants/region';
-import { ETC_BIZ, NAMED_BIZ_TYPES, matchesBizType } from '../lib/bizType';
+import { ETC_BIZ, NAMED_BIZ_TYPES } from '../lib/bizType';
 import { distanceMeters } from '@/core/utils/geo';
 import { containsPattern, orIlikePattern, orArrayLiteral } from '@/shared/utils/postgrestSearch';
 
@@ -40,37 +39,13 @@ const ID_PAGE = 100;
 /**
  * [계약] 페이지는 이 객체만 압니다.
  * 자체 서버 이관 시 이 파일만 REST 구현으로 교체하세요.
- * 
- * [v3.2 수정 사항]
- * - listNearby에 p_radius_meters 파라미터 추가 (DB 함수 시그니처와 일치)
  */
 export const RestaurantApi = {
   /**
-   * [v3.2 수정] 주변 식당 조회 (PostGIS 반경 검색)
-   * p_radius_meters 파라미터 추가로 사용자 반경 조정 가능
+   * 내 주변 식당. 현재 위치를 서버로 보내지 않고 이 기기에서 거리를 잰다.
+   * 서버가 받는 것은 고른 식당의 번호뿐이다.
    */
   async listNearby({ lat, lng, filters, radiusMeters = 3000 }) {
-    const rows = await rpc('get_nearby_restaurants', {
-      user_lat: lat, 
-      user_lng: lng,
-      p_radius_meters: radiusMeters,  // ✅ 추가: 기본 3km
-      p_si: null, // DB의 si가 비어 있어 아래에서 주소로 거른다
-      p_emd: filters.emd,
-      p_biz: filters.bizType === ETC_BIZ ? null : filters.bizType,
-      p_avoid: filters.avoidTags, 
-      p_keyword: filters.keyword,
-    }, '식당 목록을 불러오지 못했습니다.');
-
-    return (rows ?? []).filter((r) =>
-      (!filters.district || districtOf(r) === filters.district) &&
-      matchesBizType(r.biz_type, filters.bizType));
-  },
-
-  /**
-   * 로그인하지 않은 사람의 주변 식당. 위치 약관에 동의하기 전이므로
-   * 좌표를 서버로 보내지 않고 이 기기에서 거리를 잰다. 결과 모양은 listNearby와 같다.
-   */
-  async listNearbyOnDevice({ lat, lng, filters, radiusMeters = 3000 }) {
     const near = (await RestaurantApi.listMarkers({ filters }))
       .filter((m) => m.lat && m.lng)
       .map((m) => ({ id: m.id, distance_meters: distanceMeters([lat, lng], [m.lat, m.lng]) }))

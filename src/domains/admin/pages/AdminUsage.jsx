@@ -2,29 +2,15 @@
 import { useState } from 'react'
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
 import { USAGE_START, usageStarted } from '@/core/config/env'
-import MobileFrame from '@/shared/ui/MobileFrame'
 import EmptyState from '@/shared/ui/EmptyState'
-import AdminHeader from '../components/AdminHeader'
+import AdminPageHead from '../components/AdminPageHead'
+import { Card, Change, DataTable, prevLabelOf, RangePicker } from '../components/UsageParts'
 import { RankBars, TimeChart } from '../components/UsageCharts'
-import { AdminApi } from '../api/admin.api'
+import { AdminApi, insightsQuery } from '../api/admin.api'
 import { count, dayLabel, dayShort, DEVICE_NAMES, duration, groupSources, percent, SCREEN_NAMES } from '../lib/usageFormat'
 import './usage.css'
 
-const RANGES = [[1, '오늘', '어제 이 시각까지'], [7, '7일', '이전 7일'], [30, '30일', '이전 30일'], [90, '90일', '이전 90일']]
 const METRICS = [['visitors', '방문자'], ['visits', '방문'], ['views', '화면 조회'], ['avg_seconds', '사용 시간']]
-
-/** 이전 기간과 견준 변화. 이전 기록이 없으면 견줄 수 없으므로 적지 않는다 */
-function Change({ now, prev, prevLabel, lowerIsBetter, points }) {
-  if (prev == null) return null
-  const diff = points ? now - prev : Math.round(((now - prev) / prev) * 100)
-  const tone = diff === 0 ? '' : (diff > 0) === !lowerIsBetter ? 'good' : 'bad'
-  return (
-    <p className={`usage-change ${tone}`}>
-      {diff === 0 ? '변화 없음' : `${diff > 0 ? '▲' : '▼'} ${count(Math.abs(diff))}${points ? '%p' : '%'}`}
-      <span>{prevLabel}보다</span>
-    </p>
-  )
-}
 
 function Tile({ label, value, note, ...change }) {
   return (
@@ -37,13 +23,17 @@ function Tile({ label, value, note, ...change }) {
   )
 }
 
-const Card = ({ title, sub, wide, children }) => (
-  <section className={`usage-card ${wide ? 'usage-wide' : ''}`}>
-    <h2>{title}</h2>
-    {sub && <p className="usage-sub">{sub}</p>}
-    {children}
-  </section>
-)
+/* 지역별 관심. 어느 가게를 봤는지를 지역으로 묶은 값이라 손님의 위치가 아니다 */
+function Regions({ days }) {
+  const { data: result } = useQuery(insightsQuery(days))
+  if (!result) return null
+  return (
+    <Card title="관심 있는 지역" sub="상세 화면을 연 식당의 지역 (손님의 위치가 아님)">
+      <RankBars unit="회" empty="아직 가게를 본 기록이 없어요."
+        rows={result.data.regions.map((r) => ({ key: r.key, name: r.key, count: r.count }))} />
+    </Card>
+  )
+}
 
 function Report({ data, days, prevLabel }) {
   const [metric, setMetric] = useState('visitors')
@@ -89,22 +79,8 @@ function Report({ data, days, prevLabel }) {
           </div>
           <TimeChart kind="line" isTime={isTime} format={isTime ? duration : count} label={`날짜별 ${metricName}`}
             points={data.days.map((d) => ({ label: dayLabel(d.day), short: dayShort(d.day), value: Number(d[metric]) }))} />
-          <details className="usage-table">
-            <summary>표로 보기</summary>
-            <div>
-              <table>
-                <thead><tr><th>날짜</th>{METRICS.map(([key, name]) => <th key={key}>{name}</th>)}</tr></thead>
-                <tbody>
-                  {[...data.days].reverse().map((d) => (
-                    <tr key={d.day}>
-                      <th scope="row">{dayLabel(d.day)}</th>
-                      <td>{count(d.visitors)}</td><td>{count(d.visits)}</td><td>{count(d.views)}</td><td>{duration(d.avg_seconds)}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          </details>
+          <DataTable heads={['날짜', ...METRICS.map(([, name]) => name)]}
+            rows={[...data.days].reverse().map((d) => [dayLabel(d.day), count(d.visitors), count(d.visits), count(d.views), duration(d.avg_seconds)])} />
         </Card>
       )}
 
@@ -113,6 +89,7 @@ function Report({ data, days, prevLabel }) {
           <RankBars rows={groupSources(data.sources).slice(0, 8)} total={now.visits} unit="회" />
           <p className="usage-help">홍보 링크 끝에 <code>?utm_source=이름</code>을 붙이면 그 이름으로 따로 셉니다.</p>
         </Card>
+        <Regions days={days} />
         <Card title="쓰는 기기">
           <RankBars total={now.visits} unit="회" rows={data.devices.map((d) => ({ key: d.key, name: DEVICE_NAMES[d.key] ?? d.key, count: d.count }))} />
         </Card>
@@ -129,15 +106,7 @@ function Report({ data, days, prevLabel }) {
       </div>
       <Card title="많이 쓰는 시간대" sub="방문이 시작된 시각 (한국 시간)" wide>
         <TimeChart kind="bar" format={count} label="시간대별 방문" points={hours} />
-        <details className="usage-table">
-          <summary>표로 보기</summary>
-          <div>
-            <table>
-              <thead><tr><th>시간</th><th>방문</th></tr></thead>
-              <tbody>{hours.map((h) => <tr key={h.label}><th scope="row">{h.label}</th><td>{count(h.value)}</td></tr>)}</tbody>
-            </table>
-          </div>
-        </details>
+        <DataTable heads={['시간', '방문']} rows={hours.map((h) => [h.label, count(h.value)])} />
       </Card>
     </>
   )
@@ -145,7 +114,7 @@ function Report({ data, days, prevLabel }) {
 
 export default function AdminUsage() {
   const [days, setDays] = useState(7)
-  const { data, isError, error, isFetching, isPlaceholderData, refetch } = useQuery({
+  const { data, isError, error, isFetching, isPlaceholderData, dataUpdatedAt, refetch } = useQuery({
     queryKey: ['admin', 'usage', days],
     queryFn: () => AdminApi.getUsage(days),
     staleTime: 60_000,
@@ -156,15 +125,11 @@ export default function AdminUsage() {
   if (data && !isPlaceholderData && shownDays !== days) setShownDays(days)
 
   return (
-    <MobileFrame wide>
-      <AdminHeader onRefresh={refetch} refreshing={isFetching} />
+    <>
+      <AdminPageHead title="이용 분석" updatedAt={dataUpdatedAt} onRefresh={refetch} refreshing={isFetching} />
       <main className="usage">
         <div className="usage-bar-top">
-          <div className="usage-seg" role="group" aria-label="기간">
-            {RANGES.map(([value, name]) => (
-              <button key={value} aria-pressed={days === value} onClick={() => setDays(value)}>{name}</button>
-            ))}
-          </div>
+          <RangePicker days={days} onChange={setDays} />
           {data && <p className="usage-online"><i aria-hidden="true" />지금 {count(data.online)}명 이용 중</p>}
         </div>
 
@@ -174,7 +139,7 @@ export default function AdminUsage() {
           <div className="ow-loading">불러오는 중…</div>
         ) : (
           <div className={`usage-body ${isPlaceholderData ? 'waiting' : ''}`} aria-busy={isPlaceholderData}>
-            <Report data={data} days={shownDays} prevLabel={RANGES.find(([value]) => value === shownDays)[2]} />
+            <Report data={data} days={shownDays} prevLabel={prevLabelOf(shownDays)} />
           </div>
         )}
 
@@ -183,6 +148,6 @@ export default function AdminUsage() {
           {data?.since && ` ${new Date(data.since).toLocaleDateString('ko-KR')}부터 모았습니다.`}
         </p>
       </main>
-    </MobileFrame>
+    </>
   )
 }

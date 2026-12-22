@@ -17,6 +17,17 @@ const INPUTS = ['pointerdown', 'pointermove', 'keydown', 'wheel', 'touchmove', '
 
 const SCREENS = { '': 'home', r: 'detail', login: 'login', terms: 'signup', health: 'signup', mypage: 'mypage', owner: 'owner' }
 
+/* ── 화면에서 알려 주는 것: 누른 행동과 로그인·가입하게 된 기능 ── */
+let live = null        // 기록 중일 때만 있다
+let early = []         // 기록을 시작하기 전에 들어온 것
+const tell = (type, ...args) => (live ? live[type](...args) : early.push([type, ...args]))
+
+/** 식당에 가려고 누른 것: directions 길찾기, call 전화, kakaomap 카카오맵, reserve 예약 */
+export const recordAction = (action) => tell('action', action)
+
+/** 어떤 기능을 쓰려다 왔는지. kind: login 로그인 화면, signup 가입 완료. 서버는 하루 합계만 남긴다 */
+export const recordReason = (kind, reason) => tell('reason', kind, reason ?? 'direct')
+
 /* ── 끄기 ── */
 export function isUsageOff() {
   try {
@@ -66,7 +77,11 @@ const canRecord = () =>
  * @param {{ router: object, who: { member: boolean, admin: boolean } }} options who는 로그인이 바뀌면 값이 바뀐다
  */
 export function startUsage({ router, who }) {
-  if (!canRecord()) return () => {}
+  if (!canRecord()) {
+    live = { action() {}, reason() {} }
+    early = []
+    return () => {}
+  }
 
   // 처음 들어온 주소와 이전 사이트는 이 페이지를 연 방문에만 쓴다
   let source = detectSource({
@@ -81,9 +96,11 @@ export function startUsage({ router, who }) {
   let screens = {}          // 아직 보내지 않은 { 화면: { views, ms } }
   let stores = new Set()    // 아직 보내지 않은 가게
   const seenStores = new Set()
+  let actions = {}          // { 행동: 횟수 }
+  let reasons = []
 
   const skip = () => who.admin || isUsageOff() || !usageStarted()
-  const reset = () => { screens = {}; stores = new Set() }
+  const reset = () => { screens = {}; stores = new Set(); actions = {}; reasons = [] }
   const add = (name, views, ms) => {
     screens[name] ??= { views: 0, ms: 0 }
     screens[name].views += views
@@ -121,8 +138,8 @@ export function startUsage({ router, who }) {
     const list = Object.entries(screens)
       .map(([name, { views, ms }]) => ({ screen: name, views, seconds: Math.round(ms / 1000) }))
       .filter((s) => s.views || s.seconds)
-    if (!list.length) return
-    const [sentScreens, sentStores] = [screens, stores]
+    if (!list.length && !Object.keys(actions).length && !reasons.length) return
+    const [sentScreens, sentStores, sentActions, sentReasons] = [screens, stores, actions, reasons]
     reset()
     let visit
     try { visit = currentVisit() } catch { return }
@@ -134,11 +151,14 @@ export function startUsage({ router, who }) {
       body: JSON.stringify({
         p_visit: visit.visit, p_visitor: visit.visitor, p_source: visit.source, p_device: deviceType(),
         p_installed: isInstalled(), p_member: who.member, p_screens: list, p_stores: [...sentStores],
+        p_actions: Object.entries(sentActions).map(([action, uses]) => ({ action, uses })), p_reasons: sentReasons,
       }),
     }).catch(() => {
       // 인터넷이 끊겼으면 다음에 함께 보낸다
       Object.entries(sentScreens).forEach(([name, s]) => add(name, s.views, s.ms))
       sentStores.forEach((id) => stores.add(id))
+      Object.entries(sentActions).forEach(([name, uses]) => { actions[name] = (actions[name] ?? 0) + uses })
+      reasons.unshift(...sentReasons)
     })
   }
 
@@ -184,7 +204,16 @@ export function startUsage({ router, who }) {
   document.addEventListener('visibilitychange', onVisibility)
   enter(router.state.location.pathname)
 
+  live = {
+    action(name) { actions[name] = (actions[name] ?? 0) + 1 },
+    reason(kind, reason) {
+      if (!reasons.some((r) => r.kind === kind && r.reason === reason)) reasons.push({ kind, reason })
+    },
+  }
+  early.splice(0).forEach(([type, ...args]) => live[type](...args))
+
   return () => {
+    live = null
     unsubscribe()
     clearInterval(timer)
     clearTimeout(viewTimer)

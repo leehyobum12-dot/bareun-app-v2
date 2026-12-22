@@ -1,42 +1,50 @@
-// supabase/functions/geocode-proxy/index.ts
-// [v3.2.2] Geocoding 프록시 — Secrets로 키 관리, SDK/화이트리스트 무관
+// supabase/functions/geocode-proxy/index.ts — 가게 주소를 지도 좌표로 바꾼다
+//
+// 카카오가 실패하면 Nominatim(OpenStreetMap)을 쓴다.
+// Secrets: KAKAO_REST_API_KEY
+import { json, serveMember } from '../_shared/member.ts'
 
-const NAVER_GEOCODE_URL = 'https://naveropenapi.apigw.ntruss.com/map-geocode/v2/geocode'
+const KAKAO_LOCAL_URL = 'https://dapi.kakao.com/v2/local/search/address.json'
+const NOMINATIM_URL = 'https://nominatim.openstreetmap.org/search'
+const TIMEOUT = 8000
 
-const corsHeaders = {
-  'Access-Control-Allow-Origin': '*',
-  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
-  'Access-Control-Allow-Methods': 'POST, OPTIONS',
+const point = (lat: string, lng: string, provider: string) => {
+  const p = { lat: parseFloat(lat), lng: parseFloat(lng), provider }
+  return Number.isFinite(p.lat) && Number.isFinite(p.lng) ? p : null
 }
 
-Deno.serve(async (req) => {
-  if (req.method === 'OPTIONS') return new Response('ok', { headers: corsHeaders })
-
+async function kakaoGeocode(query: string) {
+  const key = Deno.env.get('KAKAO_REST_API_KEY')
+  if (!key) return null
   try {
-    const { query } = await req.json()
-    if (!query?.trim()) {
-      return new Response(JSON.stringify({ error: '주소가 필요합니다.' }),
-        { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } })
-    }
-
-    const res = await fetch(`${NAVER_GEOCODE_URL}?query=${encodeURIComponent(query)}`, {
-      headers: {
-        'X-NCP-APIGW-API-KEY-ID': Deno.env.get('NAVER_MAP_CLIENT_ID') ?? '',
-        'X-NCP-APIGW-API-KEY': Deno.env.get('NAVER_MAP_CLIENT_SECRET') ?? '',
-      },
+    const res = await fetch(`${KAKAO_LOCAL_URL}?query=${encodeURIComponent(query)}&analyze_type=exact`, {
+      headers: { Authorization: `KakaoAK ${key}` }, signal: AbortSignal.timeout(TIMEOUT),
     })
+    if (!res.ok) { console.warn('[geocode] Kakao', res.status); return null }
+    const doc = (await res.json())?.documents?.[0]
+    return point(doc?.road_address?.y ?? doc?.address?.y, doc?.road_address?.x ?? doc?.address?.x, 'kakao')
+  } catch { return null }
+}
 
-    const data = await res.json()
-    const addr = data?.addresses?.[0]
-    if (!addr) {
-      return new Response(JSON.stringify({ error: '주소를 찾을 수 없습니다.' }),
-        { status: 404, headers: { ...corsHeaders, 'Content-Type': 'application/json' } })
-    }
+async function nominatimGeocode(query: string) {
+  try {
+    const res = await fetch(`${NOMINATIM_URL}?format=jsonv2&limit=1&countrycodes=kr&q=${encodeURIComponent(query)}`, {
+      headers: { 'User-Agent': 'bareun-restaurant-app/1.0' }, signal: AbortSignal.timeout(TIMEOUT),
+    })
+    if (!res.ok) return null
+    const place = (await res.json())?.[0]
+    return point(place?.lat, place?.lon, 'osm-fallback')
+  } catch { return null }
+}
 
-    return new Response(JSON.stringify({ lat: parseFloat(addr.y), lng: parseFloat(addr.x) }),
-      { status: 200, headers: { ...corsHeaders, 'Content-Type': 'application/json' } })
-  } catch (e) {
-    return new Response(JSON.stringify({ error: e instanceof Error ? e.message : String(e) }),
-      { status: 500, headers: { ...corsHeaders, 'Content-Type': 'application/json' } })
-  }
-})
+serveMember(
+  { name: 'geocode', userLimit: 30, totalLimit: 1000 },
+  (body) => {
+    const query = (body as { query?: unknown } | null)?.query
+    return typeof query === 'string' && query.trim() && query.length <= 200 ? query.trim() : null
+  },
+  async (query) => {
+    const place = (await kakaoGeocode(query)) ?? (await nominatimGeocode(query))
+    return place ? json(place) : json({ error: '주소를 찾을 수 없습니다.' }, 404)
+  },
+)

@@ -48,6 +48,9 @@ Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: corsHeaders })
   if (req.method !== 'POST') return json({ error: 'method_not_allowed' }, 405)
 
+  // 한도를 하나 쓴 뒤 답하지 못한 횟수. 관리자 화면의 실패율에 쓰며, 세지 못해도 응답은 그대로 보낸다
+  let countFailure = async () => {}
+
   try {
     const url = Deno.env.get('SUPABASE_URL')!
     const auth = { persistSession: false, autoRefreshToken: false }
@@ -75,6 +78,10 @@ Deno.serve(async (req) => {
     if (quotaError) throw quotaError
     if (quota !== 'ok') return say(quota === 'user' ? LIMIT_REPLY.user : LIMIT_REPLY.total)
 
+    countFailure = async () => {
+      try { await admin.rpc('count_ai_chat_failure') } catch { /* 통계만 빠진다 */ }
+    }
+
     const [restaurants, health] = await Promise.all([
       publicRestaurants(client),
       client.from('user_health').select('diseases').eq('id', user.id).maybeSingle(),
@@ -83,8 +90,11 @@ Deno.serve(async (req) => {
     const candidates = pickCandidates(withoutAvoided(restaurants, health.data?.diseases), messages)
 
     const answer = readAnswer(await askAi(buildPrompt(candidates), messages), candidates)
-    return answer ? json(answer) : json({ error: 'bad_answer' }, 502)
+    if (answer) return json(answer)
+    await countFailure()
+    return json({ error: 'bad_answer' }, 502)
   } catch (error) {
+    await countFailure()
     if (error instanceof FreeLimitError) return say(LIMIT_REPLY.total)
     console.error('[ai-chat]', error instanceof Error ? error.message : (error as { code?: string })?.code)
     return json({ error: 'failed' }, 500)

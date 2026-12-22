@@ -35,7 +35,7 @@ export default function RestaurantCard({ restaurant: r, index = 0, showDistance,
         {r.main_menu && <p className="r-card-menu">{r.main_menu}</p>}
         <p className="r-card-addr">
           {r.emd ? `${districtOf(r)} ${r.emd}`.trim() : (r.road_name || r.si)}
-          {/* 거리는 내 위치를 켰을 때만 안다 (PostGIS ST_Distance) */}
+          {/* 거리는 내 위치를 켰을 때만 안다 */}
           {showDistance && r.distance_meters != null && <b className="r-card-dist"> · {formatDistance(r.distance_meters)}</b>}
         </p>
       </div>
