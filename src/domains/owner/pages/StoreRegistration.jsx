@@ -193,15 +193,11 @@ export default function StoreRegistration({ initialData, onBack, onDone }) {
     setValue('emd', addressData.emd)
     setValue('lat', addressData.lat)
     setValue('lng', addressData.lng)
-
-    if (addressData.lat == null || addressData.lng == null) {
-      toast.error('좌표 변환에 실패했습니다. 주소 검색을 다시 시도해 주세요.')
-    }
   }
 
   const onSubmit = async (data) => {
     if (!bizFile) return toast.error('사업자등록증 사진을 첨부해 주세요.')
-    if (data.lat == null || data.lng == null) return toast.error('주소의 지도 위치를 찾지 못했습니다. 주소를 다시 검색해 주세요.')
+    if (data.lat == null || data.lng == null) return toast.error('가게의 지도 위치가 없습니다. 주소를 다시 검색해 주세요.')
 
     // 새 가게의 인증 마크는 증명서를 낸 것만 표시된다. 공공데이터에 있던 마크는 증명서가 없어도 된다
     const kept = initial?.is_verified ? parseCerts(initial.certs) : []

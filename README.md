@@ -71,7 +71,7 @@ android/ · ios/      Capacitor 프로젝트
 ## 🔐 설계에서 신경 쓴 점
 
 - **현재 위치는 기기 안에서만**: 근처 식당(기본 3,000m)과 거리는 기기에서 계산하고, 좌표를 우리 서버나 길찾기 서비스로 보내지 않습니다. 가까운 식당의 번호만 골라 요청하는 것처럼 위치에 따라 달라지는 요청도 보내지 않습니다. 앱은 `get_nearby_restaurants`와 `directions-proxy`를 더 이상 부르지 않습니다. 좌표를 서버로 보내는 기능을 다시 넣으려면 위치기반서비스 신고와 약관부터 확인해야 합니다.
-- **외부 API 키는 서버에만**: 주소의 좌표 변환은 Edge Function(`geocode-proxy`)이 Supabase 비밀 값으로 대신 호출해, API 키가 브라우저에 내려가지 않습니다. 로그인한 회원만 쓸 수 있고, 한 사람 한도와 전체 한도를 하루 단위로 셉니다(`supabase/sql/server_hardening.sql`).
+- **가게 좌표는 사장님이 직접**: 주소를 고르면 `geocode-proxy`가 OpenStreetMap에서 시작 위치를 찾고, 사장님이 지도에서 핀을 맞춘 위치만 저장합니다. 카카오·네이버·구글의 좌표는 약관상 저장할 수 없어 쓰지 않습니다. 로그인한 회원만 쓸 수 있고, 한 사람 한도와 전체 한도를 하루 단위로 셉니다(`supabase/sql/server_hardening.sql`).
 - **손님에게 보여 줄 컬럼만 조회**: 손님용 조회는 공개 컬럼 목록(`RESTAURANT_PUBLIC_COLUMNS`)만 가져오고, `owner_id` · `is_verified` · `is_closed` 같은 내부 컬럼은 넣지 않습니다.
 - **보는 것은 누구나, 쓰는 것은 회원만**: 지도 · 목록 · 가게 상세 · 길찾기는 로그인 없이 볼 수 있습니다. AI 채팅 · 건강 정보 · 알림 · 가게 등록은 로그인 → 약관 → 건강 정보(건너뛰기 가능)를 마친 회원만 씁니다. 화면의 라우터 가드와 별개로 DB 규칙(RLS)도 비회원에게는 공개 식당의 공개 컬럼만 돌려줍니다(`supabase/sql/public_browse.sql`). 관리자 화면은 역할 계층(관리자 ⊃ 사장님 ⊃ 이용자)으로 검사하고, 로그인 방식도 허용 목록(카카오 · 구글)으로 검사합니다.
 - **이용 기록에 누구인지 남기지 않음**: 방문 기록(`src/core/lib/usage.js`)은 로그인 정보 없이 보내고 회원 번호 · 건강 정보 · 위치 · 검색어를 넣지 않습니다. 가게 조회는 방문과 이어지지 않게 하루 합계만 셉니다. 표는 아무도 직접 읽지 못하고 관리자만 집계 함수(`usage_report`)를 부를 수 있으며, 6개월 뒤 지웁니다. 개인정보처리방침 창에서 누구나 끌 수 있습니다.
@@ -160,7 +160,6 @@ VITE_USAGE_START=
 
 Edge Function이 쓰는 키는 Supabase Edge Function의 비밀 값(Secrets)에 넣습니다.
 
-- `geocode-proxy`: `KAKAO_REST_API_KEY`
 - `directions-proxy`: `ORS_API_KEY`
 - `send-push`: `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`
 - `ai-chat`: `CLOUDFLARE_ACCOUNT_ID`, `CLOUDFLARE_API_TOKEN` (Cloudflare Workers AI 무료 요금제). 선택: `AI_CHAT_USER_DAILY_LIMIT`(기본 20), `AI_CHAT_TOTAL_DAILY_LIMIT`(기본 150)

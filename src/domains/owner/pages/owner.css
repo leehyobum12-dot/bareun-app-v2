@@ -528,8 +528,8 @@
 }
 
 .ow-addrmodal-close {
-    width: 36px;
-    height: 36px;
+    width: 44px;
+    height: 44px;
     border: 0;
     border-radius: 50%;
     background: var(--bg);
@@ -580,4 +580,73 @@
   font-size: var(--text-xs, 12px);
   margin-top: 6px;
   font-weight: 600;
+}
+
+/* 가게 위치 확인: 지도를 움직여 가운데 고정된 핀에 맞춘다 */
+.ow-pin {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+}
+.ow-pin-info {
+    padding: 14px 20px;
+}
+.ow-pin-info strong {
+    color: var(--ink-900);
+    word-break: keep-all;
+}
+.ow-pin-info p {
+    margin-top: 4px;
+    color: var(--ink-500);
+    font-size: var(--text-sm);
+    word-break: keep-all;
+}
+.ow-pin-map {
+    position: relative;
+    flex: 1;
+    min-height: 0;
+    z-index: 0;
+}
+.ow-pin-map .leaflet-container:focus-visible {
+    outline: 3px solid var(--brand-600);
+    outline-offset: -3px;
+}
+.ow-pin-map .leaflet-bar a {
+    width: 44px;
+    height: 44px;
+    line-height: 44px;
+    color: var(--ink-900);
+}
+.ow-pin-mark {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    z-index: 500; /* 지도 타일 위 */
+    color: var(--brand-600);
+    line-height: 0;
+    transform: translate(-50%, -92%); /* 핀 끝이 지도 한가운데를 가리키게 */
+    pointer-events: none;
+}
+.ow-pin-mark .icon path {
+    fill: var(--surface);
+}
+.ow-pin-mark .icon circle {
+    fill: currentColor;
+}
+.ow-pin-actions {
+    padding: 10px 20px calc(12px + env(safe-area-inset-bottom));
+}
+.ow-pin-actions .btn + .btn {
+    margin-top: 8px;
+}
+.ow-pin-actions p {
+    min-height: 1.6em;
+    margin-bottom: 6px;
+    color: var(--ink-700);
+    font-size: var(--text-sm);
+    text-align: center;
+}
+.ow-pin-loading {
+    flex: 1;
 }

@@ -1,12 +1,6 @@
-// domains/restaurant/lib/map.js — 지도 공통 설정
+// domains/restaurant/lib/map.js — 지도 마커
 import L from 'leaflet';
 import { DISH_SRC, dishKind } from '@/shared/utils/dish';
-
-// 주소는 OSM 타일 이용 정책이 정한 것을 그대로 쓴다 (a·b·c 하위 도메인은 예고 없이 중단될 수 있음)
-// https://operations.osmfoundation.org/policies/tiles/
-export const TILE_URL = 'https://tile.openstreetmap.org/{z}/{x}/{y}.png';
-export const TILE_ATTRIBUTION =
-  '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors';
 
 /* 음식 그림 + 이름표. 가게 이름은 외부 데이터라 HTML 문자열이 아니라 textContent로 넣는다 */
 function dishElement(kind, label) {
