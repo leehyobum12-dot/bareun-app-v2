@@ -2,9 +2,10 @@
 // 의존하지 않고 앱에 내장한다. 문구를 고칠 때는 이 파일만 수정한다.
 // 기존 사용자 재동의는 약관 버전 체계와 함께 후속 과제.
 
-// AI 채팅을 켠 빌드에만 AI 관련 항목을 싣는다. 처리방침이 실제 처리와 늘 같게 하기 위해서다
-const AI_CHAT = import.meta.env.VITE_AI_CHAT_ENABLED === 'true'
-const whenAiChat = (...items) => (AI_CHAT ? items : [])
+import { AI_CHAT_ENABLED } from '@/core/config/env'
+
+// AI 채팅이 보일 때만 AI 관련 항목을 싣는다. 처리방침이 실제 처리와 늘 같게 하기 위해서다
+const whenAiChat = (...items) => (AI_CHAT_ENABLED ? items : [])
 
 export const SERVICE_TERMS_DOC = {
   title: '바른인증식당 서비스 이용약관',

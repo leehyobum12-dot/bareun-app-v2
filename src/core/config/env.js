@@ -17,3 +17,19 @@ export const OAUTH_REDIRECT_URL =
  */
 export const SUPABASE_URL = import.meta.env.VITE_SUPABASE_URL
 export const SUPABASE_ANON_KEY = import.meta.env.VITE_SUPABASE_ANON_KEY
+
+/**
+ * AI 채팅을 보여 줄지 정한다. 채팅 화면과 약관의 AI 항목이 같은 값을 쓴다.
+ * - VITE_AI_CHAT_ENABLED=true: 모두에게 보인다
+ * - 주소 뒤에 ?ai-test=1: 그 탭에서만 보인다 (운영 주소에서 미리 써 보기, 로그인하고 돌아와도 유지)
+ */
+export const AI_CHAT_ENABLED = import.meta.env.VITE_AI_CHAT_ENABLED === 'true' || isAiTestTab()
+
+function isAiTestTab() {
+  try {
+    if (new URLSearchParams(window.location.search).get('ai-test') === '1') sessionStorage.setItem('ai-test', '1')
+    return sessionStorage.getItem('ai-test') === '1'
+  } catch {
+    return false // 저장소를 막아 둔 브라우저
+  }
+}
