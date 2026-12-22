@@ -392,6 +392,19 @@ html:has(.home) {
   word-break: keep-all;
 }
 
+.disclaimer button {
+  display: block;
+  min-height: var(--touch-sm);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font-size: inherit;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
 /* ── 지도 ── */
 .home--map {
   display: flex;

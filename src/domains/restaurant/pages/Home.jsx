@@ -30,6 +30,7 @@ import SponsorSlot from '@/shared/ui/SponsorSlot';
 import ShopSlot from '@/shared/ui/ShopSlot';
 import LegalModal from '@/shared/ui/LegalModal';
 import { PRIVACY_DOC } from '@/shared/legal/termsContent';
+import { DATA_SOURCES_DOC } from '@/shared/legal/dataSources';
 import { openDriveNavigation } from '@/core/utils/openLink';
 import { PAGE_SIZE } from '../constants';
 import { TILE_URL, TILE_ATTRIBUTION } from '@/shared/constants/map';
@@ -152,7 +153,7 @@ export default function Home() {
   const [userLoc, setUserLoc] = useState(null);
   const [scrolled, setScrolled] = useState(false);
   const sentinelRef = useRef(null);
-  const [policyOpen, setPolicyOpen] = useState(false);
+  const [openDoc, setOpenDoc] = useState(null); // 처리방침이나 자료 출처 창
 
   const filters = useMemo(() => ({
     district: district !== '전체 지역' ? district : null,
@@ -378,7 +379,7 @@ export default function Home() {
         </div>
       )}
       <p className="guide-note">
-        {sponsor && <button type="button" className="guide-policy" onClick={() => setPolicyOpen(true)}>개인정보 처리방침</button>}
+        {sponsor && <button type="button" className="guide-policy" onClick={() => setOpenDoc(PRIVACY_DOC)}>개인정보 처리방침</button>}
         {diseases.length > 0
           ? '피할 음식으로 확인된 식당은 빼고 보여드려요. 정보가 없는 식당은 거르지 못하니 가게에 확인해 주세요.'
           : '국가 인증 식당을 보여드려요. 나트륨 수치는 추정값이에요.'}
@@ -433,6 +434,7 @@ export default function Home() {
 
       <p className="disclaimer">
         본 서비스는 공공데이터 기반 필터링 정보이며, 의학적 진단·처방을 대신할 수 없습니다. 취식 전 담당 의사와 상의하십시오.
+        <button type="button" onClick={() => setOpenDoc(DATA_SOURCES_DOC)}>식당 정보 출처</button>
       </p>
       {!user && (
         <button type="button" className="owner-join" onClick={() => join('owner')}>
@@ -520,7 +522,7 @@ export default function Home() {
         {CHAT_ENABLED && (user ? <ChatDock onOpen={openChat} /> : <ChatDockLocked onJoin={() => join('chat')} />)}
       </div>
 
-      {policyOpen && <LegalModal doc={PRIVACY_DOC} onClose={() => setPolicyOpen(false)} />}
+      {openDoc && <LegalModal doc={openDoc} onClose={() => setOpenDoc(null)} />}
 
       {detail && validStoreId && (
         <RestaurantDetailModal
