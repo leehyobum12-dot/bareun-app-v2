@@ -25,13 +25,18 @@ export const MEMBER_FEATURES = {
     title: ['알림과 내 정보는', '회원만 볼 수 있어요'],
     sub: '가입하면 알림을 받고 건강 정보와 가게를 한곳에서 관리하실 수 있어요.',
   },
+  pass: {
+    to: '/pass',
+    title: ['이용권을 사려면', '로그인이 필요해요'],
+    sub: '로그인한 계정에 이용권을 담아 두어 어느 기기에서나 광고 없이 보실 수 있어요.',
+  },
 }
 
 const KEY = 'after-login'
 
 /** 주소가 어느 기능의 화면인지. 관리자·약관처럼 해당이 없으면 undefined */
 export const featureOfPath = (pathname) =>
-  ({ health: 'health', owner: 'owner', mypage: 'mypage' })[pathname.split('/')[1]]
+  ({ health: 'health', owner: 'owner', mypage: 'mypage', pass: 'pass' })[pathname.split('/')[1]]
 
 // 저장소를 막아 둔 브라우저에서도 로그인은 되어야 하므로 실패는 넘어간다
 export function rememberFeature(name) {

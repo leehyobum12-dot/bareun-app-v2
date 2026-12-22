@@ -21,6 +21,7 @@
     "@supabase/supabase-js": "^2.45.4",
     "@tanstack/react-query": "^5.101.4",
     "@tanstack/react-query-devtools": "^5.101.4",
+    "@tosspayments/tosspayments-sdk": "^2.11.0",
     "glob": "^13.0.6",
     "leaflet": "^1.9.4",
     "leaflet.markercluster": "^1.5.3",

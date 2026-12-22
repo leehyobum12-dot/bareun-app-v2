@@ -33,3 +33,12 @@ function isAiTestTab() {
     return false // 저장소를 막아 둔 브라우저
   }
 }
+
+/**
+ * 광고 제거 이용권
+ * - VITE_PASS_ENABLED=true: 이용권 화면과 이용 기간 확인을 켠다 (DB와 pass-pay 함수를 먼저 준비한다)
+ * - VITE_TOSS_CLIENT_KEY: 토스페이먼츠 클라이언트 키(주문서형, test_gck_/live_gck_). 공개해도 되는 키다.
+ *   판매만 멈출 때는 이 값만 비운다. 이미 산 사람의 이용 기간은 그대로 유지된다
+ */
+export const PASS_ENABLED = import.meta.env.VITE_PASS_ENABLED === 'true'
+export const TOSS_CLIENT_KEY = import.meta.env.VITE_TOSS_CLIENT_KEY || ''

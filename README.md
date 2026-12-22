@@ -58,10 +58,11 @@ src/
 │  ├─ onboarding/    약관 · 건강 정보
 │  ├─ restaurant/    홈 (검색 · 필터 · 지도 · 상세 · 길찾기)
 │  ├─ account/       마이페이지 · 알림 · 탈퇴
+│  ├─ billing/       광고 제거 이용권 (결제 · 이용 기간 · 환불)
 │  ├─ owner/         사장님 (가게 찾기 · 등록 · 수정, 메뉴 관리)
 │  └─ admin/         관리자 (인증 심사)
 └─ sw.js           서비스 워커
-supabase/functions/  Edge Functions: geocode-proxy, directions-proxy, delete-account, send-push, ai-chat
+supabase/functions/  Edge Functions: geocode-proxy, directions-proxy, delete-account, send-push, ai-chat, pass-pay
 android/ · ios/      Capacitor 프로젝트
 ```
 
@@ -144,6 +145,10 @@ VITE_SENTRY_DSN=
 
 # AI 채팅. 운영 빌드는 .env.production에서 true. 급히 끌 때는 Vercel에 false로 넣고 다시 배포
 VITE_AI_CHAT_ENABLED=
+
+# 광고 제거 이용권 (켜는 순서는 supabase/functions/pass-pay/README.md)
+VITE_PASS_ENABLED=
+VITE_TOSS_CLIENT_KEY=
 ```
 
 Edge Function이 쓰는 키는 Supabase Edge Function의 비밀 값(Secrets)에 넣습니다.
