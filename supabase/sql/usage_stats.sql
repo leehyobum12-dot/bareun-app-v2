@@ -71,8 +71,10 @@ begin
     from public.usage_visits v where v.id = p_visit for update;
 
   if not found then
-    -- 자동 프로그램이 가짜 방문을 쏟아부어도 저장 공간이 차지 않게 1분에 받는 새 방문 수를 막는다
-    if (select count(*) from public.usage_visits where started_at > v_now - interval '1 minute') >= 300 then
+    -- 자동 프로그램이 가짜 방문을 쏟아부어도 저장 공간이 차지 않게 새 방문을 1분에 300건, 24시간에 3,000건까지만 받는다
+    -- 하루 방문이 2,000건을 넘기 시작하면 3,000을 늘린다 (6개월 치가 쌓이므로 DB 남은 용량을 먼저 확인)
+    if (select count(*) >= 3000 or count(*) filter (where started_at > v_now - interval '1 minute') >= 300
+          from public.usage_visits where started_at > v_now - interval '1 day') then
       return;
     end if;
     v_old_views := 0;
