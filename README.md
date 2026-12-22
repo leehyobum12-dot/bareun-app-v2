@@ -141,6 +141,9 @@ VITE_OAUTH_REDIRECT_URL=
 # 선택: 푸시 알림 · Sentry를 켤 때만
 VITE_VAPID_PUBLIC_KEY=
 VITE_SENTRY_DSN=
+
+# 선택: AI 채팅. ai-chat 함수와 개인정보 처리방침이 준비된 뒤에만 true
+VITE_AI_CHAT_ENABLED=
 ```
 
 Edge Function이 쓰는 키는 Supabase Edge Function의 비밀 값(Secrets)에 넣습니다.
