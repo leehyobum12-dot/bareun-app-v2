@@ -58,8 +58,6 @@ export default function StoreEdit({ store, onBack, onChanged, onDisconnected }) 
   // [추가] 주소 표시용 watch
   const roadName = watch('road_name')
   const lotNum = watch('lot_num')
-  const lat = watch('lat')
-  const lng = watch('lng')
 
   /**
    * [추가] 주소 검색 완료 핸들러
@@ -109,6 +107,7 @@ export default function StoreEdit({ store, onBack, onChanged, onDisconnected }) 
         lot_num: data.lot_num,
         si: data.si,
         emd: data.emd,
+        region: `${data.si} ${data.emd}`, // 지역 필터가 region도 보므로 주소와 함께 바꾼다
         lat: data.lat,
         lng: data.lng,
       })
@@ -158,20 +157,21 @@ export default function StoreEdit({ store, onBack, onChanged, onDisconnected }) 
 
             {/* 읽기 전용 필드 (is_verified = true이므로 수정 불가) */}
             <div className="field">
-              <label className="label">가게 이름</label>
+              <label className="label" htmlFor="store_name">가게 이름</label>
               <input
+                id="store_name"
                 className="input"
                 value={store?.store_name ?? ''}
                 readOnly
-                style={{ background: 'var(--surface-warm)', color: 'var(--ink-300)' }}
+                style={{ background: 'var(--surface-warm)', color: 'var(--ink-500)' }}
               />
-              <p style={{ fontSize: 12, color: 'var(--ink-400)', marginTop: 4 }}>
+              <p style={{ fontSize: 12, color: 'var(--ink-500)', marginTop: 4 }}>
                 * 상호명은 승인 후 변경할 수 없습니다
               </p>
             </div>
 
             <div className="field">
-              <label className="label">주소 검색 <span className="req">*</span></label>
+              <span className="label">주소 검색 <span className="req">*</span></span>
               <Button
                 type="button"
                 variant="ghost"
@@ -188,11 +188,6 @@ export default function StoreEdit({ store, onBack, onChanged, onDisconnected }) 
                   <p style={{ fontSize: 13, color: 'var(--ink-500)' }}>
                     지번: {lotNum || '(없음)'}
                   </p>
-                  {lat && lng && (
-                    <p style={{ fontSize: 12, color: 'var(--ink-400)', marginTop: 4 }}>
-                      🛰️ 좌표: {lat.toFixed(6)}, {lng.toFixed(6)}
-                    </p>
-                  )}
                 </div>
               )}
 
@@ -216,8 +211,9 @@ export default function StoreEdit({ store, onBack, onChanged, onDisconnected }) 
                 ───────────────────────────────────────────── */}
             <h3 className="ow-section">⏰ 운영 정보</h3>
             <div className="field">
-              <label className="label">가게 연락처</label>
+              <label className="label" htmlFor="phone">가게 연락처</label>
               <input
+                id="phone"
                 className="input"
                 type="tel"
                 placeholder="예) 064-123-4567"
@@ -231,17 +227,17 @@ export default function StoreEdit({ store, onBack, onChanged, onDisconnected }) 
             </div>
             <div className="ow-time-grid">
               <div className="field">
-                <label className="label">오픈</label>
-                <input className="input" type="time" {...register('open_time')} />
+                <label className="label" htmlFor="open_time">오픈</label>
+                <input id="open_time" className="input" type="time" {...register('open_time')} />
               </div>
               <div className="field">
-                <label className="label">마감</label>
-                <input className="input" type="time" {...register('close_time')} />
+                <label className="label" htmlFor="close_time">마감</label>
+                <input id="close_time" className="input" type="time" {...register('close_time')} />
               </div>
             </div>
             <div className="field">
-              <label className="label">휴무일 안내</label>
-              <input className="input" placeholder="예) 매주 월요일"
+              <label className="label" htmlFor="closed_days">휴무일 안내</label>
+              <input id="closed_days" className="input" placeholder="예) 매주 월요일"
                 {...register('closed_days')} />
               {errors.closed_days && <p className="field-error">{errors.closed_days.message}</p>}
             </div>
@@ -254,7 +250,7 @@ export default function StoreEdit({ store, onBack, onChanged, onDisconnected }) 
               [기존] Danger Zone (그대로 유지)
               ───────────────────────────────────────────── */}
           <div className="ow-danger reveal" style={{ '--d': '120ms' }}>
-            <h3>위험 구역 (Danger Zone)</h3>
+            <h3>연동 해제·폐업</h3>
             <Button variant="ghost" block onClick={() => disconnect('unlink')} disabled={busy}>
               🔗 가게 관리 연동 해제 (가게 양도)
             </Button>
@@ -267,11 +263,12 @@ export default function StoreEdit({ store, onBack, onChanged, onDisconnected }) 
       </MobileFrame>
 
       {/* [추가] 주소 검색 모달 */}
-      <AddressSearchModal
-        isOpen={showAddrModal}
-        onClose={() => setShowAddrModal(false)}
-        onComplete={handleAddressComplete}
-      />
+      {showAddrModal && (
+        <AddressSearchModal
+          onClose={() => setShowAddrModal(false)}
+          onComplete={handleAddressComplete}
+        />
+      )}
     </>
   )
 }

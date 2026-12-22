@@ -7,7 +7,7 @@ import { OwnerApi } from '../api/owner.api'
 import Icon from '@/shared/ui/Icon'
 import './owner.css'
 
-export default function StoreSearch({ onBack, onClaim, onRegister }) {
+export default function StoreSearch({ rejected, onBack, onClaim, onRegister }) {
   const toast = useToast()
   const [term, setTerm] = useState('')
   const [results, setResults] = useState([])
@@ -17,9 +17,9 @@ export default function StoreSearch({ onBack, onClaim, onRegister }) {
   const search = async (e) => {
     e.preventDefault()
     if (!term.trim()) return toast.info('가게 이름을 입력해 주세요.')
-    setBusy(true); setSearched(true)
-    try { setResults(await OwnerApi.searchPublicStores(term.trim())) }
-    catch { toast.error('검색 중 오류가 발생했습니다.') }
+    setBusy(true)
+    try { setResults(await OwnerApi.searchPublicStores(term.trim())); setSearched(true) }
+    catch (err) { setResults([]); setSearched(false); toast.error(err.message) }
     finally { setBusy(false) }
   }
 
@@ -38,6 +38,18 @@ export default function StoreSearch({ onBack, onClaim, onRegister }) {
         <button className="ow-back" onClick={onBack} aria-label="뒤로"><Icon name="arrow-left" size={24} /></button>
         <h1>우리 가게 찾기 🔍</h1>
       </header>
+      {rejected && (
+        <div className="ow-banner ow-banner-danger">
+          <span>🚫</span>
+          <div style={{ flex: 1 }}>
+            <strong>[{rejected.store.store_name}] 서류가 반려되었습니다</strong>
+            {rejected.reject_reason && <p className="ow-reject-reason">사유: {rejected.reject_reason}</p>}
+            <p>사유를 확인하고 서류를 다시 제출해 주세요.</p>
+            <Button size="sm" block style={{ marginTop: 4 }} onClick={() => onClaim(rejected.store)}>🔄 서류 다시 제출하기</Button>
+          </div>
+        </div>
+      )}
+
       <main className="ow-main">
         <h2 className="ow-greet reveal">공공데이터에 등록된<br />우리 가게를 찾아보세요</h2>
         <p className="ow-greet-sub reveal" style={{ '--d': '40ms' }}>이미 등록되어 있으면 주소 입력 없이 연동할 수 있어요.</p>
