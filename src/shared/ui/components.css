@@ -12,6 +12,8 @@
 .btn-danger-ghost{background:#FFF7F7;color:var(--danger-600);border:1.5px solid #FAD2CF}
 .btn-lg{min-height:var(--touch-lg);font-size:var(--text-lg)}
 .btn-block{width:100%}
+.btn-danger{background:var(--danger-600);color:#fff}
+.btn-sm{min-height:var(--touch-sm);padding:0 14px;font-size:var(--text-sm)}
 
 .chip{flex:none;min-height:var(--touch-sm);padding:0 18px;border-radius:999px;
   border:1.5px solid var(--line-strong);background:var(--surface);color:var(--ink-500);
@@ -48,6 +50,26 @@
 .textarea{padding:14px 16px;min-height:96px;resize:vertical}
 .input:focus,.select:focus,.textarea:focus{outline:none;border-color:var(--brand-500);
   box-shadow:0 0 0 3px rgba(232,84,31,.14)}
+
+/* 입력 보조 */
+.req{color:var(--danger-600)}
+.field-hint{font-size:var(--text-sm);color:var(--ink-500)}
+.field-hint .na-badge{min-width:0}
+.switch{position:relative;display:inline-block;width:52px;height:30px;flex:none}
+.switch input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+.switch i{display:block;width:100%;height:100%;border-radius:999px;background:var(--line-strong);pointer-events:none;transition:background .2s}
+.switch i::after{content:'';position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:var(--surface);box-shadow:var(--shadow-1);transition:transform .2s}
+.switch input:checked + i{background:var(--brand-600)}
+.switch input:checked + i::after{transform:translateX(22px)}
+.switch input:focus-visible + i{outline:3px solid var(--brand-500);outline-offset:2px}
+
+/* 뒤로 버튼 (마이페이지·사장님 화면 공용) */
+button.ow-back{display:grid;place-items:center;width:44px;height:44px;margin-left:-10px;padding:0;flex:none;
+  border:0;background:none;font-size:24px;line-height:1;color:var(--ink-700)}
+
+/* 로딩 */
+.loader{display:grid;place-items:center;min-height:100dvh}
+.spinner{width:36px;height:36px;border-radius:50%;border:4px solid var(--line);border-top-color:var(--brand-600);animation:spin .8s linear infinite}
 
 /* 토스트 */
 .toast-stack{position:fixed;left:50%;transform:translateX(-50%);

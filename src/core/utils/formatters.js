@@ -24,7 +24,7 @@ export function formatPhoneNumber(value) {
   const digits = value.replace(/\D/g, '')
   
   // 길이에 따른 포맷팅
-  if (digits.length <= 2) return digits
+  if (digits.length <= 3) return digits
   
   // 02로 시작하는 서울 지역번호 (2-3-4 또는 2-4-4)
   if (digits.startsWith('02')) {

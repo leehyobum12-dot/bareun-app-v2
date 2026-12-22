@@ -12,6 +12,12 @@ import './account.css'
 
 const STAGE_LABEL = { stage1: '1단계', stage2: '2단계', grade1: '1등급', grade2: '2등급' }
 
+const PUSH_ERROR = {
+  unsupported: '이 기기나 브라우저에서는 알림을 지원하지 않습니다.',
+  denied: '알림 권한이 꺼져 있습니다. 브라우저 설정에서 허용해 주세요.',
+  'no-user': '로그인이 만료되었습니다. 다시 로그인해 주세요.',
+}
+
 export default function MyPage() {
   const { user, logout, refresh } = useAuth()
   const toast = useToast()
@@ -51,12 +57,9 @@ export default function MyPage() {
       setPushOn(false)
       toast.success('알림을 껐습니다.')
     } else {
-      console.log('[push] VAPID_PUBLIC:', import.meta.env.VITE_VAPID_PUBLIC_KEY ? '설정됨' : '미설정')
-      console.log('[push] SW 지원:', 'serviceWorker' in navigator)
       const r = await requestPushPermission()
-      console.log('[push] 결과:', JSON.stringify(r))
-      if (r.ok) { setPushOn(true); toast.success('알림이 켰습니다.') }
-      else toast.error(`알림을 켤 수 없습니다 (${r.reason})`)
+      if (r.ok) { setPushOn(true); toast.success('알림을 켰습니다.') }
+      else toast.error(PUSH_ERROR[r.reason] ?? '알림을 켜지 못했습니다. 잠시 후 다시 시도해 주세요.')
     }
   }
 
@@ -80,18 +83,16 @@ export default function MyPage() {
     if (!window.confirm('마지막 확인: 정말로 탈퇴하시겠습니까?')) return
 
     try {
-      // ✅ 수정: sessionStorage에 플래그 저장 (localStorage 삭제 전)
-      sessionStorage.setItem('withdraw_complete', 'true')
-
       // 탈퇴 + 완전 초기화 실행 (여기서 localStorage 삭제됨)
       await AccountApi.withdraw()
 
+      // 플래그는 정리가 끝난 뒤에 남긴다. 정리 중 로그아웃되어 로그인 화면이 먼저 뜨는데,
+      // 미리 남기면 그 화면이 안내를 띄우자마자 아래 새로고침으로 사라진다.
+      sessionStorage.setItem('withdraw_complete', 'true')
       // 즉시 리다이렉트 (토스트는 Login 페이지에서 표시)
       window.location.replace('/login')
     } catch (e) {
       console.error('[MyPage] 탈퇴 실패:', e)
-      // 실패 시 플래그 제거
-      sessionStorage.removeItem('withdraw_complete')
       toast.error(`탈퇴 처리 중 문제가 발생했습니다: ${e.message}`)
     }
   }

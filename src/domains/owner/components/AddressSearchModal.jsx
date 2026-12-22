@@ -36,8 +36,9 @@ export default function AddressSearchModal({ isOpen, onClose, onComplete }) {
                     const result = {
                         road_name: data.roadAddress || '',
                         lot_num: data.jibunAddress || '',
-                        si: data.sido || '',
-                        emd: data.bname || '',
+                        // 홈의 지역 필터와 같은 단위로 저장: 시(제주시) + 법정동·읍·면(애월읍)
+                        si: data.sigungu || data.sido || '',
+                        emd: data.bname1 || data.bname || '',
                         lat: null,
                         lng: null,
                     }

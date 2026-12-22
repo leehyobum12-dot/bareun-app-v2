@@ -34,7 +34,9 @@
     background: none;
     color: var(--ink-300);
     font-size: var(--text-sm);
-    font-weight: 600
+    font-weight: 600;
+    min-height: var(--touch-sm);
+    white-space: nowrap
 }
 
 .ow-subheader {
@@ -146,6 +148,88 @@
     color: var(--info-600)
 }
 
+/* 가게 카드 (라운지 미리보기·가게 찾기 결과)
+   홈의 r-card는 Home.css에 있어 /owner로 바로 들어오면 적용되지 않는다 */
+.ow-store {
+    padding: 18px
+}
+
+.ow-store-top {
+    display: flex;
+    gap: 14px
+}
+
+.ow-store-emoji {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 56px;
+    height: 56px;
+    border-radius: var(--r-md);
+    background: var(--brand-50);
+    font-size: 30px
+}
+
+.ow-store-body {
+    flex: 1;
+    min-width: 0
+}
+
+.ow-store-name {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 8px
+}
+
+.ow-store-name h3 {
+    margin: 0;
+    min-width: 0;
+    font-size: var(--text-base);
+    font-weight: 900;
+    color: var(--ink-900)
+}
+
+.ow-store-tag {
+    flex: none;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: var(--bg);
+    color: var(--ink-500);
+    font-size: var(--text-xs);
+    font-weight: 700;
+    white-space: nowrap
+}
+
+.ow-store-addr,
+.ow-store-menu {
+    margin: 6px 0 0;
+    font-size: var(--text-sm);
+    color: var(--ink-500)
+}
+
+.ow-store-foot {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 14px
+}
+
+.ow-store-badges {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px;
+    min-width: 0
+}
+
+.ow-reject-reason {
+    white-space: pre-line;
+    font-weight: 700
+}
+
 .ow-actions {
     display: grid;
     grid-template-columns: 1fr 1fr;
@@ -193,12 +277,18 @@
 
 .ow-search input {
     flex: 1;
+    min-width: 0;
     min-height: var(--touch-md);
     padding: 0 16px;
     border: 1.5px solid var(--line-strong);
     border-radius: var(--r-md);
     background: var(--surface);
     font-size: var(--text-base)
+}
+
+.ow-search .btn {
+    flex: none;
+    white-space: nowrap
 }
 
 .ow-search input:focus {
@@ -260,9 +350,10 @@
     display: block
 }
 
+/* 배지 이름이 길어(나트륨 줄이기 실천음식점) 좁은 화면에서는 한 줄에 하나씩 */
 .ow-cert-grid {
     display: grid;
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr));
     gap: 8px
 }
 
@@ -339,8 +430,12 @@
 
 .ow-time-grid {
     display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 12px
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 0 12px
+}
+
+.ow-time-grid .field {
+    min-width: 0
 }
 
 .ow-switch-row {
@@ -482,6 +577,21 @@
     background: var(--surface);
     overflow: hidden;
 }
+/* 태블릿·PC: 화면 전체로 퍼지지 않게 가운데 창으로 */
+@media (min-width: 600px) {
+    .ow-addrmodal {
+        align-items: center;
+        justify-content: center
+    }
+
+    .ow-addrmodal-card {
+        max-width: 520px;
+        height: min(640px, 90dvh);
+        border-radius: var(--r-lg);
+        overflow: hidden
+    }
+}
+
 /* 필드 검증 에러 (Phase 2) */
 .field-error {
   color: var(--danger-600, #D93025);

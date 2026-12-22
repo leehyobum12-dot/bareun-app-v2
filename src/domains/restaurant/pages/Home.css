@@ -96,6 +96,7 @@
 }
 .guide-title em {
   font-style: normal;
+  color: var(--brand-100);
 }
 .guide-meter-track {
   height: 8px;
@@ -159,6 +160,8 @@
 }
 .search input {
   flex: 1;
+  min-width: 0;
+  height: 100%;
   border: 0;
   outline: 0;
   background: none;
@@ -185,6 +188,7 @@
 }
 .filterbar select {
   flex: 1;
+  min-width: 0;
   min-height: var(--touch-sm);
   border: 1.5px solid var(--line-strong);
   border-radius: var(--r-md);
@@ -320,6 +324,7 @@
   margin-top: 14px;
 }
 .r-card-badges-left {
+  min-width: 0;
   display: flex;
   align-items: center;
   gap: 6px;
@@ -468,6 +473,30 @@
 }
 .dir-close:active {
   transform: rotate(90deg) scale(0.9);
+}
+.dir-close {
+  flex: none;
+}
+/* 지우기 버튼은 작게 보이되 누르는 영역은 넓게 */
+.search-clear {
+  position: relative;
+  flex: none;
+}
+.search-clear::before {
+  content: '';
+  position: absolute;
+  inset: -10px;
+}
+/* 태블릿·PC: 창이 화면 전체 폭으로 퍼지지 않게 가운데에 띄운다 */
+@media (min-width: 600px) {
+  .dir-overlay {
+    align-items: center;
+    justify-content: center;
+  }
+  .dir-card {
+    max-width: 520px;
+    border-radius: var(--r-lg);
+  }
 }
 /* ── 카드 재배치 (옵션 A) ── */
 .r-card-badges-top {

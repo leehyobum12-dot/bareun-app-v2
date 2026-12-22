@@ -9,6 +9,7 @@ import { useToast } from '@/app/providers/ToastProvider'
 import { OwnerApi } from '../api/owner.api'
 import { storeEditSchema } from '../schemas/storeSchemas'
 import AddressSearchModal from '../components/AddressSearchModal' // [추가] 공용 주소 모달
+import { districtOf } from '@/shared/constants/region'
 import { useAutoFormat } from '@/core/hooks/useAutoFormat'
 import './owner.css'
 
@@ -42,7 +43,7 @@ export default function StoreEdit({ store, onBack, onChanged, onDisconnected }) 
       // [추가] 주소 정보
       road_name: store?.road_name ?? '',
       lot_num: store?.lot_num ?? '',
-      si: store?.si ?? '',
+      si: districtOf(store) || store?.si || '', // 공공데이터 가게는 si가 비어 있어 주소에서 채운다
       emd: store?.emd ?? '',
       lat: store?.lat ?? null,
       lng: store?.lng ?? null,
@@ -75,6 +76,15 @@ export default function StoreEdit({ store, onBack, onChanged, onDisconnected }) 
       toast.success('주소와 좌표가 자동으로 입력되었습니다.')
     } else {
       toast.error('좌표 변환에 실패했습니다. 다른 주소로 다시 시도해 주세요.')
+    }
+  }
+
+  // 화면에 입력칸이 없는 값(시·동·좌표)이 빠지면 저장이 조용히 막히므로 알려 준다
+  const onInvalid = (invalid) => {
+    if (invalid.si || invalid.emd || invalid.lat || invalid.lng) {
+      toast.error('주소 정보가 부족합니다. 주소를 다시 검색해 주세요.')
+    } else {
+      toast.error('입력한 내용을 확인해 주세요.')
     }
   }
 
@@ -138,7 +148,7 @@ export default function StoreEdit({ store, onBack, onChanged, onDisconnected }) 
         <main className="ow-main">
           <h2 className="ow-greet reveal">손님들이 헛걸음하지 않도록<br />정확한 정보를 알려주세요</h2>
 
-          <form onSubmit={handleSubmit(onSubmit)} className="card reveal" style={{ '--d': '60ms', padding: 24, marginTop: 20 }}>
+          <form onSubmit={handleSubmit(onSubmit, onInvalid)} className="card reveal" style={{ '--d': '60ms', padding: 24, marginTop: 20 }}>
 
             {/* ─────────────────────────────────────────────
                 [추가] 주소 섹션 (운영 정보보다 위에 배치 - 더 중요)
