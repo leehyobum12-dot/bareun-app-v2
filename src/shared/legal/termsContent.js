@@ -2,10 +2,12 @@
 // 의존하지 않고 앱에 내장한다. 문구를 고칠 때는 이 파일만 수정한다.
 // 기존 사용자 재동의는 약관 버전 체계와 함께 후속 과제.
 
-import { AI_CHAT_ENABLED } from '@/core/config/env'
+import { AI_CHAT_ENABLED, SPONSOR_ENABLED } from '@/core/config/env'
 
 // AI 채팅이 보일 때만 AI 관련 항목을 싣는다. 처리방침이 실제 처리와 늘 같게 하기 위해서다
 const whenAiChat = (...items) => (AI_CHAT_ENABLED ? items : [])
+// 광고 항목도 광고가 실제로 나올 때만 싣는다
+const whenSponsor = (...items) => (SPONSOR_ENABLED ? items : [])
 
 export const SERVICE_TERMS_DOC = {
   title: '바른인증식당 서비스 이용약관',
@@ -145,7 +147,20 @@ export const PRIVACY_DOC = {
       paragraphs: [
         '이 개인정보처리방침은 2026년 12월 14일부터 적용됩니다.',
         ...whenAiChat('AI 채팅 관련 항목은 AI 채팅을 제공하기 시작한 날부터 적용됩니다.'),
+        ...whenSponsor('온라인 광고 관련 항목은 광고를 싣기 시작한 날부터 적용됩니다.'),
       ],
     },
+    ...whenSponsor({
+      heading: '9. 온라인 광고와 쿠키',
+      paragraphs: [
+        '로그인하지 않고 이용하는 화면(식당 목록, 가게 상세)에 Google LLC의 애드센스 광고가 나옵니다. 로그인한 회원의 화면에는 광고를 싣지 않습니다.',
+        '구글에 전달되는 정보: 광고가 나올 때 이용자의 브라우저에서 구글로 IP 주소, 쿠키와 기기 · 브라우저 정보, 보고 있는 페이지 주소, 광고를 보거나 누른 기록이 자동으로 전송됩니다.',
+        '전달하지 않는 정보: 건강 정보, 이름, 이메일, 현재 위치 좌표는 광고를 위해 구글에 보내지 않습니다.',
+        '이용 목적: 광고 표시, 같은 광고가 반복되는 횟수 제한, 광고 성과 집계, 부정 클릭 방지. 회사는 관심사에 맞춘 광고가 아닌 일반 광고만 요청합니다.',
+        '구글을 포함한 제3자 광고 사업자는 쿠키를 사용하여 이용자가 이 서비스나 다른 웹사이트를 방문한 기록을 바탕으로 광고를 제공할 수 있습니다.',
+        '거부 방법: 구글 광고 설정(https://adssettings.google.com)에서 맞춤 광고를 끄거나, 브라우저 설정에서 쿠키를 차단하거나 지울 수 있습니다. 쿠키를 막아도 지도와 식당 목록은 그대로 이용할 수 있습니다.',
+        '구글의 정보 이용과 보관 기간: https://policies.google.com/technologies/partner-sites',
+      ],
+    }),
   ],
 }

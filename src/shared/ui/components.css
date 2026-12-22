@@ -110,3 +110,10 @@ button.ow-back{display:grid;place-items:center;width:44px;height:44px;margin-lef
 .empty-soban{width:140px;margin:0 auto 12px}
 .empty h3{margin:0 0 6px;font-size:var(--text-lg);font-weight:800}
 .empty p{margin:0 0 20px;font-size:var(--text-sm);line-height:1.6;color:var(--ink-500)}
+
+
+/* 광고 자리. 식당 카드와 헷갈리지 않게 색 없는 바탕에 '광고'라고 적는다 */
+.sponsor-slot{min-width:0;padding:10px 12px 14px;border:1px solid var(--line-strong);border-radius:var(--r-md);background:var(--surface);overflow:hidden}
+.sponsor-slot-label{display:block;margin-bottom:8px;font-size:var(--text-xs);line-height:1.4;color:var(--ink-500)}
+.sponsor-slot > ins,.sponsor-slot-wait,.sponsor-slot-preview{min-height:280px;text-align:center}
+.sponsor-slot-preview{display:grid;place-items:center;max-width:336px;margin:0 auto;border:1px dashed var(--line-strong);border-radius:var(--r-sm);font-size:var(--text-sm);color:var(--ink-500)}

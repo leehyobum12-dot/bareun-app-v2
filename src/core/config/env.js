@@ -23,12 +23,23 @@ export const SUPABASE_ANON_KEY = import.meta.env.VITE_SUPABASE_ANON_KEY
  * - VITE_AI_CHAT_ENABLED=true: 모두에게 보인다
  * - 주소 뒤에 ?ai-test=1: 그 탭에서만 보인다 (운영 주소에서 미리 써 보기, 로그인하고 돌아와도 유지)
  */
-export const AI_CHAT_ENABLED = import.meta.env.VITE_AI_CHAT_ENABLED === 'true' || isAiTestTab()
+export const AI_CHAT_ENABLED = import.meta.env.VITE_AI_CHAT_ENABLED === 'true' || isTestTab('ai-test')
 
-function isAiTestTab() {
+/**
+ * 구글 애드센스. 값이 하나라도 비면 광고 코드를 부르지 않는다.
+ * - 게시자 번호만 넣으면 사이트 확인용 표시(vite.config.js)만 나가고, 광고 단위 번호까지 넣어야 광고가 나온다
+ * - 주소 뒤에 ?sponsor-test=1: 그 탭에서만 광고 자리를 빈 칸으로 보여 준다
+ */
+export const SPONSOR_CLIENT = import.meta.env.VITE_SPONSOR_CLIENT
+export const SPONSOR_SLOT_LIST = import.meta.env.VITE_SPONSOR_SLOT_LIST
+export const SPONSOR_SLOT_DETAIL = import.meta.env.VITE_SPONSOR_SLOT_DETAIL
+export const SPONSOR_ENABLED = Boolean(SPONSOR_CLIENT && SPONSOR_SLOT_LIST && SPONSOR_SLOT_DETAIL)
+export const SPONSOR_PREVIEW = isTestTab('sponsor-test')
+
+function isTestTab(name) {
   try {
-    if (new URLSearchParams(window.location.search).get('ai-test') === '1') sessionStorage.setItem('ai-test', '1')
-    return sessionStorage.getItem('ai-test') === '1'
+    if (new URLSearchParams(window.location.search).get(name) === '1') sessionStorage.setItem(name, '1')
+    return sessionStorage.getItem(name) === '1'
   } catch {
     return false // 저장소를 막아 둔 브라우저
   }

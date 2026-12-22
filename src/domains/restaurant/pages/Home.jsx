@@ -1,5 +1,5 @@
 // domains/restaurant/pages/Home.jsx
-import { useState, useEffect, useMemo, useRef } from 'react';
+import { Fragment, useState, useEffect, useMemo, useRef } from 'react';
 import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import { useInfiniteQuery, useQuery } from '@tanstack/react-query';
 import { MapContainer, TileLayer, Marker, useMap } from 'react-leaflet';
@@ -23,6 +23,11 @@ import { BIZ_TYPE } from '@/shared/constants/tag';
 import { RestaurantApi } from '../api/restaurant.api';
 import { buildAvoidTags, unmappedDiseases, sortKnownAvoidTagsFirst } from '../lib/avoidTags';
 import { getCurrentPosition } from '@/core/utils/geo';
+import { canShowSponsor } from '@/core/lib/sponsor';
+import { SPONSOR_SLOT_LIST } from '@/core/config/env';
+import SponsorSlot from '@/shared/ui/SponsorSlot';
+import LegalModal from '@/shared/ui/LegalModal';
+import { PRIVACY_DOC } from '@/shared/legal/termsContent';
 import { PAGE_SIZE } from '../constants';
 import { TILE_URL, TILE_ATTRIBUTION, storeIcon, clusterIcon, userIcon } from '../lib/map';
 import { dishKind } from '@/shared/utils/dish';
@@ -40,6 +45,15 @@ const NO_MARKERS = []; // 매번 새 배열을 만들면 지도 마커를 처음
 const PEEK = 172; // 접은 목록에서 보이는 높이: 제목 + 오늘의 인증 밥상
 const PEEK_TITLE = 60;
 const SHORT_SCREEN = '(max-height: 500px)';
+
+// 광고는 식당 6곳 뒤에 처음, 그다음부터 18곳마다, 많아도 3번. 두 줄 목록에서도 빈칸이 생기지 않게 짝수로 둔다
+const SPONSOR_FIRST = 6;
+const SPONSOR_EVERY = 18;
+const SPONSOR_MAX = 3;
+const sponsorAfter = (i) => {
+  const nth = (i + 1 - SPONSOR_FIRST) / SPONSOR_EVERY;
+  return Number.isInteger(nth) && nth >= 0 && nth < SPONSOR_MAX;
+};
 
 // 창 크기를 바꾸거나 기기를 돌려도 지도가 빈 칸 없이 채워지게 하고, 가까이 보면 가게 이름표를 켠다
 const NAMES_FROM_ZOOM = 14;
@@ -135,6 +149,7 @@ export default function Home() {
   const [scrolled, setScrolled] = useState(false);
   const sentinelRef = useRef(null);
   const [directionsTarget, setDirectionsTarget] = useState(null);
+  const [policyOpen, setPolicyOpen] = useState(false);
 
   const filters = useMemo(() => ({
     district: district !== '전체 지역' ? district : null,
@@ -340,6 +355,7 @@ export default function Home() {
   );
 
   const diseases = user?.healthProfile?.diseases ?? [];
+  const showSponsor = canShowSponsor(user);
   const guide = (
     <section className="guide">
       <h2 className="guide-title">
@@ -354,6 +370,7 @@ export default function Home() {
         </div>
       )}
       <p className="guide-note">
+        {showSponsor && <button type="button" className="guide-policy" onClick={() => setPolicyOpen(true)}>개인정보 처리방침</button>}
         {diseases.length > 0
           ? '피할 음식으로 확인된 식당은 빼고 보여드려요. 정보가 없는 식당은 뒤에 있어요.'
           : '국가 인증 식당을 보여드려요. 나트륨 수치는 추정값이에요.'}
@@ -392,9 +409,12 @@ export default function Home() {
               actionLabel="전체 지역으로" onAction={() => reset()} />
         ) : (
           restaurants.map((r, i) => (
-            <RestaurantCard key={r.id} restaurant={r} index={i}
-              showDistance={Boolean(userLoc)} healthFilterActive={Boolean(filters.avoidTags)}
-              onOpen={openDetail} onDirections={openDirections} />
+            <Fragment key={r.id}>
+              <RestaurantCard restaurant={r} index={i}
+                showDistance={Boolean(userLoc)} healthFilterActive={Boolean(filters.avoidTags)}
+                onOpen={openDetail} onDirections={openDirections} />
+              {showSponsor && sponsorAfter(i) && i + 1 < restaurants.length && <SponsorSlot slot={SPONSOR_SLOT_LIST} />}
+            </Fragment>
           ))
         )}
 
@@ -492,6 +512,8 @@ export default function Home() {
         {CHAT_ENABLED && (user ? <ChatDock onOpen={openChat} /> : <ChatDockLocked onJoin={() => join('chat')} />)}
       </div>
 
+      {policyOpen && <LegalModal doc={PRIVACY_DOC} onClose={() => setPolicyOpen(false)} />}
+
       {showDirections && (
         <DirectionsModal
           restaurant={directionsTarget}
@@ -507,6 +529,7 @@ export default function Home() {
           restaurant={detail}
           avoidTags={filters.avoidTags}
           diseases={diseases}
+          showSponsor={showSponsor}
           onClose={closeSheet}
           onDirections={(r) => openDirections(r, { replace: true })}
         />

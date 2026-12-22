@@ -241,6 +241,19 @@
   gap: 8px;
 }
 
+/* 광고를 싣는 화면에서는 처리방침을 바로 열 수 있게 한다 */
+.guide-policy {
+  float: right;
+  min-height: 32px;
+  margin-left: 12px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font-size: var(--text-xs);
+  text-decoration: underline;
+}
+
 /* ── 식당 목록 ── */
 .feed {
   display: grid;
@@ -250,6 +263,7 @@
 }
 .feed-head,
 .feed-end,
+.feed > .sponsor-slot,
 .feed > .empty {
   grid-column: 1 / -1;
 }
@@ -994,6 +1008,9 @@ body:has(.home--chat) .toast-stack {
   font-size: var(--text-xs);
   color: var(--ink-500);
   word-break: keep-all;
+}
+.rd-sponsor {
+  margin: 28px 0 20px;
 }
 .rd-actions {
   display: grid;
