@@ -54,7 +54,7 @@ export default function Pass() {
 
         <header className="ps-hero">
           <h2>광고 없이,<br />식당만 편하게 보세요</h2>
-          <p>지도와 목록, 가게 상세에서 광고가 모두 사라져요. 로그인한 모든 기기에서 똑같이 적용돼요.</p>
+          <p>식당 목록과 가게 상세에 나오는 광고 상품이 사라져요. 로그인한 모든 기기에서 똑같이 적용돼요.</p>
           {until && <p className="ps-now"><Icon name="check" size={18} />{day(until)}까지 이용 중이에요</p>}
         </header>
 
