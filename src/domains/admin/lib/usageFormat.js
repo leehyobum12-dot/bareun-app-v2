@@ -1,0 +1,54 @@
+// domains/admin/lib/usageFormat.js — 이용 분석 숫자와 이름을 읽기 쉽게 바꾸기
+
+export const count = (n) => Number(n ?? 0).toLocaleString('ko-KR')
+
+export function duration(seconds) {
+  const s = Math.round(Number(seconds ?? 0))
+  if (s < 60) return `${s}초`
+  const m = Math.floor(s / 60)
+  if (m < 60) return s % 60 ? `${m}분 ${s % 60}초` : `${m}분`
+  return m % 60 ? `${Math.floor(m / 60)}시간 ${m % 60}분` : `${Math.floor(m / 60)}시간`
+}
+
+export const percent = (part, whole) => (whole ? Math.round((part / whole) * 100) : 0)
+
+/** '2026-12-22' → '12월 22일 (화)' */
+export function dayLabel(day) {
+  const d = new Date(`${day}T00:00:00Z`)
+  return `${d.getUTCMonth() + 1}월 ${d.getUTCDate()}일 (${'일월화수목금토'[d.getUTCDay()]})`
+}
+export const dayShort = (day) => `${Number(day.slice(5, 7))}/${Number(day.slice(8, 10))}`
+
+export const SCREEN_NAMES = {
+  home: '홈 (지도 · 목록)', detail: '가게 상세', login: '로그인', signup: '가입 · 정보 입력', mypage: '마이페이지', owner: '사장님 화면',
+}
+export const DEVICE_NAMES = { mobile: '휴대폰', tablet: '태블릿', desktop: 'PC' }
+
+// 앞에서부터 맞는 것을 쓴다. 표에 없는 사이트는 주소를 그대로 보여 준다
+const SOURCES = [
+  [/^direct$/, '직접 방문 (주소 입력 · 즐겨찾기)'],
+  [/^installed$/, '홈 화면에 설치한 앱'],
+  [/^etc$/, '기타'],
+  [/blog\.naver/, '네이버 블로그'],
+  [/cafe\.naver/, '네이버 카페'],
+  [/map\.naver|place\.naver/, '네이버 지도'],
+  [/naver/, '네이버'],
+  [/kakao/, '카카오톡'],
+  [/daum/, '다음'],
+  [/google/, '구글'],
+  [/bing\./, '빙'],
+  [/instagram/, '인스타그램'],
+  [/facebook|^fb$/, '페이스북'],
+  [/youtube|youtu\.be/, '유튜브'],
+  [/threads/, '스레드'],
+]
+
+/** 같은 곳의 여러 주소(m.search.naver.com, naver.com)를 한 줄로 합친다 */
+export function groupSources(rows) {
+  const sums = new Map()
+  for (const { key, count: n } of rows) {
+    const name = SOURCES.find(([re]) => re.test(key))?.[1] ?? key
+    sums.set(name, (sums.get(name) ?? 0) + n)
+  }
+  return [...sums].map(([name, n]) => ({ key: name, name, count: n })).sort((a, b) => b.count - a.count)
+}

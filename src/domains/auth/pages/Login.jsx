@@ -6,7 +6,7 @@ import MobileFrame from '@/shared/ui/MobileFrame'
 import { useToast } from '@/shared/ui/ToastProvider'
 import { AuthApi } from '../api/auth.api'
 import { MEMBER_FEATURES, rememberFeature } from '../lib/memberFeature'
-import { SERVICE_TERMS_DOC, PRIVACY_DOC } from '@/shared/legal/termsContent'
+import { SERVICE_TERMS_DOC, PRIVACY_DOC, PRIVACY_NOTICE } from '@/shared/legal/termsContent'
 import { Soban } from '@/shared/ui/Dish'
 import Button from '@/shared/ui/Button'
 import BrandMark from '@/shared/ui/BrandMark'
@@ -111,6 +111,8 @@ export default function Login() {
             <br />
             동의하는 것으로 간주합니다.
           </p>
+
+          {PRIVACY_NOTICE && <p className="policy-notice">{PRIVACY_NOTICE}</p>}
 
           {openDoc && <LegalModal doc={openDoc} onClose={() => setOpenDoc(null)} />}
 
