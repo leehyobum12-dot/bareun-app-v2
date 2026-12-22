@@ -9,6 +9,7 @@ import { isSafeUrl } from '@/core/security/validators'
 import { openExternalLink, openPlaceSearch } from '@/core/utils/openLink'
 import Icon from '@/shared/ui/Icon'
 import SponsorSlot from '@/shared/ui/SponsorSlot'
+import ShopSlot from '@/shared/ui/ShopSlot'
 import { SPONSOR_SLOT_DETAIL } from '@/core/config/env'
 import { useModalA11y } from '@/shared/hooks/useModalA11y'
 import { useSlideSheet } from '@/shared/hooks/useSlideSheet'
@@ -27,7 +28,7 @@ const toTelHref = (phone) => {
  * - 맨 위 세 칸(국가 인증·나트륨·내 건강 조건)은 이 식당을 골라도 되는지 판단할 근거다.
  *   앱이 안전을 보증하는 것처럼 보이지 않게, 확인된 사실과 모르는 것만 적는다.
  */
-export default function RestaurantDetailModal({ restaurant: r, onClose, onDirections, avoidTags = null, diseases = [], showSponsor = false }) {
+export default function RestaurantDetailModal({ restaurant: r, onClose, onDirections, avoidTags = null, diseases = [], sponsor = null }) {
   const [show, handleClose] = useSlideSheet(onClose)
 
   const cardRef = useRef(null)
@@ -113,7 +114,8 @@ export default function RestaurantDetailModal({ restaurant: r, onClose, onDirect
 
             <p className="rd-note">음식 그림은 메뉴에 맞춰 고른 그림이에요. 의학적 조언이 아니니 식단은 의료진과 상의해 주세요.</p>
             {/* 식당 정보를 다 본 뒤에만 나온다. 아래 버튼을 누르려다 광고를 누르지 않게 간격을 둔다 */}
-            {showSponsor && <SponsorSlot slot={SPONSOR_SLOT_DETAIL} className="rd-sponsor" />}
+            {sponsor === 'google' && <SponsorSlot slot={SPONSOR_SLOT_DETAIL} className="rd-sponsor" />}
+            {sponsor === 'shop' && <ShopSlot count={3} className="rd-sponsor" />}
           </div>
         </div>
 

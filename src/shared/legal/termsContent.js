@@ -3,12 +3,14 @@
 // 기존 사용자 재동의는 약관 버전 체계와 함께 후속 과제.
 
 import { AI_CHAT_ENABLED, SPONSOR_ENABLED, SPONSOR_START } from '@/core/config/env'
+import { SHOP_ENABLED, SHOP_START } from '@/core/config/shop'
 
 // AI 채팅이 보일 때만 AI 관련 항목을 싣는다. 처리방침이 실제 처리와 늘 같게 하기 위해서다
 const whenAiChat = (...items) => (AI_CHAT_ENABLED ? items : [])
 const koreanDate = (d) => d.replace(/^(\d+)-0?(\d+)-0?(\d+)$/, '$1년 $2월 $3일')
 // 광고 항목은 광고 설정을 모두 넣었을 때 싣는다. 시작일 전에는 미리 알리는 역할을 한다
 const whenSponsor = (...items) => (SPONSOR_ENABLED ? items : [])
+const whenShop = (...items) => (SHOP_ENABLED ? items : [])
 
 export const SERVICE_TERMS_DOC = {
   title: '바른인증식당 서비스 이용약관',
@@ -110,7 +112,7 @@ export const PRIVACY_DOC = {
     {
       heading: '4. 개인정보의 제3자 제공',
       paragraphs: [
-        SPONSOR_ENABLED
+        SPONSOR_ENABLED || SHOP_ENABLED
           ? '회사는 이용자의 건강정보를 제3자에게 제공하거나 판매하지 않으며 광고에 이용하지 않습니다. 그 밖의 개인정보는 이용자가 동의하거나 법령에서 정한 경우에만 제공합니다. 광고가 나오는 화면에서 광고 사업자가 직접 수집하는 정보는 "온라인 광고와 쿠키" 항목에서 안내합니다.'
           : '회사는 사용자의 개인정보 및 민감한 건강 정보를 절대 제3자에게 제공하거나 판매하지 않습니다.',
       ],
@@ -150,13 +152,14 @@ export const PRIVACY_DOC = {
       paragraphs: [
         '이 개인정보처리방침은 2026년 12월 14일부터 적용됩니다.',
         ...whenAiChat('AI 채팅 관련 항목은 AI 채팅을 제공하기 시작한 날부터 적용됩니다.'),
-        ...whenSponsor(`온라인 광고 관련 항목은 ${koreanDate(SPONSOR_START)}부터 적용됩니다.`),
+        ...whenSponsor(`온라인 광고와 쿠키 항목은 ${koreanDate(SPONSOR_START)}부터 적용됩니다.`),
+        ...whenShop(`회원에게 보이는 쿠팡 상품 항목은 ${koreanDate(SHOP_START)}부터 적용됩니다.`),
       ],
     },
     ...whenSponsor({
       heading: '온라인 광고와 쿠키',
       paragraphs: [
-        '로그인하지 않고 이용하는 화면(식당 목록, 가게 상세)에 Google LLC의 애드센스 광고가 나옵니다. 로그인한 회원의 화면에는 광고를 싣지 않습니다.',
+        '로그인하지 않고 이용하는 화면(식당 목록, 가게 상세)에 Google LLC의 애드센스 광고가 나옵니다. 로그인한 회원의 화면에서는 구글 광고 코드를 실행하지 않습니다.',
         '수집 도구: Google AdSense(웹 스크립트, 쿠키). 수집하는 사업자: Google LLC(미국). 이용자의 브라우저에서 Google LLC로 직접 전송됩니다.',
         '구글에 전달되는 정보: 광고가 나올 때 이용자의 브라우저에서 구글로 IP 주소, 쿠키와 기기 · 브라우저 정보, 보고 있는 페이지 주소, 광고를 보거나 누른 기록이 자동으로 전송됩니다.',
         '전달하지 않는 정보: 건강 정보, 이름, 이메일, 현재 위치 좌표는 광고를 위해 구글에 보내지 않습니다.',
@@ -164,6 +167,14 @@ export const PRIVACY_DOC = {
         '구글을 포함한 제3자 광고 사업자는 쿠키를 사용하여 이용자가 이 서비스나 다른 웹사이트를 방문한 기록을 바탕으로 광고를 제공할 수 있습니다.',
         '거부 방법: 구글 광고 설정(https://adssettings.google.com)에서 맞춤 광고를 끄거나, 브라우저 설정에서 쿠키를 차단하거나 지울 수 있습니다. 쿠키를 막아도 지도와 식당 목록은 그대로 이용할 수 있습니다.',
         '구글의 정보 이용과 보관 기간: https://policies.google.com/technologies/partner-sites',
+      ],
+    }),
+    ...whenShop({
+      heading: '회원에게 보이는 쿠팡 상품',
+      paragraphs: [
+        '로그인한 회원의 식당 목록과 가게 상세에 회사가 고른 쿠팡 상품이 나옵니다. 모든 회원에게 같은 상품을 보여 주며, 상품을 고르는 데 건강 정보나 이용 기록을 쓰지 않습니다.',
+        '상품을 보기만 할 때는 쿠팡으로 전달되는 정보가 없습니다. 상품을 누르면 쿠팡 사이트로 이동하며, 그때부터 쿠팡이 수집하는 정보에는 쿠팡의 개인정보 처리방침이 적용됩니다.',
+        '회사는 누가 상품을 눌렀는지 저장하지 않습니다. 링크를 통한 구매가 생기면 회사가 쿠팡에서 수수료를 받습니다.',
       ],
     }),
   ],

@@ -23,9 +23,10 @@ import { BIZ_TYPE } from '@/shared/constants/tag';
 import { RestaurantApi } from '../api/restaurant.api';
 import { buildAvoidTags, unmappedDiseases, sortKnownAvoidTagsFirst } from '../lib/avoidTags';
 import { getCurrentPosition } from '@/core/utils/geo';
-import { canShowSponsor } from '@/core/lib/sponsor';
+import { sponsorFor } from '@/core/lib/sponsor';
 import { SPONSOR_SLOT_LIST } from '@/core/config/env';
 import SponsorSlot from '@/shared/ui/SponsorSlot';
+import ShopSlot from '@/shared/ui/ShopSlot';
 import LegalModal from '@/shared/ui/LegalModal';
 import { PRIVACY_DOC } from '@/shared/legal/termsContent';
 import { PAGE_SIZE } from '../constants';
@@ -50,9 +51,10 @@ const SHORT_SCREEN = '(max-height: 500px)';
 const SPONSOR_FIRST = 6;
 const SPONSOR_EVERY = 18;
 const SPONSOR_MAX = 3;
+/** i번째 식당 뒤에 올 광고의 순서(0부터). 없으면 -1 */
 const sponsorAfter = (i) => {
   const nth = (i + 1 - SPONSOR_FIRST) / SPONSOR_EVERY;
-  return Number.isInteger(nth) && nth >= 0 && nth < SPONSOR_MAX;
+  return Number.isInteger(nth) && nth >= 0 && nth < SPONSOR_MAX ? nth : -1;
 };
 
 // 창 크기를 바꾸거나 기기를 돌려도 지도가 빈 칸 없이 채워지게 하고, 가까이 보면 가게 이름표를 켠다
@@ -355,7 +357,12 @@ export default function Home() {
   );
 
   const diseases = user?.healthProfile?.diseases ?? [];
-  const showSponsor = canShowSponsor(user);
+  const sponsor = sponsorFor(user); // 'google' | 'shop' | null
+  const sponsorSlot = (i) => {
+    const nth = sponsorAfter(i);
+    if (!sponsor || nth < 0 || i + 1 >= restaurants.length) return null;
+    return sponsor === 'shop' ? <ShopSlot from={nth} /> : <SponsorSlot slot={SPONSOR_SLOT_LIST} />;
+  };
   const guide = (
     <section className="guide">
       <h2 className="guide-title">
@@ -370,7 +377,7 @@ export default function Home() {
         </div>
       )}
       <p className="guide-note">
-        {showSponsor && <button type="button" className="guide-policy" onClick={() => setPolicyOpen(true)}>개인정보 처리방침</button>}
+        {sponsor && <button type="button" className="guide-policy" onClick={() => setPolicyOpen(true)}>개인정보 처리방침</button>}
         {diseases.length > 0
           ? '피할 음식으로 확인된 식당은 빼고 보여드려요. 정보가 없는 식당은 뒤에 있어요.'
           : '국가 인증 식당을 보여드려요. 나트륨 수치는 추정값이에요.'}
@@ -413,7 +420,7 @@ export default function Home() {
               <RestaurantCard restaurant={r} index={i}
                 showDistance={Boolean(userLoc)} healthFilterActive={Boolean(filters.avoidTags)}
                 onOpen={openDetail} onDirections={openDirections} />
-              {showSponsor && sponsorAfter(i) && i + 1 < restaurants.length && <SponsorSlot slot={SPONSOR_SLOT_LIST} />}
+              {sponsorSlot(i)}
             </Fragment>
           ))
         )}
@@ -529,7 +536,7 @@ export default function Home() {
           restaurant={detail}
           avoidTags={filters.avoidTags}
           diseases={diseases}
-          showSponsor={showSponsor}
+          sponsor={sponsor}
           onClose={closeSheet}
           onDirections={(r) => openDirections(r, { replace: true })}
         />

@@ -264,6 +264,7 @@
 .feed-head,
 .feed-end,
 .feed > .sponsor-slot,
+.feed > .shop-slot,
 .feed > .empty {
   grid-column: 1 / -1;
 }
