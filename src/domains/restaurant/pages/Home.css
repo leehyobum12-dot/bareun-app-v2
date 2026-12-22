@@ -1,7 +1,4 @@
 /* domains/restaurant/pages/Home.css */
-.home {
-  padding-bottom: calc(32px + env(safe-area-inset-bottom));
-}
 
 .home-header {
   position: sticky;
@@ -240,59 +237,6 @@
   margin: 12px 20px 0;
 }
 
-/* 지도 */
-.map-wrap {
-  margin: 16px 20px 0;
-  height: 200px;
-  border-radius: var(--r-lg);
-  overflow: hidden;
-  border: 1px solid var(--line);
-  z-index: 0;
-  position: relative;
-}
-
-/* 목록 / 지도 전환 */
-.view-toggle {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 4px;
-  margin: 16px 20px 0;
-  padding: 4px;
-  background: var(--brand-50);
-  border-radius: var(--r-md);
-}
-.view-toggle button {
-  min-height: var(--touch-sm);
-  border: 0;
-  border-radius: calc(var(--r-md) - 2px);
-  background: transparent;
-  font-weight: 700;
-  font-size: var(--text-sm);
-  color: var(--ink-500);
-  cursor: pointer;
-}
-.view-toggle button.on {
-  background: var(--surface);
-  color: var(--brand-700);
-  box-shadow: 0 1px 3px rgba(0, 0, 0, .12);
-}
-
-.map-wrap.map-full {
-  height: 62vh;
-  min-height: 340px;
-  overflow: visible;
-  border: 0;
-}
-.map-full .leaflet-container {
-  border-radius: var(--r-lg);
-  border: 1px solid var(--line);
-}
-.map-hint {
-  margin: 8px 2px 0;
-  font-size: var(--text-sm);
-  color: var(--ink-300);
-  font-weight: 700;
-}
 /* 지도 위 안내 (불러오기 실패 · 결과 없음) */
 .map-notice {
   position: absolute;
@@ -315,25 +259,6 @@
   font-weight: 700;
   color: var(--ink-900);
   overflow-wrap: anywhere;
-}
-.map-pop {
-  display: grid;
-  gap: 8px;
-  min-width: 150px;
-}
-.map-pop strong {
-  font-size: 16px;
-  color: var(--ink-900);
-}
-.map-pop-btn {
-  min-height: 40px;
-  border: 0;
-  border-radius: var(--r-md);
-  background: var(--brand-600);
-  color: #fff;
-  font-weight: 700;
-  font-size: 15px;
-  cursor: pointer;
 }
 
 /* 피드 */
@@ -718,16 +643,144 @@
   font-size: 14px;
 }
 
-/* 지도 보기: 지도가 첫 화면에 크게 보이도록 안내 카드를 지도 아래로 내림
-   (JSX 순서는 그대로 두고 flex order로만 바꿈) */
+/* ═══ 지도 전체 화면 홈 ═══
+   지도 보기: 헤더 아래를 지도가 모두 채우고, 검색·필터는 지도 위에 뜬다.
+   아래 탭(지도/목록)은 두 보기 모두 화면 아래에 고정. */
+.home {
+  --tabs-h: calc(64px + env(safe-area-inset-bottom));
+  padding-bottom: calc(var(--tabs-h) + 24px);
+}
 .home--map {
+  height: 100dvh;
   display: flex;
   flex-direction: column;
-}
-.home--map > .guide {
-  order: 1;
-  margin-top: 24px;
+  padding-bottom: var(--tabs-h);
+  overflow: hidden;
 }
 .home--map > .disclaimer {
-  order: 2;
+  display: none; /* 목록 보기·마이페이지·가입 동의에서 안내 */
+}
+.map-stage {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  z-index: 0;
+}
+.map-stage .leaflet-container {
+  position: absolute;
+  inset: 0;
+}
+
+/* 지도 위에 뜨는 검색·필터 */
+.map-stage .home-controls {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 600; /* 지도 타일·마커(400)·안내(500)보다 위 */
+  padding: 0 0 8px;
+  pointer-events: none; /* 빈 곳은 지도를 그대로 끌 수 있게 */
+  background: linear-gradient(to bottom, rgba(250, 246, 239, .92) 60%, rgba(250, 246, 239, 0));
+}
+.map-stage .home-controls > * {
+  pointer-events: auto;
+}
+.map-stage .search,
+.map-stage .filterbar select,
+.map-stage .locate {
+  box-shadow: var(--shadow-2);
+}
+.map-stage .search {
+  margin-top: 12px;
+}
+.map-stage .chips-row {
+  margin-top: 10px;
+}
+.map-stage .chip {
+  box-shadow: 0 1px 3px rgba(0, 0, 0, .1);
+}
+/* 확대·축소 버튼은 검색창 아래로 */
+.map-stage .leaflet-top {
+  top: 190px;
+}
+
+/* 지도 아래쪽 안내 알약 */
+.map-stage .map-hint {
+  position: absolute;
+  left: 50%;
+  bottom: 28px;
+  z-index: 600;
+  transform: translateX(-50%);
+  margin: 0;
+  max-width: calc(100% - 32px);
+  padding: 8px 14px;
+  border-radius: 999px;
+  background: rgba(30, 19, 16, .78);
+  color: #fff;
+  font-size: var(--text-sm);
+  font-weight: 700;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  pointer-events: none;
+}
+
+/* 아래 탭 */
+.bottom-tabs {
+  position: fixed;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(100%, 480px); /* .frame 폭과 같게 */
+  z-index: 1000;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  height: var(--tabs-h);
+  padding-bottom: env(safe-area-inset-bottom);
+  background: var(--surface);
+  border-top: 1px solid var(--line);
+  box-shadow: 0 -4px 16px rgba(30, 19, 16, .06);
+}
+.bottom-tabs button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  border: 0;
+  background: none;
+  color: var(--ink-500);
+  font-size: var(--text-sm);
+  font-weight: 700;
+  cursor: pointer;
+  position: relative;
+}
+.bottom-tabs button.on {
+  color: var(--brand-600);
+}
+.bottom-tabs button.on::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 30%;
+  right: 30%;
+  height: 3px;
+  border-radius: 0 0 3px 3px;
+  background: var(--brand-600);
+}
+
+/* 목록은 아래에서 올라오듯 나타남 */
+.home:not(.home--map) .feed {
+  animation: list-up .28s ease-out;
+}
+@keyframes list-up {
+  from { opacity: 0; transform: translateY(24px); }
+  to { opacity: 1; transform: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .home:not(.home--map) .feed { animation: none; }
+}
+/* 아래 탭이 있는 동안 알림(토스트)은 탭 위에 띄운다 */
+body:has(.bottom-tabs) .toast-stack {
+  bottom: calc(80px + env(safe-area-inset-bottom));
 }

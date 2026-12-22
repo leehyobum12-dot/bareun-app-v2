@@ -48,7 +48,7 @@ function MapRecenter({ position }) {
 /*
  * 식당 마커 — leaflet.markercluster로 묶어서 표시 (공개 식당 650여 곳)
  * - 같은 좌표의 식당은 최대 확대 시 거미줄처럼 펼쳐져 하나씩 누를 수 있음
- * - 마커 팝업의 "가게 상세보기" → onOpen(id) (상세 모달 /r/:id)
+ * - 마커를 누르면 바로 onOpen(id) (상세 모달 /r/:id)
  * - fit: 마커가 바뀌면 전체가 보이도록 지도 범위를 맞춤
  */
 function RestaurantClusters({ markers, onOpen, fit }) {
@@ -64,29 +64,17 @@ function RestaurantClusters({ markers, onOpen, fit }) {
     });
     const valid = markers.filter(m => m.lat && m.lng);
     valid.forEach(m => {
-      // 팝업 내용은 누를 때 만든다 (650여 곳을 미리 만들면 첫 화면이 느려짐)
-      const buildPopup = () => {
-        const box = document.createElement('div');
-        box.className = 'map-pop';
-        const name = document.createElement('strong');
-        name.textContent = m.store_name;
-        const btn = document.createElement('button');
-        btn.type = 'button';
-        btn.className = 'map-pop-btn';
-        btn.textContent = '가게 상세보기';
-        btn.addEventListener('click', () => onOpenRef.current(m.id));
-        box.append(name, btn);
-        return box;
-      };
+      // 마커를 누르면 팝업 없이 바로 가게 상세가 열린다 (키보드 Enter도 같은 click)
       group.addLayer(
-        L.marker([m.lat, m.lng], { title: m.store_name, alt: m.store_name })
-          .bindPopup(buildPopup, { closeButton: false }),
+        L.marker([m.lat, m.lng], { title: m.store_name, alt: `${m.store_name} 상세 보기`, keyboard: true })
+          .on('click', () => onOpenRef.current(m.id)),
       );
     });
     map.addLayer(group);
     if (fit && valid.length) {
       // animate: false — 확대 애니메이션 중 지도가 사라지면(목록 탭) _leaflet_pos 오류가 남
-      map.fitBounds(group.getBounds(), { padding: [24, 24], maxZoom: 15, animate: false });
+      // 위쪽은 지도 위에 뜬 검색·필터, 아래쪽은 안내 알약만큼 비워서 맞춘다
+      map.fitBounds(group.getBounds(), { paddingTopLeft: [24, 200], paddingBottomRight: [24, 72], maxZoom: 15, animate: false });
     }
     return () => { map.removeLayer(group); };
   }, [markers, fit, map]);
@@ -260,51 +248,9 @@ export default function Home() {
     tabRefs.current[next]?.focus();
   };
 
-  const diseases = user?.healthProfile?.diseases ?? [];
-
-  return (
-    <MobileFrame as="main">
-      <div className={`home ${viewMode === 'map' ? 'home--map' : ''}`}>
-        {/* ── 헤더 ── */}
-        <header className={`home-header ${scrolled ? 'scrolled' : ''}`}>
-          <div className="home-header-inner">
-            <div className="brand">
-              <span className="brand-mark">🏮</span>
-              <div><strong>바른인증식당</strong><em>건강한 외식을 위한 추천</em></div>
-            </div>
-            <button className="home-mypage" onClick={() => navigate('/mypage')}>마이페이지</button>
-          </div>
-        </header>
-
-        {/* ── 오늘의 식단 가이드 ── */}
-        <section className="guide reveal">
-          <p className="guide-date">
-            {new Date().toLocaleDateString('ko-KR', { month: 'long', day: 'numeric', weekday: 'long' })}
-          </p>
-          <h1 className="guide-title">
-            {diseases.length > 0
-              ? <><em>{diseases.join('·')}</em> 관리 중이신<br />{user?.name}님을 위한 식탁</>
-              : <>오늘은 <em>{user?.name}</em>님을 위한<br />순한 한 끼를 골랐어요</>}
-          </h1>
-          <div className="guide-meter">
-            <div className="guide-meter-track" aria-hidden><i /></div>
-            <p>{diseases.length > 0
-              ? '질환별 회피 태그로 걸러낸 식당부터 보여드려요. 정보가 없는 식당은 뒤에 표시돼요.'
-              : '국가 인증 식당을 보여드려요. 나트륨 수치는 추정값이에요.'}</p>
-          </div>
-          {diseases.length > 0 && (
-            <div className="guide-tags">
-              <span className="guide-tags-label">나의 건강 필터</span>
-              {diseases.map(d => <span key={d} className="guide-tag">{d}</span>)}
-            </div>
-          )}
-          {unmapped.length > 0 && (
-            <p className="guide-unmapped">
-              {unmapped.join('·')}은(는) 아직 회피 태그 기준이 없어 필터에 반영되지 않아요.
-            </p>
-          )}
-        </section>
-
+  // 검색·지역·업종 — 지도 보기에서는 지도 위에 떠 있고, 목록 보기에서는 목록 위에 놓인다
+  const controls = (
+    <div className="home-controls">
         {/* ── 검색 ── */}
         <div className="search reveal" style={{ '--d': '60ms' }}>
           <span className="search-ico">🔍</span>
@@ -340,24 +286,62 @@ export default function Home() {
             <button key={t} className={`chip ${bizType === t ? 'on' : ''}`} aria-pressed={bizType === t} onClick={() => setBizType(t)}>{t}</button>
           ))}
         </nav>
+    </div>
+  );
 
-        {/* ── 지도 / 목록 전환 (지도가 기본) ── */}
-        <div className="view-toggle reveal" role="tablist" aria-label="보기 방식" onKeyDown={onTabKeyDown} style={{ '--d': '180ms' }}>
-          <button type="button" role="tab" aria-selected={viewMode === 'map'}
-            id="tab-map" aria-controls="view-panel" tabIndex={viewMode === 'map' ? 0 : -1} ref={el => { tabRefs.current.map = el; }}
-            className={viewMode === 'map' ? 'on' : ''} onClick={() => setViewMode('map')}>
-            🗺️ 지도
-          </button>
-          <button type="button" role="tab" aria-selected={viewMode === 'list'}
-            id="tab-list" aria-controls="view-panel" tabIndex={viewMode === 'list' ? 0 : -1} ref={el => { tabRefs.current.list = el; }}
-            className={viewMode === 'list' ? 'on' : ''} onClick={() => setViewMode('list')}>
-            ☰ 목록{countReady && ` (${totalCount})`}
-          </button>
-        </div>
+  const diseases = user?.healthProfile?.diseases ?? [];
 
-        {/* ── 지도 ── 마커를 누르면 이름과 상세보기 버튼이 뜸 */}
+  return (
+    <MobileFrame as="main">
+      <div className={`home ${viewMode === 'map' ? 'home--map' : ''}`}>
+        {/* ── 헤더 ── */}
+        <header className={`home-header ${scrolled ? 'scrolled' : ''}`}>
+          <div className="home-header-inner">
+            <div className="brand">
+              <span className="brand-mark">🏮</span>
+              <div><strong>바른인증식당</strong><em>건강한 외식을 위한 추천</em></div>
+            </div>
+            <button className="home-mypage" onClick={() => navigate('/mypage')}>마이페이지</button>
+          </div>
+        </header>
+
+        {/* ── 오늘의 식단 가이드 ── */}
+        {viewMode === 'list' && (
+        <section className="guide reveal">
+          <p className="guide-date">
+            {new Date().toLocaleDateString('ko-KR', { month: 'long', day: 'numeric', weekday: 'long' })}
+          </p>
+          <h1 className="guide-title">
+            {diseases.length > 0
+              ? <><em>{diseases.join('·')}</em> 관리 중이신<br />{user?.name}님을 위한 식탁</>
+              : <>오늘은 <em>{user?.name}</em>님을 위한<br />순한 한 끼를 골랐어요</>}
+          </h1>
+          <div className="guide-meter">
+            <div className="guide-meter-track" aria-hidden><i /></div>
+            <p>{diseases.length > 0
+              ? '질환별 회피 태그로 걸러낸 식당부터 보여드려요. 정보가 없는 식당은 뒤에 표시돼요.'
+              : '국가 인증 식당을 보여드려요. 나트륨 수치는 추정값이에요.'}</p>
+          </div>
+          {diseases.length > 0 && (
+            <div className="guide-tags">
+              <span className="guide-tags-label">나의 건강 필터</span>
+              {diseases.map(d => <span key={d} className="guide-tag">{d}</span>)}
+            </div>
+          )}
+          {unmapped.length > 0 && (
+            <p className="guide-unmapped">
+              {unmapped.join('·')}은(는) 아직 회피 태그 기준이 없어 필터에 반영되지 않아요.
+            </p>
+          )}
+        </section>
+        )}
+
+        {viewMode === 'list' && controls}
+
+        {/* ── 지도 (전체 화면) ── 마커를 누르면 바로 가게 상세가 열림 */}
         {viewMode === 'map' && (
-          <div className="map-wrap map-full" id="view-panel" role="tabpanel" aria-labelledby="tab-map">
+          <div className="map-stage map-full" id="view-panel" role="tabpanel" aria-labelledby="tab-map">
+            {controls}
             <MapContainer center={userLoc ?? JEJU_CENTER} zoom={12} style={{ width: '100%', height: '100%' }}>
               <TileLayer
                 url={TILE_URL}
@@ -379,7 +363,7 @@ export default function Home() {
               </div>
             )}
             <p className="map-hint" role="status">
-              {markersReady ? `지도에 ${markers.length}곳 · 식당 표시를 누르면 상세 정보를 볼 수 있어요`
+              {markersReady ? (markers.length ? '식당 표시를 누르면 상세가 열려요' : '조건에 맞는 식당이 없어요')
                 : markersFailed ? '연결을 확인한 뒤 다시 시도해 주세요' : '식당 위치를 불러오는 중이에요'}
             </p>
           </div>
@@ -467,6 +451,22 @@ export default function Home() {
           {!hasNextPage && restaurants.length > 0 && <p className="feed-end">마지막 식당입니다 🍽️</p>}
         </div>
         )}
+
+        {/* ── 아래 탭: 지도 / 목록 ── */}
+        <nav className="bottom-tabs" role="tablist" aria-label="보기 방식" onKeyDown={onTabKeyDown}>
+          <button type="button" role="tab" aria-selected={viewMode === 'map'}
+            id="tab-map" aria-controls="view-panel" tabIndex={viewMode === 'map' ? 0 : -1} ref={el => { tabRefs.current.map = el; }}
+            className={viewMode === 'map' ? 'on' : ''} onClick={() => setViewMode('map')}>
+            <Icon name="map" size={24} />
+            <span>지도</span>
+          </button>
+          <button type="button" role="tab" aria-selected={viewMode === 'list'}
+            id="tab-list" aria-controls="view-panel" tabIndex={viewMode === 'list' ? 0 : -1} ref={el => { tabRefs.current.list = el; }}
+            className={viewMode === 'list' ? 'on' : ''} onClick={() => { setViewMode('list'); window.scrollTo(0, 0); }}>
+            <Icon name="list" size={24} />
+            <span>목록{countReady && ` ${totalCount}곳`}</span>
+          </button>
+        </nav>
 
         <p className="disclaimer">
           ⚠️ 본 서비스는 공공데이터 기반 필터링 정보이며, 의학적 진단·처방을 대신할 수 없습니다. 취식 전 담당 의사와 상의하십시오.
