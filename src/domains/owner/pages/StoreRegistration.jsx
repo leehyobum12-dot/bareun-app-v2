@@ -7,15 +7,17 @@ import MobileFrame from '@/shared/ui/MobileFrame'
 import Button from '@/shared/ui/Button'
 import CertBadge from '@/shared/ui/CertBadge'
 import { useAuth } from '@/domains/auth'
-import { useToast } from '@/app/providers/ToastProvider'
+import { useToast } from '@/shared/ui/ToastProvider'
 import { BIZ_TYPE } from '@/shared/constants/tag'
 import { OwnerApi } from '../api/owner.api'
 import { DAYS_OF_WEEK } from '../constants'
 import { CERT_OPTIONS, CERT_NAME_TO_KEY } from '@/shared/constants/cert'
 import { parseCerts } from '@/shared/utils/certs'
 import { storeRegistrationSchema } from '../schemas/storeSchemas'
+import { districtOf } from '@/shared/constants/region'
 import { useAutoFormat } from '@/core/hooks/useAutoFormat'
 import AddressSearchModal from '../components/AddressSearchModal'
+import Icon from '@/shared/ui/Icon'
 import './owner.css'
 
 export default function StoreRegistration({ initialData, onBack, onDone }) {
@@ -48,7 +50,7 @@ export default function StoreRegistration({ initialData, onBack, onDone }) {
       phone: initialData?.phone ?? '',
       road_name: initialData?.road_name ?? '',
       lot_num: initialData?.lot_num ?? '',
-      si: initialData?.si ?? '',
+      si: districtOf(initialData) || initialData?.si || '',
       emd: initialData?.emd ?? '',
       lat: initialData?.lat ?? null,
       lng: initialData?.lng ?? null,
@@ -259,7 +261,7 @@ export default function StoreRegistration({ initialData, onBack, onDone }) {
             aria-label="뒤로"
             style={{ minWidth: 'auto', padding: '8px 12px' }}
           >
-            ←
+            <Icon name="arrow-left" size={22} />
           </Button>
           <h1>{isClaim ? '서류 제출 및 가게 연동' : '신규 가게 등록'}</h1>
         </header>
@@ -278,7 +280,7 @@ export default function StoreRegistration({ initialData, onBack, onDone }) {
             </div>
           )}
 
-          <form onSubmit={handleSubmit(onSubmit)} className="card reveal" style={{ '--d': '80ms', padding: 24 }}>
+          <form onSubmit={handleSubmit(onSubmit, () => toast.error('빠진 항목이 있어요. 빨간 글씨를 확인해 주세요.'))} className="card reveal" style={{ '--d': '80ms', padding: 24 }}>
             <h3 className="ow-section">🔐 사업자 신원 인증</h3>
             <div className="field">
               <label className="label">사업자등록번호 <span className="req">*</span></label>
@@ -336,7 +338,7 @@ export default function StoreRegistration({ initialData, onBack, onDone }) {
                     style={{ flex: 1 }}
                   >
                     <span>📎</span>
-                    {certFiles[c] ? '파일 선택 완료 ✓ (클릭하여 변경)' : `${c} 증명서 첨부`}
+                    {certFiles[c] ? <>파일 선택 완료 <Icon name="check" size={16} style={{ verticalAlign: '-2px' }} /> (클릭하여 변경)</> : `${c} 증명서 첨부`}
                   </button>
 
                   {certFiles[c] && (
@@ -347,7 +349,7 @@ export default function StoreRegistration({ initialData, onBack, onDone }) {
                       aria-label={`${c} 증명서 제거`}
                       style={{ padding: '8px 12px', minWidth: 'auto' }}
                     >
-                      ✕
+                      <Icon name="close" size={18} />
                     </Button>
                   )}
                 </div>

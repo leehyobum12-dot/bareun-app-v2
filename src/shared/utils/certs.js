@@ -16,11 +16,17 @@ const EXTRA_CERT_LABELS = {
   general_restaurant: '일반음식점',
 }
 
+// 파이프라인이 넣은 짧은 이름 → 표시 이름
+const CERT_ALIASES = {
+  '나트륨줄이기': '나트륨 줄이기 실천음식점',
+}
+
 const HYGIENE_GRADE_PATTERN = /^hygiene_grade_([a-z0-9]+)$/i
 
 function toLabel(token) {
   if (CERT_KEY_TO_NAME[token]) return CERT_KEY_TO_NAME[token]
   if (EXTRA_CERT_LABELS[token]) return EXTRA_CERT_LABELS[token]
+  if (CERT_ALIASES[token]) return CERT_ALIASES[token]
   if (CERT_NAME_TO_KEY[token]) return token // 한글 배지 이름 (기존 데이터)
   const hygiene = token.match(HYGIENE_GRADE_PATTERN)
   if (hygiene) return `위생등급 ${hygiene[1].toUpperCase()}`
@@ -36,7 +42,7 @@ export function parseCerts(value) {
   const tokens = Array.isArray(value)
     ? value
     : typeof value === 'string'
-      ? value.split(',')
+      ? value.replace(/[{}"]/g, '').split(',') // '{a,b}' 배열 리터럴 문자열도 받는다
       : []
 
   const labels = []

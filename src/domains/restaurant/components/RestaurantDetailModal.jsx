@@ -7,6 +7,7 @@ import { sodiumDailyPercent } from '@/shared/utils/sodium'
 import { hasAvoidTagInfo } from '../lib/avoidTags'
 import { isSafeUrl } from '@/core/security/validators'
 import { openExternalLink, openDriveNavigation } from '@/core/utils/openLink'
+import Icon from '@/shared/ui/Icon'
 import { useModalA11y } from '@/shared/hooks/useModalA11y'
 
 /* 전화번호 → tel: 링크 (숫자와 + 만 남김) */
@@ -46,7 +47,7 @@ export default function RestaurantDetailModal({ restaurant: r, onClose, onDirect
       >
         <div className="dir-head">
           <strong id="rd-title"><span aria-hidden="true">🍲 </span>{r.store_name}</strong>
-          <button type="button" ref={closeRef} className="dir-close" onClick={handleClose} aria-label={`${r.store_name} 상세 닫기`}>✕</button>
+          <button type="button" ref={closeRef} className="dir-close" onClick={handleClose} aria-label={`${r.store_name} 상세 닫기`}><Icon name="close" size={20} /></button>
         </div>
 
         <div className="rd-body">

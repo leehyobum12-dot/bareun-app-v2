@@ -4,9 +4,10 @@ import { useState, useEffect, useRef } from 'react'
 import { MapContainer, TileLayer, Marker, Popup, Polyline, useMap } from 'react-leaflet'
 import L from 'leaflet'
 import Button from '@/shared/ui/Button'
-import { useToast } from '@/app/providers/ToastProvider'
+import { useToast } from '@/shared/ui/ToastProvider'
 import { getDirections } from '../api/directions.api'
 import { openDriveNavigation } from '@/core/utils/openLink'
+import Icon from '@/shared/ui/Icon'
 import { useModalA11y } from '@/shared/hooks/useModalA11y'
 
 /* 지도 범위를 경로 전체에 자동 맞춤 */
@@ -14,7 +15,7 @@ function FitBounds({ points }) {
   const map = useMap()
   useEffect(() => {
     if (points.length > 1) {
-      map.fitBounds(L.latLngBounds(points), { padding: [50, 50] })
+      map.fitBounds(L.latLngBounds(points), { padding: [50, 50], animate: false })
     }
   }, [points, map])
   return null
@@ -99,7 +100,7 @@ export default function DirectionsModal({ restaurant, userLoc, onClose }) {
         {/* 헤더 */}
         <div className="dir-head">
           <strong id="dir-title"><span aria-hidden="true">🗺️ </span>{restaurant.store_name} 길찾기</strong>
-          <button type="button" ref={closeRef} className="dir-close" onClick={handleClose} aria-label={`${restaurant.store_name} 길찾기 닫기`}>✕</button>
+          <button type="button" ref={closeRef} className="dir-close" onClick={handleClose} aria-label={`${restaurant.store_name} 길찾기 닫기`}><Icon name="close" size={20} /></button>
         </div>
 
         {loading ? (
@@ -122,7 +123,10 @@ export default function DirectionsModal({ restaurant, userLoc, onClose }) {
                 style={{ width: '100%', height: '100%' }}
                 zoomControl={false}
               >
-                <TileLayer url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png" />
+                <TileLayer
+                  url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
+                  attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+                />
                 <FitBounds points={mapPoints} />
 
                 {/* 현재 위치 마커 */}
@@ -140,7 +144,7 @@ export default function DirectionsModal({ restaurant, userLoc, onClose }) {
                   <Polyline
                     positions={path}
                     pathOptions={{
-                      color: '#C63D0F',
+                      className: 'dir-route', // 색은 Home.css에서 토큰(--brand-600)으로 지정
                       weight: 5,
                       opacity: 0.85,
                       lineJoin: 'round',

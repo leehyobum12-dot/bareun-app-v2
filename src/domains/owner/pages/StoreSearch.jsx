@@ -2,8 +2,9 @@ import { useState } from 'react'
 import MobileFrame from '@/shared/ui/MobileFrame'
 import Button from '@/shared/ui/Button'
 import EmptyState from '@/shared/ui/EmptyState'
-import { useToast } from '@/app/providers/ToastProvider'
+import { useToast } from '@/shared/ui/ToastProvider'
 import { OwnerApi } from '../api/owner.api'
+import Icon from '@/shared/ui/Icon'
 import './owner.css'
 
 export default function StoreSearch({ onBack, onClaim, onRegister }) {
@@ -34,7 +35,7 @@ export default function StoreSearch({ onBack, onClaim, onRegister }) {
   return (
     <MobileFrame>
       <header className="ow-subheader">
-        <button className="ow-back" onClick={onBack} aria-label="뒤로">←</button>
+        <button className="ow-back" onClick={onBack} aria-label="뒤로"><Icon name="arrow-left" size={24} /></button>
         <h1>우리 가게 찾기 🔍</h1>
       </header>
       <main className="ow-main">
@@ -52,12 +53,12 @@ export default function StoreSearch({ onBack, onClaim, onRegister }) {
         )}
 
         {results.map((s, i) => (
-          <article key={s.id} className="card r-card reveal" style={{ '--d': `${i * 40}ms` }}>
-            <div className="r-card-top">
-              <div className="r-card-emoji">🍲</div>
-              <div className="r-card-body">
-                <div className="r-card-name-row"><h3>{s.store_name}</h3><span className="r-card-biz">{s.biz_type}</span></div>
-                <p className="r-card-addr">📍 {s.road_name || `${s.si} ${s.emd}`}</p>
+          <article key={s.id} className="card ow-store reveal" style={{ '--d': `${i * 40}ms` }}>
+            <div className="ow-store-top">
+              <div className="ow-store-emoji">🍲</div>
+              <div className="ow-store-body">
+                <div className="ow-store-name"><h3>{s.store_name}</h3><span className="ow-store-tag">{s.biz_type}</span></div>
+                <p className="ow-store-addr">📍 {s.road_name || `${s.si} ${s.emd}`}</p>
               </div>
             </div>
             <Button block onClick={() => claim(s)} style={{ marginTop: 14 }}>내 가게로 연동하기</Button>

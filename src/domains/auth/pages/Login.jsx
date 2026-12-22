@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from 'react'
 import MobileFrame from '@/shared/ui/MobileFrame'
-import { useToast } from '@/app/providers/ToastProvider'
+import { useToast } from '@/shared/ui/ToastProvider'
 import { AuthApi } from '../api/auth.api'
 import { SERVICE_TERMS_DOC, PRIVACY_DOC } from '@/shared/legal/termsContent'
 import LegalModal from '@/shared/ui/LegalModal'
