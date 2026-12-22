@@ -58,6 +58,11 @@ export const AdminApi = {
     )
   },
 
+  /** 이용 분석. days: 1, 7, 30, 90 */
+  async getUsage(days) {
+    return rpc('usage_report', { p_days: days }, '이용 분석을 불러오지 못했습니다.')
+  },
+
   /**
    * [v3.2 수정] 반려 처리 (사유 지원)
    * @param {Object} item - 심사 항목

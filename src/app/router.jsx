@@ -14,6 +14,7 @@ import { useAuth, MEMBER_FEATURES, featureOfPath, rememberFeature, rememberedFea
 import { ErrorFallback } from '@/shared/ui/ErrorBoundary'
 import ConnectionError from '@/shared/ui/ConnectionError'
 import { captureException } from '@/core/lib/sentry'
+import { startUsage } from '@/core/lib/usage'
 import { getOnboardingResumePath } from '@/domains/onboarding/lib/resume'
 
 /* ── Lazy Pages ── */
@@ -30,6 +31,7 @@ if (window.location.pathname === '/' || window.location.pathname.startsWith('/r/
 const MyPage = lazy(() => import('@/domains/account/pages/MyPage'))
 const OwnerDashboard = lazy(() => import('@/domains/owner/pages/OwnerDashboard'))
 const AdminDashboard = lazy(() => import('@/domains/admin/pages/AdminDashboard'))
+const AdminUsage = lazy(() => import('@/domains/admin/pages/AdminUsage'))
 
 /* ── 공통 UI ── */
 const Loader = () => <div className="loader"><div className="spinner" /></div>
@@ -245,6 +247,7 @@ const routes = [
             element: <RequireRole role="admin" />,
             children: [
               { path: '/admin', element: page(AdminDashboard) },
+              { path: '/admin/usage', element: page(AdminUsage) },
             ],
           },
         ],
@@ -259,5 +262,14 @@ const routes = [
 const router = createBrowserRouter([{ errorElement: <RouteError />, children: routes }])
 
 export default function AppRouter() {
+  // 이용 기록. 관리자를 빼려면 누구인지 알아야 하므로 회원 정보를 확인한 뒤에 시작한다
+  const { user, loading } = useAuth()
+  const who = useRef({})
+  useEffect(() => {
+    who.current.member = Boolean(user)
+    who.current.admin = user?.userType === 'admin'
+  }, [user])
+  useEffect(() => (loading ? undefined : startUsage({ router, who: who.current })), [loading])
+
   return <RouterProvider router={router} />
 }
