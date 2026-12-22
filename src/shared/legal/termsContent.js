@@ -2,11 +2,12 @@
 // 의존하지 않고 앱에 내장한다. 문구를 고칠 때는 이 파일만 수정한다.
 // 기존 사용자 재동의는 약관 버전 체계와 함께 후속 과제.
 
-import { AI_CHAT_ENABLED, SPONSOR_ENABLED } from '@/core/config/env'
+import { AI_CHAT_ENABLED, SPONSOR_ENABLED, SPONSOR_START } from '@/core/config/env'
 
 // AI 채팅이 보일 때만 AI 관련 항목을 싣는다. 처리방침이 실제 처리와 늘 같게 하기 위해서다
 const whenAiChat = (...items) => (AI_CHAT_ENABLED ? items : [])
-// 광고 항목도 광고가 실제로 나올 때만 싣는다
+const koreanDate = (d) => d.replace(/^(\d+)-0?(\d+)-0?(\d+)$/, '$1년 $2월 $3일')
+// 광고 항목은 광고 설정을 모두 넣었을 때 싣는다. 시작일 전에는 미리 알리는 역할을 한다
 const whenSponsor = (...items) => (SPONSOR_ENABLED ? items : [])
 
 export const SERVICE_TERMS_DOC = {
@@ -109,7 +110,9 @@ export const PRIVACY_DOC = {
     {
       heading: '4. 개인정보의 제3자 제공',
       paragraphs: [
-        '회사는 사용자의 개인정보 및 민감한 건강 정보를 절대 제3자에게 제공하거나 판매하지 않습니다.',
+        SPONSOR_ENABLED
+          ? '회사는 이용자의 건강정보를 제3자에게 제공하거나 판매하지 않으며 광고에 이용하지 않습니다. 그 밖의 개인정보는 이용자가 동의하거나 법령에서 정한 경우에만 제공합니다. 광고가 나오는 화면에서 광고 사업자가 직접 수집하는 정보는 "온라인 광고와 쿠키" 항목에서 안내합니다.'
+          : '회사는 사용자의 개인정보 및 민감한 건강 정보를 절대 제3자에게 제공하거나 판매하지 않습니다.',
       ],
     },
     {
@@ -147,13 +150,14 @@ export const PRIVACY_DOC = {
       paragraphs: [
         '이 개인정보처리방침은 2026년 12월 14일부터 적용됩니다.',
         ...whenAiChat('AI 채팅 관련 항목은 AI 채팅을 제공하기 시작한 날부터 적용됩니다.'),
-        ...whenSponsor('온라인 광고 관련 항목은 광고를 싣기 시작한 날부터 적용됩니다.'),
+        ...whenSponsor(`온라인 광고 관련 항목은 ${koreanDate(SPONSOR_START)}부터 적용됩니다.`),
       ],
     },
     ...whenSponsor({
-      heading: '9. 온라인 광고와 쿠키',
+      heading: '온라인 광고와 쿠키',
       paragraphs: [
         '로그인하지 않고 이용하는 화면(식당 목록, 가게 상세)에 Google LLC의 애드센스 광고가 나옵니다. 로그인한 회원의 화면에는 광고를 싣지 않습니다.',
+        '수집 도구: Google AdSense(웹 스크립트, 쿠키). 수집하는 사업자: Google LLC(미국). 이용자의 브라우저에서 Google LLC로 직접 전송됩니다.',
         '구글에 전달되는 정보: 광고가 나올 때 이용자의 브라우저에서 구글로 IP 주소, 쿠키와 기기 · 브라우저 정보, 보고 있는 페이지 주소, 광고를 보거나 누른 기록이 자동으로 전송됩니다.',
         '전달하지 않는 정보: 건강 정보, 이름, 이메일, 현재 위치 좌표는 광고를 위해 구글에 보내지 않습니다.',
         '이용 목적: 광고 표시, 같은 광고가 반복되는 횟수 제한, 광고 성과 집계, 부정 클릭 방지. 회사는 관심사에 맞춘 광고가 아닌 일반 광고만 요청합니다.',

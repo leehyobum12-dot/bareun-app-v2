@@ -33,7 +33,9 @@ export const AI_CHAT_ENABLED = import.meta.env.VITE_AI_CHAT_ENABLED === 'true' |
 export const SPONSOR_CLIENT = import.meta.env.VITE_SPONSOR_CLIENT
 export const SPONSOR_SLOT_LIST = import.meta.env.VITE_SPONSOR_SLOT_LIST
 export const SPONSOR_SLOT_DETAIL = import.meta.env.VITE_SPONSOR_SLOT_DETAIL
-export const SPONSOR_ENABLED = Boolean(SPONSOR_CLIENT && SPONSOR_SLOT_LIST && SPONSOR_SLOT_DETAIL)
+// 광고를 시작하는 날(2027-01-15 형식). 처리방침에는 바로 나오고 광고는 이날부터 나와, 미리 알리는 기간을 둘 수 있다
+export const SPONSOR_START = /^\d{4}-\d{2}-\d{2}$/.test(import.meta.env.VITE_SPONSOR_START ?? '') ? import.meta.env.VITE_SPONSOR_START : ''
+export const SPONSOR_ENABLED = Boolean(SPONSOR_CLIENT && SPONSOR_SLOT_LIST && SPONSOR_SLOT_DETAIL && SPONSOR_START)
 export const SPONSOR_PREVIEW = isTestTab('sponsor-test')
 
 function isTestTab(name) {

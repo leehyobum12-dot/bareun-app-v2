@@ -9,7 +9,7 @@
 //
 // 파일·클래스 이름에 ad를 쓰지 않는다. 광고 차단기가 앱 화면까지 숨길 수 있다.
 import { isWeb } from '@/core/utils/platform'
-import { SPONSOR_CLIENT, SPONSOR_ENABLED, SPONSOR_PREVIEW } from '@/core/config/env'
+import { SPONSOR_CLIENT, SPONSOR_ENABLED, SPONSOR_PREVIEW, SPONSOR_START } from '@/core/config/env'
 
 const SRC = 'https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js'
 
@@ -21,9 +21,16 @@ const isInstalledWindow = () =>
 // 로그인하고 돌아온 주소에는 일회용 로그인 코드가 있다. 광고 코드는 페이지 주소를 읽으므로 이때는 싣지 않는다
 const hasLoginCode = () => /[?&#](code|access_token)=/.test(window.location.search + window.location.hash)
 
+// 유럽경제지역·영국·스위스는 광고 쿠키에 먼저 동의를 받아야 한다. 동의 창이 없으므로 그 시간대의 기기에는 싣지 않는다
+const needsCookieConsent = () =>
+  /^(Europe\/|Arctic\/|Atlantic\/(Reykjavik|Canary|Madeira|Azores|Faroe)|Asia\/(Nicosia|Famagusta))/
+    .test(Intl.DateTimeFormat().resolvedOptions().timeZone ?? '')
+
+const started = () => new Date() >= new Date(`${SPONSOR_START}T00:00:00+09:00`)
+
 /** 이 사람에게 광고 자리를 보여 줄지. 미리보기는 구글 코드를 부르지 않아 회원에게도 보인다 */
 export const canShowSponsor = (user) =>
-  SPONSOR_PREVIEW || (SPONSOR_ENABLED && !user && isWeb && !isInstalledWindow() && !hasLoginCode())
+  SPONSOR_PREVIEW || (SPONSOR_ENABLED && started() && !user && isWeb && !isInstalledWindow() && !needsCookieConsent() && !hasLoginCode())
 
 /** 광고 코드가 이 페이지에서 실행됐는지. 실행된 뒤에는 새로고침해야만 사라진다 */
 export const sponsorLoaded = () => loading !== null
