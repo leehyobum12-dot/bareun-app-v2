@@ -2,6 +2,9 @@
 
 import { z } from 'zod'
 
+// 보안 정책(CSP)이 막는 new Function을 시도하지 않게 한다
+z.config({ jitless: true })
+
 /*
  * [공통] 전화번호: 빈 문자열 허용 (선택 입력)
  * isPhone 검증과 동일한 정규식

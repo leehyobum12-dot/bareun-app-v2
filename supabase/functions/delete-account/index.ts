@@ -4,20 +4,27 @@
 //
 // 역할:
 //   1. JWT 검증 (Anon Key)
-//   2. Service Role로 Storage 파일 삭제
+//   2. Service Role로 내 서류 폴더의 파일을 모두 삭제
 //   3. Service Role로 비즈니스 데이터 정리
 //   4. Auth Admin API로 auth.users 삭제 (CASCADE 자동 발동)
 //
 // 출처: Supabase Auth Admin API
 // https://supabase.com/docs/reference/javascript/auth-admin-deleteuser
 
-import { createClient } from 'https://esm.sh/@supabase/supabase-js@2'
+import { createClient } from 'npm:@supabase/supabase-js@^2'
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
   'Access-Control-Allow-Headers':
     'authorization, x-client-info, apikey, content-type',
   'Access-Control-Allow-Methods': 'POST, OPTIONS',
+}
+
+/** 자세한 원인은 로그에만 남기고 화면에는 쉬운 안내를 보낸다 */
+const stopOn = (error: { message: string } | null) => {
+  if (!error) return
+  console.error('delete-account 중단:', error.message)
+  throw new Error('탈퇴를 마치지 못했습니다. 잠시 후 다시 시도해 주세요.')
 }
 
 Deno.serve(async (req) => {
@@ -61,11 +68,12 @@ Deno.serve(async (req) => {
     }
 
     // 관리자 계정 방어
-    const { data: profile } = await userClient
+    const { data: profile, error: profileError } = await userClient
       .from('profiles')
       .select('user_type')
       .eq('id', user.id)
-      .single()
+      .maybeSingle()
+    stopOn(profileError)
 
     if (profile?.user_type === 'admin') {
       throw new Error('관리자 계정은 탈퇴할 수 없습니다.')
@@ -79,42 +87,19 @@ Deno.serve(async (req) => {
     })
 
     // ─────────────────────────────────────────────
-    // Step A: Storage 파일 경로 수집 (삭제 전에 반드시!)
+    // Step A: 서류 파일 삭제
+    // 심사에 내지 않고 올리기만 한 파일도 남지 않도록 내 폴더를 통째로 비운다.
+    // 하나라도 실패하면 탈퇴를 멈춘다. 계정이 먼저 사라지면 서류를 다시 찾아 지울 수 없다
     // ─────────────────────────────────────────────
-    const { data: verifications } = await adminClient
-      .from('owner_verifications')
-      .select('biz_reg_url, cert_paths')
-      .eq('owner_id', user.id)
-
-    const filesToDelete: string[] = []
-    if (verifications && verifications.length > 0) {
-      verifications.forEach((v) => {
-        // 사업자 등록증 경로 수집 (자신의 UID 폴더만)
-        if (v.biz_reg_url?.startsWith(`${user.id}/`)) {
-          filesToDelete.push(v.biz_reg_url)
-        }
-        // 배지 인증서 경로 수집 (4개 키 순회)
-        if (v.cert_paths && typeof v.cert_paths === 'object') {
-          Object.values(v.cert_paths).forEach((path) => {
-            if (typeof path === 'string' && path.startsWith(`${user.id}/`)) {
-              filesToDelete.push(path)
-            }
-          })
-        }
-      })
-    }
-
-    // ─────────────────────────────────────────────
-    // Step B: Storage 파일 삭제
-    // ─────────────────────────────────────────────
-    if (filesToDelete.length > 0) {
-      const { error: storageError } = await adminClient.storage
-        .from('business_docs')
-        .remove(filesToDelete)
-
-      if (storageError) {
-        console.error('Storage 파일 삭제 실패 (계속 진행):', storageError)
-        // Storage 삭제 실패해도 DB 정리는 계속 진행
+    const docs = adminClient.storage.from('business_docs')
+    for (const folder of [`${user.id}/biz`, `${user.id}/certs`]) {
+      while (true) {
+        const { data: files, error: listError } = await docs.list(folder, { limit: 100 })
+        stopOn(listError)
+        if (!files?.length) break
+        const { data: removed, error: removeError } = await docs.remove(files.map((f) => `${folder}/${f.name}`))
+        stopOn(removeError)
+        if (!removed?.length) stopOn({ message: '서류 파일이 지워지지 않음' })
       }
     }
 
@@ -123,18 +108,20 @@ Deno.serve(async (req) => {
     // ─────────────────────────────────────────────
 
     // C-1: 미승인 가게 폐업 처리
-    await adminClient
+    const { error: closeError } = await adminClient
       .from('restaurants')
       .update({ is_closed: true })
       .eq('owner_id', user.id)
       .eq('is_verified', false)
+    stopOn(closeError)
 
     // C-2: 모든 가게 소유권 해제 (owner_id → NULL)
     // FK ON DELETE SET NULL이지만 명시적 해제가 안전
-    await adminClient
+    const { error: releaseError } = await adminClient
       .from('restaurants')
       .update({ owner_id: null })
       .eq('owner_id', user.id)
+    stopOn(releaseError)
 
     // C-3: 심사 요청 삭제 (CASCADE 있지만 명시적 삭제)
     await adminClient
@@ -148,9 +135,7 @@ Deno.serve(async (req) => {
     // ─────────────────────────────────────────────
     const { error: deleteError } = await adminClient.auth.admin.deleteUser(user.id)
 
-    if (deleteError) {
-      throw new Error(`인증 서버 사용자 삭제 실패: ${deleteError.message}`)
-    }
+    stopOn(deleteError)
 
     return new Response(
       JSON.stringify({ success: true, message: '회원 탈퇴 완료' }),
