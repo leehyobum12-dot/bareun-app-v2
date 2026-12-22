@@ -2,19 +2,17 @@
 import { supabase } from '@/core/lib/supabase'
 import { useRef, useState } from 'react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
-import MobileFrame from '@/shared/ui/MobileFrame'
 import Button from '@/shared/ui/Button'
 import EmptyState from '@/shared/ui/EmptyState'
 import { useToast } from '@/shared/ui/ToastProvider'
-import { AdminApi } from '../api/admin.api'
-import AdminHeader from '../components/AdminHeader'
+import { AdminApi, pendingQuery } from '../api/admin.api'
+import ReviewSummary from '../components/ReviewSummary'
+import AdminPageHead from '../components/AdminPageHead'
 import { CERT_KEY_TO_NAME, CERT_NAME_TO_KEY } from '@/shared/constants/cert'
 import { parseCerts } from '@/shared/utils/certs'
 import { useModalA11y } from '@/shared/hooks/useModalA11y'
 import Icon from '@/shared/ui/Icon'
 import './admin.css'
-
-const PENDING_KEY = ['admin', 'pending-verifications']
 
 /* 관리자 화면 공용 창: Esc·바깥 클릭으로 닫기, 포커스 가두기 */
 function AdminModal({ title, wide, onClose, children }) {
@@ -63,13 +61,12 @@ export default function AdminDashboard() {
   const [rejectModal, setRejectModal] = useState(null)  // ← 반려 사유 모달 상태
   const [rejectReason, setRejectReason] = useState('')  // ← 반려 사유 입력
 
-  const { data: items = [], isLoading: loading, isError, isFetching, refetch } = useQuery({
-    queryKey: PENDING_KEY,
-    queryFn: AdminApi.getPendingVerifications,
-    staleTime: 0, // 새로 접수된 심사가 바로 보이도록 들어올 때마다 조회
-  })
+  const { data: items = [], isLoading: loading, isError, isFetching, dataUpdatedAt, refetch } = useQuery(pendingQuery)
 
-  const reload = () => queryClient.invalidateQueries({ queryKey: PENDING_KEY })
+  const reload = () => {
+    queryClient.invalidateQueries({ queryKey: pendingQuery.queryKey })
+    queryClient.invalidateQueries({ queryKey: ['admin', 'insights'] })
+  }
   // 진행 중인 목록 조회가 실패했을 때 '심사 없음'으로 보이지 않게 구분한다
   const loadFailed = isError && items.length === 0
 
@@ -173,15 +170,10 @@ export default function AdminDashboard() {
   }
 
   return (
-    <MobileFrame wide>
-      <AdminHeader onRefresh={refetch} refreshing={isFetching} />
+    <>
+      <AdminPageHead title="서류 심사" updatedAt={dataUpdatedAt} onRefresh={refetch} refreshing={isFetching} />
       <main className="admin-main">
-        {!loading && !loadFailed && (
-          <div className="admin-count reveal">
-            <span className="admin-count-num">{items.length}</span>
-            <span>건의 서류 심사가 대기 중입니다</span>
-          </div>
-        )}
+        <ReviewSummary />
 
         {loading ? (
           <div className="ow-loading">불러오는 중…</div>
@@ -270,6 +262,6 @@ export default function AdminDashboard() {
           </div>
         </AdminModal>
       )}
-    </MobileFrame>
+    </>
   )
 }

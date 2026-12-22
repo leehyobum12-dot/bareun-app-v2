@@ -58,6 +58,11 @@ export const AdminApi = {
     )
   },
 
+  /** 전체 성과, 가입·재방문, AI 채팅, 서류 심사, 식당 정보. days: 1, 7, 30, 90 */
+  async getInsights(days) {
+    return rpc('admin_insights', { p_days: days }, '통계를 불러오지 못했습니다.')
+  },
+
   /** 이용 분석. days: 1, 7, 30, 90 */
   async getUsage(days) {
     return rpc('usage_report', { p_days: days }, '이용 분석을 불러오지 못했습니다.')
@@ -76,3 +81,17 @@ export const AdminApi = {
     )
   },
 }
+
+/** 대기 중인 심사. 심사 화면과 메뉴의 숫자가 같은 목록을 쓴다 */
+export const pendingQuery = {
+  queryKey: ['admin', 'pending-verifications'],
+  queryFn: AdminApi.getPendingVerifications,
+  staleTime: 0, // 새로 접수된 심사가 바로 보이도록 들어올 때마다 조회
+}
+
+/** 여러 통계 화면이 같은 결과를 나눠 쓴다. 새 기간을 받는 동안 이전 숫자가 보이므로 어느 기간인지 함께 담는다 */
+export const insightsQuery = (days) => ({
+  queryKey: ['admin', 'insights', days],
+  queryFn: async () => ({ days, data: await AdminApi.getInsights(days) }),
+  staleTime: 60_000,
+})
