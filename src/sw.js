@@ -56,6 +56,38 @@ self.addEventListener('activate', (event) => {
   )
 })
 
+/*
+ * [임시] 스스로 새로고침하는 기능(freshVersion.js)이 없는 옛 버전이 저장된 기기를 한 번만 강제로 갱신한다.
+ * 그 기기에 열려 있는 화면은 옛 코드라 서비스 워커가 직접 다시 열어 줘야 한다.
+ * 표시용 캐시(SELF_UPDATE)가 있으면 이미 새 방식으로 갱신되는 기기이므로 건드리지 않는다.
+ * 내용을 입력하는 화면과 로그인하고 돌아오는 중인 화면은 그대로 두고, 다음에 열 때 바뀐다.
+ */
+const SELF_UPDATE = 'self-update-v1'
+const SAFE_TO_RELOAD = /^\/(login|r\/[^/]+)?$/ // 홈, 상세, 로그인
+let forceOnce = false
+
+self.addEventListener('install', (event) => {
+  event.waitUntil(
+    caches.has(SELF_UPDATE).then((known) => {
+      forceOnce = Boolean(self.registration.active) && !known // 처음 설치하는 기기는 제외
+      return caches.open(SELF_UPDATE)
+    })
+  )
+})
+
+self.addEventListener('activate', (event) => {
+  if (!forceOnce) return
+  event.waitUntil(
+    self.clients.claim().then(() => self.clients.matchAll({ type: 'window' })).then((list) => {
+      for (const client of list) {
+        const url = new URL(client.url)
+        if (!SAFE_TO_RELOAD.test(url.pathname) || url.searchParams.has('code')) continue
+        client.navigate(client.url).catch(() => {}) // 기다리면 활성화가 끝나지 않으므로 기다리지 않는다
+      }
+    })
+  )
+})
+
 self.skipWaiting()
 clientsClaim()
 cleanupOutdatedCaches()

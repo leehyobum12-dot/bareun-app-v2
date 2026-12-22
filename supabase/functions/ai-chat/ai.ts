@@ -5,7 +5,7 @@
 import { ANSWER_SCHEMA } from './logic.js'
 
 const MODEL = '@cf/google/gemma-4-26b-a4b-it'
-const TIMEOUT_MS = 20_000
+const TIMEOUT_MS = 10_000 // 보통 2~4초에 답한다. 가끔 응답이 없을 때가 있어 한 번 더 묻는다
 const FREE_LIMIT_CODES = [3036, 4006] // 오늘 무료 분량을 다 씀 (문서의 코드는 3036, REST에서는 4006으로 오기도 한다)
 
 export class FreeLimitError extends Error {}
@@ -17,18 +17,28 @@ export async function askAi(system: string, messages: Message[]): Promise<unknow
   const token = Deno.env.get('CLOUDFLARE_API_TOKEN')
   if (!account || !token) throw new Error('CLOUDFLARE_ACCOUNT_ID, CLOUDFLARE_API_TOKEN이 없습니다')
 
-  const res = await fetch(`https://api.cloudflare.com/client/v4/accounts/${account}/ai/run/${MODEL}`, {
-    method: 'POST',
-    headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
-    body: JSON.stringify({
-      messages: [{ role: 'system', content: system }, ...messages],
-      response_format: { type: 'json_schema', json_schema: ANSWER_SCHEMA },
-      chat_template_kwargs: { enable_thinking: false },
-      max_completion_tokens: 700,
-    }),
-    signal: AbortSignal.timeout(TIMEOUT_MS),
+  const request = async () => {
+    const res = await fetch(`https://api.cloudflare.com/client/v4/accounts/${account}/ai/run/${MODEL}`, {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        messages: [{ role: 'system', content: system }, ...messages],
+        response_format: { type: 'json_schema', json_schema: ANSWER_SCHEMA },
+        chat_template_kwargs: { enable_thinking: false },
+        max_completion_tokens: 700,
+      }),
+      signal: AbortSignal.timeout(TIMEOUT_MS),
+    })
+    const data = await res.json().catch((error) => {
+      if (error?.name === 'TimeoutError') throw error
+      return null
+    })
+    return { res, data }
+  }
+  const { res, data } = await request().catch((error) => {
+    if (error?.name !== 'TimeoutError') throw error
+    return request()
   })
-  const data = await res.json().catch(() => null)
   if (!res.ok || !data?.success) {
     const codes: number[] = (data?.errors ?? []).map((e: { code: number }) => e.code)
     if (codes.some((c) => FREE_LIMIT_CODES.includes(c))) throw new FreeLimitError()
