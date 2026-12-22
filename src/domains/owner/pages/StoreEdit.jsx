@@ -71,11 +71,7 @@ export default function StoreEdit({ store, onBack, onChanged, onDisconnected }) 
     setValue('lat', addressData.lat, { shouldValidate: true })
     setValue('lng', addressData.lng, { shouldValidate: true })
 
-    if (addressData.lat && addressData.lng) {
-      toast.success('주소와 좌표가 자동으로 입력되었습니다.')
-    } else {
-      toast.error('좌표 변환에 실패했습니다. 다른 주소로 다시 시도해 주세요.')
-    }
+    toast.success('주소와 위치를 넣었습니다. 아래 저장하기를 눌러 주세요.')
   }
 
   // 화면에 입력칸이 없는 값(시·동·좌표)이 빠지면 저장이 조용히 막히므로 알려 준다
