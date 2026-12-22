@@ -104,7 +104,10 @@ export default function OwnerDashboard() {
   }
 
   // [TanStack Query] owner 데이터 무효화 헬퍼
-  const invalidateOwner = () => queryClient.invalidateQueries({ queryKey: ['owner'] })
+  // 손님 화면(목록·상세·지도)에도 바뀐 가게 정보가 바로 보이도록 함께 비운다
+  const invalidateOwner = () => Promise.all(
+    ['owner', 'restaurants', 'markers'].map((key) => queryClient.invalidateQueries({ queryKey: [key] }))
+  )
 
   if (storeLoading) return <MobileFrame><div className="ow-loading">정보를 불러오는 중…</div></MobileFrame>
 

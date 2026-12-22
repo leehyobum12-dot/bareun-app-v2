@@ -9,6 +9,8 @@ import { getDirections } from '../api/directions.api'
 import { openDriveNavigation } from '@/core/utils/openLink'
 import Icon from '@/shared/ui/Icon'
 import { useModalA11y } from '@/shared/hooks/useModalA11y'
+import { useSlideSheet } from '@/shared/hooks/useSlideSheet'
+import { TILE_URL, TILE_ATTRIBUTION } from '../lib/map'
 
 /* 지도 범위를 경로 전체에 자동 맞춤 */
 function FitBounds({ points }) {
@@ -27,19 +29,7 @@ export default function DirectionsModal({ restaurant, userLoc, onClose }) {
   const [summary, setSummary] = useState(null)
   const [loading, setLoading] = useState(true)
 
-  /*
-   * [애니메이션] 마운트 시 open 클래스 지연 추가 → 슬라이드업 재생
-   * 닫을 때 open 제거 → 300ms 후 언마운트
-   */
-  const [show, setShow] = useState(false)
-  useEffect(() => {
-    requestAnimationFrame(() => setShow(true))
-  }, [])
-
-  const handleClose = () => {
-    setShow(false)
-    setTimeout(onClose, 300)
-  }
+  const [show, handleClose] = useSlideSheet(onClose)
 
   const cardRef = useRef(null)
   const closeRef = useRef(null)
@@ -124,8 +114,8 @@ export default function DirectionsModal({ restaurant, userLoc, onClose }) {
                 zoomControl={false}
               >
                 <TileLayer
-                  url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
-                  attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+                  url={TILE_URL}
+                  attribution={TILE_ATTRIBUTION}
                 />
                 <FitBounds points={mapPoints} />
 

@@ -6,8 +6,8 @@ const VAPID_PUBLIC = import.meta.env.VITE_VAPID_PUBLIC_KEY
 export async function getPushState() {
   if (!('serviceWorker' in navigator) || !('PushManager' in window) || !VAPID_PUBLIC) return 'unsupported'
   if (Notification.permission !== 'granted') return 'off'
-  const reg = await navigator.serviceWorker.ready
-  const sub = await reg.pushManager.getSubscription()
+  const reg = await navigator.serviceWorker.getRegistration()
+  const sub = await reg?.pushManager.getSubscription()
   return sub ? 'on' : 'off'
 }
 
@@ -42,14 +42,17 @@ export async function requestPushPermission() {
 }
 
 export async function disablePush() {
-  const reg = await navigator.serviceWorker.ready
-  const sub = await reg.pushManager.getSubscription()
+  if (!('serviceWorker' in navigator)) return { ok: true }
+  // ready는 서비스 워커가 없으면 영원히 끝나지 않으므로 getRegistration을 쓴다
+  const reg = await navigator.serviceWorker.getRegistration()
+  const sub = await reg?.pushManager?.getSubscription()
   if (!sub) return { ok: true }
   const endpoint = sub.endpoint
+  // 저장소의 세션을 쓰므로 인터넷이 끊겨도 기다리지 않는다
+  const { data } = await supabase.auth.getSession()
   await sub.unsubscribe()
-  const { data } = await supabase.auth.getUser()
-  if (data.user) {
-    await supabase.from('device_tokens').delete().match({ user_id: data.user.id, token: endpoint })
+  if (data.session) {
+    await supabase.from('device_tokens').delete().match({ user_id: data.session.user.id, token: endpoint })
   }
   return { ok: true }
 }

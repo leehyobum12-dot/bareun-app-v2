@@ -8,6 +8,8 @@ import { useAuth } from '@/domains/auth'
 import { useToast } from '@/shared/ui/ToastProvider'
 import { STAGE_QUESTIONS } from '../constants'
 import { OnboardingApi } from '../api/onboarding.api'
+import { clearDiseaseDraft } from '../lib/draft'
+import Icon from '@/shared/ui/Icon'
 import { allowedStagesFor, UNKNOWN_STAGE } from '../lib/healthProfile'
 import './onboarding.css'
 
@@ -51,6 +53,7 @@ export default function HealthStep2() {
     setBusy(true)
     try {
       await OnboardingApi.saveHealthProfile(user.id, { diseases, stages })
+      clearDiseaseDraft()
       if (!(await refresh())) return
       toast.success('건강 프로필이 완성되었습니다.')
       navigate('/', { replace: true })
@@ -62,8 +65,11 @@ export default function HealthStep2() {
   }
 
   return (
-    <MobileFrame>
+    <MobileFrame as="main">
       <div className="ob-page">
+        <button type="button" className="ow-back ob-back" onClick={() => navigate('/health/step1', { replace: true })} aria-label="뒤로">
+          <Icon name="arrow-left" size={24} />
+        </button>
         <div className="ob-progress reveal">
           <div className="ob-progress-track"><i style={{ width: '100%' }} /></div>
           <span>2 / 2</span>

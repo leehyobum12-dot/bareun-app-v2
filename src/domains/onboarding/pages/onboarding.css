@@ -36,3 +36,5 @@
 .ob-stage-opt b{display:block;font-size:var(--text-base);color:var(--ink-900)}
 .ob-stage-opt small{display:block;font-size:var(--text-xs);color:var(--ink-300);margin-top:2px}
 .ob-stage-opt.on b{color:var(--brand-700)}.consent-link{background:none;border:0;font:inherit;cursor:pointer}
+
+button.ob-back{margin-top:-16px;margin-bottom:8px}

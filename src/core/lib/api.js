@@ -18,6 +18,12 @@ export class AppError extends Error {
    에러 메시지 매핑
    [A-2 수정] duplicate key 패턴 추가
    ────────────────────────────────────────────── */
+// 크롬 | 파이어폭스 | 사파리(아이폰)
+const NETWORK_ERROR = /Failed to fetch|NetworkError|Load failed/i
+
+export const isNetworkError = (error) =>
+  NETWORK_ERROR.test(error?.message ?? '') || NETWORK_ERROR.test(error?.cause?.message ?? '')
+
 const MESSAGE_MAP = [
   [/relation .* does not exist/i, '서버 준비가 덜 되었습니다. 잠시 후 다시 시도해 주세요.'],
   [/row-level security/i, '접근 권한이 없습니다.'],
@@ -25,7 +31,7 @@ const MESSAGE_MAP = [
   [/Key is not present in table "users"/i, '사용자 정보가 유효하지 않습니다. 다시 로그인해 주세요.'],
   [/duplicate key value|already exists/i, '이미 처리된 요청입니다.'],
   [/jwt expired/i, '로그인이 만료되었습니다. 다시 로그인해 주세요.'],
-  [/Failed to fetch|NetworkError/i, '네트워크 연결을 확인해 주세요.'],
+  [NETWORK_ERROR, '네트워크 연결을 확인해 주세요.'],
 ]
 
 /* ──────────────────────────────────────────────

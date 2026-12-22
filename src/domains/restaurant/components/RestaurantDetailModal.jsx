@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from 'react'
+import { useRef } from 'react'
 import Button from '@/shared/ui/Button'
 import SodiumBadge from '@/shared/ui/SodiumBadge'
 import CertBadge from '@/shared/ui/CertBadge'
@@ -6,9 +6,11 @@ import { parseCerts } from '@/shared/utils/certs'
 import { sodiumDailyPercent } from '@/shared/utils/sodium'
 import { hasAvoidTagInfo } from '../lib/avoidTags'
 import { isSafeUrl } from '@/core/security/validators'
-import { openExternalLink, openDriveNavigation } from '@/core/utils/openLink'
+import { openExternalLink, openPlaceSearch } from '@/core/utils/openLink'
 import Icon from '@/shared/ui/Icon'
 import { useModalA11y } from '@/shared/hooks/useModalA11y'
+import { useSlideSheet } from '@/shared/hooks/useSlideSheet'
+import { districtOf } from '@/shared/constants/region'
 
 /* 전화번호 → tel: 링크 (숫자와 + 만 남김) */
 const toTelHref = (phone) => {
@@ -23,9 +25,7 @@ const toTelHref = (phone) => {
  * - URL 동기화(/r/:storeId)는 7-c-1b에서 추가
  */
 export default function RestaurantDetailModal({ restaurant: r, onClose, onDirections, healthFilterActive = false }) {
-  const [show, setShow] = useState(false)
-  useEffect(() => { requestAnimationFrame(() => setShow(true)) }, [])
-  const handleClose = () => { setShow(false); setTimeout(onClose, 300) }
+  const [show, handleClose] = useSlideSheet(onClose)
 
   const cardRef = useRef(null)
   const closeRef = useRef(null)
@@ -67,7 +67,7 @@ export default function RestaurantDetailModal({ restaurant: r, onClose, onDirect
           <dl className="rd-list">
             <div className="rd-row">
               <dt>📍 주소</dt>
-              <dd>{r.road_name || `${r.si ?? ''} ${r.emd ?? ''}`.trim()}</dd>
+              <dd>{r.road_name || `${districtOf(r)} ${r.emd ?? ''}`.trim()}</dd>
             </div>
             <div className="rd-row">
               <dt>🧂 나트륨</dt>
@@ -98,10 +98,12 @@ export default function RestaurantDetailModal({ restaurant: r, onClose, onDirect
 
           {/* 행동 버튼 */}
           <div className="rd-actions">
-            <Button block disabled={!isSafeUrl(r.naver_url)}
-              onClick={() => isSafeUrl(r.naver_url) && openExternalLink(r.naver_url)}>
-              📅 예약하기
-            </Button>
+            {isSafeUrl(r.naver_url) ? (
+              <Button block onClick={() => openExternalLink(r.naver_url)}>📅 예약하기</Button>
+            ) : (
+              // 예약 주소가 없는 가게는 전화번호·영업시간을 찾아볼 수 있게 지도 검색으로 잇는다
+              <Button block onClick={() => openPlaceSearch(`${districtOf(r)} ${r.store_name}`.trim())}>🔎 카카오맵에서 보기</Button>
+            )}
             <Button block variant="ghost" disabled={!r.lat || !r.lng}
               onClick={() => r.lat && r.lng && onDirections(r)}>
               🗺️ 길찾기

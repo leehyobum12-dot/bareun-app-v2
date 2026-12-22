@@ -1,5 +1,5 @@
 .mp-topbar{display:flex;align-items:center;gap:10px;padding:16px 20px}
-.mp-topbar strong{font-size:var(--text-lg);font-weight:800}
+.mp-topbar h1{margin:0;font-size:var(--text-lg);font-weight:800}
 .mp-profile{margin:0 20px 16px;background:var(--surface);border-radius:var(--r-xl);overflow:hidden;box-shadow:var(--shadow-1)}
 .mp-cover{height:72px;background:linear-gradient(120deg,var(--brand-700),var(--brand-500));position:relative}
 .mp-cover::after{content:'';position:absolute;inset:0;background-image:radial-gradient(rgba(255,255,255,.25) 15%, transparent 15%);background-size:12px 12px}
@@ -62,3 +62,4 @@ button.mp-alarm-toggle{min-height:36px;border-radius:999px;font-size:var(--text-
   background:var(--glass);
   color:var(--on-color);
   padding:6px 12px;}
+.mp-noti-error{display:flex;align-items:center;justify-content:space-between;gap:12px}

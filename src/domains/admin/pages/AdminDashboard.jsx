@@ -204,7 +204,7 @@ export default function AdminDashboard() {
                 <span className="ad-new">{!item.biz_reg_url ? '작성 중' : item.reject_reason ? '재제출' : '신규 접수'}</span>
                 <span className="ad-date">{new Date(item.updated_at ?? item.created_at).toLocaleDateString('ko-KR')}</span>
               </div>
-              <h3 className="ad-store">{item.restaurants?.store_name}</h3>
+              <h2 className="ad-store">{item.restaurants?.store_name}</h2>
               <p className="ad-addr">📍 {item.restaurants?.road_name}</p>
               <p className="ad-addr">🍽️ {item.restaurants?.biz_type || '업종 없음'}{item.restaurants?.phone && ` · 📞 ${item.restaurants.phone}`}</p>
               {item.restaurants && (item.restaurants.lat == null || item.restaurants.lng == null) && (

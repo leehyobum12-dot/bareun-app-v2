@@ -14,7 +14,7 @@
 
   /* Ink — 따뜻한 먹색 */
   --ink-900:#1E1310; --ink-700:#43302A; --ink-500:#6E5A52;
-  --ink-300:#A08D84; --ink-100:#D8CCC5;
+  --ink-300:#7A675E; --ink-100:#D8CCC5;
 
   /* Surface */
   --bg:#FAF6EF; --surface:#FFFFFF; --surface-warm:#FFF9F4;
@@ -31,13 +31,13 @@
 
   /* Semantic — 나트륨 신호등 (WHO 기준) */
   --safe-600:#1B7A43;  --safe-100:#DFF2E6;
-  --warn-800:#7A5A1A;  --warn-600:#B26A00;  --warn-200:#F3DFA8;  --warn-100:#FCEFD3;
-  --danger-800:#8C2B22; --danger-600:#C73325; --danger-200:#FAD2CF; --danger-100:#FBE2DE; --danger-50:#FFF7F7;
-  --info-600:#1F6FB2;  --info-200:#C9E2F5;  --info-100:#E1EEF9;
+  --warn-800:#7A5A1A;  --warn-600:#955800;  --warn-200:#F3DFA8;  --warn-100:#FCEFD3;
+  --danger-800:#8C2B22; --danger-600:#BA2D20; --danger-200:#FAD2CF; --danger-100:#FBE2DE; --danger-50:#FFF7F7;
+  --info-600:#1C66A5;  --info-200:#C9E2F5;  --info-100:#E1EEF9;
 
   /* 외부 브랜드 (로그인 버튼 가이드 색) */
   --kakao-bg:#FEE500; --kakao-ink:#191919;
-  --google-bg:#E8F0FE; --google-ink:#1A73E8;
+  --google-bg:#E8F0FE; --google-ink:#1765CC;
 
   --font-display:'GmarketSans','Pretendard Variable',sans-serif;
   --font-body:'Pretendard Variable',Pretendard,-apple-system,sans-serif;

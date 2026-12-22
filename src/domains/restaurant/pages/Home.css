@@ -175,8 +175,10 @@
   border: 0;
   background: var(--line);
   color: var(--ink-500);
-  width: 24px;
-  height: 24px;
+  width: 36px;
+  height: 36px;
+  margin-right: -8px;
+  flex: none;
   border-radius: 50%;
   font-size: 11px;
   line-height: 1;
@@ -290,6 +292,29 @@
   font-size: var(--text-sm);
   color: var(--ink-300);
   font-weight: 700;
+}
+/* 지도 위 안내 (불러오기 실패 · 결과 없음) */
+.map-notice {
+  position: absolute;
+  top: 40%;
+  left: 50%;
+  z-index: 500; /* 지도 타일·마커보다 위 */
+  width: min(280px, calc(100% - 32px));
+  transform: translate(-50%, -50%);
+  display: grid;
+  justify-items: center;
+  gap: 12px;
+  padding: 20px;
+  border-radius: var(--r-lg);
+  background: var(--surface);
+  box-shadow: var(--shadow-3);
+  text-align: center;
+}
+.map-notice p {
+  margin: 0;
+  font-weight: 700;
+  color: var(--ink-900);
+  overflow-wrap: anywhere;
 }
 .map-pop {
   display: grid;
