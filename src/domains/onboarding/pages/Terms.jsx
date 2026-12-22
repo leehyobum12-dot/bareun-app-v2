@@ -6,15 +6,17 @@ import { useAuth } from '@/domains/auth'
 import { useToast } from '@/shared/ui/ToastProvider'
 import { OnboardingApi } from '../api/onboarding.api'
 import { DISCLAIMER_CLAUSES, DISCLAIMER_TITLE } from '../lib/disclaimerContent'
-import { SERVICE_TERMS_DOC, LOCATION_TERMS_DOC, PRIVACY_DOC } from '@/shared/legal/termsContent'
+import { SERVICE_TERMS_DOC, LOCATION_TERMS_DOC, MEMBER_CONSENT_DOC } from '@/shared/legal/termsContent'
 import LegalModal from '@/shared/ui/LegalModal'
 import './onboarding.css'
 
 // 필수 동의 문구는 외부 링크(Notion)에 의존하지 않고 앱 내 모달로 전문을 보여준다
+// 건강 정보는 넣지 않아도 가입할 수 있으므로, 그 동의는 건강 정보를 넣는 화면(HealthStep1)에서 따로 받는다
 const CONSENTS = [
+  { key: 'age', label: '만 14세 이상입니다' },
   { key: 'terms', label: '서비스 이용약관 동의', doc: SERVICE_TERMS_DOC },
   { key: 'location', label: '위치기반서비스 이용약관 동의', doc: LOCATION_TERMS_DOC },
-  { key: 'privacy', label: '민감정보(건강정보) 수집 동의', doc: PRIVACY_DOC },
+  { key: 'privacy', label: '개인정보 수집·이용 동의', doc: MEMBER_CONSENT_DOC },
   {
     key: 'disclaimer',
     label: '건강 필터링 면책 조항 동의',
@@ -22,17 +24,19 @@ const CONSENTS = [
   },
 ]
 
+const checkAll = (value) => Object.fromEntries(CONSENTS.map((c) => [c.key, value]))
+
 export default function Terms() {
   const { user, refresh, logout } = useAuth()
   const toast = useToast()
   const navigate = useNavigate()
-  const [agreed, setAgreed] = useState({ terms: false, location: false, privacy: false, disclaimer: false })
+  const [agreed, setAgreed] = useState(() => checkAll(false))
   const [busy, setBusy] = useState(false)
   const [openDoc, setOpenDoc] = useState(null)
   const allAgreed = Object.values(agreed).every(Boolean)
 
   const toggle = (key) => setAgreed((p) => ({ ...p, [key]: !p[key] }))
-  const toggleAll = () => { const v = !allAgreed; setAgreed({ terms: v, location: v, privacy: v, disclaimer: v }) }
+  const toggleAll = () => { const v = !allAgreed; setAgreed(checkAll(v)) }
 
   const handleAgree = async () => {
     setBusy(true)
@@ -68,7 +72,7 @@ export default function Terms() {
         <div className="card reveal" style={{ '--d': '100ms', padding: 20 }}>
           <label className="consent-all">
             <input type="checkbox" checked={allAgreed} onChange={toggleAll} />
-            <span>필수 약관에 <b>모두 동의</b>합니다</span>
+            <span>필수 항목에 <b>모두 동의</b>합니다</span>
           </label>
           <div className="consent-list">
             {CONSENTS.map((c) => (
@@ -77,7 +81,9 @@ export default function Terms() {
                   <input type="checkbox" checked={agreed[c.key]} onChange={() => toggle(c.key)} />
                   <span>[필수] {c.label}</span>
                 </label>
-                <button type="button" className="consent-link" onClick={() => setOpenDoc(c.doc)}>보기</button>
+                {c.doc && (
+                  <button type="button" className="consent-link" aria-label={`${c.label} 내용 보기`} onClick={() => setOpenDoc(c.doc)}>보기</button>
+                )}
               </div>
             ))}
           </div>

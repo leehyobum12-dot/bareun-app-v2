@@ -1,7 +1,6 @@
 // src/core/utils/geo.js
 //
-// 회원의 거리는 DB(PostGIS ST_Distance)가 계산한다.
-// distanceMeters는 좌표를 서버로 보내지 않는 비회원의 '내 위치'에만 쓴다.
+// 현재 위치는 서버로 보내지 않고 기기 안에서만 쓴다. 거리도 여기서 잰다.
 
 import { AppError } from '@/core/lib/api';
 
