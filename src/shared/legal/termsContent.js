@@ -2,10 +2,16 @@
 // 의존하지 않고 앱에 내장한다. 문구를 고칠 때는 이 파일만 수정하고, 처리방침의 시행일도 함께 바꾼다.
 // 기존 사용자 재동의는 약관 버전 체계와 함께 후속 과제.
 
-import { AI_CHAT_ENABLED } from '@/core/config/env'
+import { AI_CHAT_ENABLED, USAGE_HOST, USAGE_START, usageStarted } from '@/core/config/env'
 
 // AI 채팅이 보일 때만 AI 관련 항목을 싣는다. 처리방침이 실제 처리와 늘 같게 하기 위해서다
 const whenAiChat = (...items) => (AI_CHAT_ENABLED ? items : [])
+const whenUsage = (...items) => (USAGE_HOST ? items : [])
+const USAGE_START_TEXT = USAGE_START.replace(/^(\d+)-0?(\d+)-0?(\d+)$/, '$1년 $2월 $3일')
+
+// 켜 둔 기능에 따라 항목 수가 달라지므로 번호는 차례대로 다시 매긴다
+const numbered = (sections) =>
+  sections.map((s, i) => ({ ...s, heading: `${i + 1}. ${s.heading.replace(/^\d+\. /, '')}` }))
 
 export const SERVICE_TERMS_DOC = {
   title: '바른인증식당 서비스 이용약관',
@@ -77,7 +83,8 @@ export const LOCATION_TERMS_DOC = {
 
 export const PRIVACY_DOC = {
   title: '바른인증식당 개인정보처리방침',
-  sections: [
+  usageSwitch: Boolean(USAGE_HOST), // 창 아래에 이용 기록 끄기 스위치를 보여 준다
+  sections: numbered([
     {
       heading: '1. 개인정보의 수집 항목 및 방법',
       paragraphs: [
@@ -86,6 +93,7 @@ export const PRIVACY_DOC = {
         '사장님(가게 등록) 이용 시: 사업자등록번호, 사업자등록증 사진, 공공 인증 증명서 사진(관리자 심사에만 쓰며 비공개 저장소에 보관), 가게 이름 · 연락처 · 주소 · 운영 시간(앱에 공개)',
         ...whenAiChat('AI 채팅 이용 시(선택 동의): 직접 적은 질문과 대화 내용. 답변을 만드는 동안에만 쓰고 저장하지 않으며, 하루 이용 횟수와 동의 시각만 보관합니다.'),
         '서비스 이용 과정 수집: 서비스 이용 기록, 접속 로그, 쿠키(Cookie)',
+        ...whenUsage('이용 기록으로 모으는 것: 기기에 만든 임의 번호, 방문 시각, 들어온 경로(사이트 이름), 기기 종류, 회원 여부, 본 화면의 종류와 사용 시간. 가게별 조회 수는 방문과 연결하지 않고 하루 합계만 셉니다. 이름, 이메일, 회원 번호, 건강 정보, 위치, 검색어는 이용 기록에 넣지 않습니다.'),
         '현재 위치는 기기 안에서 가까운 식당을 찾는 데만 쓰며, 회사의 서버로 보내거나 저장하지 않습니다.',
         '만 14세 미만은 가입할 수 없으며, 만 14세 미만의 개인정보를 모으지 않습니다.',
       ],
@@ -95,6 +103,7 @@ export const PRIVACY_DOC = {
       paragraphs: [
         '사용자 건강 정보 맞춤형 식당 필터링 결과 제공',
         '서비스 개선 및 오류 수정',
+        ...whenUsage('방문 수, 유입 경로, 사용 시간 통계 작성'),
         '사장님 신원 · 인증 서류 심사',
         ...whenAiChat('AI 채팅의 식당 추천 답변 생성, 하루 이용 횟수 제한'),
       ],
@@ -103,6 +112,7 @@ export const PRIVACY_DOC = {
       heading: '3. 개인정보의 보유 및 이용 기간 (잊힐 권리 명시)',
       paragraphs: [
         '원칙적으로 사용자가 회원 탈퇴를 요청하는 즉시(앱 내 \'마이페이지\'에서 탈퇴 실행 시) 수집된 건강 정보와 개인정보는 데이터베이스에서 복구 불가능한 방법으로 지체 없이 영구 파기됩니다.',
+        ...whenUsage('이용 기록은 모은 날부터 6개월 동안 보관한 뒤 지웁니다. 계정과 연결되어 있지 않아 탈퇴할 때 따로 찾아 지울 수 없습니다. \'이용 기록 남기기\'를 끄면 기기에 저장된 번호를 지울 수 있습니다.'),
         '단, 관계 법령에 따라 보존할 필요가 있는 경우 해당 법령에서 정한 기간 동안 보관합니다.',
       ],
     },
@@ -135,6 +145,13 @@ export const PRIVACY_DOC = {
         '사용자는 언제든지 앱 내 마이페이지 기능을 통해 자신의 개인정보(건강 필터)를 조회, 수정할 수 있으며, 서비스 탈퇴를 통해 동의를 철회하고 데이터를 파기할 수 있습니다.',
       ],
     },
+    ...whenUsage({
+      heading: '자동 수집 장치의 설치 · 운영과 거부',
+      paragraphs: [
+        '방문 수를 세기 위해 브라우저 저장소(localStorage)에 임의 번호를 저장합니다. 광고에 쓰거나 다른 회사에 제공하지 않습니다.',
+        '이 창 아래의 \'이용 기록 남기기\'를 끄면 더 이상 기록하지 않고 저장된 번호도 지웁니다. 꺼도 모든 기능을 그대로 이용할 수 있습니다.',
+      ],
+    }),
     {
       heading: '7. 개인정보 보호책임자',
       paragraphs: [
@@ -147,9 +164,10 @@ export const PRIVACY_DOC = {
       paragraphs: [
         '이 개인정보처리방침은 2026년 12월 23일부터 적용됩니다. (이전 시행일: 2026년 12월 14일)',
         ...whenAiChat('AI 채팅 관련 항목은 AI 채팅을 제공하기 시작한 날부터 적용됩니다.'),
+        ...whenUsage(`이용 기록 관련 항목은 ${USAGE_START_TEXT}부터 적용되며, 그 전에는 이용 기록을 모으지 않습니다.`),
       ],
     },
-  ],
+  ]),
 }
 
 /** 가입할 때 받는 개인정보 동의. 건강 정보는 아래 HEALTH_CONSENT_DOC으로 따로 받는다 */
@@ -174,3 +192,8 @@ export const HEALTH_CONSENT_DOC = {
     ['거부할 권리', '동의하지 않아도 다른 기능은 모두 쓸 수 있어요. 건강 필터만 쓸 수 없어요.'],
   ],
 }
+
+/** 새 처리방침이 시행되기 전이면 미리 알리는 문구. 시행한 뒤에는 null */
+export const PRIVACY_NOTICE = USAGE_HOST && !usageStarted()
+  ? `${USAGE_START_TEXT}부터 개인정보처리방침이 바뀝니다. 방문 수와 사용 시간을 이름 없이 기록하며, 원하지 않으면 끌 수 있습니다.`
+  : null
