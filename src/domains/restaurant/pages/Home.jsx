@@ -2,9 +2,12 @@
 import { useState, useEffect, useMemo, useRef } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { useInfiniteQuery, useQuery } from '@tanstack/react-query';
-import { MapContainer, TileLayer, Marker, Popup } from 'react-leaflet';
+import { MapContainer, TileLayer, Marker, Popup, useMap } from 'react-leaflet';
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
+import 'leaflet.markercluster';
+import 'leaflet.markercluster/dist/MarkerCluster.css';
+import 'leaflet.markercluster/dist/MarkerCluster.Default.css';
 import MobileFrame from '@/shared/ui/MobileFrame';
 import SodiumBadge from '@/shared/ui/SodiumBadge';
 import CertBadge from '@/shared/ui/CertBadge';
@@ -34,6 +37,63 @@ L.Icon.Default.mergeOptions({
   shadowUrl: 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/images/marker-shadow.png',
 });
 
+const JEJU_CENTER = [33.4996, 126.5312];
+
+// 내 위치를 켜면 지도를 그 위치로 이동
+function MapRecenter({ position }) {
+  const map = useMap();
+  useEffect(() => {
+    if (!position) return;
+    map.flyTo(position, Math.max(map.getZoom(), 14), { duration: 0.6 });
+  }, [position, map]);
+  return null;
+}
+
+/*
+ * 식당 마커 — leaflet.markercluster로 묶어서 표시 (공개 식당 650여 곳)
+ * - 같은 좌표의 식당은 최대 확대 시 거미줄처럼 펼쳐져 하나씩 누를 수 있음
+ * - 마커 팝업의 "가게 상세보기" → onOpen(id) (상세 모달 /r/:id)
+ * - fit: 마커가 바뀌면 전체가 보이도록 지도 범위를 맞춤
+ */
+function RestaurantClusters({ markers, onOpen, fit }) {
+  const map = useMap();
+  const onOpenRef = useRef(onOpen);
+  onOpenRef.current = onOpen;
+
+  useEffect(() => {
+    const group = L.markerClusterGroup({
+      showCoverageOnHover: false,
+      spiderfyOnMaxZoom: true,
+      maxClusterRadius: 50,
+    });
+    const valid = markers.filter(m => m.lat && m.lng);
+    valid.forEach(m => {
+      const box = document.createElement('div');
+      box.className = 'map-pop';
+      const name = document.createElement('strong');
+      name.textContent = m.store_name;
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'map-pop-btn';
+      btn.textContent = '가게 상세보기';
+      btn.addEventListener('click', () => onOpenRef.current(m.id));
+      box.append(name, btn);
+      group.addLayer(
+        L.marker([m.lat, m.lng], { title: m.store_name, alt: m.store_name })
+          .bindPopup(box, { closeButton: false }),
+      );
+    });
+    map.addLayer(group);
+    if (fit && valid.length) {
+      // animate: false — 확대 애니메이션 중 지도가 사라지면(목록 탭) _leaflet_pos 오류가 남
+      map.fitBounds(group.getBounds(), { padding: [24, 24], maxZoom: 15, animate: false });
+    }
+    return () => { map.removeLayer(group); };
+  }, [markers, fit, map]);
+
+  return null;
+}
+
 export default function Home() {
   const { user } = useAuth();
   const navigate = useNavigate();
@@ -41,7 +101,7 @@ export default function Home() {
   const toast = useToast();
 
   // [Zustand] 필터 상태 — 컴포넌트 내부에서 호출
-  const { search, district, emd, bizType, setSearch, setDistrict, setEmd, setBizType, reset } = useFilterStore();
+  const { search, district, emd, bizType, viewMode, setSearch, setDistrict, setEmd, setBizType, setViewMode, reset } = useFilterStore();
   const debounced = useDebounce(search, 500);
 
   // [useState] 필터 외 UI 상태
@@ -72,6 +132,7 @@ export default function Home() {
     isFetchingNextPage,
     isLoading,
     isError,
+    refetch,
     error,
   } = useInfiniteQuery({
     queryKey: ['restaurants', filters, userLoc],
@@ -142,21 +203,35 @@ export default function Home() {
     );
     obs.observe(sentinelRef.current);
     return () => obs.disconnect();
-  }, [hasNextPage, isFetchingNextPage, isLoading, fetchNextPage, userLoc]);
+  }, [hasNextPage, isFetchingNextPage, isLoading, fetchNextPage, userLoc, viewMode]);
 
-  const locate = async () => {
+  // 내 위치 켜기/끄기 — 켜면 가까운 순, 끄면 원래 필터 목록으로
+  const [locating, setLocating] = useState(false);
+  const toggleLocation = async () => {
+    if (userLoc) {
+      setUserLoc(null);
+      toast.success('내 위치를 껐어요. 전체 목록을 보여드려요.');
+      return;
+    }
+    setLocating(true);
     try {
       const loc = await getCurrentPosition();
       setUserLoc(loc);
-      toast.success('현재 위치를 불러왔습니다.');
+      toast.success('내 위치 기준으로 가까운 식당을 보여드려요.');
     } catch (e) { toast.error(e.message); }
+    finally { setLocating(false); }
   };
+
+  const openDetail = (id) => navigate(`/r/${id}`);
+
+  // 전체 식당 수: 내 위치가 꺼져 있으면 지도 마커 수(전체), 켜져 있으면 근처 목록 수
+  const totalCount = userLoc ? restaurants.length : (markers.length || restaurants.length);
 
   const diseases = user?.healthProfile?.diseases ?? [];
 
   return (
     <MobileFrame>
-      <div className="home">
+      <div className={`home ${viewMode === 'map' ? 'home--map' : ''}`}>
         {/* ── 헤더 ── */}
         <header className={`home-header ${scrolled ? 'scrolled' : ''}`}>
           <div className="home-header-inner">
@@ -214,7 +289,17 @@ export default function Home() {
               {EMD_BY_DISTRICT[district]?.map(e => <option key={e} value={e}>{e}</option>)}
             </select>
           )}
-          <button className={`locate ${userLoc ? 'on' : ''}`} onClick={locate} aria-label="내 위치"><Icon name="locate" size={22} /></button>
+          <button
+            type="button"
+            className={`locate ${userLoc ? 'on' : ''}`}
+            onClick={toggleLocation}
+            disabled={locating}
+            aria-pressed={Boolean(userLoc)}
+            aria-label={userLoc ? '내 위치 끄기' : '내 위치 켜기'}
+          >
+            <Icon name="locate" size={22} />
+            <span className="locate-label">{locating ? '찾는 중' : userLoc ? '내 위치 켬' : '내 위치'}</span>
+          </button>
         </div>
 
         <nav className="scroll-x chips-row reveal" style={{ '--d': '140ms' }} aria-label="업종">
@@ -223,21 +308,39 @@ export default function Home() {
           ))}
         </nav>
 
-        {/* ── 지도 ── */}
-        <div className="map-wrap reveal" style={{ '--d': '180ms' }}>
-          <MapContainer center={userLoc ?? [33.4996, 126.5312]} zoom={12} style={{ width: '100%', height: '100%' }}>
-            <TileLayer url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png" />
-            {userLoc && <Marker position={userLoc}><Popup>내 위치</Popup></Marker>}
-            {markers.map(m => (m.lat && m.lng) && (
-              <Marker key={m.id} position={[m.lat, m.lng]}><Popup closeButton={false}><strong>{m.store_name}</strong></Popup></Marker>
-            ))}
-          </MapContainer>
+        {/* ── 지도 / 목록 전환 (지도가 기본) ── */}
+        <div className="view-toggle reveal" role="tablist" aria-label="보기 방식" style={{ '--d': '180ms' }}>
+          <button type="button" role="tab" aria-selected={viewMode === 'map'}
+            className={viewMode === 'map' ? 'on' : ''} onClick={() => setViewMode('map')}>
+            🗺️ 지도
+          </button>
+          <button type="button" role="tab" aria-selected={viewMode === 'list'}
+            className={viewMode === 'list' ? 'on' : ''} onClick={() => setViewMode('list')}>
+            ☰ 목록 ({totalCount})
+          </button>
         </div>
 
+        {/* ── 지도 ── 마커를 누르면 이름과 상세보기 버튼이 뜸 */}
+        {viewMode === 'map' && (
+          <div className="map-wrap map-full">
+            <MapContainer center={userLoc ?? JEJU_CENTER} zoom={12} style={{ width: '100%', height: '100%' }}>
+              <TileLayer
+                url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
+                attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+              />
+              <MapRecenter position={userLoc} />
+              {userLoc && <Marker position={userLoc}><Popup>내 위치</Popup></Marker>}
+              <RestaurantClusters markers={markers} onOpen={openDetail} fit={!userLoc} />
+            </MapContainer>
+            <p className="map-hint">지도에 {markers.length}곳 · 식당 표시를 누르면 상세 정보를 볼 수 있어요</p>
+          </div>
+        )}
+
         {/* ── 피드 ── */}
+        {viewMode === 'list' && (
         <div className="feed">
           <div className="feed-head">
-            <h2>건강 필터 식당</h2>
+            <h2>{userLoc ? '내 주변 식당' : '건강 필터 식당'}</h2>
             {/* 총 개수: 근처 모드는 3km 안 전체를 한 번에 받고, 그 외에는 지도 마커 쿼리가 필터에 맞는 전체 목록이다 */}
             {!isLoading && (userLoc || markersReady) && (
               <span>{userLoc ? `내 주변 3km · 총 ${restaurants.length}곳` : `총 ${markers.length}곳`}</span>
@@ -246,6 +349,9 @@ export default function Home() {
 
           {isLoading ? (
             <>{[0, 1, 2].map(i => <SkeletonCard key={i} />)}</>
+          ) : isError && restaurants.length === 0 ? (
+            <EmptyState icon="⚠️" title="식당을 불러오지 못했어요" description="인터넷 연결을 확인한 뒤 다시 시도해 주세요."
+              actionLabel="다시 시도" onAction={() => refetch()} />
           ) : restaurants.length === 0 ? (
             debounced
               ? <EmptyState icon="🔍" title={`'${search}' 검색 결과가 없어요`} description="다른 키워드로 검색해 보세요." />
@@ -308,6 +414,7 @@ export default function Home() {
           {hasNextPage && !isLoading && <div ref={sentinelRef} style={{ height: 10 }} />}
           {!hasNextPage && restaurants.length > 0 && <p className="feed-end">마지막 식당입니다 🍽️</p>}
         </div>
+        )}
 
         <p className="disclaimer">
           ⚠️ 본 서비스는 공공데이터 기반 필터링 정보이며, 의학적 진단·처방을 대신할 수 없습니다. 취식 전 담당 의사와 상의하십시오.

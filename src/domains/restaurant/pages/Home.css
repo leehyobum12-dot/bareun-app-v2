@@ -201,9 +201,11 @@
   color: var(--ink-900);
 }
 .locate {
-  width: var(--touch-sm);
+  min-width: var(--touch-sm);
   height: var(--touch-sm);
-  border-radius: 50%;
+  padding: 0 12px;
+  gap: 4px;
+  border-radius: 999px;
   flex: none;
   border: 1.5px solid var(--line-strong);
   background: var(--surface);
@@ -216,6 +218,17 @@
 .locate.on {
   background: var(--brand-50);
   border-color: var(--brand-100);
+}
+.locate {
+  grid-auto-flow: column;
+}
+.locate-label {
+  font-size: var(--text-sm);
+  font-weight: 700;
+  white-space: nowrap;
+}
+.locate:disabled {
+  opacity: .6;
 }
 .locate:active {
   transform: scale(.9);
@@ -234,6 +247,68 @@
   border: 1px solid var(--line);
   z-index: 0;
   position: relative;
+}
+
+/* 목록 / 지도 전환 */
+.view-toggle {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+  margin: 16px 20px 0;
+  padding: 4px;
+  background: var(--brand-50);
+  border-radius: var(--r-md);
+}
+.view-toggle button {
+  min-height: var(--touch-sm);
+  border: 0;
+  border-radius: calc(var(--r-md) - 2px);
+  background: transparent;
+  font-weight: 700;
+  font-size: var(--text-sm);
+  color: var(--ink-500);
+  cursor: pointer;
+}
+.view-toggle button.on {
+  background: var(--surface);
+  color: var(--brand-700);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, .12);
+}
+
+.map-wrap.map-full {
+  height: 62vh;
+  min-height: 340px;
+  overflow: visible;
+  border: 0;
+}
+.map-full .leaflet-container {
+  border-radius: var(--r-lg);
+  border: 1px solid var(--line);
+}
+.map-hint {
+  margin: 8px 2px 0;
+  font-size: var(--text-sm);
+  color: var(--ink-300);
+  font-weight: 700;
+}
+.map-pop {
+  display: grid;
+  gap: 8px;
+  min-width: 150px;
+}
+.map-pop strong {
+  font-size: 16px;
+  color: var(--ink-900);
+}
+.map-pop-btn {
+  min-height: 40px;
+  border: 0;
+  border-radius: var(--r-md);
+  background: var(--brand-600);
+  color: #fff;
+  font-weight: 700;
+  font-size: 15px;
+  cursor: pointer;
 }
 
 /* 피드 */
@@ -601,4 +676,33 @@
 }
 .dir-card:focus {
   outline: none;
+}
+
+/* 지도 마커 묶음 — 브랜드 색으로 */
+.map-full .marker-cluster-small,
+.map-full .marker-cluster-medium,
+.map-full .marker-cluster-large {
+  background-color: rgba(232, 84, 31, .25);
+}
+.map-full .marker-cluster-small div,
+.map-full .marker-cluster-medium div,
+.map-full .marker-cluster-large div {
+  background-color: var(--brand-600);
+  color: #fff;
+  font-weight: 800;
+  font-size: 14px;
+}
+
+/* 지도 보기: 지도가 첫 화면에 크게 보이도록 안내 카드를 지도 아래로 내림
+   (JSX 순서는 그대로 두고 flex order로만 바꿈) */
+.home--map {
+  display: flex;
+  flex-direction: column;
+}
+.home--map > .guide {
+  order: 1;
+  margin-top: 24px;
+}
+.home--map > .disclaimer {
+  order: 2;
 }
