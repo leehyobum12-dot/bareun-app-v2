@@ -14,7 +14,7 @@ import { useAuth, MEMBER_FEATURES, featureOfPath, rememberFeature, rememberedFea
 import { ErrorFallback } from '@/shared/ui/ErrorBoundary'
 import ConnectionError from '@/shared/ui/ConnectionError'
 import { captureException } from '@/core/lib/sentry'
-import { startUsage } from '@/core/lib/usage'
+import { recordReason, startUsage } from '@/core/lib/usage'
 import { getOnboardingResumePath } from '@/domains/onboarding/lib/resume'
 
 /* ── Lazy Pages ── */
@@ -31,6 +31,11 @@ if (window.location.pathname === '/' || window.location.pathname.startsWith('/r/
 const MyPage = lazy(() => import('@/domains/account/pages/MyPage'))
 const OwnerDashboard = lazy(() => import('@/domains/owner/pages/OwnerDashboard'))
 const AdminDashboard = lazy(() => import('@/domains/admin/pages/AdminDashboard'))
+const AdminLayout = lazy(() => import('@/domains/admin/components/AdminLayout'))
+const AdminOverview = lazy(() => import('@/domains/admin/pages/AdminOverview'))
+const AdminGrowth = lazy(() => import('@/domains/admin/pages/AdminGrowth'))
+const AdminChat = lazy(() => import('@/domains/admin/pages/AdminChat'))
+const AdminStores = lazy(() => import('@/domains/admin/pages/AdminStores'))
 const AdminUsage = lazy(() => import('@/domains/admin/pages/AdminUsage'))
 
 /* ── 공통 UI ── */
@@ -50,7 +55,7 @@ const page = (Component) => (
  * - 로그인하지 않은 사람 → Home
  * - 가입을 마치지 않은 사람(약관·건강 정보 전) → 이어서 가입
  * - 가입이 필요한 기능을 누르고 로그인한 사람 → 그 기능
- * - admin → /admin (심사 화면)
+ * - admin → /admin (전체 성과)
  *
  * [우회] admin이 손님 홈을 봐야 할 때: /?guest=1
  * (AdminDashboard의 '손님 모드' 버튼이 이 경로를 사용)
@@ -246,8 +251,18 @@ const routes = [
           {
             element: <RequireRole role="admin" />,
             children: [
-              { path: '/admin', element: page(AdminDashboard) },
-              { path: '/admin/usage', element: page(AdminUsage) },
+              {
+                path: '/admin',
+                element: page(AdminLayout),
+                children: [
+                  { index: true, element: <AdminOverview /> },
+                  { path: 'usage', element: <AdminUsage /> },
+                  { path: 'growth', element: <AdminGrowth /> },
+                  { path: 'chat', element: <AdminChat /> },
+                  { path: 'stores', element: <AdminStores /> },
+                  { path: 'reviews', element: <AdminDashboard /> },
+                ],
+              },
             ],
           },
         ],
@@ -268,6 +283,15 @@ export default function AppRouter() {
   useEffect(() => {
     who.current.member = Boolean(user)
     who.current.admin = user?.userType === 'admin'
+  }, [user])
+  // 가입을 마치는 순간을 센다. 하려던 기능은 홈으로 가면 지워지므로 가입하는 동안 기억해 둔다
+  const joining = useRef(null)
+  useEffect(() => {
+    if (user && !user.onboardingCompleted) joining.current = { id: user.id, feature: rememberedFeature() }
+    else if (user && joining.current?.id === user.id) {
+      recordReason('signup', joining.current.feature)
+      joining.current = null
+    }
   }, [user])
   useEffect(() => (loading ? undefined : startUsage({ router, who: who.current })), [loading])
 

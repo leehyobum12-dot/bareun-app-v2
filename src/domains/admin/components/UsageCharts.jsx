@@ -132,3 +132,41 @@ export function RankBars({ rows, total, unit, empty }) {
     </ol>
   )
 }
+
+const CIRCLE = 2 * Math.PI * 52
+
+/**
+ * 전체에서 차지하는 비율. 색만으로 구분하지 않게 이름과 비율을 옆에 적는다
+ * @param {{ rows: { key: string, name: string, count: number, rest?: boolean }[], label: string, unit: string }} props
+ */
+export function Donut({ rows, label, unit }) {
+  const total = rows.reduce((sum, r) => sum + r.count, 0)
+  const color = (r, i) => (r.rest ? 'var(--ink-300)' : `var(--chart-${i + 1})`)
+  const lengths = rows.map((r) => (r.count / total) * CIRCLE)
+  const starts = lengths.map((_, i) => lengths.slice(0, i).reduce((a, b) => a + b, 0))
+  const gap = rows.length > 1 ? 2 : 0
+  return (
+    <div className="usage-donut">
+      <div>
+        <svg viewBox="0 0 128 128" aria-hidden="true">
+          {rows.map((r, i) => (
+            <circle key={r.key} cx="64" cy="64" r="52" fill="none" strokeWidth="20" transform="rotate(-90 64 64)"
+              stroke={color(r, i)} strokeDasharray={`${Math.max(0.5, lengths[i] - gap)} ${CIRCLE}`} strokeDashoffset={-starts[i]}>
+              <title>{`${r.name} ${r.count.toLocaleString('ko-KR')}${unit}`}</title>
+            </circle>
+          ))}
+        </svg>
+        <p><small>{label}</small><strong>{total.toLocaleString('ko-KR')}{unit}</strong></p>
+      </div>
+      <ul>
+        {rows.map((r, i) => (
+          <li key={r.key}>
+            <i style={{ background: color(r, i) }} aria-hidden="true" />
+            <span>{r.name}<small>{r.count.toLocaleString('ko-KR')}{unit}</small></span>
+            <strong>{Math.round((r.count / total) * 100)}%</strong>
+          </li>
+        ))}
+      </ul>
+    </div>
+  )
+}

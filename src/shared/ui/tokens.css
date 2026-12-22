@@ -33,6 +33,9 @@
   --danger-800:#8C2B22; --danger-600:#BA2D20; --danger-200:#FAD2CF; --danger-100:#FBE2DE; --danger-50:#FFF7F7;
   --info-600:#1C66A5;  --info-200:#C9E2F5;  --info-100:#E1EEF9;
 
+  /* 그래프에서 항목을 구분하는 색. 색약에서도 이웃한 색이 구분되는 순서이므로 차례를 바꾸지 않는다 */
+  --chart-1:#E8541F; --chart-2:#2A78D6; --chart-3:#1BAF7A; --chart-4:#EDA100;
+
   /* 외부 브랜드 (로그인 버튼 가이드 색) */
   --kakao-bg:#FEE500; --kakao-ink:#191919;
   --google-bg:#E8F0FE; --google-ink:#1765CC;
