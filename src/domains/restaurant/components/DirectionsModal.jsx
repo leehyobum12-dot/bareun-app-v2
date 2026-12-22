@@ -23,7 +23,7 @@ function FitBounds({ points }) {
   return null
 }
 
-export default function DirectionsModal({ restaurant, userLoc, onClose }) {
+export default function DirectionsModal({ restaurant, userLoc, withRoute, onClose }) {
   const toast = useToast()
   const [path, setPath] = useState([])
   const [summary, setSummary] = useState(null)
@@ -38,7 +38,8 @@ export default function DirectionsModal({ restaurant, userLoc, onClose }) {
   useEffect(() => {
     let cancelled = false
     const fetchRoute = async () => {
-      if (!userLoc || !restaurant.lat || !restaurant.lng) {
+      // 경로 계산은 현재 위치를 바깥 서버로 보낸다. 위치 약관에 동의한 회원만 쓴다
+      if (!withRoute || !userLoc || !restaurant.lat || !restaurant.lng) {
         setLoading(false)
         return
       }
@@ -59,7 +60,7 @@ export default function DirectionsModal({ restaurant, userLoc, onClose }) {
     }
     fetchRoute()
     return () => { cancelled = true }
-  }, [userLoc, restaurant.lat, restaurant.lng, toast])
+  }, [withRoute, userLoc, restaurant.lat, restaurant.lng, toast])
 
   const icon = useMemo(() => storeIcon(restaurant), [restaurant])
 
@@ -157,6 +158,8 @@ export default function DirectionsModal({ restaurant, userLoc, onClose }) {
                 </div>
               </div>
             )}
+
+            {!withRoute && <p className="dir-guest">예상 시간과 경로선은 로그인하면 볼 수 있어요.</p>}
 
             {/* 자동차 길찾기 (외부 브라우저) */}
             <div className="dir-actions">

@@ -116,6 +116,37 @@
   word-break: keep-all;
 }
 
+/* 로그인하지 않은 사람에게만 보이는 가입 안내 */
+.guide-join {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: var(--touch-sm);
+  margin-top: 14px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--ink-900);
+  font-size: var(--text-sm);
+  font-weight: 700;
+}
+.owner-join {
+  display: block;
+  min-height: var(--touch-sm);
+  margin: 12px auto 0;
+  padding: 0 14px;
+  border: 0;
+  background: none;
+  color: var(--ink-700);
+  font-size: var(--text-sm);
+}
+.owner-join b {
+  margin-left: 6px;
+  color: var(--ink-900);
+  text-decoration: underline;
+}
+
 /* ── 검색·필터 ── */
 .search {
   display: flex;
@@ -777,6 +808,13 @@ body:has(.home--chat) .toast-stack {
   color: var(--ink-500);
   font-size: var(--text-sm);
   gap: 12px;
+}
+.dir-guest {
+  margin: 0;
+  padding: 14px 20px 0;
+  text-align: center;
+  font-size: var(--text-sm);
+  color: var(--ink-700);
 }
 .dir-summary {
   display: flex;

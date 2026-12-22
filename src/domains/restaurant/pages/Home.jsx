@@ -15,7 +15,7 @@ import { SkeletonCard } from '@/shared/ui/Skeleton';
 import Button from '@/shared/ui/Button';
 import { useToast } from '@/shared/ui/ToastProvider';
 import { useAuth } from '@/domains/auth';
-import { CHAT_ENABLED, ChatDock, ChatPanel, useChatStore } from '@/domains/chat';
+import { CHAT_ENABLED, ChatDock, ChatDockLocked, ChatPanel, useChatStore } from '@/domains/chat';
 import { useDebounce } from '@/shared/hooks/useDebounce';
 import { useMediaQuery, WIDE_SCREEN } from '@/shared/hooks/useMediaQuery';
 import { DISTRICTS, EMD_BY_DISTRICT, districtOf } from '@/shared/constants/region';
@@ -163,7 +163,7 @@ export default function Home() {
     queryKey: ['restaurants', filters, userLoc],
     queryFn: ({ pageParam = 0 }) =>
       userLoc
-        ? RestaurantApi.listNearby({ lat: userLoc[0], lng: userLoc[1], filters, page: pageParam })
+        ? (user ? RestaurantApi.listNearby : RestaurantApi.listNearbyOnDevice)({ lat: userLoc[0], lng: userLoc[1], filters })
         : RestaurantApi.listByFilter({ filters, page: pageParam }),
     getNextPageParam: (lastPage, allPages) => {
       if (userLoc) return undefined;
@@ -281,8 +281,10 @@ export default function Home() {
    */
   const fromApp = Boolean(location.state?.fromApp);
   // chat: AI 대화도 한 칸으로 쌓는다. 대화에서 연 상세·길찾기를 닫으면 대화로 돌아온다
-  const chatOpen = CHAT_ENABLED && Boolean(location.state?.chat);
+  const chatOpen = CHAT_ENABLED && Boolean(user) && Boolean(location.state?.chat);
   const openChat = () => { if (!chatOpen) navigate('/', { state: { chat: true, fromApp: true } }); };
+  // 가입해야 쓰는 기능(MEMBER_FEATURES)을 눌렀을 때
+  const join = (feature) => navigate('/login', { state: { feature } });
   const openDetail = (id) => {
     // 빠르게 두 번 누르면 같은 상세가 두 칸 쌓여 뒤로가기를 두 번 해야 한다
     if (window.location.pathname === `/r/${id}`) return;
@@ -357,6 +359,11 @@ export default function Home() {
           : '국가 인증 식당을 보여드려요. 나트륨 수치는 추정값이에요.'}
         {unmapped.length > 0 && ` ${unmapped.join('·')}은(는) 아직 기준이 없어 필터에 반영되지 않아요.`}
       </p>
+      {!user && (
+        <button type="button" className="guide-join" onClick={() => join('health')}>
+          <Icon name="heart" size={18} />내 건강에 맞게 보기<Icon name="chevron-right" size={18} />
+        </button>
+      )}
     </section>
   );
   const feed = (
@@ -399,6 +406,11 @@ export default function Home() {
       <p className="disclaimer">
         본 서비스는 공공데이터 기반 필터링 정보이며, 의학적 진단·처방을 대신할 수 없습니다. 취식 전 담당 의사와 상의하십시오.
       </p>
+      {!user && (
+        <button type="button" className="owner-join" onClick={() => join('owner')}>
+          사장님이신가요?<b>가게 등록하기</b>
+        </button>
+      )}
     </>
   );
 
@@ -425,7 +437,9 @@ export default function Home() {
             <BrandMark size={38} />
             <div><h1>바른인증식당</h1><em>어디서 드시든, 안심되는 밥상</em></div>
           </div>
-          <button className="home-mypage" onClick={() => navigate('/mypage')}><Icon name="user" size={18} />마이페이지</button>
+          {user
+            ? <button className="home-mypage" onClick={() => navigate('/mypage')}><Icon name="user" size={18} />마이페이지</button>
+            : <button className="home-mypage" onClick={() => join()}><Icon name="user" size={18} />로그인</button>}
         </header>
 
         {/* ── 넓은 화면의 목록 ── */}
@@ -475,13 +489,14 @@ export default function Home() {
 
         {/* ── AI 채팅 ── */}
         {chatOpen && <ChatPanel avoidTags={filters.avoidTags} diseases={diseases} onOpenStore={openDetail} onClose={closeSheet} />}
-        {CHAT_ENABLED && <ChatDock onOpen={openChat} />}
+        {CHAT_ENABLED && (user ? <ChatDock onOpen={openChat} /> : <ChatDockLocked onJoin={() => join('chat')} />)}
       </div>
 
       {showDirections && (
         <DirectionsModal
           restaurant={directionsTarget}
           userLoc={userLoc}
+          withRoute={Boolean(user)}
           onClose={closeSheet}
         />
       )}

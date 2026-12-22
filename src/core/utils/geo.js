@@ -1,14 +1,18 @@
 // src/core/utils/geo.js
 //
-// [v3.2] YAGNI 원칙 적용
-//
-// 제거됨: distanceKm()
-//   - PostGIS ST_Distance가 DB에서 distance_meters를 반환하므로 중복 계산 불필요
-//   - get_nearby_restaurants RPC가 이미 정렬된 결과와 거리 정보 제공
-//
-// 출처: Kent Beck "Extreme Programming Explained" - YAGNI 원칙
+// 회원의 거리는 DB(PostGIS ST_Distance)가 계산한다.
+// distanceMeters는 좌표를 서버로 보내지 않는 비회원의 '내 위치'에만 쓴다.
 
 import { AppError } from '@/core/lib/api';
+
+const rad = (deg) => (deg * Math.PI) / 180;
+
+/** 두 좌표 [위도, 경도] 사이의 직선 거리(m) */
+export function distanceMeters([lat1, lng1], [lat2, lng2]) {
+  const h = Math.sin(rad(lat2 - lat1) / 2) ** 2
+    + Math.cos(rad(lat1)) * Math.cos(rad(lat2)) * Math.sin(rad(lng2 - lng1) / 2) ** 2;
+  return 2 * 6371008.8 * Math.asin(Math.sqrt(h));
+}
 
 /**
  * 현재 위치 가져오기
