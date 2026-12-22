@@ -241,6 +241,19 @@
   gap: 8px;
 }
 
+/* 광고를 싣는 화면에서는 처리방침을 바로 열 수 있게 한다 */
+.guide-policy {
+  float: right;
+  min-height: 32px;
+  margin-left: 12px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font-size: var(--text-xs);
+  text-decoration: underline;
+}
+
 /* ── 식당 목록 ── */
 /* 필터를 바꿔 목록이 비었다 다시 찰 때 브라우저가 옛 스크롤 위치로 되돌리지 않게 한다 */
 html:has(.home) {
@@ -254,6 +267,8 @@ html:has(.home) {
 }
 .feed-head,
 .feed-end,
+.feed > .sponsor-slot,
+.feed > .shop-slot,
 .feed > .empty {
   grid-column: 1 / -1;
 }
@@ -930,6 +945,9 @@ body:has(.home--chat) .toast-stack {
   font-size: var(--text-xs);
   color: var(--ink-500);
   word-break: keep-all;
+}
+.rd-sponsor {
+  margin: 28px 0 20px;
 }
 .rd-actions {
   display: grid;
