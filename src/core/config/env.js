@@ -46,3 +46,14 @@ function isTestTab(name) {
     return false // 저장소를 막아 둔 브라우저
   }
 }
+
+/**
+ * 이용 기록을 모을 주소. 이 주소에서 열었을 때만 기록한다 (비우거나 off면 끔).
+ * 개발 화면과 Vercel 미리보기가 방문으로 섞이지 않게 하고, 처리방침의 이용 기록 항목도 같은 값을 쓴다.
+ */
+const usageHost = import.meta.env.VITE_USAGE_HOST
+export const USAGE_HOST = usageHost && usageHost !== 'off' ? usageHost : ''
+
+/** 이용 기록을 시작하는 날(한국 시간). 처리방침의 시행일로도 쓰고, 그 전에는 기록하지 않고 미리 알리기만 한다 */
+export const USAGE_START = import.meta.env.VITE_USAGE_START || '2026-12-30'
+export const usageStarted = () => Date.now() >= Date.parse(`${USAGE_START}T00:00:00+09:00`)
