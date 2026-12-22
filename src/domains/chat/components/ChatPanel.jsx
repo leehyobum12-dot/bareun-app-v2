@@ -7,6 +7,7 @@ import SodiumBadge from '@/shared/ui/SodiumBadge'
 import CertBadge from '@/shared/ui/CertBadge'
 import { districtOf } from '@/shared/constants/region'
 import { officialCerts } from '@/shared/utils/certs'
+import { menuList } from '@/shared/utils/menu'
 import { useAuth } from '@/domains/auth/providers/AuthProvider'
 import { useToast } from '@/shared/ui/ToastProvider'
 import { healthFit } from '@/domains/restaurant/lib/healthFit'
@@ -14,22 +15,43 @@ import { useChatStore } from '../stores/chatStore'
 import { STARTERS } from '../config'
 import './chat.css'
 
-function PickCard({ restaurant: r, reason, fit, onOpen }) {
+const MAX_MENUS = 3
+
+/** 추천 이유에 나온 메뉴를 앞에 두고 강조한다. 메뉴가 많은 곳은 나머지를 개수로 줄인다 */
+function PickMenus({ menus, reason }) {
+  if (!menus.length) return null
+  const said = (m) => Boolean(reason?.includes(m))
+  const shown = [...menus].sort((a, b) => said(b) - said(a)).slice(0, MAX_MENUS)
+  const rest = menus.length - shown.length
+  return (
+    <span className="chat-pick-menus">
+      {shown.map((m) => <span key={m} className={`chat-menu ${said(m) ? 'is-said' : ''}`}>{m}</span>)}
+      {rest > 0 && <span className="chat-menu-rest">외 {rest}개</span>}
+    </span>
+  )
+}
+
+function PickCard({ restaurant: r, reason, order, fit, onOpen }) {
+  const place = `${districtOf(r)} ${r.emd ?? ''}`.trim()
   return (
     <button type="button" className="chat-pick" onClick={() => onOpen(r.id)}>
-      <Dish store={r} />
-      <span className="chat-pick-text">
-        <strong>{r.store_name}</strong>
-        <small>{[r.main_menu, `${districtOf(r)} ${r.emd ?? ''}`.trim()].filter(Boolean).join(' · ')}</small>
-        {reason && <span className="chat-pick-reason">{reason}</span>}
-        <span className="chat-pick-badges">
-          {/* AI가 놓쳤더라도 내 건강 조건과 겹치면 앱이 알린다 */}
-          {fit.tone === 'warn' && <span className="na-badge na-danger"><span className="dot" />{fit.text}</span>}
-          <SodiumBadge sodium={r.est_sodium_mg} isMeasurable={r.is_measurable} compact />
-          {officialCerts(r.certs).map((c) => <CertBadge key={c} cert={c} />)}
+      <span className="chat-pick-top">
+        {/* '첫 번째 집은 어때?'라고 이어서 물을 수 있게 순서를 보여 준다 */}
+        <span className="chat-pick-plate"><Dish store={r} /><b>{order}</b></span>
+        <span className="chat-pick-title">
+          <strong>{r.store_name}</strong>
+          {place && <small><Icon name="map-pin" size={15} />{place}</small>}
         </span>
+        <Icon name="chevron-right" size={20} />
       </span>
-      <Icon name="chevron-right" size={20} />
+      <PickMenus menus={menuList(r.main_menu)} reason={reason} />
+      {reason && <span className="chat-pick-reason">{reason}</span>}
+      <span className="chat-pick-badges">
+        {/* AI가 놓쳤더라도 내 건강 조건과 겹치면 앱이 알린다 */}
+        {fit.tone === 'warn' && <span className="na-badge na-danger"><span className="dot" />{fit.text}</span>}
+        <SodiumBadge sodium={r.est_sodium_mg} isMeasurable={r.is_measurable} compact />
+        {officialCerts(r.certs).map((c) => <CertBadge key={c} cert={c} />)}
+      </span>
     </button>
   )
 }
@@ -121,8 +143,8 @@ export default function ChatPanel({ avoidTags, diseases, onOpenStore, onClose })
           // 대화는 뒤에 붙기만 하므로 순번을 key로 써도 된다
           <div key={i} className={`chat-turn chat-turn--${m.role}`} ref={i === asked ? askedRef : undefined}>
             <p className="chat-bubble">{m.text}</p>
-            {m.picks?.map(({ restaurant, reason }) => (
-              <PickCard key={restaurant.id} restaurant={restaurant} reason={reason}
+            {m.picks?.map(({ restaurant, reason }, order) => (
+              <PickCard key={restaurant.id} restaurant={restaurant} reason={reason} order={order + 1}
                 fit={healthFit(restaurant, avoidTags, diseases)} onOpen={onOpenStore} />
             ))}
           </div>
