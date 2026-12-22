@@ -74,7 +74,7 @@ button.ow-back{display:grid;place-items:center;width:44px;height:44px;margin-lef
 .toast.error{background:var(--danger-600)}
 .toast.success{background:var(--safe-600)}
 /* 약관·면책 전문 모달 */
-.legal-overlay{position:fixed;inset:0;background:var(--overlay);display:flex;align-items:flex-end;justify-content:center;z-index:1000}
+.legal-overlay{position:fixed;inset:0;background:var(--overlay);display:flex;align-items:flex-end;justify-content:center;z-index:1500} /* 채팅 막대(1200)보다 위, 알림(2000)보다 아래 */
 .legal-sheet{background:var(--surface);border-radius:var(--r-lg) var(--r-lg) 0 0;padding:24px;max-height:85dvh;display:flex;flex-direction:column;width:100%;max-width:560px}
 .legal-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px;flex:none}
 .legal-head h2{font-family:var(--font-display);font-size:var(--text-xl);color:var(--ink-900)}

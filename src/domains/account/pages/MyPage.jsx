@@ -11,6 +11,7 @@ import { supabase } from '@/core/lib/supabase'
 import Icon from '@/shared/ui/Icon'
 import LegalModal from '@/shared/ui/LegalModal'
 import { PRIVACY_DOC, PRIVACY_NOTICE } from '@/shared/legal/termsContent'
+import { DATA_SOURCES_DOC } from '@/shared/legal/dataSources'
 import './account.css'
 
 const STAGE_LABEL = { stage1: '1단계', stage2: '2단계', grade1: '1등급', grade2: '2등급' }
@@ -30,7 +31,7 @@ export default function MyPage() {
   const [pushOn, setPushOn] = useState(false)
   const [pushBusy, setPushBusy] = useState(false)
   const [withdrawing, setWithdrawing] = useState(false)
-  const [privacyOpen, setPrivacyOpen] = useState(false)
+  const [openDoc, setOpenDoc] = useState(null)
   useEffect(() => {
     refresh?.()
     getPushState().then(s => setPushOn(s === 'on')).catch(() => {})
@@ -127,7 +128,7 @@ export default function MyPage() {
       {PRIVACY_NOTICE && (
         <div className="policy-notice">
           {PRIVACY_NOTICE}
-          <button type="button" onClick={() => setPrivacyOpen(true)}>바뀌는 내용 보기</button>
+          <button type="button" onClick={() => setOpenDoc(PRIVACY_DOC)}>바뀌는 내용 보기</button>
         </div>
       )}
 
@@ -262,13 +263,14 @@ export default function MyPage() {
       </div>
 
       <footer className="mp-footer">
-        <button type="button" onClick={() => setPrivacyOpen(true)}>개인정보처리방침</button>
+        <button type="button" onClick={() => setOpenDoc(PRIVACY_DOC)}>개인정보처리방침</button>
+        <button type="button" onClick={() => setOpenDoc(DATA_SOURCES_DOC)}>식당 정보 출처</button>
         <p>바른인증식당 v2.0 · 운영 책임자 이효범</p>
         <p>본 서비스의 식재료·영양 정보는 공공데이터 기반 추정치입니다.</p>
         <p>© 2026 바른인증식당. All rights reserved.</p>
       </footer>
       </div>
-      {privacyOpen && <LegalModal doc={PRIVACY_DOC} onClose={() => setPrivacyOpen(false)} />}
+      {openDoc && <LegalModal doc={openDoc} onClose={() => setOpenDoc(null)} />}
     </MobileFrame>
   )
 }
