@@ -32,6 +32,8 @@ const MESSAGE_MAP = [
    [A-1 수정] toAppError export 추가
    ────────────────────────────────────────────── */
 export function toAppError(error, fallback) {
+  // DB 함수가 사용자에게 보여주려고 직접 쓴 한국어 안내(RAISE EXCEPTION)는 그대로 전달한다
+  if (error.code === 'P0001' && /[가-힣]/.test(error.message ?? '')) return new AppError(error.message, error)
   const hit = MESSAGE_MAP.find(([re]) => re.test(error.message ?? ''))
   return new AppError(hit ? hit[1] : (fallback ?? error.message), error)
 }

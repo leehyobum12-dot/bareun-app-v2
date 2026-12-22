@@ -83,19 +83,19 @@ export default function MenuManager({ store, onBack, onSaved }) {
 
         <form onSubmit={handleSubmit(onSubmit)} className="card reveal" style={{ '--d': '80ms', padding: 24 }}>
           <div className="field">
-            <label className="label">대표 메뉴 이름 <span className="req">*</span></label>
-            <input className="input" placeholder="예) 전복 해물 뚝배기"
+            <label className="label" htmlFor="main_menu">대표 메뉴 이름 <span className="req">*</span></label>
+            <input id="main_menu" className="input" placeholder="예) 전복 해물 뚝배기"
               {...register('main_menu')} />
             {errors.main_menu && <p className="field-error">{errors.main_menu.message}</p>}
           </div>
 
           <div className="field">
-            <label className="label">나트륨 함량 (mg) <span className="req">*</span></label>
-            <input className="input" type="number" inputMode="numeric" placeholder="예) 850"
+            <label className="label" htmlFor="est_sodium_mg">나트륨 함량 (mg) <span className="req">*</span></label>
+            <input id="est_sodium_mg" className="input" type="number" inputMode="numeric" placeholder="예) 850"
               {...register('est_sodium_mg')} />
             {errors.est_sodium_mg && <p className="field-error">{errors.est_sodium_mg.message}</p>}
             <p className="field-hint" style={{ display: 'flex', alignItems: 'center', gap: 8, marginTop: 10 }}>
-              입력 미리보기 <SodiumBadge sodium={Number(sodiumValue)} isMeasurable={isMeasurable} />
+              <span style={{ flex: 'none' }}>미리보기</span> <SodiumBadge sodium={Number(sodiumValue)} isMeasurable={isMeasurable} />
             </p>
           </div>
 
@@ -110,11 +110,12 @@ export default function MenuManager({ store, onBack, onSaved }) {
           </div>
 
           <div className="field">
-            <label className="label">주의 식재료 태그</label>
-            <div className="ow-tag-grid">
+            <span className="label" id="avoid-tags-label">주의 식재료 태그</span>
+            <div className="ow-tag-grid" role="group" aria-labelledby="avoid-tags-label">
               {AVOID_TAG_OPTIONS.map((t) => (
                 <button key={t} type="button"
                   className={`chip ${avoidTags.includes(t) ? 'on' : ''}`}
+                  aria-pressed={avoidTags.includes(t)}
                   onClick={() => toggleTag(t)}>
                   {t}
                 </button>

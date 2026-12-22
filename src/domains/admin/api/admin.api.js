@@ -8,9 +8,9 @@ export const AdminApi = {
   async getPendingVerifications() {
     const { data } = await run(
       from('owner_verifications')
-        .select('*, restaurants ( store_name, road_name, biz_type )')
+        .select('*, restaurants ( store_name, road_name, biz_type, phone, certs, lat, lng, is_verified )')
         .eq('status', 'pending')
-        .order('created_at', { ascending: false }),
+        .order('updated_at', { ascending: true }),
       '심사 대기 목록을 불러오지 못했습니다.'
     )
     return data ?? []

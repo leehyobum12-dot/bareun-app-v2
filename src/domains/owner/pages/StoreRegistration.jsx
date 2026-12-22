@@ -30,6 +30,12 @@ export default function StoreRegistration({ initialData, onBack, onDone }) {
   // [F-3] 모드·저장 대상 마운트 시 1회 캡처
   const [initial] = useState(() => initialData)
   const isClaim = !!initial
+  // 제출 도중 실패해도 이미 만들어진 가게를 다시 쓴다
+  const createdIdRef = useRef(null)
+
+  // 공공데이터 업종(한식 (국밥/탕/면), 일반음식점 등)은 앱의 선택지에 없어 그대로 두면 빈칸이 된다
+  const bizTypes = BIZ_TYPE.filter((t) => t !== '전체')
+  if (initial?.biz_type && !bizTypes.includes(initial.biz_type)) bizTypes.unshift(initial.biz_type)
 
   /*
    * [React Hook Form + Zod] 하이브리드
@@ -76,12 +82,10 @@ export default function StoreRegistration({ initialData, onBack, onDone }) {
   const [bizPreview, setBizPreview] = useState('')
   const [certFiles, setCertFiles] = useState({}) // { '식품안심업소': { file, preview }, ... }
 
-  useEffect(() => {
-    return () => {
-      if (bizPreview) URL.revokeObjectURL(bizPreview)
-      Object.values(certFiles).forEach((f) => f.preview && URL.revokeObjectURL(f.preview))
-    }
-  }, [bizPreview, certFiles])
+  // 화면을 떠날 때만 정리한다. 파일을 하나 고를 때마다 정리하면 보고 있는 다른 미리보기까지 끊긴다
+  const previewsRef = useRef([])
+  previewsRef.current = [bizPreview, ...Object.values(certFiles).map((f) => f.preview)].filter(Boolean)
+  useEffect(() => () => previewsRef.current.forEach((url) => URL.revokeObjectURL(url)), [])
 
   const toggleDay = (d) => {
     const next = businessDays.includes(d)
@@ -197,6 +201,7 @@ export default function StoreRegistration({ initialData, onBack, onDone }) {
 
   const onSubmit = async (data) => {
     if (!bizFile) return toast.error('사업자등록증 사진을 첨부해 주세요.')
+    if (data.lat == null || data.lng == null) return toast.error('주소의 지도 위치를 찾지 못했습니다. 주소를 다시 검색해 주세요.')
 
     setBusy(true)
     try {
@@ -227,21 +232,17 @@ export default function StoreRegistration({ initialData, onBack, onDone }) {
         }
       }
 
-      console.log('[StoreRegistration] 제출 데이터:', {
-        bizFile: bizFile.name,
-        certPayload: Object.keys(certPayload),
-      })
-
       await OwnerApi.submitRegistration({
         userId: user.id,
         storePayload: payload,
         bizRegFile: bizFile,
         certFiles: certPayload,
-        initialStoreId: isClaim ? initial.id : null,
+        initialStoreId: isClaim ? initial.id : createdIdRef.current,
+        onStoreCreated: (id) => { createdIdRef.current = id },
       })
 
-      toast.success(isClaim ? '서류가 다시 접수되었습니다.' : '신규 가게 등록이 접수되었습니다. (영업일 1~2일 내 승인)')
-      onDone()
+      toast.success(isClaim ? '서류가 접수되었습니다. (영업일 1~2일 내 심사)' : '신규 가게 등록이 접수되었습니다. (영업일 1~2일 내 심사)')
+      await onDone()
     } catch (err) {
       console.error('[StoreRegistration] 제출 실패:', err)
       toast.error(err.message || '제출 중 오류가 발생했습니다.')
@@ -255,14 +256,7 @@ export default function StoreRegistration({ initialData, onBack, onDone }) {
     <>
       <MobileFrame>
         <header className="ow-subheader">
-          <Button
-            variant="ghost"
-            onClick={onBack}
-            aria-label="뒤로"
-            style={{ minWidth: 'auto', padding: '8px 12px' }}
-          >
-            <Icon name="arrow-left" size={22} />
-          </Button>
+          <button className="ow-back" onClick={onBack} aria-label="뒤로"><Icon name="arrow-left" size={24} /></button>
           <h1>{isClaim ? '서류 제출 및 가게 연동' : '신규 가게 등록'}</h1>
         </header>
 
@@ -276,15 +270,17 @@ export default function StoreRegistration({ initialData, onBack, onDone }) {
             <div className="ow-banner ow-banner-info reveal" style={{ '--d': '60ms' }}>
               <span>🔒</span>
               <div><strong>공공데이터 정보 보호 중</strong>
-                <p>소유권 확인을 위해 최초 연동 시 상호명·주소는 수정할 수 없습니다. 승인 후 [가게 정보 수정]에서 변경하세요.</p></div>
+                <p>소유권 확인을 위해 최초 연동 시 상호명·주소는 수정할 수 없습니다. 주소는 승인 후 [가게 정보 수정]에서 바꿀 수 있습니다.</p></div>
             </div>
           )}
 
           <form onSubmit={handleSubmit(onSubmit, () => toast.error('빠진 항목이 있어요. 빨간 글씨를 확인해 주세요.'))} className="card reveal" style={{ '--d': '80ms', padding: 24 }}>
             <h3 className="ow-section">🔐 사업자 신원 인증</h3>
             <div className="field">
-              <label className="label">사업자등록번호 <span className="req">*</span></label>
+              <label className="label" htmlFor="biz_reg_number">사업자등록번호 <span className="req">*</span></label>
               <input
+                id="biz_reg_number"
+                inputMode="numeric"
                 className="input"
                 placeholder="예) 123-45-67890"
                 maxLength={12}
@@ -297,7 +293,7 @@ export default function StoreRegistration({ initialData, onBack, onDone }) {
               {errors.biz_reg_number && <p className="field-error">{errors.biz_reg_number.message}</p>}
             </div>
             <div className="field">
-              <label className="label">사업자등록증 사진 <span className="req">*</span></label>
+              <span className="label">사업자등록증 사진 <span className="req">*</span></span>
               <input type="file" accept="image/*" ref={fileRef} onChange={onBizFile} style={{ display: 'none' }} />
               <button type="button" className="ow-filebox" onClick={() => fileRef.current.click()}>
                 <span>📸</span>{bizFile ? '다른 사진으로 변경하기' : '터치하여 앨범에서 선택'}
@@ -322,7 +318,7 @@ export default function StoreRegistration({ initialData, onBack, onDone }) {
 
             {certs.map((c) => (
               <div key={c} className="field" style={{ marginTop: 12 }}>
-                <label className="label">{c} 증명서 사진</label>
+                <span className="label">{c} 증명서 사진</span>
                 <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
                   <input
                     type="file"
@@ -368,22 +364,23 @@ export default function StoreRegistration({ initialData, onBack, onDone }) {
             <hr className="ow-hr" />
             <h3 className="ow-section">📍 가게 기본 정보</h3>
             <div className="field">
-              <label className="label">가게 이름 <span className="req">*</span></label>
-              <input className="input" readOnly={isClaim}
-                style={isClaim ? { background: 'var(--surface-warm)', color: 'var(--ink-300)' } : undefined}
+              <label className="label" htmlFor="store_name">가게 이름 <span className="req">*</span></label>
+              <input id="store_name" className="input" readOnly={isClaim}
+                style={isClaim ? { background: 'var(--surface-warm)', color: 'var(--ink-500)' } : undefined}
                 {...register('store_name')} />
               {errors.store_name && <p className="field-error">{errors.store_name.message}</p>}
             </div>
             <div className="field">
-              <label className="label">업종 <span className="req">*</span></label>
-              <select className="select" {...register('biz_type')}>
-                {BIZ_TYPE.filter((t) => t !== '전체').map((t) => <option key={t} value={t}>{t}</option>)}
+              <label className="label" htmlFor="biz_type">업종 <span className="req">*</span></label>
+              <select id="biz_type" className="select" {...register('biz_type')}>
+                {bizTypes.map((t) => <option key={t} value={t}>{t}</option>)}
               </select>
               {errors.biz_type && <p className="field-error">{errors.biz_type.message}</p>}
             </div>
             <div className="field">
-              <label className="label">연락처</label>
+              <label className="label" htmlFor="phone">연락처</label>
               <input
+                id="phone"
                 className="input"
                 type="tel"
                 placeholder="예) 064-123-4567"
@@ -396,8 +393,7 @@ export default function StoreRegistration({ initialData, onBack, onDone }) {
               {errors.phone && <p className="field-error">{errors.phone.message}</p>}
             </div>
             <div className="field">
-              <label className="label">가게 주소 <span className="req">*</span></label>
-              {/* ✅ 수정: onClick → setShowAddr(true) */}
+              <span className="label">가게 주소 <span className="req">*</span></span>
               {!isClaim && (
                 <Button
                   type="button"
@@ -417,7 +413,7 @@ export default function StoreRegistration({ initialData, onBack, onDone }) {
               <input type="hidden" {...register('lng')} />
               {roadName && (
                 <div className="ow-addrbox">
-                  <p>📍 {roadName} <span>(지번: {lotNum})</span></p>
+                  <p>📍 {roadName} {lotNum && <span>(지번: {lotNum})</span>}</p>
                 </div>
               )}
               {errors.road_name && <p className="field-error">{errors.road_name.message}</p>}
@@ -426,20 +422,20 @@ export default function StoreRegistration({ initialData, onBack, onDone }) {
             <hr className="ow-hr" />
             <h3 className="ow-section">⏰ 운영 정보</h3>
             <div className="field">
-              <label className="label">영업일</label>
-              <div className="ow-day-grid">
+              <span className="label" id="days-label">영업일</span>
+              <div className="ow-day-grid" role="group" aria-labelledby="days-label">
                 {DAYS_OF_WEEK.map((d) => (
-                  <button key={d} type="button" className={`ow-day ${businessDays.includes(d) ? 'on' : ''}`} onClick={() => toggleDay(d)}>{d}</button>
+                  <button key={d} type="button" aria-pressed={businessDays.includes(d)} className={`ow-day ${businessDays.includes(d) ? 'on' : ''}`} onClick={() => toggleDay(d)}>{d}</button>
                 ))}
               </div>
             </div>
             <div className="ow-time-grid">
-              <div className="field"><label className="label">오픈</label><input className="input" type="time" {...register('open_time')} /></div>
-              <div className="field"><label className="label">마감</label><input className="input" type="time" {...register('close_time')} /></div>
+              <div className="field"><label className="label" htmlFor="open_time">오픈</label><input id="open_time" className="input" type="time" {...register('open_time')} /></div>
+              <div className="field"><label className="label" htmlFor="close_time">마감</label><input id="close_time" className="input" type="time" {...register('close_time')} /></div>
             </div>
             <div className="field">
-              <label className="label">휴무일 안내</label>
-              <input className="input" placeholder="예) 매주 월요일, 명절 연휴"
+              <label className="label" htmlFor="closed_days">휴무일 안내</label>
+              <input id="closed_days" className="input" placeholder="예) 매주 월요일, 명절 연휴"
                 {...register('closed_days')} />
               {errors.closed_days && <p className="field-error">{errors.closed_days.message}</p>}
             </div>
@@ -452,11 +448,12 @@ export default function StoreRegistration({ initialData, onBack, onDone }) {
       </MobileFrame>
 
       {/* ✅ 수정: 인라인 모달 → AddressSearchModal 컴포넌트 */}
-      <AddressSearchModal
-        isOpen={showAddr}
-        onClose={() => setShowAddr(false)}
-        onComplete={handleAddressComplete}
-      />
+      {showAddr && (
+        <AddressSearchModal
+          onClose={() => setShowAddr(false)}
+          onComplete={handleAddressComplete}
+        />
+      )}
     </>
   )
 }

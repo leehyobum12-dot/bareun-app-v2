@@ -1,6 +1,6 @@
 // src/domains/owner/api/owner.api.js
 
-import { from, rpc, run } from '@/core/lib/api'
+import { from, rpc, run, toAppError } from '@/core/lib/api'
 import { supabase } from '@/core/lib/supabase'
 import { CERT_NAME_TO_KEY } from '@/shared/constants/cert'
 import { containsPattern } from '@/shared/utils/postgrestSearch'
@@ -11,6 +11,13 @@ const generateUuid = () => {
     (c ^ crypto.getRandomValues(new Uint8Array(1))[0] & 15 >> (c / 4)).toString(16)
   ));
 };
+
+// 검색 결과 표시와 연동 시 등록 폼 초기값에 쓰는 컬럼만 조회한다.
+const CLAIM_COLUMNS = [
+  'id', 'store_name', 'biz_type', 'phone',
+  'road_name', 'lot_num', 'region', 'si', 'emd', 'lat', 'lng',
+  'certs', 'business_days', 'open_time', 'close_time', 'closed_days',
+].join(', ')
 
 export const OwnerApi = {
   async getMyStore(ownerId) {
@@ -24,23 +31,34 @@ export const OwnerApi = {
     return data?.[0] ?? null
   },
 
-  async getVerification(restaurantId) {
+  async getVerification(restaurantId, ownerId) {
     const { data } = await run(
-      from('owner_verifications').select('status, reject_reason').eq('restaurant_id', restaurantId).order('created_at', { ascending: false }).limit(1),
+      from('owner_verifications').select('status, reject_reason').eq('restaurant_id', restaurantId).eq('owner_id', ownerId).order('created_at', { ascending: false }).limit(1),
       '인증 상태를 불러오지 못했습니다.'
     )
     return data?.[0] ?? { status: 'approved', reject_reason: null }
   },
 
-  async searchPublicStores(keyword) {
-    // 검색 결과 표시와 연동 시 등록 폼 초기값에 쓰는 컬럼만 조회한다.
-    const columns = [
-      'id', 'store_name', 'biz_type', 'phone',
-      'road_name', 'lot_num', 'si', 'emd', 'lat', 'lng',
-      'certs', 'business_days', 'open_time', 'close_time', 'closed_days',
-    ].join(', ')
+  /**
+   * 반려되어 연동이 풀린 공공데이터 가게를 찾는다.
+   * 반려하면 가게의 owner_id가 비워져 getMyStore로는 찾을 수 없지만,
+   * 심사 기록은 남아 있어 사유를 보여주고 다시 제출하게 할 수 있다.
+   */
+  async getRejectedClaim(ownerId) {
     const { data } = await run(
-      from('restaurants').select(columns)
+      from('owner_verifications').select(`reject_reason, restaurants ( ${CLAIM_COLUMNS}, owner_id, is_closed )`)
+        .eq('owner_id', ownerId).eq('status', 'rejected')
+        .order('updated_at', { ascending: false }).limit(1),
+      '심사 결과를 불러오지 못했습니다.'
+    )
+    const row = data?.[0]
+    if (!row?.restaurants || row.restaurants.owner_id || row.restaurants.is_closed) return null
+    return { store: row.restaurants, reject_reason: row.reject_reason }
+  },
+
+  async searchPublicStores(keyword) {
+    const { data } = await run(
+      from('restaurants').select(CLAIM_COLUMNS)
         .ilike('store_name', containsPattern(keyword)).is('owner_id', null).eq('is_closed', false).eq('is_verified', true).limit(20),
       '가게 검색에 실패했습니다.'
     )
@@ -58,7 +76,7 @@ export const OwnerApi = {
    * 1. cert_urls → cert_paths 컬럼명 변경
    * 2. 한글 배지 이름 → 영문 DB 키 자동 변환
    */
-  async submitRegistration({ userId, storePayload, bizRegFile, certFiles, initialStoreId }) {
+  async submitRegistration({ userId, storePayload, bizRegFile, certFiles, initialStoreId, onStoreCreated }) {
     const uploaded = []
     try {
       const { biz_reg_number, ...restaurantPayload } = storePayload
@@ -71,7 +89,7 @@ export const OwnerApi = {
       const bizExt = bizRegFile.name.split('.').pop()
       const bizPath = `${userId}/biz/${generateUuid()}.${bizExt}`
       const { error: bizErr } = await supabase.storage.from('business_docs').upload(bizPath, bizRegFile)
-      if (bizErr) throw new Error(`사업자등록증 업로드 실패: ${bizErr.message}`)
+      if (bizErr) throw toAppError(bizErr, '사업자등록증을 올리지 못했습니다. 잠시 후 다시 시도해 주세요.')
       uploaded.push(bizPath)
 
       // 2) 배지 인증서 업로드 (한글 이름 → 영문 키 변환)
@@ -97,7 +115,7 @@ export const OwnerApi = {
           const ext = file.name.split('.').pop()
           const path = `${userId}/certs/${generateUuid()}.${ext}`
           const { error: certErr } = await supabase.storage.from('business_docs').upload(path, file)
-          if (certErr) throw new Error(`${certName} 증명서 업로드 실패: ${certErr.message}`)
+          if (certErr) throw toAppError(certErr, `${certName} 증명서를 올리지 못했습니다. 잠시 후 다시 시도해 주세요.`)
           
           certPaths[dbKey] = path
           uploaded.push(path)
@@ -113,8 +131,9 @@ export const OwnerApi = {
         )
       } else {
         const { data, error } = await from('restaurants').insert([restaurantPayload]).select().single()
-        if (error) throw new Error(`가게 정보 저장 실패: ${error.message}`)
+        if (error) throw toAppError(error, '가게 정보를 저장하지 못했습니다. 잠시 후 다시 시도해 주세요.')
         storeId = data.id
+        onStoreCreated?.(storeId) // 이후 단계가 실패해 다시 제출해도 가게가 또 만들어지지 않게 한다
       }
 
       // 4) [v3.2 CTO 권장] upsert를 사용한 심사 레코드 저장 (동시성 및 UNIQUE 충돌 방지)
@@ -137,7 +156,7 @@ export const OwnerApi = {
 
       if (verErr) {
         console.error('[OwnerApi] 심사 레코드 저장 실패:', verErr)
-        throw new Error(`심사 접수에 실패했습니다: ${verErr.message}`)
+        throw toAppError(verErr, '심사 접수에 실패했습니다. 잠시 후 다시 시도해 주세요.')
       }
 
       return storeId

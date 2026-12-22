@@ -1,10 +1,11 @@
 // src/domains/owner/pages/OwnerDashboard.jsx
 
-import { useState, useEffect } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useEffect } from 'react'
+import { useLocation, useNavigate } from 'react-router-dom'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import MobileFrame from '@/shared/ui/MobileFrame'
 import Button from '@/shared/ui/Button'
+import EmptyState from '@/shared/ui/EmptyState'
 import SodiumBadge from '@/shared/ui/SodiumBadge'
 import CertBadge from '@/shared/ui/CertBadge'
 import { districtOf } from '@/shared/constants/region'
@@ -24,57 +25,65 @@ export default function OwnerDashboard() {
   const toast = useToast()
   const queryClient = useQueryClient()
 
-  const [view, setView] = useState('dashboard')
-  const [claimTarget, setClaimTarget] = useState(null)
+  /*
+   * 어느 화면인지는 방문 기록(location.state)에 둔다.
+   * useState로 두면 휴대폰의 뒤로 버튼이 수정·등록 화면이 아니라 라운지 전체를 빠져나간다.
+   */
+  const { state: nav } = useLocation()
+  const open = (view, claim = null) => navigate('/owner', { state: { view, claim } })
+  const goBack = () => navigate(-1)
+  const goHome = () => navigate('/owner', { replace: true })
 
   /*
    * [TanStack Query] 내 가게 조회
-   * - 5분 캐시 (staleTime)
+   * - 들어올 때마다 새로 조회 (승인·반려가 바로 보여야 한다)
    * - 네트워크 오류 시 2회 재시도 (retry)
    * - invalidateQueries로 선택적 갱신
    */
-  const { data: store = null, isLoading: storeLoading } = useQuery({
+  const { data: store = null, isLoading: storeLoading, isError: storeError, refetch: refetchStore } = useQuery({
     queryKey: ['owner', 'my-store', user.id],
     queryFn: () => OwnerApi.getMyStore(user.id),
+    staleTime: 0,
   })
 
   /*
    * [TanStack Query] 심사 상태 조회 (가게가 있을 때만)
    * - enabled: !!store → store 없으면 쿼리 자체를 안 날림
    */
-  const { data: verification = null } = useQuery({
+  const { data: verification = null, isError: statusError, refetch: refetchStatus } = useQuery({
     queryKey: ['owner', 'verification-status', store?.id],
-    queryFn: () => OwnerApi.getVerification(store.id),
+    queryFn: () => OwnerApi.getVerification(store.id, user.id),
     enabled: !!store,
+    staleTime: 0,
   })
   const status = verification?.status ?? null
 
-  /*
-   * [F-5] store 변화 시 claimTarget 동기화
-   * - store 존재 → claimTarget = store (재제출 시 연동 모드 보존)
-   * - store 없음 → claimTarget = null + search로 이동
-   */
-  useEffect(() => {
-    if (storeLoading) return
-    if (store) {
-      setClaimTarget(store)
-    } else {
-      setClaimTarget(null)
-      setView((v) => (v === 'dashboard' ? 'search' : v))
-    }
-  }, [storeLoading, store])
+  // 공공데이터 가게는 반려되면 연동이 풀려 내 가게로 조회되지 않는다. 사유를 찾기 화면에서 알려 준다.
+  const { data: rejected = null } = useQuery({
+    queryKey: ['owner', 'rejected-claim', user.id],
+    queryFn: () => OwnerApi.getRejectedClaim(user.id),
+    enabled: !storeLoading && !storeError && !store,
+    staleTime: 0,
+  })
 
-  const locked = status === 'pending' || status === 'rejected'
+  const view = store
+    ? (nav?.view === 'search' ? 'dashboard' : nav?.view ?? 'dashboard')
+    : (nav?.view === 'registration' ? 'registration' : 'search')
+  useEffect(() => { window.scrollTo(0, 0) }, [view])
+
+  // 심사 상태를 아직 모를 때도 잠근다. 미승인 가게가 잠깐 수정 가능해지는 일을 막는다
+  const locked = status !== 'approved'
 
   // [F-7] alert → toast
   const goAction = (target) => {
+    if (!status) return statusError ? refetchStatus() : undefined
     if (locked) {
       toast.info(status === 'pending'
         ? '서류 심사가 진행 중입니다. 승인 후 수정할 수 있습니다.'
         : '서류가 반려되었습니다. 재제출하거나 연동을 취소할 수 있습니다.')
       return
     }
-    setView(target)
+    open(target)
   }
 
   // [F-7] 연동 취소 (pending/rejected → owner_id 해제)
@@ -88,55 +97,64 @@ export default function OwnerDashboard() {
       await OwnerApi.cancelClaim(store.id)
       toast.success('연동이 취소되었습니다.')
       await refresh()   // user_type 메모리 갱신
-      invalidateOwner()
+      await invalidateOwner()
     } catch (e) {
       toast.error(e.message)
     }
   }
 
   // [TanStack Query] owner 데이터 무효화 헬퍼
-  const invalidateOwner = () => {
-    queryClient.invalidateQueries({ queryKey: ['owner', 'my-store', user.id] })
-    queryClient.invalidateQueries({ queryKey: ['owner', 'verification-status'] })
-  }
+  const invalidateOwner = () => queryClient.invalidateQueries({ queryKey: ['owner'] })
 
   if (storeLoading) return <MobileFrame><div className="ow-loading">정보를 불러오는 중…</div></MobileFrame>
+
+  // 조회에 실패했을 때 '가게 없음'으로 보이면 이미 있는 가게를 또 등록하게 된다
+  if (storeError && !store)
+    return (
+      <MobileFrame>
+        <header className="ow-header"><h1>사장님 라운지 👔</h1></header>
+        <main className="ow-main">
+          <EmptyState icon="📡" title="가게 정보를 불러오지 못했어요" description="네트워크 연결을 확인하고 다시 시도해 주세요."
+            actionLabel="다시 시도" onAction={() => refetchStore()} />
+        </main>
+      </MobileFrame>
+    )
 
   // [F-9] search ← 마이페이지로 (뒤로가기 갇힘 해소)
   if (view === 'search')
     return (
       <StoreSearch
         onBack={() => navigate('/mypage', { replace: true })}
-        onClaim={(s) => { setClaimTarget(s); setView('registration') }}
-        onRegister={() => { setClaimTarget(null); setView('registration') }}
+        rejected={rejected}
+        onClaim={(s) => open('registration', s)}
+        onRegister={() => open('registration')}
       />
     )
 
   if (view === 'registration')
     return (
       <StoreRegistration
-        initialData={claimTarget}
-        onBack={() => setView(store ? 'dashboard' : 'search')}
-        onDone={() => { setView('dashboard'); invalidateOwner() }}
+        initialData={store ?? nav?.claim ?? null}
+        onBack={goBack}
+        onDone={async () => { await invalidateOwner(); goHome() }}
       />
     )
 
   // [F-8] store 가드
   if (view === 'menu' && store)
-    return <MenuManager store={store} onBack={() => setView('dashboard')} onSaved={invalidateOwner} />
+    return <MenuManager store={store} onBack={goBack} onSaved={invalidateOwner} />
 
   // [F-8] store 가드 + [F-6] onDisconnected 원자 초기화 + refresh
   if (view === 'edit' && store)
     return (
       <StoreEdit
         store={store}
-        onBack={() => setView('dashboard')}
+        onBack={goBack}
         onChanged={invalidateOwner}
         onDisconnected={async () => {
-          await refresh()        // user_type 메모리 갱신 (owner→member)
-          invalidateOwner()      // TanStack Query 캐시 무효화
-          setClaimTarget(null)
-          setView('search')
+          goHome()
+          await refresh()          // user_type 메모리 갱신 (owner→member)
+          await invalidateOwner()  // TanStack Query 캐시 무효화
         }}
       />
     )
@@ -159,7 +177,7 @@ export default function OwnerDashboard() {
             <strong>서류 심사 대기 중입니다</strong>
             <p>승인 전까지 메뉴·정보 수정이 제한됩니다. (영업일 기준 1~2일)</p>
             <div style={{ display: 'flex', gap: 8, marginTop: 4 }}>
-              <Button size="sm" style={{ flex: 1 }} onClick={() => setView('registration')}>📝 계속 작성</Button>
+              <Button size="sm" style={{ flex: 1 }} onClick={() => open('registration')}>📝 계속 작성</Button>
               <Button variant="danger-ghost" size="sm" style={{ flex: 1 }} onClick={cancel}>❌ 연동 취소</Button>
             </div>
           </div>
@@ -175,9 +193,20 @@ export default function OwnerDashboard() {
             {verification.reject_reason && <p className="ow-reject-reason">사유: {verification.reject_reason}</p>}
             <p>사유를 확인하고 다시 제출하거나, 연동을 취소할 수 있습니다.</p>
             <div style={{ display: 'flex', gap: 8, marginTop: 4 }}>
-              <Button size="sm" style={{ flex: 1 }} onClick={() => setView('registration')}>🔄 재제출</Button>
+              <Button size="sm" style={{ flex: 1 }} onClick={() => open('registration')}>🔄 재제출</Button>
               <Button variant="danger-ghost" size="sm" style={{ flex: 1 }} onClick={cancel}>❌ 연동 취소</Button>
             </div>
+          </div>
+        </div>
+      )}
+
+      {statusError && !status && (
+        <div className="ow-banner ow-banner-warn">
+          <span>📡</span>
+          <div style={{ flex: 1 }}>
+            <strong>심사 상태를 불러오지 못했습니다</strong>
+            <p>확인될 때까지 수정이 잠겨 있습니다.</p>
+            <Button size="sm" onClick={() => refetchStatus()}>다시 시도</Button>
           </div>
         </div>
       )}
@@ -185,7 +214,7 @@ export default function OwnerDashboard() {
       <main className="ow-main">
         <section className="reveal">
           <h2 className="ow-greet">오늘도 건강한 한 끼를<br />준비해주셔서 감사합니다, <strong>{user?.name ?? '사장'}님!</strong></h2>
-          <p className="ow-greet-sub">손님들에게 우리 가게가 이렇게 보여요.</p>
+          <p className="ow-greet-sub">{store?.is_verified ? '손님들에게 우리 가게가 이렇게 보여요.' : '승인되면 손님들에게 이렇게 보여요.'}</p>
         </section>
 
         {store && (
