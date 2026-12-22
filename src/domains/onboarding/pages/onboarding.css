@@ -38,3 +38,13 @@
 .ob-stage-opt.on b{color:var(--brand-700)}.consent-link{background:none;border:0;font:inherit;cursor:pointer}
 
 button.ob-back{margin-top:-16px;margin-bottom:8px}
+
+
+/* 건강 정보 동의 */
+.ob-consent{padding:20px;margin-bottom:16px}
+.ob-consent h2{margin:0 0 12px;font-size:var(--text-lg);font-weight:800;color:var(--ink-900)}
+.ob-consent dl{display:grid;gap:8px;margin:0 0 16px;font-size:var(--text-sm);word-break:keep-all}
+.ob-consent dl div{display:grid;grid-template-columns:6em 1fr;gap:8px}
+.ob-consent dt{color:var(--ink-700)}
+.ob-consent dd{margin:0;font-weight:700;color:var(--ink-900)}
+.ob-consent .consent-check{padding-top:14px;border-top:1px solid var(--line)}

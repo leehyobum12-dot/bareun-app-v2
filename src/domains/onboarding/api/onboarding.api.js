@@ -21,7 +21,7 @@ export const OnboardingApi = {
           location_agreed: true,
           privacy_agreed: true,
           disclaimer_agreed: true,
-          agreed_version: 'v1.0',
+          agreed_version: 'v1.1' /* 만 14세 확인을 받고, 건강 정보 동의를 따로 받는 판 */,
           agreed_at: new Date().toISOString(),
           updated_at: new Date().toISOString(),
         })
@@ -59,7 +59,7 @@ export const OnboardingApi = {
     if (selected.length === 0) {
       await run(
         from('user_health')
-          .update({ diseases: [], stages: {} })
+          .update({ diseases: [], stages: {}, health_data_agreed: false }) // 모두 지우면 동의도 거둔 것으로 본다
           .eq('id', userId),
         '건강 정보 삭제에 실패했습니다.'
       )
