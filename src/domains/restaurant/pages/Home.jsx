@@ -16,6 +16,7 @@ import Button from '@/shared/ui/Button';
 import { useToast } from '@/shared/ui/ToastProvider';
 import { useAuth } from '@/domains/auth';
 import { CHAT_ENABLED, ChatDock, ChatDockLocked, ChatPanel, useChatStore } from '@/domains/chat';
+import { recordAction } from '@/core/lib/usage';
 import { useDebounce } from '@/shared/hooks/useDebounce';
 import { useMediaQuery, WIDE_SCREEN } from '@/shared/hooks/useMediaQuery';
 import { DISTRICTS, EMD_BY_DISTRICT, districtOf } from '@/shared/constants/region';
@@ -308,7 +309,10 @@ export default function Home() {
   };
   const closeSheet = () => (fromApp ? navigate(-1) : navigate('/', { replace: true }));
   // 가게 위치만 카카오맵에 넘긴다. 경로는 카카오맵이 계산하고, 내 위치는 보내지 않는다
-  const openDirections = (r) => openDriveNavigation({ name: r.store_name, lat: r.lat, lng: r.lng });
+  const openDirections = (r) => {
+    recordAction('directions');
+    openDriveNavigation({ name: r.store_name, lat: r.lat, lng: r.lng });
+  };
 
   // 목록 제목의 식당 수: 내 위치가 꺼져 있으면 지도 마커 수(전체), 켜져 있으면 근처 목록 수
   const countReady = userLoc ? !isLoading && !isError : markersReady;

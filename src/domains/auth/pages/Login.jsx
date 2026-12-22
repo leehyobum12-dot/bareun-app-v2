@@ -5,6 +5,7 @@ import { useLocation, useNavigate } from 'react-router-dom'
 import MobileFrame from '@/shared/ui/MobileFrame'
 import { useToast } from '@/shared/ui/ToastProvider'
 import { AuthApi } from '../api/auth.api'
+import { recordReason } from '@/core/lib/usage'
 import { MEMBER_FEATURES, rememberFeature } from '../lib/memberFeature'
 import { SERVICE_TERMS_DOC, PRIVACY_DOC, PRIVACY_NOTICE } from '@/shared/legal/termsContent'
 import { Soban } from '@/shared/ui/Dish'
@@ -35,6 +36,7 @@ export default function Login() {
     title: ['어디서 드시든,', '안심되는 밥상'],
     sub: '국가 인증을 받은 식당을 모았어요. 지도에서 보고 메뉴와 위치를 확인하세요.',
   }
+  useEffect(() => { recordReason('login', feature) }, [feature])
   const [pending, setPending] = useState(false)
   const [openDoc, setOpenDoc] = useState(null)
   /**

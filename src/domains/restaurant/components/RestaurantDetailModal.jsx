@@ -6,6 +6,7 @@ import { sodiumDailyPercent, sodiumLevel } from '@/shared/utils/sodium'
 import { Soban } from '@/shared/ui/Dish'
 import { healthFit } from '../lib/healthFit'
 import { isSafeUrl } from '@/core/security/validators'
+import { recordAction } from '@/core/lib/usage'
 import { openExternalLink, openPlaceSearch } from '@/core/utils/openLink'
 import Icon from '@/shared/ui/Icon'
 import SponsorSlot from '@/shared/ui/SponsorSlot'
@@ -99,7 +100,7 @@ export default function RestaurantDetailModal({ restaurant: r, onClose, onDirect
                   <dt>연락처</dt>
                   <dd>
                     {telHref
-                      ? <a className="rd-tel" href={telHref} aria-label={`${r.store_name}에 전화 걸기 ${r.phone}`}>{r.phone}</a>
+                      ? <a className="rd-tel" href={telHref} onClick={() => recordAction('call')} aria-label={`${r.store_name}에 전화 걸기 ${r.phone}`}>{r.phone}</a>
                       : r.phone}
                   </dd>
                 </div>
@@ -121,10 +122,10 @@ export default function RestaurantDetailModal({ restaurant: r, onClose, onDirect
 
         <div className="rd-actions">
           {isSafeUrl(r.naver_url) ? (
-            <Button variant="soft" size="lg" onClick={() => openExternalLink(r.naver_url)}><Icon name="calendar" size={20} />예약하기</Button>
+            <Button variant="soft" size="lg" onClick={() => { recordAction('reserve'); openExternalLink(r.naver_url) }}><Icon name="calendar" size={20} />예약하기</Button>
           ) : (
             // 예약 주소가 없는 가게는 전화번호·영업시간을 찾아볼 수 있게 지도 검색으로 잇는다
-            <Button variant="soft" size="lg" onClick={() => openPlaceSearch(`${districtOf(r)} ${r.store_name}`.trim())}><Icon name="search" size={20} />카카오맵</Button>
+            <Button variant="soft" size="lg" onClick={() => { recordAction('kakaomap'); openPlaceSearch(`${districtOf(r)} ${r.store_name}`.trim()) }}><Icon name="search" size={20} />카카오맵</Button>
           )}
           <Button size="lg" disabled={!hasLocation} onClick={() => hasLocation && onDirections(r)}>
             <Icon name="navigation" size={20} />길찾기
