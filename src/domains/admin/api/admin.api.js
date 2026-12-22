@@ -13,7 +13,8 @@ export const AdminApi = {
         .order('updated_at', { ascending: true }),
       '심사 대기 목록을 불러오지 못했습니다.'
     )
-    return data ?? []
+    // 이미 공개된 가게는 사장님이 새로 적은 값(전화번호 등)이 신청서에만 있다. 승인하면 반영될 값으로 보여 준다
+    return (data ?? []).map((v) => ({ ...v, restaurants: v.restaurants && { ...v.restaurants, ...v.requested_info } }))
   },
 
   async getSignedUrl(path) {
@@ -52,9 +53,14 @@ export const AdminApi = {
   async approve(item) {
     return rpc(
       'approve_restaurant',
-      { p_verification_id: item.id },
+      { p_verification_id: item.id, p_seen_at: item.updated_at }, // 내가 본 뒤로 바뀐 신청은 DB가 승인을 막는다
       '승인 처리에 실패했습니다.'
     )
+  },
+
+  /** 이용 분석. days: 1, 7, 30, 90 */
+  async getUsage(days) {
+    return rpc('usage_report', { p_days: days }, '이용 분석을 불러오지 못했습니다.')
   },
 
   /**

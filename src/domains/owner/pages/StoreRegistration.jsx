@@ -203,6 +203,11 @@ export default function StoreRegistration({ initialData, onBack, onDone }) {
     if (!bizFile) return toast.error('사업자등록증 사진을 첨부해 주세요.')
     if (data.lat == null || data.lng == null) return toast.error('주소의 지도 위치를 찾지 못했습니다. 주소를 다시 검색해 주세요.')
 
+    // 새 가게의 인증 마크는 증명서를 낸 것만 표시된다. 공공데이터에 있던 마크는 증명서가 없어도 된다
+    const kept = initial?.is_verified ? parseCerts(initial.certs) : []
+    const unproven = data.certs.find((c) => !certFiles[c] && !kept.includes(c))
+    if (unproven) return toast.error(`${unproven} 증명서 사진을 첨부하거나 선택을 해제해 주세요.`)
+
     setBusy(true)
     try {
       const payload = {

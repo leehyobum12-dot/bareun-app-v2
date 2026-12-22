@@ -7,7 +7,7 @@ import Button from '@/shared/ui/Button'
 import EmptyState from '@/shared/ui/EmptyState'
 import { useToast } from '@/shared/ui/ToastProvider'
 import { AdminApi } from '../api/admin.api'
-import { useNavigate } from 'react-router-dom'
+import AdminHeader from '../components/AdminHeader'
 import { CERT_KEY_TO_NAME, CERT_NAME_TO_KEY } from '@/shared/constants/cert'
 import { parseCerts } from '@/shared/utils/certs'
 import { useModalA11y } from '@/shared/hooks/useModalA11y'
@@ -55,7 +55,6 @@ function DocPreview({ url, title }) {
 }
 
 export default function AdminDashboard() {
-  const navigate = useNavigate()
   const toast = useToast()
   const queryClient = useQueryClient()
 
@@ -166,7 +165,7 @@ export default function AdminDashboard() {
           return paths[key] ? (
             <Button key={key} variant="ghost" block size="sm" onClick={() => viewDoc(paths[key], name)}>📎 {name}</Button>
           ) : (
-            <span key={key} className="admin-missing">⚠️ {name}: 증명서 없음{item.restaurants?.is_verified && ' (공공데이터에 있던 마크일 수 있음)'}</span>
+            <span key={key} className="admin-missing">⚠️ {name}: 증명서 없음 {item.restaurants?.is_verified ? '(공공데이터에 있던 마크일 수 있음)' : '(승인해도 이 마크는 표시되지 않음)'}</span>
           )
         })}
       </div>
@@ -175,13 +174,7 @@ export default function AdminDashboard() {
 
   return (
     <MobileFrame wide>
-      <header className="admin-header">
-        <h1>관리자 센터</h1>
-        <div className="admin-header-actions">
-          <button onClick={() => refetch()} disabled={isFetching}>{isFetching ? '확인 중…' : '새로고침'}</button>
-          <button onClick={() => navigate('/?guest=1')}>손님 모드</button>
-        </div>
-      </header>
+      <AdminHeader onRefresh={refetch} refreshing={isFetching} />
       <main className="admin-main">
         {!loading && !loadFailed && (
           <div className="admin-count reveal">

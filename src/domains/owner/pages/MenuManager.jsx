@@ -19,7 +19,7 @@ export default function MenuManager({ store, onBack, onSaved }) {
 
   /*
    * [React Hook Form + Zod]
-   * - watch: 나트륨 미리보기 + 실측 토글 실시간 반영
+   * - watch: 나트륨 미리보기 실시간 반영
    * - setValue: avoid_tags 배열 토글 (register로 안 되는 비정형 입력)
    */
   const {
@@ -33,14 +33,12 @@ export default function MenuManager({ store, onBack, onSaved }) {
     defaultValues: {
       main_menu: store?.main_menu ?? '',
       est_sodium_mg: store?.est_sodium_mg?.toString() ?? '',
-      is_measurable: store?.is_measurable ?? false,
       avoid_tags: store?.avoid_tags ?? [],
     },
     mode: 'onBlur',
   })
 
   const sodiumValue = watch('est_sodium_mg')
-  const isMeasurable = watch('is_measurable')
   const avoidTags = watch('avoid_tags') ?? []
 
   const toggleTag = (t) => {
@@ -56,7 +54,6 @@ export default function MenuManager({ store, onBack, onSaved }) {
       await OwnerApi.updateMenu(store.id, {
         main_menu: data.main_menu.trim(),
         est_sodium_mg: parseFloat(data.est_sodium_mg),
-        is_measurable: data.is_measurable,
         avoid_tags: data.avoid_tags,
       })
       toast.success('대표 메뉴와 영양 정보가 반영되었습니다.')
@@ -95,18 +92,9 @@ export default function MenuManager({ store, onBack, onSaved }) {
               {...register('est_sodium_mg')} />
             {errors.est_sodium_mg && <p className="field-error">{errors.est_sodium_mg.message}</p>}
             <p className="field-hint" style={{ display: 'flex', alignItems: 'center', gap: 8, marginTop: 10 }}>
-              <span style={{ flex: 'none' }}>미리보기</span> <SodiumBadge sodium={Number(sodiumValue)} isMeasurable={isMeasurable} />
+              <span style={{ flex: 'none' }}>미리보기</span> <SodiumBadge sodium={Number(sodiumValue)} isMeasurable={false} />
             </p>
-          </div>
-
-          <div className="field">
-            <label className="ow-switch-row">
-              <span>실측 수치입니다 <small>(측정 불가 시 추정치로 표시됩니다)</small></span>
-              <span className="switch">
-                <input type="checkbox" {...register('is_measurable')} />
-                <i />
-              </span>
-            </label>
+            <p className="field-hint">직접 입력한 수치는 손님에게 '추정'으로 표시됩니다.</p>
           </div>
 
           <div className="field">
