@@ -1,5 +1,6 @@
 // domains/chat/api/chat.api.js — AI 채팅 (Edge Function 경유)
 import { supabase } from '@/core/lib/supabase'
+import { from, run } from '@/core/lib/api'
 import { RestaurantApi } from '@/domains/restaurant/api/restaurant.api'
 
 const MAX_PICKS = 3
@@ -15,10 +16,34 @@ function recent(messages) {
   return tail[0]?.role === 'assistant' ? tail.slice(1) : tail
 }
 
+/** '첫 번째 집은 어때?'를 알아듣도록, 앞에서 추천한 식당을 답변 뒤에 붙여 보낸다 */
+const withPicks = (text, picks) =>
+  picks?.length ? `${text}\n(추천한 식당: ${picks.map((p) => p.restaurant.store_name).join(', ')})` : text
+
+/** AI 이용 동의. 동의하면 ai_chat_consents에 한 줄이 남고, 취소하면 지운다. 서버도 이 기록을 확인한다 */
+export const ChatConsentApi = {
+  async has(userId) {
+    const { data } = await run(
+      from('ai_chat_consents').select('user_id').eq('user_id', userId).maybeSingle(),
+      '동의 여부를 확인하지 못했어요.'
+    )
+    return Boolean(data)
+  },
+  async agree(userId) {
+    await run(
+      from('ai_chat_consents').upsert([{ user_id: userId }], { onConflict: 'user_id', ignoreDuplicates: true }),
+      '동의를 저장하지 못했어요.'
+    )
+  },
+  async withdraw(userId) {
+    await run(from('ai_chat_consents').delete().eq('user_id', userId), '동의를 취소하지 못했어요.')
+  },
+}
+
 /**
  * [계약] ai-chat 함수
  *   요청: { messages: [{ role: 'user'|'assistant', text }] }
- *         건강 정보는 보내지 않는다. 서버가 로그인한 사람의 것을 직접 읽는다.
+ *         건강 정보는 보내지 않는다. 서버가 로그인한 사람의 것을 직접 읽어 식당을 거르고, AI에는 넘기지 않는다.
  *   응답: { reply: string, picks: [{ id, reason }], suggestions: string[] }
  *
  * AI는 식당의 번호와 고른 이유만 준다. 이름, 인증, 나트륨은 여기서 우리 DB를 다시 읽어 채우므로
@@ -26,7 +51,7 @@ function recent(messages) {
  */
 export async function askChat(messages) {
   const { data, error } = await supabase.functions.invoke('ai-chat', {
-    body: { messages: recent(messages).map(({ role, text }) => ({ role, text })) },
+    body: { messages: recent(messages).map(({ role, text, picks }) => ({ role, text: withPicks(text, picks) })) },
   })
   if (error || !isText(data?.reply)) {
     throw new Error('답변을 받지 못했어요.')

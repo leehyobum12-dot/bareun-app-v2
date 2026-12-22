@@ -61,7 +61,7 @@ src/
 │  ├─ owner/         사장님 (가게 찾기 · 등록 · 수정, 메뉴 관리)
 │  └─ admin/         관리자 (인증 심사)
 └─ sw.js           서비스 워커
-supabase/functions/  Edge Functions: geocode-proxy, directions-proxy, delete-account, send-push
+supabase/functions/  Edge Functions: geocode-proxy, directions-proxy, delete-account, send-push, ai-chat
 android/ · ios/      Capacitor 프로젝트
 ```
 
@@ -151,6 +151,9 @@ Edge Function이 쓰는 키는 Supabase Edge Function의 비밀 값(Secrets)에 
 - `geocode-proxy`: `NAVER_MAP_CLIENT_ID`, `NAVER_MAP_CLIENT_SECRET`
 - `directions-proxy`: `NAVER_DIRECTION_CLIENT_ID`, `NAVER_DIRECTION_CLIENT_SECRET`
 - `send-push`: `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`
+- `ai-chat`: `CLOUDFLARE_ACCOUNT_ID`, `CLOUDFLARE_API_TOKEN` (Cloudflare Workers AI 무료 요금제). 선택: `AI_CHAT_USER_DAILY_LIMIT`(기본 20), `AI_CHAT_TOTAL_DAILY_LIMIT`(기본 150)
+
+AI 채팅을 켜는 순서: `supabase/sql/ai_chat.sql` 실행, 비밀 값 등록, `ai-chat` 배포, `VITE_AI_CHAT_ENABLED=true`로 다시 배포. 규칙 시험은 `deno test --allow-read supabase/functions/ai-chat/`로 돌립니다.
 
 ## 📌 알려진 한계
 
