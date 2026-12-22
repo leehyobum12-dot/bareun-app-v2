@@ -1,5 +1,5 @@
 // domains/chat/components/ChatPanel.jsx — AI 대화. 짧은 답 아래에 우리 DB의 식당 카드를 붙인다
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import Button from '@/shared/ui/Button'
 import Dish from '@/shared/ui/Dish'
 import Icon from '@/shared/ui/Icon'
@@ -7,6 +7,8 @@ import SodiumBadge from '@/shared/ui/SodiumBadge'
 import CertBadge from '@/shared/ui/CertBadge'
 import { districtOf } from '@/shared/constants/region'
 import { officialCerts } from '@/shared/utils/certs'
+import { useAuth } from '@/domains/auth/providers/AuthProvider'
+import { useToast } from '@/shared/ui/ToastProvider'
 import { healthFit } from '@/domains/restaurant/lib/healthFit'
 import { useChatStore } from '../stores/chatStore'
 import { STARTERS } from '../config'
@@ -32,8 +34,39 @@ function PickCard({ restaurant: r, reason, fit, onOpen }) {
   )
 }
 
+/** 질문이 외국의 AI 회사로 가므로, 처음 한 번 무엇이 어디로 가는지 알리고 동의를 받는다 */
+function ConsentCard({ waiting, onAgree, onClose }) {
+  const [busy, setBusy] = useState(false)
+  const agree = async () => {
+    setBusy(true)
+    await onAgree()
+    setBusy(false)
+  }
+  return (
+    <section className="chat-consent" aria-labelledby="chat-consent-title">
+      <h3 id="chat-consent-title">AI 이용 동의 (선택)</h3>
+      <p>적어 주신 질문을 AI가 읽고 식당을 골라요. 건강 이야기를 적으시면 그 내용도 함께 전달돼요.</p>
+      <dl>
+        <div><dt>보내는 것</dt><dd>질문과 이 대화 내용</dd></div>
+        <div><dt>보내지 않는 것</dt><dd>건강 설정, 이름, 이메일, 위치</dd></div>
+        <div><dt>받는 곳</dt><dd>Cloudflare, Inc. (미국, 유럽 등)</dd></div>
+        <div><dt>쓰는 목적</dt><dd>식당 추천 답변 만들기</dd></div>
+        <div><dt>보관</dt><dd>답변을 만든 뒤 보관하지 않고, AI 학습에 쓰지 않아요</dd></div>
+      </dl>
+      <p>동의하지 않아도 지도와 목록은 그대로 쓰실 수 있고, 동의는 언제든 취소할 수 있어요.</p>
+      {waiting && <p>동의하시면 적어 두신 질문 "{waiting}"에 바로 답해 드릴게요.</p>}
+      <div className="chat-consent-actions">
+        <Button variant="secondary" size="sm" onClick={onClose}>나중에</Button>
+        <Button size="sm" onClick={agree} disabled={busy}>{busy ? '저장 중…' : '동의하고 시작'}</Button>
+      </div>
+    </section>
+  )
+}
+
 export default function ChatPanel({ avoidTags, diseases, onOpenStore, onClose }) {
-  const { messages, pending, failed, ask, retry, restart } = useChatStore()
+  const { messages, pending, failed, ask, retry, restart, agreed, waiting, consent, consentError, withdraw } = useChatStore()
+  const { user } = useAuth()
+  const toast = useToast()
   const logRef = useRef(null)
   const askedRef = useRef(null)
 
@@ -49,6 +82,17 @@ export default function ChatPanel({ avoidTags, diseases, onOpenStore, onClose })
     return () => document.removeEventListener('keydown', onKey)
   }, [onClose])
 
+  useEffect(() => { consent(user.id) }, [consent, user.id])
+
+  const onWithdraw = async () => {
+    try {
+      await withdraw(user.id)
+      toast.success('AI 이용 동의를 취소했어요.')
+    } catch (error) {
+      toast.error(error.message)
+    }
+  }
+
   const last = messages[messages.length - 1]
   const asked = messages.map((m) => m.role).lastIndexOf('user')
   const chips = messages.length === 0 ? STARTERS : last.role === 'assistant' ? last.suggestions : []
@@ -62,7 +106,15 @@ export default function ChatPanel({ avoidTags, diseases, onOpenStore, onClose })
       </div>
 
       <div className="chat-log" ref={logRef} role="log" aria-label="대화 내용" tabIndex={0}>
-        {messages.length === 0 && (
+        {consentError && (
+          <div className="chat-failed" role="alert">
+            <p>{consentError}</p>
+            {agreed === null && <Button size="sm" onClick={() => consent(user.id)}>다시 시도</Button>}
+          </div>
+        )}
+        {agreed === null && !consentError && <p className="chat-bubble chat-wait"><span className="spinner" aria-hidden="true" />잠시만 기다려 주세요</p>}
+        {agreed === false && <ConsentCard waiting={waiting} onAgree={() => consent(user.id, 'agree')} onClose={onClose} />}
+        {agreed && messages.length === 0 && (
           <p className="chat-bubble">드시고 싶은 음식이나 상황을 적어 주세요. 국가 인증 식당 중에서 골라 드릴게요.</p>
         )}
         {messages.map((m, i) => (
@@ -82,12 +134,14 @@ export default function ChatPanel({ avoidTags, diseases, onOpenStore, onClose })
             <Button size="sm" onClick={retry}>다시 시도</Button>
           </div>
         )}
-        {!pending && !failed && chips.length > 0 && (
+        {agreed && !pending && !failed && chips.length > 0 && (
           <div className="chat-chips">
             {chips.map((c) => <button key={c} type="button" className="chip" onClick={() => ask(c)}>{c}</button>)}
           </div>
         )}
-        <p className="chat-note">AI 답변은 틀릴 수 있고 의학적 조언이 아니에요. 이름이나 연락처 같은 개인정보는 적지 마세요.</p>
+        <p className="chat-note">AI 답변은 틀릴 수 있고 의학적 조언이 아니에요. 이름이나 연락처 같은 개인정보는 적지 마세요.
+          {agreed && <> <button type="button" className="chat-withdraw" onClick={onWithdraw}>AI 이용 동의 취소</button></>}
+        </p>
       </div>
     </section>
   )

@@ -1,0 +1,92 @@
+// supabase/functions/ai-chat/index.ts — AI 채팅 (계약은 src/domains/chat/api/chat.api.js)
+//
+// 1. 구글·카카오 로그인과 AI 이용 동의를 확인한다
+// 2. 오늘 쓴 질문 수를 센다 (한 사람 한도, 전체 한도)
+// 3. 우리 DB에서 후보를 고르고, 내 질환에서 피할 항목과 겹치는 식당은 뺀다
+// 4. AI에는 대화와 식당 후보만 보낸다. 건강 설정, 이름, 이메일, 위치는 보내지 않는다
+//
+// 질문 내용은 저장하지도 로그에 남기지도 않는다.
+import { createClient, type SupabaseClient } from '@supabase/supabase-js'
+import { askAi, FreeLimitError } from './ai.ts'
+import { buildPrompt, pickCandidates, readAnswer, readMessages, withoutAvoided } from './logic.js'
+
+const PROVIDERS = ['google', 'kakao']
+const PAGE = 1000
+const COLUMNS = 'id, store_name, biz_type, region, emd, main_menu, low_sodium_menu, certs, avoid_tags'
+
+const corsHeaders = {
+  'Access-Control-Allow-Origin': '*',
+  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
+  'Access-Control-Allow-Methods': 'POST, OPTIONS',
+}
+const json = (body: unknown, status = 200) =>
+  new Response(JSON.stringify(body), { status, headers: { ...corsHeaders, 'Content-Type': 'application/json' } })
+const say = (reply: string) => json({ reply, picks: [], suggestions: [] })
+
+const LIMIT_REPLY = {
+  user: '오늘 물어보실 수 있는 횟수를 모두 쓰셨어요. 내일 오전 9시부터 다시 물어보실 수 있어요. 지도와 목록은 그대로 쓰실 수 있어요.',
+  total: '오늘은 질문이 많아 AI 답변을 잠시 쉬어요. 내일 오전 9시부터 다시 물어보실 수 있어요. 지도와 목록은 그대로 쓰실 수 있어요.',
+}
+
+const limit = (name: string, fallback: number) => {
+  const n = Number(Deno.env.get(name))
+  return Number.isInteger(n) && n > 0 ? n : fallback
+}
+
+async function publicRestaurants(client: SupabaseClient) {
+  const all: Record<string, unknown>[] = []
+  for (let start = 0; ; start += PAGE) {
+    const { data, error } = await client.from('restaurants').select(COLUMNS)
+      .eq('is_verified', true).eq('is_closed', false).order('id').range(start, start + PAGE - 1)
+    if (error) throw error
+    all.push(...data)
+    if (data.length < PAGE) return all
+  }
+}
+
+Deno.serve(async (req) => {
+  if (req.method === 'OPTIONS') return new Response('ok', { headers: corsHeaders })
+  if (req.method !== 'POST') return json({ error: 'method_not_allowed' }, 405)
+
+  try {
+    const url = Deno.env.get('SUPABASE_URL')!
+    const auth = { persistSession: false, autoRefreshToken: false }
+    // 이 사람의 권한으로 읽는다. 남의 건강 정보나 공개 전 식당은 DB 규칙이 막는다
+    const client = createClient(url, Deno.env.get('SUPABASE_ANON_KEY')!, {
+      global: { headers: { Authorization: req.headers.get('Authorization') ?? '' } }, auth,
+    })
+    const { data: { user } } = await client.auth.getUser()
+    if (!user || !PROVIDERS.includes(user.app_metadata?.provider ?? '')) return json({ error: 'unauthorized' }, 401)
+
+    const messages = readMessages(await req.json().catch(() => null))
+    if (!messages) return json({ error: 'bad_request' }, 400)
+
+    const { data: consent, error: consentError } = await client
+      .from('ai_chat_consents').select('user_id').eq('user_id', user.id).maybeSingle()
+    if (consentError) throw consentError
+    if (!consent) return json({ error: 'consent_required' }, 403)
+
+    const admin = createClient(url, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!, { auth })
+    const { data: quota, error: quotaError } = await admin.rpc('use_ai_chat_quota', {
+      p_user_id: user.id,
+      p_user_limit: limit('AI_CHAT_USER_DAILY_LIMIT', 20),
+      p_total_limit: limit('AI_CHAT_TOTAL_DAILY_LIMIT', 150),
+    })
+    if (quotaError) throw quotaError
+    if (quota !== 'ok') return say(quota === 'user' ? LIMIT_REPLY.user : LIMIT_REPLY.total)
+
+    const [restaurants, health] = await Promise.all([
+      publicRestaurants(client),
+      client.from('user_health').select('diseases').eq('id', user.id).maybeSingle(),
+    ])
+    if (health.error) throw health.error
+    const candidates = pickCandidates(withoutAvoided(restaurants, health.data?.diseases), messages)
+
+    const answer = readAnswer(await askAi(buildPrompt(candidates), messages), candidates)
+    return answer ? json(answer) : json({ error: 'bad_answer' }, 502)
+  } catch (error) {
+    if (error instanceof FreeLimitError) return say(LIMIT_REPLY.total)
+    console.error('[ai-chat]', error instanceof Error ? error.message : (error as { code?: string })?.code)
+    return json({ error: 'failed' }, 500)
+  }
+})

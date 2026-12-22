@@ -43,6 +43,19 @@
 .chat-failed .btn{flex:none}
 .chat-note{margin:8px 0 0;font-size:var(--text-xs);line-height:1.5;color:var(--ink-500);word-break:keep-all}
 
+.chat-withdraw{min-height:var(--touch-sm);padding:0 4px;border:0;background:none;color:inherit;font-size:inherit;text-decoration:underline}
+.chat-consent{margin-bottom:12px;padding:18px;border-radius:var(--r-md);background:var(--sun-100);line-height:1.5;word-break:keep-all}
+.chat-consent h3{margin:0 0 8px;font-size:var(--text-lg);font-weight:800}
+.chat-consent p{margin:0 0 12px;font-size:var(--text-sm);overflow-wrap:anywhere}
+.chat-consent dl{display:grid;gap:8px;margin:0 0 12px;padding:14px;border-radius:var(--r-sm);background:var(--surface);font-size:var(--text-sm)}
+.chat-consent dl div{display:grid;grid-template-columns:7em 1fr;gap:8px}
+.chat-consent dt{color:var(--ink-700)}
+.chat-consent dd{margin:0;font-weight:700;overflow-wrap:anywhere}
+/* 낮은 화면에서도 동의 버튼이 늘 보이게 아래에 붙인다 */
+.chat-consent-actions{position:sticky;bottom:-12px;display:flex;gap:8px;margin:0 -18px -18px;padding:12px 18px;
+  border-radius:0 0 var(--r-md) var(--r-md);background:var(--sun-100)}
+.chat-consent-actions .btn:last-child{flex:1}
+
 @media(min-width:1024px){
   .chat-dock,.chat-panel{right:auto;width:var(--list-w)}
   .chat-dock{padding-inline:32px;box-shadow:var(--shadow-1)}

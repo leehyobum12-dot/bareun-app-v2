@@ -7,7 +7,9 @@ import './chat.css'
 
 export default function ChatDock({ onOpen }) {
   const [text, setText] = useState('')
-  const { ask, pending, messages } = useChatStore()
+  const { ask, messages, pending: answering, agreed, waiting, consentError } = useChatStore()
+  // 동의 여부를 확인하는 동안에도 앞 질문이 기다리고 있으면 새로 쓴 글을 지우지 않는다
+  const pending = answering || (agreed === null && Boolean(waiting) && !consentError)
 
   const submit = (e) => {
     e.preventDefault()
