@@ -40,7 +40,7 @@
 | Frontend | React 18, Vite 5, vite-plugin-pwa, React Router 6, TanStack Query 5, Zustand 5, React Hook Form 7 + Zod 4, Leaflet 1.9 (react-leaflet · OpenStreetMap 타일) |
 | Backend (BaaS) | Supabase — PostgreSQL (PostGIS), Auth, RPC, Storage, Edge Functions (Deno) |
 | 인증 | Supabase Auth OAuth (Kakao · Google) |
-| 외부 API (앱) | Naver Maps API (Geocoding · Directions) — Edge Function을 거쳐 호출, Daum 우편번호 서비스 |
+| 외부 API (앱) | OpenRouteService · OSRM(자동차 경로), Kakao Local · Nominatim(주소 → 좌표) — Edge Function을 거쳐 호출, Kakao 우편번호 서비스 |
 | 데이터 수집 (별도 저장소) | Python 3.11+, Pydantic 2, httpx · asyncio, pandas, Prefect 3, spaCy, 공공데이터포털 API, 한국관광공사 TourAPI, Naver Geocoding |
 | 배포 | Vercel (GitHub `main`에 합치면 운영 배포) |
 
@@ -68,14 +68,15 @@ android/ · ios/      Capacitor 프로젝트
 ## 🔐 설계에서 신경 쓴 점
 
 - **거리 계산은 DB에서**: 근처 식당은 Supabase RPC(`get_nearby_restaurants`)에 반경(기본 3,000m)을 넘겨 DB에서 찾고, 거리(`distance_meters`)도 DB가 계산해 돌려줍니다. 화면은 받은 값을 보여 주기만 합니다.
-- **외부 API 키는 서버에만**: 네이버 지오코딩 · 길찾기는 Edge Function(`geocode-proxy`, `directions-proxy`)이 Supabase 비밀 값으로 대신 호출해, API 키가 브라우저에 내려가지 않습니다.
+- **외부 API 키는 서버에만**: 주소 변환과 길찾기는 Edge Function(`geocode-proxy`, `directions-proxy`)이 Supabase 비밀 값으로 대신 호출해, API 키가 브라우저에 내려가지 않습니다. 로그인한 회원만 쓸 수 있고, 한 사람 한도와 전체 한도를 하루 단위로 셉니다(`supabase/sql/server_hardening.sql`).
 - **손님에게 보여 줄 컬럼만 조회**: 손님용 조회는 공개 컬럼 목록(`RESTAURANT_PUBLIC_COLUMNS`)만 가져오고, `owner_id` · `is_verified` · `is_closed` 같은 내부 컬럼은 넣지 않습니다.
 - **보는 것은 누구나, 쓰는 것은 회원만**: 지도 · 목록 · 가게 상세 · 길찾기는 로그인 없이 볼 수 있습니다. AI 채팅 · 건강 정보 · 알림 · 가게 등록은 로그인 → 약관 → 건강 정보(건너뛰기 가능)를 마친 회원만 씁니다. 화면의 라우터 가드와 별개로 DB 규칙(RLS)도 비회원에게는 공개 식당의 공개 컬럼만 돌려줍니다(`supabase/sql/public_browse.sql`). 비회원의 '내 위치'는 좌표를 서버로 보내지 않고 기기에서 거리를 잽니다. 관리자 화면은 역할 계층(관리자 ⊃ 사장님 ⊃ 이용자)으로 검사하고, 로그인 방식도 허용 목록(카카오 · 구글)으로 검사합니다.
 - **검색에는 나오고, 수집은 막기**: `public/robots.txt`는 검색 · 광고 심사 · 링크 미리보기 봇만 허용하고, 규칙을 무시하는 AI · 수집 봇은 `vercel.json`의 `routes`가 403으로 막습니다. `supabase/sql/anon_origin_guard.sql`을 적용하면 비회원 열쇠로 DB 주소를 직접 부르는 요청도 우리 앱 주소에서 온 것만 받습니다. 브라우저인 척 꾸민 프로그램까지 막지는 못합니다.
 - **인증 응답은 캐시하지 않음**: 서비스 워커는 Supabase API 응답을 캐시하지 않고(NetworkOnly), 지도 타일은 OSM 정책에 맞게 브라우저 기본 캐시에 맡깁니다. 인증 토큰이 담긴 응답이 기기에 남지 않게 하려고요.
+- **허용한 곳의 코드만 실행**: `vercel.json`의 Content-Security-Policy가 앱과 우편번호 서비스 밖의 스크립트를 막습니다. 광고나 결제처럼 바깥 스크립트를 쓰는 기능을 켤 때는 여기에 주소를 먼저 추가해야 합니다.
 - **사장님 심사는 DB가 지킴**: 심사 전에는 공개된 가게를 바꾸거나 폐업 처리할 수 없고, 승인된 뒤에도 가게 이름과 인증 마크는 직접 바꿀 수 없습니다. 관리자가 본 뒤로 신청 내용이 바뀌면 승인이 막힙니다(`supabase/sql/owner_review.sql`).
 - **서류 업로드 되돌리기**: 가게 등록 중 심사 접수가 실패하면, 그때까지 올린 서류 파일을 지워 Storage에 남지 않게 합니다.
-- **탈퇴는 한 번에 정리**: 회원 탈퇴는 Edge Function(`delete-account`)이 제출 서류 파일, 인증 심사 기록, 가게 연결을 정리한 뒤 계정을 지웁니다.
+- **탈퇴는 한 번에 정리**: 회원 탈퇴는 Edge Function(`delete-account`)이 서류 폴더 전체, 인증 심사 기록, 가게 연결을 정리한 뒤 계정을 지웁니다.
 
 ## 🔧 데이터 파이프라인 (데이터 수집 저장소)
 
@@ -150,8 +151,8 @@ VITE_AI_CHAT_ENABLED=
 
 Edge Function이 쓰는 키는 Supabase Edge Function의 비밀 값(Secrets)에 넣습니다.
 
-- `geocode-proxy`: `NAVER_MAP_CLIENT_ID`, `NAVER_MAP_CLIENT_SECRET`
-- `directions-proxy`: `NAVER_DIRECTION_CLIENT_ID`, `NAVER_DIRECTION_CLIENT_SECRET`
+- `geocode-proxy`: `KAKAO_REST_API_KEY`
+- `directions-proxy`: `ORS_API_KEY`
 - `send-push`: `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`
 - `ai-chat`: `CLOUDFLARE_ACCOUNT_ID`, `CLOUDFLARE_API_TOKEN` (Cloudflare Workers AI 무료 요금제). 선택: `AI_CHAT_USER_DAILY_LIMIT`(기본 20), `AI_CHAT_TOTAL_DAILY_LIMIT`(기본 150)
 
