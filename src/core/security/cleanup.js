@@ -16,6 +16,7 @@
 import { queryClient } from '@/app/providers/QueryProvider'
 import { supabase } from '@/core/lib/supabase'
 import { useFilterStore } from '@/domains/restaurant/stores/filterStore'
+import { useChatStore } from '@/domains/chat/stores/chatStore'
 
 /**
  * [v3.2] 완전 초기화 (회원 탈퇴 전용)
@@ -159,6 +160,7 @@ export async function performFullCleanup(options = { hard: false }) {
   try {
     // 이전 사람이 쓰던 검색어·지역이 다음 로그인에 남지 않게 한다
     useFilterStore.setState(useFilterStore.getInitialState())
+    useChatStore.setState(useChatStore.getInitialState()) // 대화에 건강 이야기가 있을 수 있다
     results.zustand = true
     console.log('[Cleanup] Zustand 스토어 초기화 완료')
   } catch (error) {

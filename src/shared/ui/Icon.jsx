@@ -23,6 +23,12 @@ const PATHS = {
       <path d="M19 12H5" />
     </>
   ),
+  'arrow-up': (
+    <>
+      <path d="m5 12 7-7 7 7" />
+      <path d="M12 19V5" />
+    </>
+  ),
   'arrow-right': (
     <>
       <path d="M5 12h14" />

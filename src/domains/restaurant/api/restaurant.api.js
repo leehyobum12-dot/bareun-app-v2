@@ -77,6 +77,19 @@ export const RestaurantApi = {
     return data;
   },
 
+  /** AI 추천처럼 번호를 아는 식당 여러 곳 조회 (공개된 식당만) */
+  async listByIds(ids) {
+    const { data } = await run(
+      from('restaurants')
+        .select(RESTAURANT_PUBLIC_COLUMNS)
+        .in('id', ids)
+        .eq('is_verified', true)
+        .eq('is_closed', false),
+      '식당을 불러오지 못했습니다.'
+    );
+    return data ?? [];
+  },
+
   /**
    * 필터 기반 식당 목록 조회 (위치 무관)
    */

@@ -1,0 +1,39 @@
+// domains/chat/components/ChatDock.jsx — 화면 아래에 늘 있는 AI 질문 입력창
+import { useState } from 'react'
+import Icon from '@/shared/ui/Icon'
+import { useChatStore } from '../stores/chatStore'
+import { MAX_QUESTION } from '../config'
+import './chat.css'
+
+export default function ChatDock({ onOpen }) {
+  const [text, setText] = useState('')
+  const { ask, pending, messages } = useChatStore()
+
+  const submit = (e) => {
+    e.preventDefault()
+    onOpen()
+    if (pending || !text.trim()) return
+    ask(text)
+    setText('')
+  }
+
+  return (
+    <form className="chat-dock" onSubmit={submit}>
+      <div className="chat-field">
+        <input
+          value={text}
+          onChange={(e) => setText(e.target.value)}
+          onClick={onOpen}
+          maxLength={MAX_QUESTION}
+          enterKeyHint="send"
+          autoComplete="off"
+          placeholder={messages.length ? '이어서 물어보세요' : '무엇을 드시고 싶으세요?'}
+          aria-label="AI에게 물어보기"
+        />
+        <button type="submit" className="chat-send" disabled={pending} aria-label="보내기">
+          <Icon name="arrow-up" size={22} strokeWidth={2.6} />
+        </button>
+      </div>
+    </form>
+  )
+}
