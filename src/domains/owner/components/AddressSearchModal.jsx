@@ -13,15 +13,14 @@ import Icon from '@/shared/ui/Icon'
  * - StoreEdit.jsx (심사 후 수정)
  * 
  * 기능:
- * 1. Daum Postcode API로 주소 검색
- * 2. Naver Maps Geocode로 lat/lng 자동 변환
+ * 1. Kakao 우편번호 서비스로 주소 검색
+ * 2. geocode-proxy 함수로 lat/lng 자동 변환
  * 3. 도로명주소와 지번주소를 모두 반환
  * 
  * 출처:
- * - Daum Postcode API: https://postcode.map.daum.net/guide
- * - Naver Maps Geocoding: https://navermaps.github.io/node.js/
+ * - Kakao 우편번호 서비스: https://postcode.map.kakao.com/guide
  */
-const SCRIPT_SRC = 'https://t1.daumcdn.net/mapjsapi/bundle/postcode/prod/postcode.v2.js'
+const SCRIPT_SRC = 'https://t1.kakaocdn.net/mapjsapi/bundle/postcode/prod/postcode.v2.js'
 
 const loadPostcodeScript = () => new Promise((resolve, reject) => {
     if (window.daum?.Postcode) return resolve()
