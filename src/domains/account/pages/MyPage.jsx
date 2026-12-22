@@ -53,7 +53,8 @@ export default function MyPage() {
       await supabase.from('notifications').update({ is_read: true }).eq('id', n.id)
       queryClient.invalidateQueries({ queryKey: ['notifications'] })
     }
-    if (n.deeplink) navigate(n.deeplink)
+    // 앱 안의 주소로만 이동한다. 다른 형식이 들어오면 오류 화면이나 바깥 사이트로 갈 수 있다
+    if (/^\/(?![/\\])/.test(n.deeplink ?? '')) navigate(n.deeplink)
   }
   const handleTogglePush = async () => {
     if (pushBusy) return

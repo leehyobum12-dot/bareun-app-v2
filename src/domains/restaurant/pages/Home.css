@@ -87,6 +87,7 @@
   letter-spacing: -.03em;
   line-height: 1.25;
   word-break: keep-all;
+  overflow-wrap: anywhere; /* 띄어쓰기 없는 긴 별명도 화면 안에서 줄을 바꾼다 */
 }
 .guide-tags {
   display: flex;
@@ -1066,6 +1067,7 @@ body:has(.home--chat) .toast-stack {
   }
   .home--split .feed {
     grid-template-columns: minmax(0, 1fr);
+    scroll-margin-top: calc(var(--header-h) + 84px); /* 따라다니는 검색창 아래로 */
   }
   .home--split .map-stage {
     position: sticky;

@@ -36,7 +36,7 @@
 .chat-pick-text .chat-pick-badges{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
 .chat-pick-badges .na-badge{padding:4px 10px;font-size:var(--text-xs)}
 .chat-chips{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 12px}
-.chat-chips .chip{background:var(--sun-100)}
+.chat-chips .chip{max-width:100%;padding-block:8px;border-radius:22px;background:var(--sun-100);line-height:1.4;text-align:left;overflow-wrap:anywhere}
 .chat-failed{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px;padding:12px 16px;
   border-radius:var(--r-md);background:var(--danger-100)}
 .chat-failed p{margin:0;font-size:var(--text-sm);line-height:1.5;color:var(--danger-800)}

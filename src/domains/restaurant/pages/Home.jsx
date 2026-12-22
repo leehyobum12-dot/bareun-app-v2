@@ -127,6 +127,7 @@ export default function Home() {
   const short = useMediaQuery(SHORT_SCREEN);
   const listOpen = viewMode === 'list';
   const listScrollRef = useRef(null);
+  const feedRef = useRef(null);
   const { mapPicks, clearMapPicks } = useChatStore();
 
   // [useState] 필터 외 UI 상태
@@ -177,7 +178,9 @@ export default function Home() {
     [rawRestaurants, filters.avoidTags],
   );
   const unmapped = unmappedDiseases(user?.healthProfile);
-  const today = useMemo(() => pickToday(restaurants), [restaurants]);
+  // 첫 쪽에서만 고른다. 받은 목록 전체에서 고르면 스크롤할 때마다 추천이 바뀐다
+  const firstPage = data?.pages[0];
+  const today = useMemo(() => pickToday(firstPage ?? []), [firstPage]);
 
   /*
    * [TanStack Query] 지도 마커 — 별도 쿼리
@@ -201,6 +204,12 @@ export default function Home() {
     lastFilters.current = filters;
     clearMapPicks();
   }, [filters, clearMapPicks]);
+
+  // 내려 본 채로 검색이나 필터를 바꾸면 새 결과의 맨 위부터 보여 준다 (휴대폰은 펼친 목록, 넓은 화면은 페이지가 스크롤된다)
+  useEffect(() => {
+    if (listScrollRef.current) listScrollRef.current.scrollTop = 0;
+    else if (feedRef.current?.getBoundingClientRect().top < 0) feedRef.current.scrollIntoView();
+  }, [filters, userLoc]);
 
   // 에러 토스트
   useEffect(() => {
@@ -274,7 +283,11 @@ export default function Home() {
   // chat: AI 대화도 한 칸으로 쌓는다. 대화에서 연 상세·길찾기를 닫으면 대화로 돌아온다
   const chatOpen = CHAT_ENABLED && Boolean(location.state?.chat);
   const openChat = () => { if (!chatOpen) navigate('/', { state: { chat: true, fromApp: true } }); };
-  const openDetail = (id) => navigate(`/r/${id}`, { state: { fromApp: true, chat: chatOpen } });
+  const openDetail = (id) => {
+    // 빠르게 두 번 누르면 같은 상세가 두 칸 쌓여 뒤로가기를 두 번 해야 한다
+    if (window.location.pathname === `/r/${id}`) return;
+    navigate(`/r/${id}`, { state: { fromApp: true, chat: chatOpen } });
+  };
   const closeSheet = () => (fromApp ? navigate(-1) : navigate('/', { replace: true }));
   const openDirections = (r, { replace = false } = {}) => {
     setDirectionsTarget(r);
@@ -348,7 +361,7 @@ export default function Home() {
   );
   const feed = (
     <>
-      <div className="feed">
+      <div className="feed" ref={feedRef}>
         {wide && <div className="feed-head">
           <h2>{userLoc ? '내 주변 식당' : filters.avoidTags ? '건강 필터 식당' : '인증 식당'}</h2>
           {/* 총 개수: 근처 모드는 3km 안 전체를 한 번에 받고, 그 외에는 지도 마커 쿼리가 필터에 맞는 전체 목록이다 */}
