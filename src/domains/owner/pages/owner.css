@@ -3,8 +3,10 @@
     align-items: center;
     justify-content: space-between;
     padding: 16px 20px;
-    background: var(--surface);
-    border-bottom: 1px solid var(--line)
+    background: var(--sun-400);
+    /* 태블릿·PC에서 가운데 폭을 넘어 화면 끝까지 같은 색으로 이어지게 */
+    box-shadow: 0 0 0 100vmax var(--sun-400);
+    clip-path: inset(0 -100vmax)
 }
 
 .ow-header h1 {
@@ -32,7 +34,7 @@
 .ow-logout {
     border: 0;
     background: none;
-    color: var(--ink-300);
+    color: var(--ink-700);
     font-size: var(--text-sm);
     font-weight: 600;
     min-height: var(--touch-sm);

@@ -36,7 +36,7 @@ export default function StoreSearch({ rejected, onBack, onClaim, onRegister }) {
     <MobileFrame>
       <header className="ow-subheader">
         <button className="ow-back" onClick={onBack} aria-label="뒤로"><Icon name="arrow-left" size={24} /></button>
-        <h1>우리 가게 찾기 🔍</h1>
+        <h1>우리 가게 찾기</h1>
       </header>
       {rejected && (
         <div className="ow-banner ow-banner-danger">
@@ -60,7 +60,7 @@ export default function StoreSearch({ rejected, onBack, onClaim, onRegister }) {
         </form>
 
         {searched && results.length === 0 && (
-          <EmptyState icon="🔍" title="검색 결과가 없어요" description="우리 가게가 아직 등록되어 있지 않아요."
+          <EmptyState title="검색 결과가 없어요" description="우리 가게가 아직 등록되어 있지 않아요."
             actionLabel="신규 가게 직접 등록" onAction={onRegister} />
         )}
 

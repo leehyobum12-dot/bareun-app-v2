@@ -115,9 +115,9 @@ export default function OwnerDashboard() {
   if (storeError && !store)
     return (
       <MobileFrame>
-        <header className="ow-header"><h1>사장님 라운지 👔</h1></header>
+        <header className="ow-header"><h1>사장님 라운지</h1></header>
         <main className="ow-main">
-          <EmptyState icon="📡" title="가게 정보를 불러오지 못했어요" description="네트워크 연결을 확인하고 다시 시도해 주세요."
+          <EmptyState title="가게 정보를 불러오지 못했어요" description="네트워크 연결을 확인하고 다시 시도해 주세요."
             actionLabel="다시 시도" onAction={() => refetchStore()} />
         </main>
       </MobileFrame>
@@ -165,9 +165,9 @@ export default function OwnerDashboard() {
   return (
     <MobileFrame>
       <header className="ow-header">
-        <h1>사장님 라운지 👔</h1>
+        <h1>사장님 라운지</h1>
         <div className="ow-header-actions">
-          <button className="ow-mode" onClick={() => navigate('/')}>손님 모드 🏠</button>
+          <button className="ow-mode" onClick={() => navigate('/')}>손님 모드</button>
           <button className="ow-logout" onClick={logout}>로그아웃</button>
         </div>
       </header>

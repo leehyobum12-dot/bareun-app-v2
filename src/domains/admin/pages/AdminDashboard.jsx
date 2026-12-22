@@ -174,12 +174,12 @@ export default function AdminDashboard() {
   }
 
   return (
-    <MobileFrame>
+    <MobileFrame wide>
       <header className="ad-header">
-        <h1>관리자 센터 👑</h1>
+        <h1>관리자 센터</h1>
         <div className="ad-header-actions">
-          <button onClick={() => refetch()} disabled={isFetching}>{isFetching ? '확인 중…' : '🔄 새로고침'}</button>
-          <button onClick={() => navigate('/?guest=1')}>손님 모드 🏠</button>
+          <button onClick={() => refetch()} disabled={isFetching}>{isFetching ? '확인 중…' : '새로고침'}</button>
+          <button onClick={() => navigate('/?guest=1')}>손님 모드</button>
         </div>
       </header>
       <main className="ad-main">
@@ -193,10 +193,10 @@ export default function AdminDashboard() {
         {loading ? (
           <div className="ow-loading">불러오는 중…</div>
         ) : loadFailed ? (
-          <EmptyState icon="📡" title="심사 목록을 불러오지 못했어요" description="네트워크 연결을 확인하고 다시 시도해 주세요."
+          <EmptyState title="심사 목록을 불러오지 못했어요" description="네트워크 연결을 확인하고 다시 시도해 주세요."
             actionLabel="다시 시도" onAction={() => refetch()} />
         ) : items.length === 0 ? (
-          <EmptyState icon="✅" title="대기 중인 심사가 없어요" description="모든 서류가 처리되었습니다." />
+          <EmptyState title="대기 중인 심사가 없어요" description="모든 서류가 처리되었습니다." />
         ) : (
           items.map((item, i) => (
             <article key={item.id} className="card reveal" style={{ '--d': `${i * 50}ms`, padding: 20 }}>

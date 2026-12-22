@@ -74,7 +74,7 @@ export default function HealthStep2() {
           <div className="ob-progress-track"><i style={{ width: '100%' }} /></div>
           <span>2 / 2</span>
         </div>
-        <h1 className="ob-title reveal">조금 더 자세히<br />알려주세요 📋</h1>
+        <h1 className="ob-title reveal">조금 더 자세히<br />알려주세요</h1>
         <p className="ob-sub reveal" style={{ '--d': '40ms' }}>선택하신 질환의 현재 단계를 알려주세요.</p>
 
         {targets.map((d, i) => {
