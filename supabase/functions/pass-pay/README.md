@@ -14,6 +14,7 @@
 7. 기존 회원에게 약관과 처리방침이 바뀌는 것을 앱 공지와 이메일로 미리 알린다.
 8. `src/shared/legal/businessInfo.js`의 판매자 정보와 시행일을 채운다. 하나라도 비어 있으면 실제 키로는 결제가 열리지 않는다.
 9. Vercel 환경 변수에 `VITE_PASS_ENABLED=true`, `VITE_TOSS_CLIENT_KEY`(`test_gck_…` 또는 `live_gck_…`)를 넣고 다시 배포한다.
+10. `vercel.json`에 Content-Security-Policy가 있으면 토스페이먼츠 주소를 `script-src`, `frame-src`, `connect-src`, `img-src`에 더한다. 스크립트는 `https://js.tosspayments.com`에서 온다. 나머지 주소는 미리보기에서 시험 키로 결제창을 열어 브라우저 콘솔에 막혔다고 나오는 것을 보고 정한다. 빠뜨리면 결제창이 열리지 않는다.
 
 **시험 키는 미리보기 배포에만 넣는다.** 시험 결제도 이용 기간을 주므로, 운영에 넣으면 누구나 공짜로 광고를 끌 수 있다.
 비밀 값 `TOSS_SECRET_KEY`는 미리보기와 운영이 같이 쓰므로, 실제 키로 바꾸기 전에 시험 주문을 지운다.
