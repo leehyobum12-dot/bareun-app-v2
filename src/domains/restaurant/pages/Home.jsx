@@ -12,7 +12,7 @@ import { parseCerts } from '@/shared/utils/certs';
 import EmptyState from '@/shared/ui/EmptyState';
 import { SkeletonCard } from '@/shared/ui/Skeleton';
 import Button from '@/shared/ui/Button';
-import { useToast } from '@/app/providers/ToastProvider';
+import { useToast } from '@/shared/ui/ToastProvider';
 import { useAuth } from '@/domains/auth';
 import { useDebounce } from '@/shared/hooks/useDebounce';
 import { DISTRICTS, EMD_BY_DISTRICT } from '@/shared/constants/region';
@@ -22,6 +22,7 @@ import { buildAvoidTags, unmappedDiseases, hasAvoidTagInfo, sortKnownAvoidTagsFi
 import { getCurrentPosition } from '@/core/utils/geo';
 import { PAGE_SIZE } from '../constants';
 import { useFilterStore } from '../stores/filterStore';
+import Icon from '@/shared/ui/Icon';
 import './Home.css';
 import DirectionsModal from '../components/DirectionsModal';
 import RestaurantDetailModal from '../components/RestaurantDetailModal';
@@ -200,7 +201,7 @@ export default function Home() {
         <div className="search reveal" style={{ '--d': '60ms' }}>
           <span className="search-ico">🔍</span>
           <input value={search} onChange={e => setSearch(e.target.value)} placeholder="맛집, 메뉴를 검색해보세요" aria-label="식당 검색" />
-          {search && <button className="search-clear" onClick={() => setSearch('')} aria-label="지우기">✕</button>}
+          {search && <button className="search-clear" onClick={() => setSearch('')} aria-label="지우기"><Icon name="close" size={14} strokeWidth={2.6} /></button>}
         </div>
 
         {/* ── 지역 + 업종 ── */}
@@ -213,7 +214,7 @@ export default function Home() {
               {EMD_BY_DISTRICT[district]?.map(e => <option key={e} value={e}>{e}</option>)}
             </select>
           )}
-          <button className={`locate ${userLoc ? 'on' : ''}`} onClick={locate} aria-label="내 위치">⌖</button>
+          <button className={`locate ${userLoc ? 'on' : ''}`} onClick={locate} aria-label="내 위치"><Icon name="locate" size={22} /></button>
         </div>
 
         <nav className="scroll-x chips-row reveal" style={{ '--d': '140ms' }} aria-label="업종">

@@ -22,7 +22,7 @@ import {
   useRef,
   useMemo,
 } from 'react'
-import { useToast } from '@/app/providers/ToastProvider'
+import { useToast } from '@/shared/ui/ToastProvider'
 import { run, onSessionExpired } from '@/core/lib/api'
 import { supabase } from '@/core/lib/supabase'
 import { performFullCleanup } from '@/core/security/cleanup'

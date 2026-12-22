@@ -7,7 +7,7 @@ import MobileFrame from '@/shared/ui/MobileFrame'
 import Button from '@/shared/ui/Button'
 import CertBadge from '@/shared/ui/CertBadge'
 import { useAuth } from '@/domains/auth'
-import { useToast } from '@/app/providers/ToastProvider'
+import { useToast } from '@/shared/ui/ToastProvider'
 import { BIZ_TYPE } from '@/shared/constants/tag'
 import { OwnerApi } from '../api/owner.api'
 import { DAYS_OF_WEEK } from '../constants'
@@ -17,6 +17,7 @@ import { storeRegistrationSchema } from '../schemas/storeSchemas'
 import { districtOf } from '@/shared/constants/region'
 import { useAutoFormat } from '@/core/hooks/useAutoFormat'
 import AddressSearchModal from '../components/AddressSearchModal'
+import Icon from '@/shared/ui/Icon'
 import './owner.css'
 
 export default function StoreRegistration({ initialData, onBack, onDone }) {
@@ -260,7 +261,7 @@ export default function StoreRegistration({ initialData, onBack, onDone }) {
             aria-label="뒤로"
             style={{ minWidth: 'auto', padding: '8px 12px' }}
           >
-            ←
+            <Icon name="arrow-left" size={22} />
           </Button>
           <h1>{isClaim ? '서류 제출 및 가게 연동' : '신규 가게 등록'}</h1>
         </header>
@@ -337,7 +338,7 @@ export default function StoreRegistration({ initialData, onBack, onDone }) {
                     style={{ flex: 1 }}
                   >
                     <span>📎</span>
-                    {certFiles[c] ? '파일 선택 완료 ✓ (클릭하여 변경)' : `${c} 증명서 첨부`}
+                    {certFiles[c] ? <>파일 선택 완료 <Icon name="check" size={16} style={{ verticalAlign: '-2px' }} /> (클릭하여 변경)</> : `${c} 증명서 첨부`}
                   </button>
 
                   {certFiles[c] && (
@@ -348,7 +349,7 @@ export default function StoreRegistration({ initialData, onBack, onDone }) {
                       aria-label={`${c} 증명서 제거`}
                       style={{ padding: '8px 12px', minWidth: 'auto' }}
                     >
-                      ✕
+                      <Icon name="close" size={18} />
                     </Button>
                   )}
                 </div>

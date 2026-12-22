@@ -6,9 +6,9 @@
 .ob-progress-track{flex:1;height:8px;background:var(--line);border-radius:999px;overflow:hidden}
 .ob-progress-track i{display:block;height:100%;background:linear-gradient(90deg,var(--brand-500),var(--brand-400));border-radius:999px;animation:gauge .8s cubic-bezier(.22,.8,.36,1) both}
 .ob-progress span{font-size:var(--text-sm);font-weight:800;color:var(--brand-600)}
-.ob-disclaimer{background:var(--danger-100);border:1.5px solid #FAD2CF;border-radius:var(--r-lg);padding:18px;margin-bottom:20px}
+.ob-disclaimer{background:var(--danger-100);border:1.5px solid var(--danger-200);border-radius:var(--r-lg);padding:18px;margin-bottom:20px}
 .ob-disclaimer strong{display:block;color:var(--danger-600);font-size:var(--text-sm);margin-bottom:8px}
-.ob-disclaimer p{font-size:var(--text-sm);color:#8C2B22;line-height:1.65}
+.ob-disclaimer p{font-size:var(--text-sm);color:var(--danger-800);line-height:1.65}
 .consent-all{display:flex;align-items:center;gap:14px;padding-bottom:18px;border-bottom:1px solid var(--line);cursor:pointer}
 .consent-all input,.consent-check input{width:26px;height:26px;accent-color:var(--brand-600);flex:none;cursor:pointer}
 .consent-all span{font-size:var(--text-lg);font-weight:700;color:var(--ink-900)}

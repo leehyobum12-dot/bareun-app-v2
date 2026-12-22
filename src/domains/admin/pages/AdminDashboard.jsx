@@ -5,10 +5,11 @@ import { useQuery, useQueryClient } from '@tanstack/react-query'
 import MobileFrame from '@/shared/ui/MobileFrame'
 import Button from '@/shared/ui/Button'
 import EmptyState from '@/shared/ui/EmptyState'
-import { useToast } from '@/app/providers/ToastProvider'
+import { useToast } from '@/shared/ui/ToastProvider'
 import { AdminApi } from '../api/admin.api'
 import { useNavigate } from 'react-router-dom'
 import { CERT_KEY_TO_NAME } from '@/shared/constants/cert'
+import Icon from '@/shared/ui/Icon'
 import './admin.css'
 
 export default function AdminDashboard() {
@@ -139,13 +140,13 @@ export default function AdminDashboard() {
         <div style={{ display: 'flex', gap: 8 }}>
           <button
             onClick={() => queryClient.invalidateQueries({ queryKey: ['admin', 'pending-verifications'] })}
-            style={{ border: 0, background: 'var(--bg, #f5f5f5)', color: 'var(--ink-700, #555)', padding: '8px 14px', borderRadius: 999, fontSize: 12, fontWeight: 700, cursor: 'pointer' }}
+            style={{ border: 0, background: 'var(--bg)', color: 'var(--ink-700)', padding: '8px 14px', borderRadius: 999, fontSize: 12, fontWeight: 700, cursor: 'pointer' }}
           >
             🔄 새로고침
           </button>
           <button
             onClick={() => navigate('/?guest=1')}
-            style={{ border: 0, background: 'var(--bg, #f5f5f5)', color: 'var(--ink-700, #555)', padding: '8px 14px', borderRadius: 999, fontSize: 12, fontWeight: 700, cursor: 'pointer' }}
+            style={{ border: 0, background: 'var(--bg)', color: 'var(--ink-700)', padding: '8px 14px', borderRadius: 999, fontSize: 12, fontWeight: 700, cursor: 'pointer' }}
           >
             손님 모드 🏠
           </button>
@@ -213,7 +214,7 @@ export default function AdminDashboard() {
           <div className="ad-modal-card" onClick={(e) => e.stopPropagation()}>
             <div className="ad-modal-head">
               <strong>{preview.title}</strong>
-              <button className="ad-modal-close" onClick={() => setPreview(null)} aria-label="닫기">✕</button>
+              <button className="ad-modal-close" onClick={() => setPreview(null)} aria-label="닫기"><Icon name="close" size={18} /></button>
             </div>
             <img src={preview.url} alt={preview.title} />
           </div>
@@ -226,7 +227,7 @@ export default function AdminDashboard() {
           <div className="ad-modal-card" onClick={(e) => e.stopPropagation()} style={{ maxWidth: 400 }}>
             <div className="ad-modal-head">
               <strong>반려 사유 입력</strong>
-              <button className="ad-modal-close" onClick={() => setRejectModal(null)} aria-label="닫기">✕</button>
+              <button className="ad-modal-close" onClick={() => setRejectModal(null)} aria-label="닫기"><Icon name="close" size={18} /></button>
             </div>
             <div style={{ padding: 20 }}>
               <p style={{ marginBottom: 12, fontSize: 14, color: 'var(--ink-500)' }}>

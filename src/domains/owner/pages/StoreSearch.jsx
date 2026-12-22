@@ -2,8 +2,9 @@ import { useState } from 'react'
 import MobileFrame from '@/shared/ui/MobileFrame'
 import Button from '@/shared/ui/Button'
 import EmptyState from '@/shared/ui/EmptyState'
-import { useToast } from '@/app/providers/ToastProvider'
+import { useToast } from '@/shared/ui/ToastProvider'
 import { OwnerApi } from '../api/owner.api'
+import Icon from '@/shared/ui/Icon'
 import './owner.css'
 
 export default function StoreSearch({ onBack, onClaim, onRegister }) {
@@ -34,7 +35,7 @@ export default function StoreSearch({ onBack, onClaim, onRegister }) {
   return (
     <MobileFrame>
       <header className="ow-subheader">
-        <button className="ow-back" onClick={onBack} aria-label="뒤로">←</button>
+        <button className="ow-back" onClick={onBack} aria-label="뒤로"><Icon name="arrow-left" size={24} /></button>
         <h1>우리 가게 찾기 🔍</h1>
       </header>
       <main className="ow-main">

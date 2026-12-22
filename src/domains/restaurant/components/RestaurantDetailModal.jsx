@@ -7,6 +7,7 @@ import { sodiumDailyPercent } from '@/shared/utils/sodium'
 import { hasAvoidTagInfo } from '../lib/avoidTags'
 import { isSafeUrl } from '@/core/security/validators'
 import { openExternalLink, openDriveNavigation } from '@/core/utils/openLink'
+import Icon from '@/shared/ui/Icon'
 
 /*
  * 가게 상세 모달 (옵션 A)
@@ -26,7 +27,7 @@ export default function RestaurantDetailModal({ restaurant: r, onClose, onDirect
       <div className="dir-card" onClick={(e) => e.stopPropagation()}>
         <div className="dir-head">
           <strong>🍲 {r.store_name}</strong>
-          <button className="dir-close" onClick={handleClose} aria-label="닫기">✕</button>
+          <button className="dir-close" onClick={handleClose} aria-label="닫기"><Icon name="close" size={20} /></button>
         </div>
 
         <div className="rd-body">

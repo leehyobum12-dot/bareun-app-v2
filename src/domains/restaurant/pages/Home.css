@@ -62,10 +62,10 @@
   margin: 16px 20px 0;
   padding: 24px 22px;
   border-radius: var(--r-xl);
-  color: #fff;
+  color: var(--on-color);
   background: radial-gradient(320px 180px at 90% -20%, rgba(255,227,211,.3),
     transparent 65%),
-    linear-gradient(150deg, #2C1A0E, var(--brand-700) 60%, var(--brand-600));
+    linear-gradient(150deg, var(--brand-950), var(--brand-700) 60%, var(--brand-600));
   box-shadow: var(--shadow-3);
   position: relative;
   overflow: hidden;
@@ -100,7 +100,7 @@
 }
 .guide-meter-track {
   height: 8px;
-  background: rgba(255,255,255,.2);
+  background: var(--glass);
   border-radius: 999px;
   overflow: hidden;
 }
@@ -108,17 +108,17 @@
   display: block;
   height: 100%;
   width: 40%;
-  background: linear-gradient(90deg, #FFD9B8, #FFB27A);
+  background: linear-gradient(90deg, var(--brand-200), var(--brand-300));
   border-radius: 999px;
   animation: gauge 1s cubic-bezier(.22,.8,.36,1) both;
 }
 .guide-meter p {
   margin: 8px 0 0;
   font-size: var(--text-xs);
-  color: rgba(255,255,255,.75);
+  color: var(--on-color-muted);
 }
 .guide-meter b {
-  color: #fff;
+  color: var(--on-color);
 }
 .guide-tags {
   display: flex;
@@ -133,8 +133,8 @@
   color: var(--brand-100);
 }
 .guide-tag {
-  background: rgba(255,255,255,.16);
-  color: #fff;
+  background: var(--glass);
+  color: var(--on-color);
   font-size: var(--text-xs);
   font-weight: 700;
   padding: 4px 12px;
@@ -156,7 +156,7 @@
 }
 .search:focus-within {
   border-color: var(--brand-500);
-  box-shadow: 0 0 0 3px rgba(232,84,31,.14);
+  box-shadow: var(--ring-brand);
 }
 .search input {
   flex: 1;
@@ -169,6 +169,9 @@
   color: var(--ink-900);
 }
 .search-clear {
+  display: grid;
+  place-items: center;
+  padding: 0;
   border: 0;
   background: var(--line);
   color: var(--ink-500);
@@ -389,7 +392,7 @@
   margin: 24px 20px 0;
   padding: 14px 16px;
   background: var(--danger-100);
-  border: 1px solid #FAD2CF;
+  border: 1px solid var(--danger-200);
   border-radius: var(--r-md);
   font-size: var(--text-xs);
   color: var(--danger-600);
@@ -404,7 +407,7 @@
   display: flex;
   flex-direction: column;
   justify-content: flex-end;
-  background: rgba(20, 12, 8, 0);
+  background: transparent;
   visibility: hidden;
   opacity: 0;
   pointer-events: none;
@@ -412,7 +415,7 @@
     0.28s;
 }
 .dir-overlay.open {
-  background: rgba(20, 12, 8, 0.55);
+  background: var(--overlay);
   visibility: visible;
   opacity: 1;
   pointer-events: auto;
@@ -427,7 +430,7 @@
   border-radius: 20px 20px 0 0;
   transform: translateY(100%);
   transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1);
-  box-shadow: 0 -12px 40px rgba(20, 12, 8, 0.18);
+  box-shadow: var(--shadow-sheet);
   overflow: hidden;
 }
 .dir-overlay.open .dir-card {
@@ -458,6 +461,9 @@
   display: grid;
   place-items: center;
   transition: transform 0.2s ease, background 0.2s ease, color 0.2s ease;
+}
+.dir-route {
+  stroke: var(--brand-600); /* Leaflet 폴리라인: SVG 속성보다 CSS가 우선 */
 }
 .dir-close:hover {
   background: var(--brand-50);
@@ -580,5 +586,5 @@
 .guide-unmapped {
   margin: 10px 0 0;
   font-size: var(--text-xs);
-  color: rgba(255,255,255,.75);
+  color: var(--on-color-muted);
 }
