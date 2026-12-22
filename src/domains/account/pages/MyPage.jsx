@@ -10,7 +10,7 @@ import { requestPushPermission, getPushState, disablePush } from '@/core/lib/pus
 import { supabase } from '@/core/lib/supabase'
 import Icon from '@/shared/ui/Icon'
 import LegalModal from '@/shared/ui/LegalModal'
-import { PRIVACY_DOC } from '@/shared/legal/termsContent'
+import { PRIVACY_DOC, PRIVACY_NOTICE } from '@/shared/legal/termsContent'
 import './account.css'
 
 const STAGE_LABEL = { stage1: '1단계', stage2: '2단계', grade1: '1등급', grade2: '2등급' }
@@ -123,6 +123,13 @@ export default function MyPage() {
         <button className="ow-back" onClick={() => navigate('/')} aria-label="뒤로"><Icon name="arrow-left" size={24} /></button>
         <h1>마이페이지</h1>
       </div>
+
+      {PRIVACY_NOTICE && (
+        <div className="policy-notice">
+          {PRIVACY_NOTICE}
+          <button type="button" onClick={() => setPrivacyOpen(true)}>바뀌는 내용 보기</button>
+        </div>
+      )}
 
       <div className="mp-cols">
       <div>

@@ -1,6 +1,7 @@
 // src/domains/admin/pages/AdminUsage.jsx — 이용 분석: 방문자, 유입, 사용 시간
 import { useState } from 'react'
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
+import { USAGE_START, usageStarted } from '@/core/config/env'
 import MobileFrame from '@/shared/ui/MobileFrame'
 import EmptyState from '@/shared/ui/EmptyState'
 import AdminHeader from '../components/AdminHeader'
@@ -58,7 +59,7 @@ function Report({ data, days, prevLabel }) {
     return (
       <EmptyState
         title={data.since ? '이 기간에는 방문이 없어요' : '아직 모인 기록이 없어요'}
-        description={data.since ? '기간을 더 길게 골라 보세요.' : '손님이 앱을 열면 여기에 방문 수와 사용 시간이 나타납니다.'}
+        description={data.since ? '기간을 더 길게 골라 보세요.' : usageStarted() ? '손님이 앱을 열면 여기에 방문 수와 사용 시간이 나타납니다.' : `${dayLabel(USAGE_START)}부터 기록을 시작합니다. 그 전에는 손님에게 미리 알리기만 합니다.`}
       />
     )
   }

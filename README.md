@@ -150,6 +150,8 @@ VITE_AI_CHAT_ENABLED=
 
 # 이용 분석을 기록할 주소. 운영 빌드는 .env.production에 있음. 끌 때는 Vercel에 off로 넣고 다시 배포
 VITE_USAGE_HOST=
+# 이용 기록을 시작하는 날이자 처리방침 시행일(한국 시간). 그 전에는 미리 알리기만 함
+VITE_USAGE_START=
 ```
 
 Edge Function이 쓰는 키는 Supabase Edge Function의 비밀 값(Secrets)에 넣습니다.
@@ -161,7 +163,7 @@ Edge Function이 쓰는 키는 Supabase Edge Function의 비밀 값(Secrets)에 
 
 AI 채팅을 켜는 순서: `supabase/sql/ai_chat.sql` 실행, 비밀 값 등록, `ai-chat` 배포, 주소 뒤에 `?ai-test=1`을 붙여 그 탭에서만 시험, `VITE_AI_CHAT_ENABLED=true`로 다시 배포(`.env.production`). 규칙 시험은 `deno test --allow-read supabase/functions/ai-chat/`로 돌립니다.
 
-이용 분석을 켜는 순서: `supabase/sql/usage_stats.sql`을 실행한 뒤 배포합니다. 먼저 배포하면 방문은 기록되지 않고 관리자 화면에 오류 안내가 나옵니다.
+이용 분석을 켜는 순서: `supabase/sql/usage_stats.sql`을 실행하고, `VITE_USAGE_START`를 배포일에서 7일 이상 뒤로 맞춘 뒤 배포합니다. 먼저 배포하면 방문은 기록되지 않고 관리자 화면에 오류 안내가 나옵니다.
 
 ## 📌 알려진 한계
 

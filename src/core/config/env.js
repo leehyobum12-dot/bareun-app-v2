@@ -40,3 +40,7 @@ function isAiTestTab() {
  */
 const usageHost = import.meta.env.VITE_USAGE_HOST
 export const USAGE_HOST = usageHost && usageHost !== 'off' ? usageHost : ''
+
+/** 이용 기록을 시작하는 날(한국 시간). 처리방침의 시행일로도 쓰고, 그 전에는 기록하지 않고 미리 알리기만 한다 */
+export const USAGE_START = import.meta.env.VITE_USAGE_START || '2026-12-30'
+export const usageStarted = () => Date.now() >= Date.parse(`${USAGE_START}T00:00:00+09:00`)

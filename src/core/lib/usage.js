@@ -5,7 +5,7 @@
 // - 사용 시간은 화면이 보이고 1분 안에 만진 동안만 센다. 켜 둔 채 자리를 비운 시간은 빠진다.
 // - 관리자, 자동 프로그램, 운영 주소가 아닌 곳(개발·미리보기)은 세지 않는다.
 
-import { SUPABASE_URL, SUPABASE_ANON_KEY, USAGE_HOST } from '@/core/config/env'
+import { SUPABASE_URL, SUPABASE_ANON_KEY, USAGE_HOST, usageStarted } from '@/core/config/env'
 
 const ID_KEY = 'usage'
 const OFF_KEY = 'usage-off'
@@ -82,7 +82,7 @@ export function startUsage({ router, who }) {
   let stores = new Set()    // 아직 보내지 않은 가게
   const seenStores = new Set()
 
-  const skip = () => who.admin || isUsageOff()
+  const skip = () => who.admin || isUsageOff() || !usageStarted()
   const reset = () => { screens = {}; stores = new Set() }
   const add = (name, views, ms) => {
     screens[name] ??= { views: 0, ms: 0 }

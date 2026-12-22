@@ -2,11 +2,16 @@
 // 의존하지 않고 앱에 내장한다. 문구를 고칠 때는 이 파일만 수정한다.
 // 기존 사용자 재동의는 약관 버전 체계와 함께 후속 과제.
 
-import { AI_CHAT_ENABLED, USAGE_HOST } from '@/core/config/env'
+import { AI_CHAT_ENABLED, USAGE_HOST, USAGE_START, usageStarted } from '@/core/config/env'
 
 // AI 채팅이 보일 때만 AI 관련 항목을 싣는다. 처리방침이 실제 처리와 늘 같게 하기 위해서다
 const whenAiChat = (...items) => (AI_CHAT_ENABLED ? items : [])
 const whenUsage = (...items) => (USAGE_HOST ? items : [])
+const USAGE_START_TEXT = USAGE_START.replace(/^(\d+)-0?(\d+)-0?(\d+)$/, '$1년 $2월 $3일')
+
+// 켜 둔 기능에 따라 항목 수가 달라지므로 번호는 차례대로 다시 매긴다
+const numbered = (sections) =>
+  sections.map((s, i) => ({ ...s, heading: `${i + 1}. ${s.heading.replace(/^\d+\. /, '')}` }))
 
 export const SERVICE_TERMS_DOC = {
   title: '바른인증식당 서비스 이용약관',
@@ -77,7 +82,7 @@ export const LOCATION_TERMS_DOC = {
 export const PRIVACY_DOC = {
   title: '바른인증식당 개인정보처리방침',
   usageSwitch: Boolean(USAGE_HOST), // 창 아래에 이용 기록 끄기 스위치를 보여 준다
-  sections: [
+  sections: numbered([
     {
       heading: '1. 개인정보의 수집 항목 및 방법',
       paragraphs: [
@@ -105,7 +110,7 @@ export const PRIVACY_DOC = {
       heading: '3. 개인정보의 보유 및 이용 기간 (잊힐 권리 명시)',
       paragraphs: [
         '원칙적으로 사용자가 회원 탈퇴를 요청하는 즉시(앱 내 \'마이페이지\'에서 탈퇴 실행 시) 수집된 건강 정보와 개인정보는 데이터베이스에서 복구 불가능한 방법으로 지체 없이 영구 파기됩니다.',
-        ...whenUsage('이용 기록은 모은 날부터 6개월 동안 보관한 뒤 지웁니다. 계정과 연결되어 있지 않아 탈퇴할 때 따로 찾아 지울 수 없습니다.'),
+        ...whenUsage('이용 기록은 모은 날부터 6개월 동안 보관한 뒤 지웁니다. 계정과 연결되어 있지 않아 탈퇴할 때 따로 찾아 지울 수 없습니다. \'이용 기록 남기기\'를 끄면 기기에 저장된 번호를 지울 수 있습니다.'),
         '단, 관계 법령에 따라 보존할 필요가 있는 경우 해당 법령에서 정한 기간 동안 보관합니다.',
       ],
     },
@@ -139,26 +144,31 @@ export const PRIVACY_DOC = {
       ],
     },
     ...whenUsage({
-      heading: '7. 자동 수집 장치의 설치 · 운영과 거부',
+      heading: '자동 수집 장치의 설치 · 운영과 거부',
       paragraphs: [
         '방문 수를 세기 위해 브라우저 저장소(localStorage)에 임의 번호를 저장합니다. 광고에 쓰거나 다른 회사에 제공하지 않습니다.',
         '이 창 아래의 \'이용 기록 남기기\'를 끄면 더 이상 기록하지 않고 저장된 번호도 지웁니다. 꺼도 모든 기능을 그대로 이용할 수 있습니다.',
       ],
     }),
     {
-      heading: `${USAGE_HOST ? 8 : 7}. 개인정보 보호책임자`,
+      heading: '7. 개인정보 보호책임자',
       paragraphs: [
         '성명: 이효범',
         '연락처: leehyobum12@gmail.com',
       ],
     },
     {
-      heading: `${USAGE_HOST ? 9 : 8}. 시행일`,
+      heading: '8. 시행일',
       paragraphs: [
         '이 개인정보처리방침은 2026년 12월 14일부터 적용됩니다.',
         ...whenAiChat('AI 채팅 관련 항목은 AI 채팅을 제공하기 시작한 날부터 적용됩니다.'),
-        ...whenUsage('이용 기록 관련 항목은 이용 기록을 모으기 시작한 날부터 적용됩니다.'),
+        ...whenUsage(`이용 기록 관련 항목은 ${USAGE_START_TEXT}부터 적용되며, 그 전에는 이용 기록을 모으지 않습니다.`),
       ],
     },
-  ],
+  ]),
 }
+
+/** 새 처리방침이 시행되기 전이면 미리 알리는 문구. 시행한 뒤에는 null */
+export const PRIVACY_NOTICE = USAGE_HOST && !usageStarted()
+  ? `${USAGE_START_TEXT}부터 개인정보처리방침이 바뀝니다. 방문 수와 사용 시간을 이름 없이 기록하며, 원하지 않으면 끌 수 있습니다.`
+  : null
