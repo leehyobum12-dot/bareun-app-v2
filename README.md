@@ -30,6 +30,7 @@
 | **사장님** | 공공데이터에 있는 우리 가게 찾기(주인이 없고 영업 중인 가게) → 내 가게로 연동, 또는 새 가게 등록(주소는 Daum 우편번호 검색) |
 | | 사업자등록증 · 인증 마크 서류 제출, 대표 메뉴 · 나트륨 함량 입력(배지 미리보기), 가게 정보 · 운영 시간 · 휴무일 수정, 연동 해제 · 폐업 처리 |
 | **관리자** | 사장님 인증 심사: 제출 서류를 5분 동안만 열리는 서명 URL로 확인하고 승인 · 반려(반려 사유 필수) |
+| | 이용 분석(`/admin/usage`): 방문자 · 방문 · 화면 조회 · 실제 사용 시간, 유입 경로, 많이 본 화면 · 가게, 기기, 시간대를 오늘 · 7일 · 30일 · 90일로 보고 이전 기간과 비교 |
 
 **질환별 필터**: 질환마다 피할 음식 태그를 `src/domains/restaurant/lib/avoidTags.js` 한 곳에 정해 두었습니다(고혈압 · 만성콩팥병 → 고나트륨, 당뇨 → 단순당, 고지혈증 → 고지방). 이 태그가 붙은 식당은 목록과 지도 마커 조회에서 빠지고, 내 위치 검색은 같은 태그를 DB 함수에 넘겨 거릅니다.
 
@@ -71,6 +72,7 @@ android/ · ios/      Capacitor 프로젝트
 - **외부 API 키는 서버에만**: 네이버 지오코딩 · 길찾기는 Edge Function(`geocode-proxy`, `directions-proxy`)이 Supabase 비밀 값으로 대신 호출해, API 키가 브라우저에 내려가지 않습니다.
 - **손님에게 보여 줄 컬럼만 조회**: 손님용 조회는 공개 컬럼 목록(`RESTAURANT_PUBLIC_COLUMNS`)만 가져오고, `owner_id` · `is_verified` · `is_closed` 같은 내부 컬럼은 넣지 않습니다.
 - **보는 것은 누구나, 쓰는 것은 회원만**: 지도 · 목록 · 가게 상세 · 길찾기는 로그인 없이 볼 수 있습니다. AI 채팅 · 건강 정보 · 알림 · 가게 등록은 로그인 → 약관 → 건강 정보(건너뛰기 가능)를 마친 회원만 씁니다. 화면의 라우터 가드와 별개로 DB 규칙(RLS)도 비회원에게는 공개 식당의 공개 컬럼만 돌려줍니다(`supabase/sql/public_browse.sql`). 비회원의 '내 위치'는 좌표를 서버로 보내지 않고 기기에서 거리를 잽니다. 관리자 화면은 역할 계층(관리자 ⊃ 사장님 ⊃ 이용자)으로 검사하고, 로그인 방식도 허용 목록(카카오 · 구글)으로 검사합니다.
+- **이용 기록에 누구인지 남기지 않음**: 방문 기록(`src/core/lib/usage.js`)은 로그인 정보 없이 보내고 회원 번호 · 건강 정보 · 위치 · 검색어를 넣지 않습니다. 가게 조회는 방문과 이어지지 않게 하루 합계만 셉니다. 표는 아무도 직접 읽지 못하고 관리자만 집계 함수(`usage_report`)를 부를 수 있으며, 6개월 뒤 지웁니다. 개인정보처리방침 창에서 누구나 끌 수 있습니다.
 - **인증 응답은 캐시하지 않음**: 서비스 워커는 Supabase API 응답을 캐시하지 않고(NetworkOnly), 지도 타일은 OSM 정책에 맞게 브라우저 기본 캐시에 맡깁니다. 인증 토큰이 담긴 응답이 기기에 남지 않게 하려고요.
 - **서류 업로드 되돌리기**: 가게 등록 중 심사 접수가 실패하면, 그때까지 올린 서류 파일을 지워 Storage에 남지 않게 합니다.
 - **탈퇴는 한 번에 정리**: 회원 탈퇴는 Edge Function(`delete-account`)이 제출 서류 파일, 인증 심사 기록, 가게 연결을 정리한 뒤 계정을 지웁니다.
@@ -144,6 +146,9 @@ VITE_SENTRY_DSN=
 
 # AI 채팅. 운영 빌드는 .env.production에서 true. 급히 끌 때는 Vercel에 false로 넣고 다시 배포
 VITE_AI_CHAT_ENABLED=
+
+# 이용 분석을 기록할 주소. 운영 빌드는 .env.production에 있음. 끌 때는 Vercel에 off로 넣고 다시 배포
+VITE_USAGE_HOST=
 ```
 
 Edge Function이 쓰는 키는 Supabase Edge Function의 비밀 값(Secrets)에 넣습니다.
@@ -154,6 +159,8 @@ Edge Function이 쓰는 키는 Supabase Edge Function의 비밀 값(Secrets)에 
 - `ai-chat`: `CLOUDFLARE_ACCOUNT_ID`, `CLOUDFLARE_API_TOKEN` (Cloudflare Workers AI 무료 요금제). 선택: `AI_CHAT_USER_DAILY_LIMIT`(기본 20), `AI_CHAT_TOTAL_DAILY_LIMIT`(기본 150)
 
 AI 채팅을 켜는 순서: `supabase/sql/ai_chat.sql` 실행, 비밀 값 등록, `ai-chat` 배포, 주소 뒤에 `?ai-test=1`을 붙여 그 탭에서만 시험, `VITE_AI_CHAT_ENABLED=true`로 다시 배포(`.env.production`). 규칙 시험은 `deno test --allow-read supabase/functions/ai-chat/`로 돌립니다.
+
+이용 분석을 켜는 순서: `supabase/sql/usage_stats.sql`을 실행한 뒤 배포합니다. 먼저 배포하면 방문은 기록되지 않고 관리자 화면에 오류 안내가 나옵니다.
 
 ## 📌 알려진 한계
 

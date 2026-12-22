@@ -9,6 +9,8 @@ import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { requestPushPermission, getPushState, disablePush } from '@/core/lib/push'
 import { supabase } from '@/core/lib/supabase'
 import Icon from '@/shared/ui/Icon'
+import LegalModal from '@/shared/ui/LegalModal'
+import { PRIVACY_DOC } from '@/shared/legal/termsContent'
 import './account.css'
 
 const STAGE_LABEL = { stage1: '1단계', stage2: '2단계', grade1: '1등급', grade2: '2등급' }
@@ -28,6 +30,7 @@ export default function MyPage() {
   const [pushOn, setPushOn] = useState(false)
   const [pushBusy, setPushBusy] = useState(false)
   const [withdrawing, setWithdrawing] = useState(false)
+  const [privacyOpen, setPrivacyOpen] = useState(false)
   useEffect(() => {
     refresh?.()
     getPushState().then(s => setPushOn(s === 'on')).catch(() => {})
@@ -252,11 +255,13 @@ export default function MyPage() {
       </div>
 
       <footer className="mp-footer">
+        <button type="button" onClick={() => setPrivacyOpen(true)}>개인정보처리방침</button>
         <p>바른인증식당 v2.0 · 운영 책임자 이효범</p>
         <p>본 서비스의 식재료·영양 정보는 공공데이터 기반 추정치입니다.</p>
         <p>© 2026 바른인증식당. All rights reserved.</p>
       </footer>
       </div>
+      {privacyOpen && <LegalModal doc={PRIVACY_DOC} onClose={() => setPrivacyOpen(false)} />}
     </MobileFrame>
   )
 }
