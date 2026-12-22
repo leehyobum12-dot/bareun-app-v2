@@ -1,6 +1,6 @@
 // domains/restaurant/pages/Home.jsx
 import { Fragment, useState, useEffect, useMemo, useRef } from 'react';
-import { useLocation, useNavigate, useParams } from 'react-router-dom';
+import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { useInfiniteQuery, useQuery } from '@tanstack/react-query';
 import { MapContainer, TileLayer, Marker, useMap } from 'react-leaflet';
 import L from 'leaflet';
@@ -15,6 +15,7 @@ import { SkeletonCard } from '@/shared/ui/Skeleton';
 import Button from '@/shared/ui/Button';
 import { useToast } from '@/shared/ui/ToastProvider';
 import { useAuth } from '@/domains/auth';
+import { CAN_SELL, useAdFree } from '@/domains/billing';
 import { CHAT_ENABLED, ChatDock, ChatDockLocked, ChatPanel, useChatStore } from '@/domains/chat';
 import { recordAction } from '@/core/lib/usage';
 import { useDebounce } from '@/shared/hooks/useDebounce';
@@ -130,6 +131,7 @@ function RestaurantClusters({ markers, onOpen, fit, wide, bottom }) {
 
 export default function Home() {
   const { user } = useAuth();
+  const { adFree, ready: passReady } = useAdFree();
   const navigate = useNavigate();
   const location = useLocation();
   const { storeId } = useParams();
@@ -357,11 +359,17 @@ export default function Home() {
   );
 
   const diseases = user?.healthProfile?.diseases ?? [];
-  const sponsor = sponsorFor(user); // 'google' | 'shop' | null
+  // 이용권을 확인하기 전에는 비워 둔다. 돈을 낸 사람에게 광고가 잠깐이라도 보이지 않게 한다
+  const sponsor = passReady && !adFree ? sponsorFor(user) : null; // 'google' | 'shop' | null
   const sponsorSlot = (i) => {
     const nth = sponsorAfter(i);
     if (!sponsor || nth < 0 || i + 1 >= restaurants.length) return null;
-    return sponsor === 'shop' ? <ShopSlot from={nth} /> : <SponsorSlot slot={SPONSOR_SLOT_LIST} />;
+    if (sponsor === 'google') return <SponsorSlot slot={SPONSOR_SLOT_LIST} />;
+    return (
+      <ShopSlot from={nth}>
+        {CAN_SELL && nth === 0 && <Link to="/pass" className="shop-slot-pass">광고 없이 보기<Icon name="chevron-right" size={18} /></Link>}
+      </ShopSlot>
+    );
   };
   const guide = (
     <section className="guide">

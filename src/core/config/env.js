@@ -48,6 +48,15 @@ function isTestTab(name) {
 }
 
 /**
+ * 광고 제거 이용권
+ * - VITE_PASS_ENABLED=true: 이용권 화면과 이용 기간 확인을 켠다 (DB와 pass-pay 함수를 먼저 준비한다)
+ * - VITE_TOSS_CLIENT_KEY: 토스페이먼츠 클라이언트 키(주문서형, test_gck_/live_gck_). 공개해도 되는 키다.
+ *   판매만 멈출 때는 이 값만 비운다. 이미 산 사람의 이용 기간은 그대로 유지된다
+ */
+export const PASS_ENABLED = import.meta.env.VITE_PASS_ENABLED === 'true'
+export const TOSS_CLIENT_KEY = import.meta.env.VITE_TOSS_CLIENT_KEY || ''
+
+/**
  * 이용 기록을 모을 주소. 이 주소에서 열었을 때만 기록한다 (비우거나 off면 끔).
  * 개발 화면과 Vercel 미리보기가 방문으로 섞이지 않게 하고, 처리방침의 이용 기록 항목도 같은 값을 쓴다.
  */

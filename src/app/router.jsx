@@ -12,6 +12,7 @@ import {
 } from 'react-router-dom'
 import { useAuth, MEMBER_FEATURES, featureOfPath, rememberFeature, rememberedFeature } from '@/domains/auth'
 import { ErrorFallback } from '@/shared/ui/ErrorBoundary'
+import { PASS_ENABLED } from '@/domains/billing/config'
 import ConnectionError from '@/shared/ui/ConnectionError'
 import { captureException } from '@/core/lib/sentry'
 import { recordReason, startUsage } from '@/core/lib/usage'
@@ -29,6 +30,8 @@ if (window.location.pathname === '/' || window.location.pathname.startsWith('/r/
   loadHome().catch(() => {}) // 실패하면 화면을 그릴 때 다시 시도한다
 }
 const MyPage = lazy(() => import('@/domains/account/pages/MyPage'))
+const Pass = lazy(() => import('@/domains/billing/pages/Pass'))
+const PassDone = lazy(() => import('@/domains/billing/pages/PassDone'))
 const OwnerDashboard = lazy(() => import('@/domains/owner/pages/OwnerDashboard'))
 const AdminDashboard = lazy(() => import('@/domains/admin/pages/AdminDashboard'))
 const AdminLayout = lazy(() => import('@/domains/admin/components/AdminLayout'))
@@ -90,6 +93,14 @@ function Landing() {
       <Home key={user?.id ?? 'guest'} />
     </Suspense>
   )
+}
+
+/** 회원 정보를 확인한 뒤에 보여 준다. 회원에게 로그인 버튼이 잠깐 보이지 않게 하기 위해서다 */
+function PassGate() {
+  const { loading, loadError, retry, logout } = useAuth()
+  if (loading) return <Loader />
+  if (loadError) return <ConnectionError onRetry={retry} onLogout={logout} />
+  return <Outlet />
 }
 
 /* ──────────────────────────────────────────────
@@ -211,6 +222,9 @@ const routes = [
     ],
   },
 
+  /* 이용권 안내는 누구나 보고, 결제는 화면 안에서 회원만 한다 */
+  ...(PASS_ENABLED ? [{ element: <PassGate />, children: [{ path: '/pass', element: page(Pass) }] }] : []),
+
   /* ── 가입해야 쓰는 화면 (건강 정보·알림·가게 등록·관리자) ── */
   {
     element: <RequireAuth />,
@@ -238,6 +252,7 @@ const routes = [
         element: <RequireOnboarded />,
         children: [
           { path: '/mypage', element: page(MyPage) },
+          ...(PASS_ENABLED ? [{ path: '/pass/done', element: page(PassDone) }] : []),
 
           /*
            * [수정] /owner는 온보딩 완료 사용자 모두 접근 가능

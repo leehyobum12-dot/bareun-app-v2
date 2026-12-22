@@ -5,9 +5,10 @@ import { openExternalLink } from '@/core/utils/openLink'
 
 /**
  * from부터 count개를 차례로 보여 준다. 끝까지 가면 처음으로 돌아간다.
+ * children은 상품 아래에 붙는다.
  * 누르기 전에는 쿠팡으로 아무 요청도 가지 않는다.
  */
-export default function ShopSlot({ from = 0, count = 1, className = '' }) {
+export default function ShopSlot({ from = 0, count = 1, className = '', children }) {
   const total = SHOP_PRODUCTS.length
   const items = Array.from({ length: Math.min(count, total) }, (_, i) => SHOP_PRODUCTS[(from + i) % total])
 
@@ -28,6 +29,7 @@ export default function ShopSlot({ from = 0, count = 1, className = '' }) {
           </li>
         ))}
       </ul>
+      {children}
     </aside>
   )
 }
