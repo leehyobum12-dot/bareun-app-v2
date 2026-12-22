@@ -1,39 +1,43 @@
 // src/core/lib/sentry.js
+//
+// 오류 수집(Sentry) 진입점.
+// 본체는 용량이 커서 첫 화면을 늦추지 않도록 페이지가 다 뜬 뒤에 불러오고,
+// 그 전에 난 오류는 모아 두었다가 함께 보낸다.
+// VITE_SENTRY_DSN이 없으면 본체를 아예 내려받지 않는다.
 
-import * as Sentry from '@sentry/react'
+const DSN = import.meta.env.VITE_SENTRY_DSN
 
-/*
- * [Phase 5] Sentry 초기화
- * - dsn: .env의 VITE_SENTRY_DSN (Sentry 대시보드에서 발급)
- * - environment: development / production 자동 구분
- * - browserTracingIntegration: 페이지 로드·라우팅 성능 추적
- * - replayIntegration: 에러 발생 시 사용자 세션 녹화 (개인정보 마스킹 필수)
- */
-export function initSentry() {
-  const dsn = import.meta.env.VITE_SENTRY_DSN
+let client = null
+const pending = []
 
-  // DSN이 없으면 Sentry 비활성 (로컬 개발 시)
-  if (!dsn) {
-    console.warn('[Sentry] VITE_SENTRY_DSN이 설정되지 않았습니다. Sentry가 비활성화됩니다.')
-    return
-  }
-
-  Sentry.init({
-    dsn,
-    environment: import.meta.env.MODE,
-    integrations: [
-      Sentry.browserTracingIntegration(),
-      Sentry.replayIntegration({
-        maskAllText: true,       // 모든 텍스트 마스킹 (개인정보 보호)
-        blockAllMedia: true,     // 미디어 차단
-      }),
-    ],
-    // 성능 추적: 프로덕션 20%, 개발 100%
-    tracesSampleRate: import.meta.env.PROD ? 0.2 : 1.0,
-    // 세션 녹화: 평상시 10%, 에러 시 100%
-    replaysSessionSampleRate: 0.1,
-    replaysOnErrorSampleRate: 1.0,
-  })
+export function captureException(error, context) {
+  if (!DSN) return
+  if (client) client.captureException(error, context)
+  else pending.push([error, context])
 }
 
-export { Sentry }
+export function initSentry() {
+  if (!DSN) return
+
+  const onError = (e) => { if (e.error) captureException(e.error) }
+  const onRejection = (e) => captureException(e.reason)
+  window.addEventListener('error', onError)
+  window.addEventListener('unhandledrejection', onRejection)
+
+  const load = async () => {
+    try {
+      const sentry = await import('./sentryClient')
+      sentry.start(DSN)
+      // 이후의 전역 오류는 Sentry가 직접 잡는다
+      window.removeEventListener('error', onError)
+      window.removeEventListener('unhandledrejection', onRejection)
+      client = sentry
+      pending.splice(0).forEach((args) => client.captureException(...args))
+    } catch (e) {
+      console.warn('[Sentry] 불러오지 못했습니다.', e)
+    }
+  }
+
+  if (document.readyState === 'complete') load()
+  else window.addEventListener('load', load, { once: true })
+}

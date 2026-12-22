@@ -47,7 +47,7 @@ export default function Terms() {
   }
 
   return (
-    <MobileFrame>
+    <MobileFrame as="main">
       <div className="ob-page">
         <p className="ob-eyebrow reveal">바른인증식당</p>
         <h1 className="ob-title reveal">서비스 이용을 위해<br />약관에 동의해 주세요</h1>

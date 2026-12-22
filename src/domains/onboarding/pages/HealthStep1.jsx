@@ -6,6 +6,7 @@ import { useAuth } from '@/domains/auth'
 import { useToast } from '@/shared/ui/ToastProvider'
 import { DISEASE_CATEGORIES, DISEASES_WITH_STAGES } from '../constants'
 import { OnboardingApi } from '../api/onboarding.api'
+import { getDiseaseDraft, setDiseaseDraft, clearDiseaseDraft } from '../lib/draft'
 import Icon from '@/shared/ui/Icon'
 import './onboarding.css'
 
@@ -13,7 +14,9 @@ export default function HealthStep1() {
   const { user, refresh } = useAuth()
   const toast = useToast()
   const navigate = useNavigate()
-  const [selected, setSelected] = useState(user?.healthProfile?.diseases ?? [])
+  const [selected, setSelected] = useState(
+    () => getDiseaseDraft(user.id) ?? user?.healthProfile?.diseases ?? []
+  )
   const [busy, setBusy] = useState(false)
   // 온보딩을 마친 사용자 = 마이페이지에서 들어온 수정 화면.
   // 이때 질환을 모두 해제하고 누르면 건너뛰기가 아니라 "모두 지우고 저장"이라 글자를 "저장"으로 보여 줌
@@ -26,13 +29,16 @@ export default function HealthStep1() {
     try {
       if (selected.length === 0) {
         await OnboardingApi.saveHealthProfile(user.id, { diseases: [], stages: {} })
+        clearDiseaseDraft()
         if (await refresh()) navigate('/')
         return
       }
       if (selected.some((d) => DISEASES_WITH_STAGES.includes(d))) {
+        setDiseaseDraft(user.id, selected)
         navigate('/health/step2', { state: { diseases: selected } })
       } else {
         await OnboardingApi.saveHealthProfile(user.id, { diseases: selected, stages: {} })
+        clearDiseaseDraft()
         if (await refresh()) {
           toast.success('건강 프로필이 저장되었습니다.')
           navigate('/')
@@ -43,8 +49,13 @@ export default function HealthStep1() {
   }
 
   return (
-    <MobileFrame>
+    <MobileFrame as="main">
       <div className="ob-page">
+        {isEditing && (
+          <button type="button" className="ow-back ob-back" onClick={() => { clearDiseaseDraft(); navigate('/mypage') }} aria-label="뒤로">
+            <Icon name="arrow-left" size={24} />
+          </button>
+        )}
         <div className="ob-progress reveal">
           <div className="ob-progress-track"><i style={{ width: '50%' }} /></div>
           <span>1 / 2</span>
@@ -64,7 +75,7 @@ export default function HealthStep1() {
                 return (
                   <button key={d} type="button" className={`ob-disease ${on ? 'on' : ''}`}
                     style={on ? { borderColor: cat.color, background: cat.bg, color: cat.color } : undefined}
-                    onClick={() => toggle(d)}>
+                    aria-pressed={on} onClick={() => toggle(d)}>
                     {on && <Icon name="check" size={18} strokeWidth={3} className="ob-disease-check" />}{d}
                   </button>
                 )

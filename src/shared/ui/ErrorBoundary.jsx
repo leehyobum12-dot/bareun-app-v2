@@ -1,7 +1,7 @@
 // src/shared/ui/ErrorBoundary.jsx
 
 import { Component } from 'react'
-import { Sentry } from '@/core/lib/sentry'   // ← 추가
+import { captureException } from '@/core/lib/sentry'
 
 /** 오류 안내 화면. 라우터의 errorElement에서도 같은 화면을 쓴다. */
 export function ErrorFallback() {
@@ -33,7 +33,7 @@ export default class ErrorBoundary extends Component {
   componentDidCatch(error, info) {
     console.error('[ErrorBoundary]', error, info.componentStack)
     // [Phase 5] Sentry에 에러 보고
-    Sentry.captureException(error, {
+    captureException(error, {
       extra: { componentStack: info.componentStack },
     })
   }

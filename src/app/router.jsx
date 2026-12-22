@@ -11,7 +11,8 @@ import {
 } from 'react-router-dom'
 import { useAuth } from '@/domains/auth'
 import { ErrorFallback } from '@/shared/ui/ErrorBoundary'
-import { Sentry } from '@/core/lib/sentry'
+import ConnectionError from '@/shared/ui/ConnectionError'
+import { captureException } from '@/core/lib/sentry'
 import { getOnboardingResumePath } from '@/domains/onboarding/lib/resume'
 
 /* ── Lazy Pages ── */
@@ -19,7 +20,12 @@ const Login = lazy(() => import('@/domains/auth/pages/Login'))
 const Terms = lazy(() => import('@/domains/onboarding/pages/Terms'))
 const HealthStep1 = lazy(() => import('@/domains/onboarding/pages/HealthStep1'))
 const HealthStep2 = lazy(() => import('@/domains/onboarding/pages/HealthStep2'))
-const Home = lazy(() => import('@/domains/restaurant/pages/Home'))
+const loadHome = () => import('@/domains/restaurant/pages/Home')
+const Home = lazy(loadHome)
+// 홈으로 들어온 경우 회원 정보를 기다리는 동안 홈 코드를 미리 받아 둔다
+if (window.location.pathname === '/' || window.location.pathname.startsWith('/r/')) {
+  loadHome().catch(() => {}) // 실패하면 화면을 그릴 때 다시 시도한다
+}
 const MyPage = lazy(() => import('@/domains/account/pages/MyPage'))
 const OwnerDashboard = lazy(() => import('@/domains/owner/pages/OwnerDashboard'))
 const AdminDashboard = lazy(() => import('@/domains/admin/pages/AdminDashboard'))
@@ -65,8 +71,9 @@ function Landing() {
    [R-1 수정] 이미 로그인한 사용자는 / 로 리디렉트
    ────────────────────────────────────────────── */
 function RequireGuest() {
-  const { user, loading } = useAuth()
+  const { user, loading, loadError, retry, logout } = useAuth()
   if (loading) return <Loader />
+  if (loadError) return <ConnectionError onRetry={retry} onLogout={logout} />
   if (user) {
     // 약관 동의 후 이탈한 사용자는 약관이 아니라 건강정보 입력부터 이어간다
     return <Navigate to={getOnboardingResumePath(user)} replace />
@@ -78,8 +85,9 @@ function RequireGuest() {
    Guard 1: 로그인 확인
    ────────────────────────────────────────────── */
 function RequireAuth() {
-  const { user, loading } = useAuth()
+  const { user, loading, loadError, retry, logout } = useAuth()
   if (loading) return <Loader />
+  if (loadError) return <ConnectionError onRetry={retry} onLogout={logout} />
   if (!user) return <Navigate to="/login" replace />
   return <Outlet />
 }
@@ -145,7 +153,7 @@ function RequireRole({ role }) {
  */
 function RouteError() {
   const error = useRouteError()
-  useEffect(() => { Sentry.captureException(error) }, [error])
+  useEffect(() => { captureException(error) }, [error])
   return <ErrorFallback />
 }
 

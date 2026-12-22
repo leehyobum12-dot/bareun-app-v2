@@ -23,7 +23,6 @@ export default defineConfig({
       srcDir: 'src',
       filename: 'sw.js',
 
-      includeAssets: ['favicon.ico', 'apple-touch-icon.png'],
       manifest: {
         name: '바른인증식당',
         short_name: '바른식당',

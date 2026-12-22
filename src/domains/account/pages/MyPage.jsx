@@ -26,20 +26,23 @@ export default function MyPage() {
   const isOwner = user?.userType === 'owner'
   const queryClient = useQueryClient()
   const [pushOn, setPushOn] = useState(false)
+  const [pushBusy, setPushBusy] = useState(false)
+  const [withdrawing, setWithdrawing] = useState(false)
   useEffect(() => {
     refresh?.()
-    getPushState().then(s => setPushOn(s === 'on'))
+    getPushState().then(s => setPushOn(s === 'on')).catch(() => {})
   }, [])
 
   /* [알림] 목록 조회 */
-  const { data: notifications = [] } = useQuery({
+  const { data: notifications = [], isError: notiError, isLoading: notiLoading, refetch: refetchNoti } = useQuery({
     queryKey: ['notifications'],
     queryFn: async () => {
-      const { data } = await supabase
+      const { data, error } = await supabase
         .from('notifications')
         .select('*')
         .order('created_at', { ascending: false })
         .limit(20)
+      if (error) throw error
       return data ?? []
     },
   })
@@ -53,14 +56,23 @@ export default function MyPage() {
     if (n.deeplink) navigate(n.deeplink)
   }
   const handleTogglePush = async () => {
-    if (pushOn) {
-      await disablePush()
-      setPushOn(false)
-      toast.success('알림을 껐습니다.')
-    } else {
-      const r = await requestPushPermission()
-      if (r.ok) { setPushOn(true); toast.success('알림을 켰습니다.') }
-      else toast.error(PUSH_ERROR[r.reason] ?? '알림을 켜지 못했습니다. 잠시 후 다시 시도해 주세요.')
+    if (pushBusy) return
+    setPushBusy(true)
+    try {
+      if (pushOn) {
+        await disablePush()
+        setPushOn(false)
+        toast.success('알림을 껐습니다.')
+      } else {
+        const r = await requestPushPermission()
+        if (r.ok) { setPushOn(true); toast.success('알림을 켰습니다.') }
+        else toast.error(PUSH_ERROR[r.reason] ?? '알림을 켜지 못했습니다. 잠시 후 다시 시도해 주세요.')
+      }
+    } catch (e) {
+      console.error('[MyPage] 알림 설정 실패:', e)
+      toast.error('알림 설정을 바꾸지 못했습니다. 잠시 후 다시 시도해 주세요.')
+    } finally {
+      setPushBusy(false)
     }
   }
 
@@ -82,6 +94,7 @@ export default function MyPage() {
     if (!window.confirm(msg)) return
 
     if (!window.confirm('마지막 확인: 정말로 탈퇴하시겠습니까?')) return
+    setWithdrawing(true)
 
     try {
       // 탈퇴 + 완전 초기화 실행 (여기서 localStorage 삭제됨)
@@ -94,15 +107,16 @@ export default function MyPage() {
       window.location.replace('/login')
     } catch (e) {
       console.error('[MyPage] 탈퇴 실패:', e)
-      toast.error(`탈퇴 처리 중 문제가 발생했습니다: ${e.message}`)
+      toast.error(`탈퇴하지 못했습니다. ${e.message}`)
+      setWithdrawing(false)
     }
   }
 
   return (
-    <MobileFrame>
+    <MobileFrame as="main">
       <div className="mp-topbar">
         <button className="ow-back" onClick={() => navigate('/')} aria-label="뒤로"><Icon name="arrow-left" size={24} /></button>
-        <strong>마이페이지</strong>
+        <h1>마이페이지</h1>
       </div>
 
       <section className="mp-profile reveal">
@@ -111,6 +125,7 @@ export default function MyPage() {
           <button
             className={`mp-alarm-toggle ${pushOn ? 'on' : ''}`}
             onClick={handleTogglePush}
+            disabled={pushBusy}
             aria-label={pushOn ? '알림 끄기' : '알림 켜기'}
           >
             {pushOn ? '🔔 알림 ON' : '🔕 알림 OFF'}
@@ -166,7 +181,14 @@ export default function MyPage() {
         <div className="mp-section-head">
           <strong>🔔 알림</strong>
         </div>
-        {notifications.length === 0 ? (
+        {notiError ? (
+          <div className="mp-noti-error">
+            <p className="mp-empty">알림을 불러오지 못했어요.</p>
+            <button className="mp-edit" onClick={() => refetchNoti()}>다시 시도</button>
+          </div>
+        ) : notiLoading ? (
+          <p className="mp-empty">알림을 불러오는 중이에요.</p>
+        ) : notifications.length === 0 ? (
           <p className="mp-empty">도착한 알림이 없어요.</p>
         ) : (
           <div className="mp-notis">
@@ -218,7 +240,7 @@ export default function MyPage() {
       </section>
 
       <div className="mp-withdraw">
-        <button onClick={withdraw}>회원 탈퇴 및 데이터 삭제</button>
+        <button onClick={withdraw} disabled={withdrawing}>{withdrawing ? '탈퇴 처리 중…' : '회원 탈퇴 및 데이터 삭제'}</button>
       </div>
 
       <footer className="mp-footer">

@@ -7,9 +7,7 @@
 // 1. [보안] Supabase API → NetworkOnly (캐시 완전 제거)
 //    - 인증 토큰 포함 응답 캐시 방지
 //    - 401 Unauthorized 에러 근본 해결
-// 2. [성능] OSM 타일 maxEntries 축소 (100 → 50)
-//    - 모바일 Quota 초과 위험 감소
-// 3. [안정성] Quota exceeded 에러 핸들링 추가
+// 2. [안정성] Quota exceeded 에러 핸들링 추가
 //    - 브라우저가 캐시 강제 삭제할 때 gracefully 대응
 //
 // 출처:
@@ -38,6 +36,9 @@ const LEGACY_CACHES = [
   'supabase-cache',
   'bareun-app-shell-v1',
   'bareun-static-v1',
+  'osm-tiles',
+  'leaflet-cdn',
+  'daum-postcode',
 ]
 
 self.addEventListener('activate', (event) => {
@@ -95,70 +96,11 @@ registerRoute(
 )
 
 // ─────────────────────────────────────────────
-// 3. [성능] OSM 타일 — CacheFirst (Quota 안전)
+// 3. 지도 타일·주소 검색 스크립트는 여기서 캐시하지 않는다
 // ─────────────────────────────────────────────
-/**
- * OpenStreetMap 타일은 변경되지 않는 정적 자산이므로 CacheFirst 적합
- *
- * 변경 사항:
- * - maxEntries: 100 → 50 (모바일 Quota 초과 방지)
- * - maxAgeSeconds: 7일 유지 (타일은 거의 변경 안 됨)
- *
- * Quota 계산 (대략):
- * - 타일 1개 ≈ 15-30KB
- * - 50개 × 30KB = 1.5MB (안전 범위)
- *
- * 출처: Workbox ExpirationPlugin 공식 문서
- */
-registerRoute(
-  ({ url }) => url.hostname.endsWith('.tile.openstreetmap.org'),
-  new CacheFirst({
-    cacheName: 'osm-tiles',
-    plugins: [
-      new ExpirationPlugin({
-        maxEntries: 50,  // ✅ 축소 (모바일 Quota 보호)
-        maxAgeSeconds: 7 * 24 * 60 * 60,  // 7일
-        purgeOnQuotaError: true,  // Quota 초과 시 자동 정리
-      }),
-    ],
-  })
-)
-
-// ─────────────────────────────────────────────
-// 4. Leaflet CDN — CacheFirst (안정성)
-// ─────────────────────────────────────────────
-registerRoute(
-  ({ url }) =>
-    url.hostname.includes('cdnjs.cloudflare.com') &&
-    url.pathname.includes('/leaflet/'),
-  new CacheFirst({
-    cacheName: 'leaflet-cdn',
-    plugins: [
-      new ExpirationPlugin({
-        maxEntries: 10,
-        maxAgeSeconds: 30 * 24 * 60 * 60,  // 30일
-        purgeOnQuotaError: true,
-      }),
-    ],
-  })
-)
-
-// ─────────────────────────────────────────────
-// 5. Daum Postcode — CacheFirst
-// ─────────────────────────────────────────────
-registerRoute(
-  ({ url }) => url.hostname === 't1.daumcdn.net',
-  new CacheFirst({
-    cacheName: 'daum-postcode',
-    plugins: [
-      new ExpirationPlugin({
-        maxEntries: 5,
-        maxAgeSeconds: 30 * 24 * 60 * 60,
-        purgeOnQuotaError: true,
-      }),
-    ],
-  })
-)
+// - OSM 타일은 서버가 정한 캐시 기간을 지켜야 해서 브라우저 기본 캐시에 맡긴다
+// - 다음 주소 검색 스크립트는 오래된 것을 붙들고 있으면 주소 검색이 깨질 수 있다
+// 예전 버전이 만든 저장소는 아래 LEGACY_CACHES로 지운다
 
 // ─────────────────────────────────────────────
 // 6. Google Fonts — StaleWhileRevalidate (선택)
@@ -170,7 +112,7 @@ registerRoute(
     cacheName: 'cdn-fonts',
     plugins: [
       new ExpirationPlugin({
-        maxEntries: 20,
+        maxEntries: 120, // Pretendard는 글자 묶음별로 90여 개 파일로 나뉘어 있다
         maxAgeSeconds: 60 * 24 * 60 * 60,  // 60일
         purgeOnQuotaError: true,
       }),
@@ -232,15 +174,13 @@ self.addEventListener('notificationclick', (event) => {
     self.clients
       .matchAll({ type: 'window', includeUncontrolled: true })
       .then((list) => {
-        // 이미 열려있는 창이 있으면 포커스 + 이동
-        for (const client of list) {
-          if ('focus' in client) {
-            client.navigate(deeplink)
-            return client.focus()
-          }
-        }
-        // 없으면 새 창 열기
-        return self.clients.openWindow(deeplink)
+        // 이미 열려있는 창이 있으면 포커스 + 이동, 없거나 이동할 수 없으면 새 창
+        const client = list.find((c) => 'focus' in c)
+        if (!client) return self.clients.openWindow(deeplink)
+        return client
+          .focus()
+          .then((focused) => focused.navigate(deeplink))
+          .catch(() => self.clients.openWindow(deeplink))
       })
   )
 })

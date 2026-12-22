@@ -1,18 +1,14 @@
-import { useEffect, useRef } from 'react'
+import { useRef } from 'react'
+import { useModalA11y } from '@/shared/hooks/useModalA11y'
 import Button from './Button'
 import Icon from '@/shared/ui/Icon'
 
 // 약관·면책 전문을 보여주는 공용 모달.
 // doc: { title, sections: [{ heading?, paragraphs?, list? }] }
 export default function LegalModal({ doc, onClose }) {
+  const sheetRef = useRef(null)
   const closeRef = useRef(null)
-
-  useEffect(() => {
-    closeRef.current?.focus()
-    const onKeyDown = (e) => { if (e.key === 'Escape') onClose() }
-    window.addEventListener('keydown', onKeyDown)
-    return () => window.removeEventListener('keydown', onKeyDown)
-  }, [onClose])
+  useModalA11y(sheetRef, onClose, { initialFocusRef: closeRef })
 
   if (!doc) return null
 
@@ -20,6 +16,8 @@ export default function LegalModal({ doc, onClose }) {
     <div className="legal-overlay" onClick={onClose}>
       <div
         className="legal-sheet"
+        ref={sheetRef}
+        tabIndex={-1}
         role="dialog"
         aria-modal="true"
         aria-labelledby="legal-title"

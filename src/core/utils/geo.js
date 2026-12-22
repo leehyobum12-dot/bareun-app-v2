@@ -23,7 +23,9 @@ export function getCurrentPosition() {
     }
     navigator.geolocation.getCurrentPosition(
       pos => resolve([pos.coords.latitude, pos.coords.longitude]),
-      () => reject(new AppError('위치 권한을 허용해 주세요. 설정에서 변경할 수 있습니다.')),
+      err => reject(new AppError(err.code === 1 // PERMISSION_DENIED
+        ? '위치 권한을 허용해 주세요. 설정에서 변경할 수 있습니다.'
+        : '현재 위치를 찾지 못했습니다. 잠시 후 다시 시도해 주세요.')),
       { enableHighAccuracy: false, timeout: 8000 }
     );
   });

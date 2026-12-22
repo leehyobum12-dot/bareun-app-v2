@@ -21,10 +21,28 @@ const getFocusable = (container) =>
  * - Esc 키로 닫기
  * - Tab / Shift+Tab 이 창 밖으로 나가지 않게 가두기
  * - 닫힐 때 창을 열기 전 포커스가 있던 요소로 되돌리기
+ * - 열려 있는 동안 뒤 화면이 스크롤되지 않게 고정
  *
  * visible: 창이 실제로 보이는지 여부. 슬라이드업처럼 처음엔 visibility:hidden 이라
  *          포커스를 줄 수 없는 경우, 보이게 된 뒤에 첫 포커스를 옮긴다.
  */
+let lockCount = 0;
+let restoreBody = null;
+
+/* 창이 겹쳐 열려도 마지막 창이 닫힐 때 한 번만 풀린다 */
+function lockScroll() {
+  if (lockCount++ === 0) {
+    const { style } = document.body;
+    const { overflow, paddingRight } = style;
+    // PC에서는 스크롤바가 사라지는 폭만큼 채워 화면이 옆으로 밀리지 않게 한다
+    const gap = window.innerWidth - document.documentElement.clientWidth;
+    style.overflow = 'hidden';
+    if (gap > 0) style.paddingRight = `${gap}px`;
+    restoreBody = () => { style.overflow = overflow; style.paddingRight = paddingRight; };
+  }
+  return () => { if (--lockCount === 0) restoreBody?.(); };
+}
+
 export function useModalA11y(containerRef, onClose, { initialFocusRef, visible = true } = {}) {
   const onCloseRef = useRef(onClose);
   onCloseRef.current = onClose;
@@ -38,6 +56,8 @@ export function useModalA11y(containerRef, onClose, { initialFocusRef, visible =
       }
     };
   }, []);
+
+  useEffect(() => lockScroll(), []);
 
   // 보이게 되면 첫 포커스 이동
   useEffect(() => {

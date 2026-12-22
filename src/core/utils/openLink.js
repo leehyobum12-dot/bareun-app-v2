@@ -12,6 +12,11 @@ export async function openExternalLink(url) {
   }
 }
 
+/* 카카오맵에서 가게 이름으로 검색 */
+export function openPlaceSearch(query) {
+  return openExternalLink(`https://map.kakao.com/link/search/${encodeURIComponent(query)}`)
+}
+
 /*
  * 자동차 길찾기 — 설치된 지도 앱 우선, 없으면 웹
  * - 네이티브: canOpenUrl 로 앱 설치 확인 → 앱 스킴 실행

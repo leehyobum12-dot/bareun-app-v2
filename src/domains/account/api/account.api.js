@@ -28,7 +28,9 @@ export const AccountApi = {
       if (error.message?.includes('not found')) {
         console.warn('[AccountApi] 이미 삭제된 계정, 로컬만 정리')
       } else {
-        throw new Error(error.message || '탈퇴 처리 중 문제가 발생했습니다.')
+        // 서버가 돌려준 한국어 안내는 응답 본문에 있다 (error.message는 영어 고정 문구)
+        const body = await error.context?.json?.().catch(() => null)
+        throw new Error(body?.error || '잠시 후 다시 시도해 주세요.')
       }
     }
 

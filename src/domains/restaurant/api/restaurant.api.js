@@ -1,6 +1,6 @@
 // src/domains/restaurant/api/restaurant.api.js
 
-import { rpc, from } from '@/core/lib/api';
+import { rpc, from, run } from '@/core/lib/api';
 import { PAGE_SIZE, RESTAURANT_PUBLIC_COLUMNS } from '../constants';
 import { districtOf } from '@/shared/constants/region';
 import { ETC_BIZ, NAMED_BIZ_TYPES, matchesBizType } from '../lib/bizType';
@@ -30,6 +30,9 @@ function applySearchFilters(q, filters) {
   }
   return q;
 }
+
+/** Supabase 기본 최대 응답 행 수(1,000)와 같은 값 */
+const MARKER_PAGE = 1000;
 
 /**
  * [계약] 페이지는 이 객체만 압니다.
@@ -62,14 +65,15 @@ export const RestaurantApi = {
 
   /* [7-c-1b] 인바운드 딥링크용 단건 조회 */
   async getById(id) {
-    const { data, error } = await from('restaurants')
-      .select(RESTAURANT_PUBLIC_COLUMNS)
-      .eq('id', id)
-      .eq('is_verified', true)
-      .eq('is_closed', false)
-      .maybeSingle();
-    
-    if (error) throw error;
+    const { data } = await run(
+      from('restaurants')
+        .select(RESTAURANT_PUBLIC_COLUMNS)
+        .eq('id', id)
+        .eq('is_verified', true)
+        .eq('is_closed', false)
+        .maybeSingle(),
+      '식당을 불러오지 못했습니다.'
+    );
     return data;
   },
 
@@ -84,11 +88,10 @@ export const RestaurantApi = {
 
     q = applySearchFilters(q, filters);
 
-    const { data, error } = await q
-      .order('id')
-      .range(page * PAGE_SIZE, (page + 1) * PAGE_SIZE - 1);
-
-    if (error) throw error;
+    const { data } = await run(
+      q.order('id').range(page * PAGE_SIZE, (page + 1) * PAGE_SIZE - 1),
+      '식당 목록을 불러오지 못했습니다.'
+    );
     return data ?? [];
   },
 
@@ -96,15 +99,22 @@ export const RestaurantApi = {
    * 지도 마커용 경량 조회
    */
   async listMarkers({ filters }) {
-    let q = from('restaurants')
-      .select('id, lat, lng, store_name')
-      .eq('is_verified', true)
-      .eq('is_closed', false);
-
-    q = applySearchFilters(q, filters);
-
-    const { data, error } = await q;
-    if (error) throw error;
-    return data ?? [];
+    const all = [];
+    // 서버가 한 번에 돌려주는 최대 행 수가 있어, 식당이 늘어나면 나눠서 받는다
+    for (let start = 0; ; start += MARKER_PAGE) {
+      const q = applySearchFilters(
+        from('restaurants')
+          .select('id, lat, lng, store_name')
+          .eq('is_verified', true)
+          .eq('is_closed', false),
+        filters
+      );
+      const { data } = await run(
+        q.order('id').range(start, start + MARKER_PAGE - 1),
+        '지도 정보를 불러오지 못했습니다.'
+      );
+      all.push(...(data ?? []));
+      if ((data?.length ?? 0) < MARKER_PAGE) return all;
+    }
   },
 };

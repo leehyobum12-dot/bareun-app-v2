@@ -36,7 +36,7 @@ export default function Login() {
   }
 
   return (
-    <MobileFrame>
+    <MobileFrame as="main">
       <div className="login">
         <div className="login-hero">
           <div className="login-bowl" aria-hidden>

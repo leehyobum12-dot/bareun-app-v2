@@ -15,6 +15,7 @@
 
 import { queryClient } from '@/app/providers/QueryProvider'
 import { supabase } from '@/core/lib/supabase'
+import { useFilterStore } from '@/domains/restaurant/stores/filterStore'
 
 /**
  * [v3.2] 완전 초기화 (회원 탈퇴 전용)
@@ -50,7 +51,8 @@ export async function performFullCleanup(options = { hard: false }) {
   // Step 2: Supabase Auth 세션 정리
   // ─────────────────────────────────────────────
   try {
-    await supabase.auth.signOut({ scope: 'global' })
+    // 탈퇴는 모든 기기에서, 로그아웃·만료는 이 기기에서만 로그아웃한다
+    await supabase.auth.signOut({ scope: options.hard ? 'global' : 'local' })
     results.auth = true
     console.log('[Cleanup] Supabase Auth 세션 정리 완료')
   } catch (error) {
@@ -152,14 +154,11 @@ export async function performFullCleanup(options = { hard: false }) {
   }
 
   // ─────────────────────────────────────────────
-  // Step 6: Zustand 스토어 초기화 (동적 import)
+  // Step 6: Zustand 스토어 초기화
   // ─────────────────────────────────────────────
   try {
-    // Zustand 스토어들이 있다면 초기화
-    // 예: useRestaurantStore, useFilterStore 등
-    // const { useRestaurantStore } = await import('@/domains/restaurant/stores')
-    // useRestaurantStore.setState(useRestaurantStore.getInitialState?.() || {})
-    
+    // 이전 사람이 쓰던 검색어·지역이 다음 로그인에 남지 않게 한다
+    useFilterStore.setState(useFilterStore.getInitialState())
     results.zustand = true
     console.log('[Cleanup] Zustand 스토어 초기화 완료')
   } catch (error) {
