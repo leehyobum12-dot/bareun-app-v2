@@ -29,7 +29,7 @@
 .ps-wait{display:flex;flex-direction:column;align-items:center;gap:14px;padding:36px 20px;text-align:center;color:var(--ink-700)}
 .ps-wait p{margin:0}
 .ps-pay{padding:4px 20px 20px}
-.ps-pay p{margin:10px 0 0;text-align:center;font-size:var(--text-sm);color:var(--ink-500)}
+.ps-pay p{margin:10px 0 0;word-break:keep-all;font-size:var(--text-sm);color:var(--ink-500)}
 
 .ps-footer{margin-top:28px;font-size:var(--text-xs);color:var(--ink-500);line-height:1.7}
 .ps-footer p{margin:0 0 8px;display:flex;flex-wrap:wrap;gap:4px 16px}
@@ -49,4 +49,5 @@
 .ps-orders strong,.ps-orders small{display:block}
 .ps-orders strong{font-size:var(--text-sm)}
 .ps-orders small{font-size:var(--text-xs);color:var(--ink-500)}
+.ps-orders .ps-no{overflow-wrap:anywhere}
 .ps-orders button{flex:none}

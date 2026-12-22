@@ -2,6 +2,7 @@
 begin;
 
 -- 결제 기록은 전자상거래법에 따라 5년 보관하므로, 탈퇴하면 주문은 남기고 누구인지만 지운다 (set null)
+-- 탈퇴한 사람이 거래 확인을 요청하면 주문번호(id)나 결제번호(payment_key)로 찾는다
 create table public.pass_orders (
   id uuid primary key default gen_random_uuid(),
   user_id uuid references auth.users (id) on delete set null,
@@ -15,6 +16,7 @@ create table public.pass_orders (
   starts_at timestamptz,
   ends_at timestamptz,
   canceled_at timestamptz,
+  refunded_amount integer check (refunded_amount between 0 and amount),
   check (status <> 'paid' or (payment_key is not null and paid_at is not null and ends_at > starts_at))
 );
 create index pass_orders_user_idx on public.pass_orders (user_id, created_at desc);
@@ -22,7 +24,7 @@ create index pass_orders_user_idx on public.pass_orders (user_id, created_at des
 -- 회원은 자기 주문을 읽기만 한다. 결제 번호는 보이지 않고, 쓰는 것은 서버 함수뿐이다
 alter table public.pass_orders enable row level security;
 revoke all on public.pass_orders from public, anon, authenticated;
-grant select (id, user_id, plan, amount, status, created_at, paid_at, starts_at, ends_at, canceled_at)
+grant select (id, user_id, plan, amount, days, status, created_at, paid_at, starts_at, ends_at, canceled_at, refunded_amount)
   on public.pass_orders to authenticated;
 grant select, insert, update, delete on public.pass_orders to service_role;
 create policy pass_orders_select_own on public.pass_orders
@@ -95,7 +97,7 @@ end;
 $$;
 
 -- 환불. 뒤에 이어 붙인 이용권이 있으면 돌려준 기간만큼 앞으로 당긴다
-create function public.cancel_pass_order(p_order_id uuid)
+create function public.cancel_pass_order(p_order_id uuid, p_refunded integer)
 returns void
 language plpgsql
 security invoker
@@ -111,7 +113,7 @@ begin
   if v_order.status is null or v_order.status = 'canceled' then
     return;
   end if;
-  update public.pass_orders set status = 'canceled', canceled_at = now() where id = p_order_id;
+  update public.pass_orders set status = 'canceled', canceled_at = now(), refunded_amount = p_refunded where id = p_order_id;
 
   if v_order.status = 'paid' and v_order.ends_at > now() then
     v_gap := v_order.ends_at - greatest(now(), v_order.starts_at);
@@ -122,10 +124,10 @@ end;
 $$;
 
 revoke all on function public.create_pass_order(uuid, text, integer, integer),
-  public.attach_pass_payment(uuid, text), public.complete_pass_order(uuid), public.cancel_pass_order(uuid)
+  public.attach_pass_payment(uuid, text), public.complete_pass_order(uuid), public.cancel_pass_order(uuid, integer)
   from public, anon, authenticated;
 grant execute on function public.create_pass_order(uuid, text, integer, integer),
-  public.attach_pass_payment(uuid, text), public.complete_pass_order(uuid), public.cancel_pass_order(uuid)
+  public.attach_pass_payment(uuid, text), public.complete_pass_order(uuid), public.cancel_pass_order(uuid, integer)
   to service_role;
 
 commit;

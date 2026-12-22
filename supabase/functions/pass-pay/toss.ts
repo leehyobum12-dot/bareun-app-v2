@@ -5,6 +5,7 @@ const API = 'https://api.tosspayments.com/v1/payments'
 export interface Payment {
   orderId: string
   totalAmount: number
+  balanceAmount: number // 환불하고 남은 금액
   status: string
 }
 type Result = { payment?: Payment; code?: string }
@@ -31,7 +32,7 @@ export function createToss(secretKey: string) {
     get: (paymentKey: string) => call(`/${paymentKey}`),
     confirm: (body: { orderId: string; paymentKey: string; amount: number }) =>
       call('/confirm', body, `confirm-${body.orderId}`),
-    cancel: (paymentKey: string, orderId: string) =>
-      call(`/${paymentKey}/cancel`, { cancelReason: '이용자 요청 (7일 이내)' }, `cancel-${orderId}`),
+    cancel: (paymentKey: string, orderId: string, amount: number) =>
+      call(`/${paymentKey}/cancel`, { cancelReason: '이용자 요청', cancelAmount: amount }, `cancel-${orderId}-${amount}`),
   }
 }

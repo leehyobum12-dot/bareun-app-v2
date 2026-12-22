@@ -1,7 +1,6 @@
 // supabase/functions/pass-pay/logic.js — 결제 처리 순서. DB와 토스페이먼츠를 밖에서 받아 시험할 수 있게 한다
-import { PLANS, REFUND_DAYS } from './plans.js'
+import { PLANS, refundAmount } from './plans.js'
 
-const DAY = 86400000
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 export const isOrderId = (v) => typeof v === 'string' && UUID.test(v)
 const isPaymentKey = (v) => typeof v === 'string' && /^[\w-]{1,200}$/.test(v)
@@ -46,23 +45,31 @@ export async function confirmOrder({ db, toss }, userId, { orderId, paymentKey, 
   return fail(402, 'declined')
 }
 
-/** 산 지 7일 안이면 바로 전액 환불한다 */
+const isCanceled = (payment) => payment?.status === 'CANCELED' || payment?.status === 'PARTIAL_CANCELED'
+const refunded = (payment) => payment.totalAmount - payment.balanceAmount
+
+/** 바로 환불한다. 7일 안에는 전액, 그 뒤에는 남은 기간만큼이고 이용권은 끝난다 */
 export async function refundOrder({ db, toss, now = Date.now }, userId, { orderId }) {
   if (!isOrderId(orderId)) return fail(400, 'bad_request')
   const order = await db.find(orderId, userId)
   if (!order) return fail(404, 'no_order')
-  if (order.status === 'canceled') return reply(200, { status: 'canceled' })
-  if (order.status !== 'paid') return fail(409, 'not_paid')
-  if (now() - Date.parse(order.paid_at) > REFUND_DAYS * DAY) return fail(409, 'refund_expired')
+  if (order.status === 'canceled') return reply(200, { status: 'canceled', refunded: order.refunded_amount })
+  const amount = refundAmount(order, now())
+  if (!amount) return fail(409, 'nothing_to_refund')
 
-  let { payment, code } = await toss.cancel(order.payment_key, order.id)
-  if (!payment) payment = (await toss.get(order.payment_key)).payment
-  if (payment?.orderId !== order.id || payment.status !== 'CANCELED') {
+  // 지난번에 환불은 됐는데 응답을 못 받았을 수 있다. 날이 바뀌면 금액이 달라져 또 환불될 수 있으므로 먼저 확인한다
+  let { payment, code } = await toss.get(order.payment_key)
+  if (payment?.orderId !== order.id) return fail(502, 'refund_failed')
+  if (!isCanceled(payment)) {
+    ;({ payment, code } = await toss.cancel(order.payment_key, order.id, amount))
+    if (!payment) payment = (await toss.get(order.payment_key)).payment
+  }
+  if (!isCanceled(payment)) {
     console.error('[pass-pay] 환불 실패', code ?? payment?.status)
     return fail(502, 'refund_failed')
   }
-  await db.cancel(order.id)
-  return reply(200, { status: 'canceled' })
+  await db.cancel(order.id, refunded(payment))
+  return reply(200, { status: 'canceled', refunded: refunded(payment) })
 }
 
 /**
@@ -80,9 +87,9 @@ export async function handleWebhook({ db, toss }, { data }) {
   if (!matches(payment, order)) return ok
   if (payment.status === 'DONE') {
     if (await db.attach(order.id, data.paymentKey)) await db.complete(order.id)
-  } else if (payment.status === 'CANCELED' || payment.status === 'PARTIAL_CANCELED') {
+  } else if (isCanceled(payment)) {
     // 상점관리자에서 직접 환불한 경우. 남은 기간만큼 일부만 돌려줬어도 이용은 끝난다
-    await db.cancel(order.id)
+    await db.cancel(order.id, refunded(payment))
   }
   return ok
 }

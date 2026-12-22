@@ -3,14 +3,12 @@ import { useQueryClient } from '@tanstack/react-query'
 import { useAuth } from '@/domains/auth'
 import { useToast } from '@/shared/ui/ToastProvider'
 import Icon from '@/shared/ui/Icon'
-import { PLANS, REFUND_DAYS } from '../../../../supabase/functions/pass-pay/plans.js'
+import { PLANS, refundAmount } from '../../../../supabase/functions/pass-pay/plans.js'
 import { BillingApi } from '../api/billing.api'
 import { CAN_SELL } from '../config'
 import { day, won } from '../lib/format'
 import { activeUntil, passKey, usePassOrders } from '../lib/usePass'
 import '../pages/pass.css'
-
-const refundable = (o) => o.status === 'paid' && Date.now() - Date.parse(o.paid_at) < REFUND_DAYS * 86400000
 
 /** 마이페이지의 이용권 칸: 언제까지인지, 결제 내역, 환불 */
 export default function PassSection() {
@@ -26,11 +24,13 @@ export default function PassSection() {
 
   const refund = async (order) => {
     if (refunding) return
-    if (!window.confirm(`${won(order.amount)}을 환불할까요?\n환불하면 이 이용권은 바로 끝나고 광고가 다시 보여요.`)) return
+    const back = refundAmount(order)
+    const why = back < order.amount ? ' (쓴 날수만큼 뺀 금액)' : ''
+    if (!window.confirm(`${won(back)}을 환불할까요?${why}\n환불하면 이 이용권은 바로 끝나고 광고가 다시 보여요.`)) return
     setRefunding(order.id)
     try {
-      await BillingApi.refund(order.id)
-      toast.success('환불했어요. 카드사에 따라 며칠 뒤에 반영돼요.')
+      const { refunded } = await BillingApi.refund(order.id)
+      toast.success(`${won(refunded)}을 환불했어요. 카드사에 따라 며칠 뒤에 반영돼요.`)
     } catch (e) {
       toast.error(e.message)
     } finally {
@@ -62,9 +62,10 @@ export default function PassSection() {
             <li key={o.id}>
               <div>
                 <strong>{PLANS[o.plan]?.name ?? '이용권'} {won(o.amount)}</strong>
-                <small>{day(o.paid_at)} 결제{o.status === 'canceled' && ' · 환불함'}</small>
+                <small>{day(o.paid_at)} 결제{o.status === 'canceled' && ' · 환불함'}{o.refunded_amount > 0 && ` ${won(o.refunded_amount)}`}</small>
+                <small className="ps-no">주문번호 {o.id}</small>
               </div>
-              {refundable(o) && (
+              {refundAmount(o) > 0 && (
                 <button className="mp-edit" onClick={() => refund(o)} disabled={Boolean(refunding)}>
                   {refunding === o.id ? '환불 중…' : '환불'}
                 </button>

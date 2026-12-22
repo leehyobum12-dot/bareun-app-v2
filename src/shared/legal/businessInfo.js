@@ -8,6 +8,7 @@ export const BUSINESS_INFO = {
   email: '',             // 이메일
   bizNumber: '',         // 사업자등록번호
   mailOrderNumber: '',   // 통신판매업 신고번호 (면제 대상이면 '신고 면제(간이과세자)'처럼 적는다)
+  salesStart: '',        // 이용권 약관과 처리방침 항목의 시행일. 예: '2027년 2월 1일'. 기존 회원에게 미리 알린 날짜로 적는다
 }
 
 export const BUSINESS_READY = Object.values(BUSINESS_INFO).every(Boolean)

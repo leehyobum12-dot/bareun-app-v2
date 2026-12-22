@@ -9,6 +9,7 @@ import { createClient, type SupabaseClient } from '@supabase/supabase-js'
 import { confirmOrder, createOrder, handleWebhook, refundOrder } from './logic.js'
 import { createToss } from './toss.ts'
 
+const ORDER_COLUMNS = 'id, status, amount, days, payment_key, paid_at, starts_at, ends_at, refunded_amount'
 const PROVIDERS = ['google', 'kakao']
 const ACTIONS = { order: createOrder, confirm: confirmOrder, refund: refundOrder }
 
@@ -30,7 +31,7 @@ function createDb(admin: SupabaseClient) {
     create: (o: { userId: string; plan: string; amount: number; days: number }) =>
       rpc('create_pass_order', { p_user_id: o.userId, p_plan: o.plan, p_amount: o.amount, p_days: o.days }),
     async find(id: string, userId?: string) {
-      let query = admin.from('pass_orders').select('id, status, amount, payment_key, paid_at, ends_at').eq('id', id)
+      let query = admin.from('pass_orders').select(ORDER_COLUMNS).eq('id', id)
       if (userId) query = query.eq('user_id', userId)
       const { data, error } = await query.maybeSingle()
       if (error) throw error
@@ -39,7 +40,7 @@ function createDb(admin: SupabaseClient) {
     attach: (id: string, paymentKey: string) =>
       rpc('attach_pass_payment', { p_order_id: id, p_payment_key: paymentKey }),
     complete: (id: string) => rpc('complete_pass_order', { p_order_id: id }),
-    cancel: (id: string) => rpc('cancel_pass_order', { p_order_id: id }),
+    cancel: (id: string, refunded: number) => rpc('cancel_pass_order', { p_order_id: id, p_refunded: refunded }),
   }
 }
 

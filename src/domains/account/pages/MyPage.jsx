@@ -4,7 +4,7 @@ import MobileFrame from '@/shared/ui/MobileFrame'
 import { useAuth } from '@/domains/auth'
 import { useToast } from '@/shared/ui/ToastProvider'
 import { DISEASE_CATEGORIES } from '@/domains/onboarding/constants'
-import { PASS_ENABLED, PassSection, useAdFree } from '@/domains/billing'
+import { BillingApi, PASS_ENABLED, PassSection, won } from '@/domains/billing'
 import { AccountApi } from '../api/account.api'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { requestPushPermission, getPushState, disablePush } from '@/core/lib/push'
@@ -24,7 +24,6 @@ export default function MyPage() {
   const { user, logout, refresh } = useAuth()
   const toast = useToast()
   const navigate = useNavigate()
-  const { adFree } = useAdFree()
   const isOwner = user?.userType === 'owner'
   const queryClient = useQueryClient()
   const [pushOn, setPushOn] = useState(false)
@@ -94,13 +93,24 @@ export default function MyPage() {
     const msg = isOwner
       ? '정말 탈퇴하시겠습니까?\n사장님으로 등록하신 모든 서류가 파기되고 가게 소유권이 초기화됩니다.\n\n이 작업은 되돌릴 수 없습니다.'
       : '정말 탈퇴하시겠습니까?\n저장된 건강 필터와 프로필이 영구 삭제됩니다.\n\n이 작업은 되돌릴 수 없습니다.'
-    const passMsg = adFree ? '\n\n광고 제거 이용권의 남은 기간도 사라집니다. 환불이 필요하면 탈퇴하기 전에 받아 주세요.' : ''
+    // 이용권이 남아 있으면 얼마를 돌려주는지 먼저 알리고, 환불을 마친 뒤에 탈퇴한다
+    let pass = { ids: [], total: 0 }
+    if (PASS_ENABLED) {
+      try {
+        pass = await BillingApi.refundable(user.id)
+      } catch {
+        toast.error('이용권을 확인하지 못해 탈퇴를 멈췄어요. 잠시 후 다시 시도해 주세요.')
+        return
+      }
+    }
+    const passMsg = pass.total ? `\n\n광고 제거 이용권의 남은 금액 ${won(pass.total)}을 먼저 환불한 뒤 탈퇴합니다.` : ''
     if (!window.confirm(msg + passMsg)) return
 
     if (!window.confirm('마지막 확인: 정말로 탈퇴하시겠습니까?')) return
     setWithdrawing(true)
 
     try {
+      for (const id of pass.ids) await BillingApi.refund(id)
       // 탈퇴 + 완전 초기화 실행 (여기서 localStorage 삭제됨)
       await AccountApi.withdraw()
 

@@ -93,6 +93,7 @@ export default function Checkout({ plan, amount }) {
           <Button size="lg" block onClick={pay} disabled={!agreed || paying}>
             {paying ? '결제창을 여는 중…' : `${won(amount)} 결제하기`}
           </Button>
+          <p>미성년자가 보호자 동의 없이 결제하면 본인이나 보호자가 취소할 수 있습니다.</p>
           {!agreed && <p>위의 필수 약관에 동의하면 결제할 수 있어요.</p>}
         </div>
       )}

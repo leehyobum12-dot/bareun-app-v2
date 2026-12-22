@@ -1,15 +1,15 @@
 // 실행: deno test supabase/functions/pass-pay/  (네트워크와 키가 필요 없다)
 import assert from 'node:assert/strict'
 import { confirmOrder, createOrder, handleWebhook, refundOrder } from './logic.js'
-import { PLANS } from './plans.js'
+import { PLANS, refundAmount } from './plans.js'
 
 const ID = '3f0c1d52-6a51-4a55-9c1e-0d1f5a3f7b10'
 const NOW = Date.parse('2027-01-10T00:00:00Z')
 console.error = () => {}
 
 function setup({ order = {}, payment = {}, confirm = 'ok', get = 'ok', cancel = 'ok' } = {}) {
-  const row = { id: ID, userId: 'me', status: 'ready', amount: 9900, payment_key: null, paid_at: null, ends_at: null, ...order }
-  const pay = { orderId: ID, totalAmount: 9900, status: 'DONE', ...payment }
+  const row = { id: ID, userId: 'me', status: 'ready', amount: 9900, days: 365, payment_key: null, paid_at: null, ends_at: null, ...order }
+  const pay = { orderId: ID, totalAmount: 9900, balanceAmount: 9900, status: 'DONE', ...payment }
   const calls = []
   const answer = (name, mode) => (calls.push(name), mode === 'ok' ? { payment: pay } : { code: mode })
   return {
@@ -21,17 +21,20 @@ function setup({ order = {}, payment = {}, confirm = 'ok', get = 'ok', cancel = 
         find: async (id, userId) => (id === ID && (!userId || userId === row.userId) ? { ...row } : null),
         attach: async (_, key) => (row.payment_key && row.payment_key !== key ? false : (row.payment_key = key, true)),
         complete: async () => (calls.push('complete'), row.status = 'paid', row.ends_at = 'END'),
-        cancel: async () => { calls.push('cancel-order'); row.status = 'canceled' },
+        cancel: async (_, refunded) => { calls.push('cancel-order'); row.status = 'canceled'; row.refunded_amount = refunded },
       },
       toss: {
         confirm: async (b) => (calls.push(b), answer('confirm', confirm)),
         get: async () => answer('get', get),
-        cancel: async () => { if (cancel === 'ok') pay.status = 'CANCELED'; return answer('cancel', cancel) },
+        cancel: async (_key, _id, amount) => {
+          if (cancel !== 'FAILED') Object.assign(pay, { status: amount === 9900 ? 'CANCELED' : 'PARTIAL_CANCELED', balanceAmount: 9900 - amount })
+          return answer('cancel', cancel)
+        },
       },
     },
   }
 }
-const paid = { status: 'paid', payment_key: 'k', paid_at: '2027-01-08T00:00:00Z', ends_at: 'END' }
+const paid = { status: 'paid', payment_key: 'k', paid_at: '2027-01-08T00:00:00Z', starts_at: '2027-01-08T00:00:00Z', ends_at: '2028-01-08T00:00:00Z' }
 const good = { orderId: ID, paymentKey: 'k', amount: '9900' }
 
 Deno.test('주문 금액은 화면이 보낸 값이 아니라 가격표에서 온다', async () => {
@@ -77,13 +80,43 @@ Deno.test('카드 거절, 다른 주문의 결제, 금액이 다른 결제는 �
   }
 })
 
-Deno.test('환불은 7일 안의 내 결제만', async () => {
-  assert.equal((await refundOrder(setup({ order: paid }).deps, 'me', { orderId: ID })).body.status, 'canceled')
+const YEAR = 365 * 86400000
+const bought = (at) => ({ ...paid, paid_at: at, starts_at: at, ends_at: new Date(Date.parse(at) + YEAR).toISOString() })
+
+Deno.test('환불 금액: 7일째 자정까지 전액, 그 뒤 쓴 날수만큼 공제', () => {
+  const o = { amount: 9900, days: 365, ...bought('2027-01-01T01:00:00Z') } // 한국 시각 1월 1일 오전 10시
+  assert.equal(refundAmount(o, Date.parse('2027-01-08T14:59:59Z')), 9900) // 1월 8일 밤 11시 59분
+  assert.equal(refundAmount(o, Date.parse('2027-01-08T15:00:00Z')), 9900 - Math.floor((9900 * 7) / 365))
+  assert.equal(refundAmount(o, Date.parse('2027-12-31T23:00:00Z')), 9900 - Math.floor((9900 * 364) / 365))
+  assert.equal(refundAmount(o, Date.parse('2028-01-01T01:00:00Z')), 0)
+  assert.equal(refundAmount({ ...o, status: 'canceled' }, NOW), 0)
+  // 뒤에 이어 붙여 아직 시작하지 않은 이용권
+  assert.equal(refundAmount({ ...o, starts_at: '2027-06-01T00:00:00Z', ends_at: '2028-06-01T00:00:00Z' }, Date.parse('2027-03-01T00:00:00Z')), 9900)
+})
+
+Deno.test('환불: 내 결제만, 실제로 환불됐을 때만 끝낸다', async () => {
+  const full = setup({ order: paid })
+  assert.deepEqual((await refundOrder(full.deps, 'me', { orderId: ID })).body, { status: 'canceled', refunded: 9900 })
   assert.equal((await refundOrder(setup({ order: paid }).deps, 'other', { orderId: ID })).status, 404)
-  assert.equal((await refundOrder(setup({ order: { ...paid, paid_at: '2027-01-02T00:00:00Z' } }).deps, 'me', { orderId: ID })).status, 409)
-  const t = setup({ order: paid, cancel: 'FAILED' })
-  assert.equal((await refundOrder(t.deps, 'me', { orderId: ID })).status, 502)
-  assert.equal(t.row.status, 'paid')
+  assert.equal((await refundOrder(setup().deps, 'me', { orderId: ID })).status, 409)
+
+  const late = setup({ order: bought('2026-12-01T00:00:00Z') })
+  const left = 9900 - Math.floor((9900 * 40) / 365)
+  assert.equal((await refundOrder(late.deps, 'me', { orderId: ID })).body.refunded, left)
+  assert.equal(late.row.refunded_amount, left)
+
+  const failed = setup({ order: paid, cancel: 'FAILED' })
+  assert.equal((await refundOrder(failed.deps, 'me', { orderId: ID })).status, 502)
+  assert.equal(failed.row.status, 'paid')
+
+  const lost = setup({ order: paid, cancel: 'TimeoutError' }) // 환불은 됐는데 응답만 못 받음
+  assert.equal((await refundOrder(lost.deps, 'me', { orderId: ID })).body.status, 'canceled')
+})
+
+Deno.test('이미 환불된 결제를 또 환불하지 않는다', async () => {
+  const t = setup({ order: bought('2026-12-01T00:00:00Z'), payment: { status: 'PARTIAL_CANCELED', balanceAmount: 1000 } })
+  assert.equal((await refundOrder(t.deps, 'me', { orderId: ID })).body.refunded, 8900)
+  assert.ok(!t.calls.includes('cancel'))
 })
 
 Deno.test('알림은 내용을 믿지 않고 결제사에 다시 묻는다', async () => {
