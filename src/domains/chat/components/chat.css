@@ -24,16 +24,28 @@
 .chat-turn--user .chat-bubble{margin-left:auto;border-radius:22px 22px 6px 22px;background:var(--brand-600);color:var(--on-color)}
 .chat-wait{display:flex;align-items:center;gap:10px}
 .chat-wait .spinner{width:20px;height:20px;border-width:3px;flex:none}
-.chat-pick{display:flex;align-items:center;gap:12px;width:100%;margin-bottom:8px;padding:12px;border:0;border-radius:var(--r-md);
-  background:var(--sun-200);color:var(--ink-900);text-align:left}
-.chat-pick:hover{background:var(--plate-butter)}
-.chat-pick .dish{width:64px}
-.chat-pick > svg{flex:none}
-.chat-pick-text{flex:1;min-width:0;line-height:1.4}
-.chat-pick-text > *{display:block;overflow-wrap:anywhere}
-.chat-pick-text small{font-size:var(--text-sm);color:var(--ink-700)}
-.chat-pick-reason{font-size:var(--text-sm);font-weight:700}
-.chat-pick-text .chat-pick-badges{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
+/* 추천 식당: 이름과 위치, 메뉴, 고른 이유, 인증을 한 줄씩 나눠 훑어보기 쉽게 한다 */
+.chat-pick{display:flex;flex-direction:column;gap:10px;width:100%;margin-bottom:10px;padding:14px;border:1px solid var(--line);
+  border-radius:var(--r-md);background:var(--surface);box-shadow:var(--shadow-1);color:var(--ink-900);line-height:1.4;text-align:left;
+  overflow-wrap:anywhere;word-break:keep-all}
+.chat-pick:hover{border-color:var(--brand-300)}
+.chat-pick-top{display:flex;align-items:center;gap:12px}
+.chat-pick-top > svg{flex:none;color:var(--ink-500)}
+.chat-pick-plate{position:relative;display:grid;place-items:center;flex:none;width:60px;height:60px;border-radius:16px;background:var(--sun-200)}
+.chat-pick-plate .dish{width:50px}
+.chat-pick-plate b{position:absolute;top:-6px;left:-6px;display:grid;place-items:center;width:24px;height:24px;border:2px solid var(--surface);
+  border-radius:50%;background:var(--brand-600);color:var(--on-color);font-size:var(--text-xs);line-height:1}
+.chat-pick-title{flex:1;min-width:0}
+.chat-pick-title strong{display:block;font-size:var(--text-lg);font-weight:800;letter-spacing:-.02em;line-height:1.3}
+.chat-pick-title small{display:flex;align-items:center;gap:4px;margin-top:2px;font-size:var(--text-sm);color:var(--ink-500)}
+.chat-pick-title small svg{flex:none}
+.chat-pick-menus{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.chat-menu{padding:5px 11px;border-radius:999px;background:var(--sun-100);font-size:var(--text-sm);font-weight:600}
+.chat-menu.is-said{background:var(--brand-100);color:var(--brand-700);font-weight:800}
+.chat-menu-rest{padding-left:2px;font-size:var(--text-sm);color:var(--ink-500)}
+.chat-pick-reason{padding-left:10px;border-left:3px solid var(--brand-300);font-size:var(--text-sm);color:var(--ink-700)}
+.chat-pick-badges{display:flex;flex-wrap:wrap;gap:4px}
+.chat-pick-badges:empty{display:none}
 .chat-pick-badges .na-badge{padding:4px 10px;font-size:var(--text-xs)}
 .chat-chips{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 12px}
 .chat-chips .chip{max-width:100%;padding-block:8px;border-radius:22px;background:var(--sun-100);line-height:1.4;text-align:left;overflow-wrap:anywhere}
