@@ -4,6 +4,7 @@ import { rpc, from, run } from '@/core/lib/api';
 import { PAGE_SIZE, RESTAURANT_PUBLIC_COLUMNS } from '../constants';
 import { districtOf } from '@/shared/constants/region';
 import { ETC_BIZ, NAMED_BIZ_TYPES, matchesBizType } from '../lib/bizType';
+import { distanceMeters } from '@/core/utils/geo';
 import { containsPattern, orIlikePattern, orArrayLiteral } from '@/shared/utils/postgrestSearch';
 
 /**
@@ -33,6 +34,8 @@ function applySearchFilters(q, filters) {
 
 /** Supabase 기본 최대 응답 행 수(1,000)와 같은 값 */
 const MARKER_PAGE = 1000;
+/** 번호로 조회할 때 주소가 너무 길어지지 않게 나누는 단위 */
+const ID_PAGE = 100;
 
 /**
  * [계약] 페이지는 이 객체만 압니다.
@@ -46,7 +49,7 @@ export const RestaurantApi = {
    * [v3.2 수정] 주변 식당 조회 (PostGIS 반경 검색)
    * p_radius_meters 파라미터 추가로 사용자 반경 조정 가능
    */
-  async listNearby({ lat, lng, filters, page, radiusMeters = 3000 }) {
+  async listNearby({ lat, lng, filters, radiusMeters = 3000 }) {
     const rows = await rpc('get_nearby_restaurants', {
       user_lat: lat, 
       user_lng: lng,
@@ -61,6 +64,25 @@ export const RestaurantApi = {
     return (rows ?? []).filter((r) =>
       (!filters.district || districtOf(r) === filters.district) &&
       matchesBizType(r.biz_type, filters.bizType));
+  },
+
+  /**
+   * 로그인하지 않은 사람의 주변 식당. 위치 약관에 동의하기 전이므로
+   * 좌표를 서버로 보내지 않고 이 기기에서 거리를 잰다. 결과 모양은 listNearby와 같다.
+   */
+  async listNearbyOnDevice({ lat, lng, filters, radiusMeters = 3000 }) {
+    const near = (await RestaurantApi.listMarkers({ filters }))
+      .filter((m) => m.lat && m.lng)
+      .map((m) => ({ id: m.id, distance_meters: distanceMeters([lat, lng], [m.lat, m.lng]) }))
+      .filter((m) => m.distance_meters <= radiusMeters)
+      .sort((a, b) => a.distance_meters - b.distance_meters);
+
+    const pages = [];
+    for (let i = 0; i < near.length; i += ID_PAGE) {
+      pages.push(RestaurantApi.listByIds(near.slice(i, i + ID_PAGE).map((m) => m.id)));
+    }
+    const rows = new Map((await Promise.all(pages)).flat().map((r) => [r.id, r]));
+    return near.flatMap((m) => (rows.has(m.id) ? [{ ...rows.get(m.id), ...m }] : []));
   },
 
   /* [7-c-1b] 인바운드 딥링크용 단건 조회 */

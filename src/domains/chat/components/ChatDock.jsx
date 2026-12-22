@@ -5,6 +5,18 @@ import { useChatStore } from '../stores/chatStore'
 import { MAX_QUESTION } from '../config'
 import './chat.css'
 
+/** 로그인하지 않은 사람에게는 입력창 자리에 가입 안내를 보여 준다. 다 적은 뒤에 막히지 않게 한다 */
+export function ChatDockLocked({ onJoin }) {
+  return (
+    <div className="chat-dock">
+      <button type="button" className="chat-field chat-join" onClick={onJoin}>
+        <span>AI에게 식당 추천받기</span>
+        <b>가입하고 쓰기</b>
+      </button>
+    </div>
+  )
+}
+
 export default function ChatDock({ onOpen }) {
   const [text, setText] = useState('')
   const { ask, messages, pending: answering, agreed, waiting, consentError } = useChatStore()

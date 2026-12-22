@@ -1,11 +1,14 @@
 // src/domains/auth/pages/Login.jsx
 
 import { useState, useEffect } from 'react'
+import { useLocation, useNavigate } from 'react-router-dom'
 import MobileFrame from '@/shared/ui/MobileFrame'
 import { useToast } from '@/shared/ui/ToastProvider'
 import { AuthApi } from '../api/auth.api'
+import { MEMBER_FEATURES, rememberFeature } from '../lib/memberFeature'
 import { SERVICE_TERMS_DOC, PRIVACY_DOC } from '@/shared/legal/termsContent'
 import { Soban } from '@/shared/ui/Dish'
+import Button from '@/shared/ui/Button'
 import BrandMark from '@/shared/ui/BrandMark'
 import LegalModal from '@/shared/ui/LegalModal'
 import './Login.css'
@@ -25,6 +28,13 @@ const GOOGLE_MARK = (
 
 export default function Login() {
   const toast = useToast()
+  const navigate = useNavigate()
+  // 가입이 필요한 기능을 누르고 왔으면 왜 필요한지 먼저 알려 준다
+  const feature = useLocation().state?.feature
+  const { title, sub } = MEMBER_FEATURES[feature] ?? {
+    title: ['어디서 드시든,', '안심되는 밥상'],
+    sub: '국가 인증을 받은 식당을 모았어요. 혈압·당뇨·신장 건강에 맞지 않는 음식은 걸러 드려요.',
+  }
   const [pending, setPending] = useState(false)
   const [openDoc, setOpenDoc] = useState(null)
   /**
@@ -42,6 +52,7 @@ export default function Login() {
   const handleOAuth = async (provider) => {
     if (pending) return
     setPending(true)
+    rememberFeature(feature)
     try {
       await AuthApi.signInWithOAuth(provider)
     } catch (e) {
@@ -59,8 +70,8 @@ export default function Login() {
         </div>
 
         <div className="login-panel">
-          <h1 className="login-title">어디서 드시든,<br />안심되는 밥상</h1>
-          <p className="login-sub">국가 인증을 받은 식당을 모았어요. 혈압·당뇨·신장 건강에 맞지 않는 음식은 걸러 드려요.</p>
+          <h1 className="login-title">{title[0]}<br />{title[1]}</h1>
+          <p className="login-sub">{sub}</p>
 
           <div className="login-actions">
             <button
@@ -81,6 +92,10 @@ export default function Login() {
               <span className="oauth-ic">{GOOGLE_MARK}</span>
               {pending ? '연결 중...' : '구글로 시작하기'}
             </button>
+            <Button variant="soft" size="lg" className="login-browse reveal" style={{ '--d': '200ms' }}
+              onClick={() => navigate('/', { replace: true })}>
+              로그인 없이 식당 둘러보기
+            </Button>
           </div>
 
           <p className="login-terms reveal" style={{ '--d': '200ms' }}>

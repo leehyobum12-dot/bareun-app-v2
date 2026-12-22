@@ -1,0 +1,51 @@
+// domains/auth/lib/memberFeature.js — 가입해야 쓸 수 있는 기능과, 로그인한 뒤 그 기능으로 돌려보내기
+//
+// 지도·목록·가게 상세는 누구나 본다. 아래 기능만 로그인 화면을 거친다.
+// 로그인은 바깥 사이트(카카오·구글)를 다녀오므로 무엇을 하려던 중이었는지 탭 저장소에 적어 둔다.
+// 주소가 아니라 이름만 저장해, 저장된 값으로 다른 곳에 보내질 수 없다.
+
+export const MEMBER_FEATURES = {
+  chat: {
+    to: '/', state: { chat: true },
+    title: ['AI 채팅은', '회원만 쓸 수 있어요'],
+    sub: '가입하면 드시고 싶은 음식을 적기만 해도 AI가 국가 인증 식당 중에서 골라 드려요.',
+  },
+  health: {
+    to: '/health/step1',
+    title: ['건강 정보를 넣으려면', '가입이 필요해요'],
+    sub: '혈압·당뇨·신장 건강을 알려 주시면 피할 음식으로 확인된 식당은 빼고 보여 드려요.',
+  },
+  owner: {
+    to: '/owner',
+    title: ['가게를 등록하려면', '가입이 필요해요'],
+    sub: '가입한 뒤 우리 가게를 찾아 연동하거나 새로 등록하실 수 있어요.',
+  },
+  mypage: {
+    to: '/mypage',
+    title: ['알림과 내 정보는', '회원만 볼 수 있어요'],
+    sub: '가입하면 알림을 받고 건강 정보와 가게를 한곳에서 관리하실 수 있어요.',
+  },
+}
+
+const KEY = 'after-login'
+
+/** 주소가 어느 기능의 화면인지. 관리자·약관처럼 해당이 없으면 undefined */
+export const featureOfPath = (pathname) =>
+  ({ health: 'health', owner: 'owner', mypage: 'mypage' })[pathname.split('/')[1]]
+
+// 저장소를 막아 둔 브라우저에서도 로그인은 되어야 하므로 실패는 넘어간다
+export function rememberFeature(name) {
+  try {
+    if (name) sessionStorage.setItem(KEY, name)
+    else sessionStorage.removeItem(KEY)
+  } catch { /* 로그인 뒤 홈으로 간다 */ }
+}
+
+export function rememberedFeature() {
+  try {
+    const name = sessionStorage.getItem(KEY)
+    return name && Object.keys(MEMBER_FEATURES).includes(name) ? name : null
+  } catch {
+    return null
+  }
+}

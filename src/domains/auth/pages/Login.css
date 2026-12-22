@@ -14,6 +14,7 @@
 .oauth-ic{display:grid}
 .oauth-kakao{background:var(--kakao-bg);color:var(--kakao-ink)}
 .oauth-google{background:var(--surface);color:var(--ink-900)}
+.login-browse{border-radius:999px;font-size:inherit}
 .login-terms{margin:0 0 10px;text-align:center;font-size:var(--text-xs);color:var(--ink-500);line-height:1.7}
 .login-terms-link{padding:0;border:0;background:none;font:inherit;font-weight:600;color:var(--ink-700);text-decoration:underline;cursor:pointer}
 .login-trust{text-align:center;font-size:var(--text-xs);color:var(--ink-500);word-break:keep-all}

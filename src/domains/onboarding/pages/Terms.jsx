@@ -23,7 +23,7 @@ const CONSENTS = [
 ]
 
 export default function Terms() {
-  const { user, refresh } = useAuth()
+  const { user, refresh, logout } = useAuth()
   const toast = useToast()
   const navigate = useNavigate()
   const [agreed, setAgreed] = useState({ terms: false, location: false, privacy: false, disclaimer: false })
@@ -44,6 +44,13 @@ export default function Terms() {
       navigate('/health/step1')
     } catch (e) { toast.error(e.message) }
     finally { setBusy(false) }
+  }
+
+  // 보는 것은 누구나 할 수 있으므로, 동의하지 않으면 로그아웃하고 식당을 보게 한다
+  const browse = async () => {
+    setBusy(true)
+    await logout()
+    navigate('/', { replace: true })
   }
 
   return (
@@ -79,6 +86,10 @@ export default function Terms() {
         <Button size="lg" block disabled={!allAgreed || busy} onClick={handleAgree}
           className="reveal" style={{ '--d': '140ms', marginTop: 24 }}>
           {busy ? '저장 중…' : '동의하고 계속하기'}
+        </Button>
+
+        <Button variant="soft" block disabled={busy} onClick={browse} style={{ marginTop: 12 }}>
+          가입하지 않고 식당 둘러보기
         </Button>
 
         {openDoc && <LegalModal doc={openDoc} onClose={() => setOpenDoc(null)} />}

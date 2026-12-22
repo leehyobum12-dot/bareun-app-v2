@@ -1,8 +1,8 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import MobileFrame from '@/shared/ui/MobileFrame'
 import Button from '@/shared/ui/Button'
-import { useAuth } from '@/domains/auth'
+import { useAuth, rememberFeature, rememberedFeature } from '@/domains/auth'
 import { useToast } from '@/shared/ui/ToastProvider'
 import { DISEASE_CATEGORIES, DISEASES_WITH_STAGES } from '../constants'
 import { OnboardingApi } from '../api/onboarding.api'
@@ -21,6 +21,9 @@ export default function HealthStep1() {
   // 온보딩을 마친 사용자 = 마이페이지에서 들어온 수정 화면.
   // 이때 질환을 모두 해제하고 누르면 건너뛰기가 아니라 "모두 지우고 저장"이라 글자를 "저장"으로 보여 줌
   const isEditing = !!user?.onboardingCompleted
+
+  // 건강 정보를 넣으려고 가입한 사람은 여기서 볼일이 끝난다. 저장한 뒤 이 화면으로 다시 보내지 않는다
+  useEffect(() => { if (rememberedFeature() === 'health') rememberFeature(null) }, [])
 
   const toggle = (d) => setSelected((p) => (p.includes(d) ? p.filter((x) => x !== d) : [...p, d]))
 

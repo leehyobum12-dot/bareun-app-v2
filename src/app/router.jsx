@@ -7,9 +7,10 @@ import {
   Navigate,
   Outlet,
   useLocation,
+  useNavigate,
   useRouteError,
 } from 'react-router-dom'
-import { useAuth } from '@/domains/auth'
+import { useAuth, MEMBER_FEATURES, featureOfPath, rememberFeature, rememberedFeature } from '@/domains/auth'
 import { ErrorFallback } from '@/shared/ui/ErrorBoundary'
 import ConnectionError from '@/shared/ui/ConnectionError'
 import { captureException } from '@/core/lib/sentry'
@@ -43,27 +44,45 @@ const page = (Component) => (
   </Suspense>
 )
 /**
- * [신규] 역할별 자동 landing
+ * 누구나 보는 첫 화면 (지도·목록·가게 상세)
+ * - 로그인하지 않은 사람 → Home
+ * - 가입을 마치지 않은 사람(약관·건강 정보 전) → 이어서 가입
+ * - 가입이 필요한 기능을 누르고 로그인한 사람 → 그 기능
  * - admin → /admin (심사 화면)
- * - 그 외 → Home
  *
  * [우회] admin이 손님 홈을 봐야 할 때: /?guest=1
  * (AdminDashboard의 '손님 모드' 버튼이 이 경로를 사용)
  * 상세를 닫으면 주소가 '/'로 바뀌므로, 한 번 들어온 손님 모드는 홈을 떠날 때까지 기억한다.
  */
 function Landing() {
-  const { user, loading } = useAuth()
+  const { user, loading, loadError, retry, logout } = useAuth()
   const { pathname, search } = useLocation()
+  const navigate = useNavigate()
+  const feature = user?.onboardingCompleted ? rememberedFeature() : null
+  useEffect(() => {
+    if (!feature) return
+    rememberFeature(null)
+    const { to, state } = MEMBER_FEATURES[feature]
+    navigate(to, { replace: true, state })
+  }, [feature, navigate])
+
   const guestMode = useRef(false)
   if (new URLSearchParams(search).get('guest') === '1' || pathname !== '/') {
     guestMode.current = true
   }
-  if (loading) return <Loader />
+  if (loading || feature) return <Loader />
+  if (loadError) return <ConnectionError onRetry={retry} onLogout={logout} />
+  if (user && !user.onboardingCompleted) return <Navigate to={getOnboardingResumePath(user)} replace />
 
   if (user?.userType === 'admin' && !guestMode.current) {
     return <Navigate to="/admin" replace />
   }
-  return page(Home)
+  // 로그인 만료·로그아웃으로 사람이 바뀌면 이전 사람의 위치와 목록이 남지 않게 새로 그린다
+  return (
+    <Suspense fallback={<Loader />}>
+      <Home key={user?.id ?? 'guest'} />
+    </Suspense>
+  )
 }
 
 /* ──────────────────────────────────────────────
@@ -86,9 +105,10 @@ function RequireGuest() {
    ────────────────────────────────────────────── */
 function RequireAuth() {
   const { user, loading, loadError, retry, logout } = useAuth()
+  const { pathname } = useLocation()
   if (loading) return <Loader />
   if (loadError) return <ConnectionError onRetry={retry} onLogout={logout} />
-  if (!user) return <Navigate to="/login" replace />
+  if (!user) return <Navigate to="/login" replace state={{ feature: featureOfPath(pathname) }} />
   return <Outlet />
 }
 
@@ -170,7 +190,21 @@ const routes = [
     ],
   },
 
-  /* ── 인증 필요 라우트 ── */
+  /*
+   * ── 누구나 보는 화면 ──
+   * 홈과 상세(/r/:storeId)는 같은 Home 인스턴스를 공유한다.
+   * 따로 두면 상세를 열고 닫을 때마다 홈이 새로 마운트되어
+   * 내 위치·지도 위치·스크롤이 사라지고 상세의 길찾기도 열리지 않는다.
+   */
+  {
+    element: <Landing />,
+    children: [
+      { path: '/', element: null },
+      { path: '/r/:storeId', element: null },
+    ],
+  },
+
+  /* ── 가입해야 쓰는 화면 (건강 정보·알림·가게 등록·관리자) ── */
   {
     element: <RequireAuth />,
     children: [
@@ -196,18 +230,6 @@ const routes = [
       {
         element: <RequireOnboarded />,
         children: [
-          /*
-           * 홈과 상세(/r/:storeId)는 같은 Home 인스턴스를 공유한다.
-           * 따로 두면 상세를 열고 닫을 때마다 홈이 새로 마운트되어
-           * 내 위치·지도 위치·스크롤이 사라지고 상세의 길찾기도 열리지 않는다.
-           */
-          {
-            element: <Landing />,
-            children: [
-              { path: '/', element: null },
-              { path: '/r/:storeId', element: null },
-            ],
-          },
           { path: '/mypage', element: page(MyPage) },
 
           /*
