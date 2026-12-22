@@ -16,8 +16,16 @@ const generateUuid = () => {
 const CLAIM_COLUMNS = [
   'id', 'store_name', 'biz_type', 'phone',
   'road_name', 'lot_num', 'region', 'si', 'emd', 'lat', 'lng',
-  'certs', 'business_days', 'open_time', 'close_time', 'closed_days',
+  'certs', 'business_days', 'open_time', 'close_time', 'closed_days', 'is_verified',
 ].join(', ')
+
+/** 심사 기록에 적힌 서류 파일을 지운다. 실패해도 하던 일은 계속한다 */
+async function removeDocs(verification) {
+  const paths = [verification?.biz_reg_url, ...Object.values(verification?.cert_paths ?? {})].filter(Boolean)
+  if (!paths.length) return
+  const { error } = await supabase.storage.from('business_docs').remove(paths)
+  if (error) console.warn('[OwnerApi] 서류 파일 정리 실패:', error)
+}
 
 export const OwnerApi = {
   async getMyStore(ownerId) {
@@ -122,42 +130,26 @@ export const OwnerApi = {
         }
       }
 
-      // 3) 식당 데이터 저장
+      // 3) 새 가게는 먼저 만든다 (공개되지 않은 상태)
       let storeId = initialStoreId
-      if (initialStoreId) {
-        await run(
-          from('restaurants').update(restaurantPayload).eq('id', initialStoreId),
-          '가게 정보 수정에 실패했습니다.'
-        )
-      } else {
-        const { data, error } = await from('restaurants').insert([restaurantPayload]).select().single()
+      if (!storeId) {
+        const { data, error } = await from('restaurants').insert([restaurantPayload]).select('id').single()
         if (error) throw toAppError(error, '가게 정보를 저장하지 못했습니다. 잠시 후 다시 시도해 주세요.')
         storeId = data.id
         onStoreCreated?.(storeId) // 이후 단계가 실패해 다시 제출해도 가게가 또 만들어지지 않게 한다
       }
 
-      // 4) [v3.2 CTO 권장] upsert를 사용한 심사 레코드 저장 (동시성 및 UNIQUE 충돌 방지)
-      // 기존 pending 레코드가 있으면 업데이트, 없으면 생성
-      const { error: verErr } = await from('owner_verifications').upsert(
-        {
-          restaurant_id: storeId,
-          owner_id: userId,
-          biz_reg_number,
-          biz_reg_url: bizPath,
-          cert_paths: certPaths,
-          status: 'pending',
-          updated_at: new Date().toISOString(),
-        },
-        { 
-          onConflict: 'restaurant_id,owner_id', // UNIQUE 제약 조건 기준
-          ignoreDuplicates: false // 기존 데이터 덮어쓰기
-        }
-      )
-
-      if (verErr) {
-        console.error('[OwnerApi] 심사 레코드 저장 실패:', verErr)
-        throw toAppError(verErr, '심사 접수에 실패했습니다. 잠시 후 다시 시도해 주세요.')
-      }
+      // 4) 심사 접수. 이미 공개된 가게의 새 전화번호·영업시간은 승인된 뒤에 손님 화면에 나온다
+      const { data: previous } = await from('owner_verifications')
+        .select('biz_reg_url, cert_paths').eq('restaurant_id', storeId).eq('owner_id', userId).maybeSingle()
+      await rpc('submit_owner_review', {
+        p_restaurant_id: storeId,
+        p_biz_reg_number: biz_reg_number,
+        p_biz_reg_url: bizPath,
+        p_cert_paths: certPaths,
+        p_info: restaurantPayload,
+      }, '심사 접수에 실패했습니다. 잠시 후 다시 시도해 주세요.')
+      await removeDocs(previous) // 다시 제출하면 예전 서류는 남기지 않는다
 
       return storeId
     } catch (e) {
@@ -192,14 +184,7 @@ export const OwnerApi = {
   const result = await rpc('cancel_claim', { p_restaurant_id: restaurantId }, '연동 취소에 실패했습니다.')
 
   // 2) Storage 정리 (best-effort)
-  if (ver) {
-    const paths = [ver.biz_reg_url, ...Object.values(ver.cert_paths || {})]
-      .filter((p) => typeof p === 'string' && p)
-    if (paths.length) {
-      const { error } = await supabase.storage.from('business_docs').remove(paths)
-      if (error) console.warn('[OwnerApi] Storage 정리 실패:', error)
-    }
-  }
+  await removeDocs(ver)
   return result
 },
 }
