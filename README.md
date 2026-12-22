@@ -162,6 +162,7 @@ AI 채팅을 켜는 순서: `supabase/sql/ai_chat.sql` 실행, 비밀 값 등록
 2. 애드센스에 가입해 `.env.production`의 `VITE_SPONSOR_CLIENT`에 게시자 번호를 넣고 배포한 뒤, 사이트 확인과 검토를 요청합니다.
 3. 애드센스의 차단 관리에서 민감한 카테고리(체중 감량, 의약품 · 보조제, 미용 시술, 데이팅, 성적인 내용, 선정적인 광고, 일확천금, 대출, 소셜 카지노)를 차단하고, 주류와 도박은 꺼진 상태로 둡니다. **자동 광고는 끕니다.** 켜면 지도와 채팅에도 광고가 나옵니다.
 4. 승인되면 반응형 디스플레이 광고 단위를 2개 만들어 `VITE_SPONSOR_SLOT_LIST`, `VITE_SPONSOR_SLOT_DETAIL`에 넣고, `VITE_SPONSOR_START`에 7일 뒤 이후의 시작일(`2027-01-15` 형식)을 넣어 배포합니다. 개인정보 처리방침에는 바로 나오고 광고는 시작일부터 나옵니다.
+5. `vercel.json`에 `Content-Security-Policy`가 있으면 시작일 전에 애드센스용으로 고치고 `Content-Security-Policy-Report-Only`로 먼저 시험합니다. 구글은 주소 허용 목록을 지원하지 않고 [nonce와 strict-dynamic 방식](https://support.google.com/adsense/answer/16283098)만 지원합니다. 고치지 않으면 광고 코드가 막혀 광고 자리가 사라집니다.
 
 광고는 로그인하지 않은 사람에게만 나오고, 맞춤이 아닌 광고만 요청합니다. 회원 화면, 설치한 앱, 유럽과 영국 시간대의 기기에는 광고 코드를 싣지 않습니다.
 
