@@ -1,6 +1,6 @@
 // src/domains/admin/pages/AdminDashboard.jsx
 import { supabase } from '@/core/lib/supabase'
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import MobileFrame from '@/shared/ui/MobileFrame'
 import Button from '@/shared/ui/Button'
@@ -8,9 +8,51 @@ import EmptyState from '@/shared/ui/EmptyState'
 import { useToast } from '@/shared/ui/ToastProvider'
 import { AdminApi } from '../api/admin.api'
 import { useNavigate } from 'react-router-dom'
-import { CERT_KEY_TO_NAME } from '@/shared/constants/cert'
+import { CERT_KEY_TO_NAME, CERT_NAME_TO_KEY } from '@/shared/constants/cert'
+import { parseCerts } from '@/shared/utils/certs'
+import { useModalA11y } from '@/shared/hooks/useModalA11y'
 import Icon from '@/shared/ui/Icon'
 import './admin.css'
+
+const PENDING_KEY = ['admin', 'pending-verifications']
+
+/* 관리자 화면 공용 창: Esc·바깥 클릭으로 닫기, 포커스 가두기 */
+function AdminModal({ title, wide, onClose, children }) {
+  const cardRef = useRef(null)
+  useModalA11y(cardRef, onClose)
+  return (
+    <div className="ad-modal" onClick={onClose}>
+      <div
+        ref={cardRef}
+        className={`ad-modal-card ${wide ? 'ad-modal-wide' : ''}`}
+        role="dialog"
+        aria-modal="true"
+        aria-label={title}
+        tabIndex={-1}
+        onClick={(e) => e.stopPropagation()}
+      >
+        <div className="ad-modal-head">
+          <strong>{title}</strong>
+          <button className="ad-modal-close" onClick={onClose} aria-label="닫기"><Icon name="close" size={18} /></button>
+        </div>
+        {children}
+      </div>
+    </div>
+  )
+}
+
+/* 서류 이미지: 불러오는 중·실패를 알려 준다 (실패하면 빈 창만 보이던 문제) */
+function DocPreview({ url, title }) {
+  const [state, setState] = useState('loading')
+  return (
+    <div className="ad-doc">
+      {state === 'loading' && <p role="status">서류를 불러오는 중…</p>}
+      {state === 'error' && <p role="alert">이 서류를 화면에 표시할 수 없습니다. 원본을 열어 확인해 주세요.</p>}
+      {state !== 'error' && <img src={url} alt={title} onLoad={() => setState('done')} onError={() => setState('error')} />}
+      <a className="btn btn-ghost btn-block" href={url} target="_blank" rel="noopener noreferrer">원본 크게 보기</a>
+    </div>
+  )
+}
 
 export default function AdminDashboard() {
   const navigate = useNavigate()
@@ -22,10 +64,15 @@ export default function AdminDashboard() {
   const [rejectModal, setRejectModal] = useState(null)  // ← 반려 사유 모달 상태
   const [rejectReason, setRejectReason] = useState('')  // ← 반려 사유 입력
 
-  const { data: items = [], isLoading: loading } = useQuery({
-    queryKey: ['admin', 'pending-verifications'],
+  const { data: items = [], isLoading: loading, isError, isFetching, refetch } = useQuery({
+    queryKey: PENDING_KEY,
     queryFn: AdminApi.getPendingVerifications,
+    staleTime: 0, // 새로 접수된 심사가 바로 보이도록 들어올 때마다 조회
   })
+
+  const reload = () => queryClient.invalidateQueries({ queryKey: PENDING_KEY })
+  // 진행 중인 목록 조회가 실패했을 때 '심사 없음'으로 보이지 않게 구분한다
+  const loadFailed = isError && items.length === 0
 
   const viewDoc = async (path, title) => {
     try {
@@ -37,14 +84,14 @@ export default function AdminDashboard() {
 
   // 승인 처리
   const handleApprove = async (item) => {
-    const msg = `[${item.restaurants?.store_name}] 식당을 승인할까요?\n승인 시 손님 앱에 즉시 노출됩니다.`
+    const msg = `[${item.restaurants?.store_name}] 식당을 승인할까요?\n승인하면 사장님이 가게를 관리할 수 있고, 손님 앱에 바로 노출됩니다.`
     if (!window.confirm(msg)) return
     setBusyId(item.id)
     try {
       await AdminApi.approve(item)
       toast.success('승인 처리되었습니다.')
       setPreview(null)
-      queryClient.invalidateQueries({ queryKey: ['admin', 'pending-verifications'] })
+      reload()
 
       if (item.owner_id) {
         await supabase.functions.invoke('send-push', {
@@ -58,6 +105,7 @@ export default function AdminDashboard() {
       }
     } catch (e) {
       toast.error(e.message)
+      reload() // 다른 관리자가 먼저 처리했을 수 있다
     } finally {
       setBusyId(null)
     }
@@ -83,7 +131,7 @@ export default function AdminDashboard() {
       setRejectModal(null)
       setRejectReason('')
       setPreview(null)
-      queryClient.invalidateQueries({ queryKey: ['admin', 'pending-verifications'] })
+      reload()
 
       if (rejectModal.owner_id) {
         await supabase.functions.invoke('send-push', {
@@ -97,36 +145,28 @@ export default function AdminDashboard() {
       }
     } catch (e) {
       toast.error(e.message)
+      reload() // 다른 관리자가 먼저 처리했을 수 있다
     } finally {
       setBusyId(null)
     }
   }
 
-  // cert_paths를 한글 이름으로 변환하여 표시
-  const renderCertButtons = (certPaths) => {
-    if (!certPaths || typeof certPaths !== 'object') return null
-
-    const entries = Object.entries(certPaths).filter(([, path]) => !!path)
-    if (entries.length === 0) return null
+  // 사장님이 고른 인증 마크와 제출한 증명서를 함께 보여준다. 마크만 고르고 증명서를 안 낸 경우도 드러나야 한다.
+  const renderCerts = (item) => {
+    const paths = item.cert_paths && typeof item.cert_paths === 'object' ? item.cert_paths : {}
+    const keys = new Set(Object.keys(paths).filter((key) => paths[key]))
+    parseCerts(item.restaurants?.certs).forEach((name) => CERT_NAME_TO_KEY[name] && keys.add(CERT_NAME_TO_KEY[name]))
+    if (keys.size === 0) return null
 
     return (
       <div className="ad-certs">
-        <p>선택 증명서 확인</p>
-        {entries.map(([dbKey, path]) => {
-          // ✅ CERT_KEY_TO_NAME 사용 (SSOT 준수)
-          const displayName = CERT_KEY_TO_NAME[dbKey] || dbKey
-
-          return (
-            <Button
-              key={dbKey}
-              variant="ghost"
-              block
-              size="sm"
-              onClick={() => viewDoc(path, displayName)}
-              style={{ marginBottom: 6 }}
-            >
-              📎 {displayName}
-            </Button>
+        <p>인증 마크 증명서</p>
+        {[...keys].map((key) => {
+          const name = CERT_KEY_TO_NAME[key] || key
+          return paths[key] ? (
+            <Button key={key} variant="ghost" block size="sm" onClick={() => viewDoc(paths[key], name)}>📎 {name}</Button>
+          ) : (
+            <span key={key} className="ad-missing">⚠️ {name}: 증명서 없음{item.restaurants?.is_verified && ' (공공데이터에 있던 마크일 수 있음)'}</span>
           )
         })}
       </div>
@@ -135,43 +175,43 @@ export default function AdminDashboard() {
 
   return (
     <MobileFrame>
-      <header className="ad-header" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 10 }}>
-        <h1>최고 관리자 센터 👑</h1>
-        <div style={{ display: 'flex', gap: 8 }}>
-          <button
-            onClick={() => queryClient.invalidateQueries({ queryKey: ['admin', 'pending-verifications'] })}
-            style={{ border: 0, background: 'var(--bg)', color: 'var(--ink-700)', padding: '8px 14px', borderRadius: 999, fontSize: 12, fontWeight: 700, cursor: 'pointer' }}
-          >
-            🔄 새로고침
-          </button>
-          <button
-            onClick={() => navigate('/?guest=1')}
-            style={{ border: 0, background: 'var(--bg)', color: 'var(--ink-700)', padding: '8px 14px', borderRadius: 999, fontSize: 12, fontWeight: 700, cursor: 'pointer' }}
-          >
-            손님 모드 🏠
-          </button>
+      <header className="ad-header">
+        <h1>관리자 센터 👑</h1>
+        <div className="ad-header-actions">
+          <button onClick={() => refetch()} disabled={isFetching}>{isFetching ? '확인 중…' : '🔄 새로고침'}</button>
+          <button onClick={() => navigate('/?guest=1')}>손님 모드 🏠</button>
         </div>
       </header>
       <main className="ad-main">
-        <div className="ad-count reveal">
-          <span className="ad-count-num">{items.length}</span>
-          <span>건의 서류 심사가 대기 중입니다</span>
-        </div>
+        {!loading && !loadFailed && (
+          <div className="ad-count reveal">
+            <span className="ad-count-num">{items.length}</span>
+            <span>건의 서류 심사가 대기 중입니다</span>
+          </div>
+        )}
 
         {loading ? (
           <div className="ow-loading">불러오는 중…</div>
+        ) : loadFailed ? (
+          <EmptyState icon="📡" title="심사 목록을 불러오지 못했어요" description="네트워크 연결을 확인하고 다시 시도해 주세요."
+            actionLabel="다시 시도" onAction={() => refetch()} />
         ) : items.length === 0 ? (
           <EmptyState icon="✅" title="대기 중인 심사가 없어요" description="모든 서류가 처리되었습니다." />
         ) : (
           items.map((item, i) => (
             <article key={item.id} className="card reveal" style={{ '--d': `${i * 50}ms`, padding: 20 }}>
               <div className="ad-item-head">
-                <span className="ad-new">신규 접수</span>
-                <span className="ad-date">{new Date(item.created_at).toLocaleDateString('ko-KR')}</span>
+                <span className="ad-new">{!item.biz_reg_url ? '작성 중' : item.reject_reason ? '재제출' : '신규 접수'}</span>
+                <span className="ad-date">{new Date(item.updated_at ?? item.created_at).toLocaleDateString('ko-KR')}</span>
               </div>
               <h3 className="ad-store">{item.restaurants?.store_name}</h3>
               <p className="ad-addr">📍 {item.restaurants?.road_name}</p>
+              <p className="ad-addr">🍽️ {item.restaurants?.biz_type || '업종 없음'}{item.restaurants?.phone && ` · 📞 ${item.restaurants.phone}`}</p>
+              {item.restaurants && (item.restaurants.lat == null || item.restaurants.lng == null) && (
+                <p className="ad-missing">⚠️ 지도 위치가 없어 승인해도 지도에 나오지 않습니다</p>
+              )}
               <p className="ad-biz">📋 사업자번호: {item.biz_reg_number}</p>
+              {item.reject_reason && <p className="ad-prev">지난 반려 사유: {item.reject_reason}</p>}
 
               {item.biz_reg_url ? (
                 <Button variant="ghost" block onClick={() => viewDoc(item.biz_reg_url, '사업자등록증')} style={{ marginBottom: 8 }}>
@@ -183,8 +223,7 @@ export default function AdminDashboard() {
                 </Button>
               )}
 
-              {/* [v3.2 수정] cert_paths 사용 */}
-              {renderCertButtons(item.cert_paths)}
+              {renderCerts(item)}
 
               <div className="ad-actions">
                 <Button
@@ -197,12 +236,13 @@ export default function AdminDashboard() {
                 </Button>
                 <Button
                   style={{ flex: 1 }}
-                  disabled={busyId === item.id}
+                  disabled={busyId === item.id || !item.biz_reg_url}
                   onClick={() => handleApprove(item)}
                 >
-                  승인 (권한 부여)
+                  승인하기
                 </Button>
               </div>
+              {!item.biz_reg_url && <p className="ad-hint">사업자등록증이 제출되면 승인할 수 있습니다.</p>}
             </article>
           ))
         )}
@@ -210,64 +250,32 @@ export default function AdminDashboard() {
 
       {/* 서류 미리보기 모달 */}
       {preview && (
-        <div className="ad-modal" onClick={() => setPreview(null)}>
-          <div className="ad-modal-card" onClick={(e) => e.stopPropagation()}>
-            <div className="ad-modal-head">
-              <strong>{preview.title}</strong>
-              <button className="ad-modal-close" onClick={() => setPreview(null)} aria-label="닫기"><Icon name="close" size={18} /></button>
-            </div>
-            <img src={preview.url} alt={preview.title} />
-          </div>
-        </div>
+        <AdminModal title={preview.title} wide onClose={() => setPreview(null)}>
+          <DocPreview url={preview.url} title={preview.title} />
+        </AdminModal>
       )}
 
-      {/* [v3.2 추가] 반려 사유 입력 모달 */}
+      {/* 반려 사유 입력 모달 */}
       {rejectModal && (
-        <div className="ad-modal" onClick={() => setRejectModal(null)}>
-          <div className="ad-modal-card" onClick={(e) => e.stopPropagation()} style={{ maxWidth: 400 }}>
-            <div className="ad-modal-head">
-              <strong>반려 사유 입력</strong>
-              <button className="ad-modal-close" onClick={() => setRejectModal(null)} aria-label="닫기"><Icon name="close" size={18} /></button>
-            </div>
-            <div style={{ padding: 20 }}>
-              <p style={{ marginBottom: 12, fontSize: 14, color: 'var(--ink-500)' }}>
-                <strong>{rejectModal.restaurants?.store_name}</strong> 식당의 서류를 반려합니다.
-              </p>
-              <textarea
-                value={rejectReason}
-                onChange={(e) => setRejectReason(e.target.value)}
-                placeholder="반려 사유를 상세히 입력해 주세요.&#10;예) 사업자등록증의 상호명이 일치하지 않습니다."
-                rows={5}
-                style={{
-                  width: '100%',
-                  padding: 12,
-                  border: '1px solid var(--border)',
-                  borderRadius: 8,
-                  fontSize: 14,
-                  fontFamily: 'inherit',
-                  resize: 'vertical',
-                }}
-              />
-              <div style={{ display: 'flex', gap: 8, marginTop: 16 }}>
-                <Button
-                  variant="ghost"
-                  block
-                  onClick={() => setRejectModal(null)}
-                >
-                  취소
-                </Button>
-                <Button
-                  variant="danger"
-                  block
-                  disabled={busyId === rejectModal.id || !rejectReason.trim()}
-                  onClick={handleReject}
-                >
-                  {busyId === rejectModal.id ? '처리 중…' : '반려 확정'}
-                </Button>
-              </div>
+        <AdminModal title="반려 사유 입력" onClose={() => busyId !== rejectModal.id && setRejectModal(null)}>
+          <div className="ad-reject">
+            <p id="reject-desc"><strong>{rejectModal.restaurants?.store_name}</strong> 식당의 서류를 반려합니다. 사유는 사장님에게 그대로 전달됩니다.</p>
+            <textarea
+              value={rejectReason}
+              onChange={(e) => setRejectReason(e.target.value)}
+              placeholder={'반려 사유를 상세히 입력해 주세요.\n예) 사업자등록증의 상호명이 일치하지 않습니다.'}
+              aria-label="반려 사유"
+              aria-describedby="reject-desc"
+              rows={5}
+            />
+            <div className="ad-actions">
+              <Button variant="ghost" block disabled={busyId === rejectModal.id} onClick={() => setRejectModal(null)}>취소</Button>
+              <Button variant="danger" block disabled={busyId === rejectModal.id || !rejectReason.trim()} onClick={handleReject}>
+                {busyId === rejectModal.id ? '처리 중…' : '반려 확정'}
+              </Button>
             </div>
           </div>
-        </div>
+        </AdminModal>
       )}
     </MobileFrame>
   )
