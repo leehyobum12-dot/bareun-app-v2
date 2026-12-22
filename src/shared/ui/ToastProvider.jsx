@@ -1,4 +1,4 @@
-// app/providers/ToastProvider.jsx — alert()를 완전히 대체합니다
+// shared/ui/ToastProvider.jsx — alert()를 완전히 대체합니다 (앱 전체에서 이 파일 하나만 씁니다)
 import { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
 
 const ToastContext = createContext(null);

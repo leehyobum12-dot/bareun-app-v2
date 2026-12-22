@@ -2,6 +2,7 @@
 import { useRef, useState, useEffect } from 'react'
 import Button from '@/shared/ui/Button'
 import { geocodeAddress } from '@/core/lib/geocode'
+import Icon from '@/shared/ui/Icon'
 
 /**
  * [v3.2] 공용 주소 검색 모달
@@ -36,8 +37,9 @@ export default function AddressSearchModal({ isOpen, onClose, onComplete }) {
                     const result = {
                         road_name: data.roadAddress || '',
                         lot_num: data.jibunAddress || '',
-                        si: data.sido || '',
-                        emd: data.bname || '',
+                        // 홈의 지역 필터와 같은 단위로 저장: 시(제주시) + 법정동·읍·면(애월읍)
+                        si: data.sigungu || data.sido || '',
+                        emd: data.bname1 || data.bname || '',
                         lat: null,
                         lng: null,
                     }
@@ -83,7 +85,7 @@ export default function AddressSearchModal({ isOpen, onClose, onComplete }) {
                     <strong>{isProcessing ? '좌표 변환 중...' : '도로명 주소 검색'}</strong>
                     <Button variant="ghost" onClick={onClose} aria-label="닫기"
                         style={{ minWidth: 'auto', padding: '8px 12px', position: 'absolute', top: 12, right: 12 }}>
-                        ✕
+                        <Icon name="close" size={18} />
                     </Button>
                 </div>
                 <div ref={postcodeRef} className="ow-addrmodal-body" />

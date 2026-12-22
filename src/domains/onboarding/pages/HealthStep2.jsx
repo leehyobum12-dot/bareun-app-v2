@@ -5,10 +5,10 @@ import { useLocation, useNavigate, Navigate } from 'react-router-dom'
 import MobileFrame from '@/shared/ui/MobileFrame'
 import Button from '@/shared/ui/Button'
 import { useAuth } from '@/domains/auth'
-import { useToast } from '@/app/providers/ToastProvider'
+import { useToast } from '@/shared/ui/ToastProvider'
 import { STAGE_QUESTIONS } from '../constants'
 import { OnboardingApi } from '../api/onboarding.api'
-import { allowedStagesFor } from '../lib/healthProfile'
+import { allowedStagesFor, UNKNOWN_STAGE } from '../lib/healthProfile'
 import './onboarding.css'
 
 export default function HealthStep2() {
@@ -63,51 +63,46 @@ export default function HealthStep2() {
 
   return (
     <MobileFrame>
-      <div className="onboarding">
-        <div className="onboarding-progress">2 / 2</div>
-        <h1 className="onboarding-title">
-          조금 더 자세히 <br />
-          알려주세요 📋
-        </h1>
-        <p className="onboarding-sub">
-          선택하신 질환의 현재 단계를 알려주세요.
-        </p>
+      <div className="ob-page">
+        <div className="ob-progress reveal">
+          <div className="ob-progress-track"><i style={{ width: '100%' }} /></div>
+          <span>2 / 2</span>
+        </div>
+        <h1 className="ob-title reveal">조금 더 자세히<br />알려주세요 📋</h1>
+        <p className="ob-sub reveal" style={{ '--d': '40ms' }}>선택하신 질환의 현재 단계를 알려주세요.</p>
 
         {targets.map((d, i) => {
           const q = STAGE_QUESTIONS[d]
+          const options = [
+            ...q.options,
+            { id: UNKNOWN_STAGE, label: '잘 모르겠어요', desc: '추후에 다시 설정할 수 있어요', icon: '🤔' },
+          ]
           return (
-            <div className="stage-card" key={d}>
-              <h2 className="stage-title">{q.title}</h2>
-              {q.subtitle && <p className="stage-sub">{q.subtitle}</p>}
-              <div className="stage-options">
-                {q.options.map((opt) => (
+            <section className="ob-stage reveal" style={{ '--d': `${80 + i * 60}ms` }} key={d}>
+              <h2 className="ob-stage-title">{q.title}</h2>
+              {q.subtitle && <p className="ob-stage-sub">{q.subtitle}</p>}
+              <div className="ob-stage-list">
+                {options.map((opt) => (
                   <button
                     key={opt.id}
-                    className={`stage-opt ${stages[d] === opt.id ? 'on' : ''}`}
+                    type="button"
+                    className={`ob-stage-opt ${stages[d] === opt.id ? 'on' : ''}`}
+                    aria-pressed={stages[d] === opt.id}
                     onClick={() => select(d, opt.id)}
                   >
-                    <span className="stage-opt-icon">{opt.icon}</span>
-                    <strong>{opt.label}</strong>
-                    {opt.desc && <span className="stage-opt-desc">{opt.desc}</span>}
+                    <span className="ob-stage-ic" aria-hidden="true">{opt.icon}</span>
+                    <span>
+                      <b>{opt.label}</b>
+                      {opt.desc && <small>{opt.desc}</small>}
+                    </span>
                   </button>
                 ))}
-                <button
-                  className={`stage-opt unknown ${stages[d] === 'unknown' ? 'on' : ''}`}
-                  onClick={() => select(d, 'unknown')}
-                >
-                  🤔 <strong>잘 모르겠어요</strong>
-                  <span className="stage-opt-desc">추후에 다시 설정할 수 있어요</span>
-                </button>
               </div>
-            </div>
+            </section>
           )
         })}
 
-        <Button
-          className="btn-primary btn-lg"
-          disabled={busy || !allStagesSelected}
-          onClick={handleComplete}
-        >
+        <Button size="lg" block disabled={busy || !allStagesSelected} onClick={handleComplete}>
           {busy ? '저장 중…' : '완료하기'}
         </Button>
       </div>

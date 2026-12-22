@@ -2,6 +2,8 @@
 
 import { rpc, from } from '@/core/lib/api';
 import { PAGE_SIZE, RESTAURANT_PUBLIC_COLUMNS } from '../constants';
+import { districtOf } from '@/shared/constants/region';
+import { ETC_BIZ, NAMED_BIZ_TYPES, matchesBizType } from '../lib/bizType';
 import { containsPattern, orIlikePattern, orArrayLiteral } from '@/shared/utils/postgrestSearch';
 
 /**
@@ -9,9 +11,16 @@ import { containsPattern, orIlikePattern, orArrayLiteral } from '@/shared/utils/
  * 사용자 입력은 LIKE 와일드카드와 or() 구분자로 해석되지 않게 이스케이프한다.
  */
 function applySearchFilters(q, filters) {
-  if (filters.district) q = q.eq('si', filters.district);
+  if (filters.district) {
+    // 공공데이터 식당은 si가 비어 있고 region('서귀포시 서귀동')에만 시 이름이 있다
+    q = q.or(`si.eq.${filters.district},region.like.${filters.district}*`);
+  }
   if (filters.emd) q = q.eq('emd', filters.emd);
-  if (filters.bizType) q = q.like('biz_type', containsPattern(filters.bizType));
+  if (filters.bizType === ETC_BIZ) {
+    NAMED_BIZ_TYPES.forEach((t) => { q = q.not('biz_type', 'like', containsPattern(t)); });
+  } else if (filters.bizType) {
+    q = q.like('biz_type', containsPattern(filters.bizType));
+  }
   if (filters.avoidTags?.length) {
     q = q.or(`avoid_tags.is.null,avoid_tags.not.ov.${orArrayLiteral(filters.avoidTags)}`);
   }
@@ -35,16 +44,20 @@ export const RestaurantApi = {
    * p_radius_meters 파라미터 추가로 사용자 반경 조정 가능
    */
   async listNearby({ lat, lng, filters, page, radiusMeters = 3000 }) {
-    return rpc('get_nearby_restaurants', {
+    const rows = await rpc('get_nearby_restaurants', {
       user_lat: lat, 
       user_lng: lng,
       p_radius_meters: radiusMeters,  // ✅ 추가: 기본 3km
-      p_si: filters.district, 
+      p_si: null, // DB의 si가 비어 있어 아래에서 주소로 거른다
       p_emd: filters.emd,
-      p_biz: filters.bizType, 
+      p_biz: filters.bizType === ETC_BIZ ? null : filters.bizType,
       p_avoid: filters.avoidTags, 
       p_keyword: filters.keyword,
     }, '식당 목록을 불러오지 못했습니다.');
+
+    return (rows ?? []).filter((r) =>
+      (!filters.district || districtOf(r) === filters.district) &&
+      matchesBizType(r.biz_type, filters.bizType));
   },
 
   /* [7-c-1b] 인바운드 딥링크용 단건 조회 */

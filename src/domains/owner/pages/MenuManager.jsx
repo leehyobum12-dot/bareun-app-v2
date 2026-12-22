@@ -6,10 +6,11 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import MobileFrame from '@/shared/ui/MobileFrame'
 import Button from '@/shared/ui/Button'
 import SodiumBadge from '@/shared/ui/SodiumBadge'
-import { useToast } from '@/app/providers/ToastProvider'
+import { useToast } from '@/shared/ui/ToastProvider'
 import { AVOID_TAG_OPTIONS } from '@/shared/constants/tag'
 import { OwnerApi } from '../api/owner.api'
 import { menuSchema } from '../schemas/storeSchemas'
+import Icon from '@/shared/ui/Icon'
 import './owner.css'
 
 export default function MenuManager({ store, onBack, onSaved }) {
@@ -71,7 +72,7 @@ export default function MenuManager({ store, onBack, onSaved }) {
   return (
     <MobileFrame>
       <header className="ow-subheader">
-        <button className="ow-back" onClick={onBack} aria-label="뒤로">←</button>
+        <button className="ow-back" onClick={onBack} aria-label="뒤로"><Icon name="arrow-left" size={24} /></button>
         <h1>메뉴·영양소 관리</h1>
       </header>
       <main className="ow-main">

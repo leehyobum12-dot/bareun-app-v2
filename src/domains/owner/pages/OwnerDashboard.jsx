@@ -7,9 +7,10 @@ import MobileFrame from '@/shared/ui/MobileFrame'
 import Button from '@/shared/ui/Button'
 import SodiumBadge from '@/shared/ui/SodiumBadge'
 import CertBadge from '@/shared/ui/CertBadge'
+import { districtOf } from '@/shared/constants/region'
 import { parseCerts } from '@/shared/utils/certs'
 import { useAuth } from '@/domains/auth'
-import { useToast } from '@/app/providers/ToastProvider'
+import { useToast } from '@/shared/ui/ToastProvider'
 import { OwnerApi } from '../api/owner.api'
 import StoreSearch from './StoreSearch'
 import StoreRegistration from './StoreRegistration'
@@ -41,11 +42,12 @@ export default function OwnerDashboard() {
    * [TanStack Query] 심사 상태 조회 (가게가 있을 때만)
    * - enabled: !!store → store 없으면 쿼리 자체를 안 날림
    */
-  const { data: status = null } = useQuery({
+  const { data: verification = null } = useQuery({
     queryKey: ['owner', 'verification-status', store?.id],
-    queryFn: () => OwnerApi.getVerificationStatus(store.id),
+    queryFn: () => OwnerApi.getVerification(store.id),
     enabled: !!store,
   })
+  const status = verification?.status ?? null
 
   /*
    * [F-5] store 변화 시 claimTarget 동기화
@@ -114,7 +116,7 @@ export default function OwnerDashboard() {
     return (
       <StoreRegistration
         initialData={claimTarget}
-        onBack={() => setView('dashboard')}
+        onBack={() => setView(store ? 'dashboard' : 'search')}
         onDone={() => { setView('dashboard'); invalidateOwner() }}
       />
     )
@@ -170,6 +172,7 @@ export default function OwnerDashboard() {
           <span>🚫</span>
           <div style={{ flex: 1 }}>
             <strong>서류가 반려되었습니다</strong>
+            {verification.reject_reason && <p className="ow-reject-reason">사유: {verification.reject_reason}</p>}
             <p>사유를 확인하고 다시 제출하거나, 연동을 취소할 수 있습니다.</p>
             <div style={{ display: 'flex', gap: 8, marginTop: 4 }}>
               <Button size="sm" style={{ flex: 1 }} onClick={() => setView('registration')}>🔄 재제출</Button>
@@ -186,21 +189,21 @@ export default function OwnerDashboard() {
         </section>
 
         {store && (
-          <article className="card card-hover r-card reveal" style={{ '--d': '60ms' }}>
-            <div className="r-card-top">
-              <div className="r-card-emoji">🍲</div>
-              <div className="r-card-body">
-                <div className="r-card-name-row"><h3>{store.store_name}</h3><span className="r-card-dist">🚶 {store.si ?? '제주시'}</span></div>
-                <p className="r-card-addr">📍 {store.road_name || `${store.si} ${store.emd}`}</p>
-                <p className="r-card-menu">{store.main_menu || '대표 메뉴를 등록해 주세요.'}</p>
+          <article className="card ow-store reveal" style={{ '--d': '60ms' }}>
+            <div className="ow-store-top">
+              <div className="ow-store-emoji">🍲</div>
+              <div className="ow-store-body">
+                <div className="ow-store-name"><h3>{store.store_name}</h3><span className="ow-store-tag">{districtOf(store) || '제주'}</span></div>
+                <p className="ow-store-addr">📍 {store.road_name || `${store.si} ${store.emd}`}</p>
+                <p className="ow-store-menu">{store.main_menu || '대표 메뉴를 등록해 주세요.'}</p>
               </div>
             </div>
-            <div className="r-card-badges">
-              <div className="r-card-badges-left">
+            <div className="ow-store-foot">
+              <div className="ow-store-badges">
                 <SodiumBadge sodium={store.est_sodium_mg} isMeasurable={store.is_measurable} />
                 {parseCerts(store.certs).map((c) => <CertBadge key={c} cert={c} />)}
               </div>
-              <span className="r-card-biz">{store.biz_type}</span>
+              <span className="ow-store-tag">{store.biz_type}</span>
             </div>
           </article>
         )}
