@@ -142,7 +142,7 @@ VITE_OAUTH_REDIRECT_URL=
 VITE_VAPID_PUBLIC_KEY=
 VITE_SENTRY_DSN=
 
-# 선택: AI 채팅. ai-chat 함수와 개인정보 처리방침이 준비된 뒤에만 true
+# AI 채팅. 운영 빌드는 .env.production에서 true. 급히 끌 때는 Vercel에 false로 넣고 다시 배포
 VITE_AI_CHAT_ENABLED=
 ```
 
@@ -153,7 +153,7 @@ Edge Function이 쓰는 키는 Supabase Edge Function의 비밀 값(Secrets)에 
 - `send-push`: `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`
 - `ai-chat`: `CLOUDFLARE_ACCOUNT_ID`, `CLOUDFLARE_API_TOKEN` (Cloudflare Workers AI 무료 요금제). 선택: `AI_CHAT_USER_DAILY_LIMIT`(기본 20), `AI_CHAT_TOTAL_DAILY_LIMIT`(기본 150)
 
-AI 채팅을 켜는 순서: `supabase/sql/ai_chat.sql` 실행, 비밀 값 등록, `ai-chat` 배포, `VITE_AI_CHAT_ENABLED=true`로 다시 배포. 규칙 시험은 `deno test --allow-read supabase/functions/ai-chat/`로 돌립니다.
+AI 채팅을 켜는 순서: `supabase/sql/ai_chat.sql` 실행, 비밀 값 등록, `ai-chat` 배포, `VITE_AI_CHAT_ENABLED=true`로 다시 배포(`.env.production`). 규칙 시험은 `deno test --allow-read supabase/functions/ai-chat/`로 돌립니다.
 
 ## 📌 알려진 한계
 
