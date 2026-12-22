@@ -6,6 +6,7 @@ import { useAuth, rememberFeature, rememberedFeature } from '@/domains/auth'
 import { useToast } from '@/shared/ui/ToastProvider'
 import { DISEASE_CATEGORIES, DISEASES_WITH_STAGES } from '../constants'
 import { OnboardingApi } from '../api/onboarding.api'
+import { HEALTH_CONSENT_DOC } from '@/shared/legal/termsContent'
 import { getDiseaseDraft, setDiseaseDraft, clearDiseaseDraft } from '../lib/draft'
 import Icon from '@/shared/ui/Icon'
 import './onboarding.css'
@@ -16,6 +17,10 @@ export default function HealthStep1() {
   const navigate = useNavigate()
   const [selected, setSelected] = useState(
     () => getDiseaseDraft(user.id) ?? user?.healthProfile?.diseases ?? []
+  )
+  // 저장한 건강 정보가 있거나 2단계에서 돌아왔으면 이미 동의한 사람이다
+  const [agreed, setAgreed] = useState(
+    () => Boolean(getDiseaseDraft(user.id) || user?.healthProfile?.diseases?.length)
   )
   const [busy, setBusy] = useState(false)
   // 온보딩을 마친 사용자 = 마이페이지에서 들어온 수정 화면.
@@ -87,7 +92,20 @@ export default function HealthStep1() {
           </section>
         ))}
 
-        <Button size="lg" block disabled={busy} onClick={handleNext} style={{ marginTop: 8 }}>
+        {selected.length > 0 && (
+          <section className="card ob-consent" aria-labelledby="health-consent-title">
+            <h2 id="health-consent-title">{HEALTH_CONSENT_DOC.title}</h2>
+            <dl>
+              {HEALTH_CONSENT_DOC.rows.map(([name, text]) => <div key={name}><dt>{name}</dt><dd>{text}</dd></div>)}
+            </dl>
+            <label className="consent-check">
+              <input type="checkbox" checked={agreed} onChange={() => setAgreed((v) => !v)} />
+              <span>건강 정보를 모으고 쓰는 데 동의합니다</span>
+            </label>
+          </section>
+        )}
+
+        <Button size="lg" block disabled={busy || (selected.length > 0 && !agreed)} onClick={handleNext} style={{ marginTop: 8 }}>
           {busy ? '저장 중…' : selected.length ? '다음 단계' : isEditing ? '저장' : '건너뛰기'}
         </Button>
       </div>

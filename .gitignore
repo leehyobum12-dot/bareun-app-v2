@@ -29,3 +29,6 @@ dist-ssr
 .env.*
 !.env.example
 !.env.production
+
+# Supabase CLI
+supabase/.temp

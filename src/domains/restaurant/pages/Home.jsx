@@ -29,6 +29,7 @@ import SponsorSlot from '@/shared/ui/SponsorSlot';
 import ShopSlot from '@/shared/ui/ShopSlot';
 import LegalModal from '@/shared/ui/LegalModal';
 import { PRIVACY_DOC } from '@/shared/legal/termsContent';
+import { openDriveNavigation } from '@/core/utils/openLink';
 import { PAGE_SIZE } from '../constants';
 import { TILE_URL, TILE_ATTRIBUTION, storeIcon, clusterIcon, userIcon } from '../lib/map';
 import { dishKind } from '@/shared/utils/dish';
@@ -36,7 +37,6 @@ import { pickToday } from '../lib/todayPick';
 import { useFilterStore } from '../stores/filterStore';
 import Icon from '@/shared/ui/Icon';
 import './Home.css';
-import DirectionsModal from '../components/DirectionsModal';
 import ListSheet from '../components/ListSheet';
 import RestaurantCard from '../components/RestaurantCard';
 import RestaurantDetailModal from '../components/RestaurantDetailModal';
@@ -150,7 +150,6 @@ export default function Home() {
   const [userLoc, setUserLoc] = useState(null);
   const [scrolled, setScrolled] = useState(false);
   const sentinelRef = useRef(null);
-  const [directionsTarget, setDirectionsTarget] = useState(null);
   const [policyOpen, setPolicyOpen] = useState(false);
 
   const filters = useMemo(() => ({
@@ -180,7 +179,7 @@ export default function Home() {
     queryKey: ['restaurants', filters, userLoc],
     queryFn: ({ pageParam = 0 }) =>
       userLoc
-        ? (user ? RestaurantApi.listNearby : RestaurantApi.listNearbyOnDevice)({ lat: userLoc[0], lng: userLoc[1], filters })
+        ? RestaurantApi.listNearby({ lat: userLoc[0], lng: userLoc[1], filters })
         : RestaurantApi.listByFilter({ filters, page: pageParam }),
     getNextPageParam: (lastPage, allPages) => {
       if (userLoc) return undefined;
@@ -293,11 +292,11 @@ export default function Home() {
   };
 
   /*
-   * 상세·길찾기 창은 방문 기록에 한 칸씩 쌓아, 휴대폰 뒤로가기로 창만 닫히게 한다.
+   * 상세 창은 방문 기록에 한 칸씩 쌓아, 휴대폰 뒤로가기로 창만 닫히게 한다.
    * fromApp: 앱 안에서 연 창 → 닫을 때 한 칸 뒤로. 링크로 바로 들어온 창은 홈 주소로 바꾼다.
    */
   const fromApp = Boolean(location.state?.fromApp);
-  // chat: AI 대화도 한 칸으로 쌓는다. 대화에서 연 상세·길찾기를 닫으면 대화로 돌아온다
+  // chat: AI 대화도 한 칸으로 쌓는다. 대화에서 연 상세를 닫으면 대화로 돌아온다
   const chatOpen = CHAT_ENABLED && Boolean(user) && Boolean(location.state?.chat);
   const openChat = () => { if (!chatOpen) navigate('/', { state: { chat: true, fromApp: true } }); };
   // 가입해야 쓰는 기능(MEMBER_FEATURES)을 눌렀을 때
@@ -308,11 +307,8 @@ export default function Home() {
     navigate(`/r/${id}`, { state: { fromApp: true, chat: chatOpen } });
   };
   const closeSheet = () => (fromApp ? navigate(-1) : navigate('/', { replace: true }));
-  const openDirections = (r, { replace = false } = {}) => {
-    setDirectionsTarget(r);
-    navigate('/', { replace, state: { directions: true, fromApp: replace ? fromApp : true, chat: chatOpen } });
-  };
-  const showDirections = Boolean(directionsTarget && location.state?.directions);
+  // 가게 위치만 카카오맵에 넘긴다. 경로는 카카오맵이 계산하고, 내 위치는 보내지 않는다
+  const openDirections = (r) => openDriveNavigation({ name: r.store_name, lat: r.lat, lng: r.lng });
 
   // 목록 제목의 식당 수: 내 위치가 꺼져 있으면 지도 마커 수(전체), 켜져 있으면 근처 목록 수
   const countReady = userLoc ? !isLoading && !isError : markersReady;
@@ -379,7 +375,7 @@ export default function Home() {
       <p className="guide-note">
         {sponsor && <button type="button" className="guide-policy" onClick={() => setPolicyOpen(true)}>개인정보 처리방침</button>}
         {diseases.length > 0
-          ? '피할 음식으로 확인된 식당은 빼고 보여드려요. 정보가 없는 식당은 뒤에 있어요.'
+          ? '피할 음식으로 확인된 식당은 빼고 보여드려요. 정보가 없는 식당은 거르지 못하니 가게에 확인해 주세요.'
           : '국가 인증 식당을 보여드려요. 나트륨 수치는 추정값이에요.'}
         {unmapped.length > 0 && ` ${unmapped.join('·')}은(는) 아직 기준이 없어 필터에 반영되지 않아요.`}
       </p>
@@ -521,15 +517,6 @@ export default function Home() {
 
       {policyOpen && <LegalModal doc={PRIVACY_DOC} onClose={() => setPolicyOpen(false)} />}
 
-      {showDirections && (
-        <DirectionsModal
-          restaurant={directionsTarget}
-          userLoc={userLoc}
-          withRoute={Boolean(user)}
-          onClose={closeSheet}
-        />
-      )}
-
       {detail && validStoreId && (
         <RestaurantDetailModal
           key={detail.id}
@@ -538,7 +525,7 @@ export default function Home() {
           diseases={diseases}
           sponsor={sponsor}
           onClose={closeSheet}
-          onDirections={(r) => openDirections(r, { replace: true })}
+          onDirections={openDirections}
         />
       )}
     </MobileFrame>

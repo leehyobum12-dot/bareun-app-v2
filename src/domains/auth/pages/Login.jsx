@@ -33,7 +33,7 @@ export default function Login() {
   const feature = useLocation().state?.feature
   const { title, sub } = MEMBER_FEATURES[feature] ?? {
     title: ['어디서 드시든,', '안심되는 밥상'],
-    sub: '국가 인증을 받은 식당을 모았어요. 혈압·당뇨·신장 건강에 맞지 않는 음식은 걸러 드려요.',
+    sub: '국가 인증을 받은 식당을 모았어요. 지도에서 보고 메뉴와 위치를 확인하세요.',
   }
   const [pending, setPending] = useState(false)
   const [openDoc, setOpenDoc] = useState(null)
@@ -99,7 +99,8 @@ export default function Login() {
           </div>
 
           <p className="login-terms reveal" style={{ '--d': '200ms' }}>
-            로그인 시 바른인증식당의{' '}
+            처음 가입하시면 다음 화면에서 동의를 받아요.
+            <br />
             <button type="button" className="login-terms-link" onClick={() => setOpenDoc(SERVICE_TERMS_DOC)}>
               이용약관
             </button>{' '}
@@ -107,9 +108,7 @@ export default function Login() {
             <button type="button" className="login-terms-link" onClick={() => setOpenDoc(PRIVACY_DOC)}>
               개인정보처리방침
             </button>
-            에
-            <br />
-            동의하는 것으로 간주합니다.
+            {' '}미리 보기
           </p>
 
           {PRIVACY_NOTICE && <p className="policy-notice">{PRIVACY_NOTICE}</p>}

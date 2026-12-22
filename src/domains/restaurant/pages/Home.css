@@ -255,6 +255,10 @@
 }
 
 /* ── 식당 목록 ── */
+/* 필터를 바꿔 목록이 비었다 다시 찰 때 브라우저가 옛 스크롤 위치로 되돌리지 않게 한다 */
+html:has(.home) {
+  overflow-anchor: none;
+}
 .feed {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -528,7 +532,6 @@
 }
 .names-on .dish-marker b,
 .home--picks .dish-marker b,
-.dir-map .dish-marker b,
 .dish-marker:hover b,
 .dish-marker:focus b {
   visibility: visible;
@@ -741,7 +744,7 @@ body:has(.home--chat) .toast-stack {
   bottom: calc(90px + env(safe-area-inset-bottom));
 }
 
-/* ── 길찾기 모달 ── */
+/* ── 아래에서 올라오는 창 (가게 상세) ── */
 .dir-overlay {
   position: fixed;
   inset: 0;
@@ -778,19 +781,6 @@ body:has(.home--chat) .toast-stack {
 .dir-overlay.open .dir-card {
   transform: translateY(0);
 }
-.dir-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 16px 20px;
-  border-bottom: 1px solid var(--line);
-}
-.dir-head strong {
-  font-family: var(--font-display);
-  font-size: var(--text-base);
-  font-weight: 800;
-  color: var(--ink-900);
-}
 .dir-close {
   width: 36px;
   height: 36px;
@@ -804,64 +794,10 @@ body:has(.home--chat) .toast-stack {
   place-items: center;
   transition: transform 0.2s ease, background 0.2s ease, color 0.2s ease;
 }
-.dir-route {
-  stroke: var(--brand-600); /* Leaflet 폴리라인: SVG 속성보다 CSS가 우선 */
-}
 .dir-close:hover {
   background: var(--brand-50);
   color: var(--brand-700);
   transform: rotate(90deg);
-}
-.dir-map {
-  height: 300px;
-  min-height: 0;
-}
-.dir-loading {
-  display: grid;
-  place-items: center;
-  padding: 60px 20px;
-  color: var(--ink-500);
-  font-size: var(--text-sm);
-  gap: 12px;
-}
-.dir-guest {
-  margin: 0;
-  padding: 14px 20px 0;
-  text-align: center;
-  font-size: var(--text-sm);
-  color: var(--ink-700);
-}
-.dir-summary {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 24px;
-  padding: 16px 20px;
-  border-bottom: 1px solid var(--line);
-}
-.dir-summary-item {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 4px;
-}
-.dir-summary-label {
-  font-size: var(--text-xs);
-  color: var(--ink-300);
-  font-weight: 600;
-}
-.dir-summary-item strong {
-  font-size: var(--text-lg);
-  font-weight: 800;
-  color: var(--brand-600);
-}
-.dir-summary-divider {
-  width: 1px;
-  height: 32px;
-  background: var(--line);
-}
-.dir-actions {
-  padding: 16px 20px calc(16px + env(safe-area-inset-bottom));
 }
 .dir-close:active {
   transform: rotate(90deg) scale(0.9);
