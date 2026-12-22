@@ -21,19 +21,19 @@ function AdminModal({ title, wide, onClose, children }) {
   const cardRef = useRef(null)
   useModalA11y(cardRef, onClose)
   return (
-    <div className="ad-modal" onClick={onClose}>
+    <div className="admin-modal" onClick={onClose}>
       <div
         ref={cardRef}
-        className={`ad-modal-card ${wide ? 'ad-modal-wide' : ''}`}
+        className={`admin-modal-card ${wide ? 'admin-modal-wide' : ''}`}
         role="dialog"
         aria-modal="true"
         aria-label={title}
         tabIndex={-1}
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="ad-modal-head">
+        <div className="admin-modal-head">
           <strong>{title}</strong>
-          <button className="ad-modal-close" onClick={onClose} aria-label="닫기"><Icon name="close" size={18} /></button>
+          <button className="admin-modal-close" onClick={onClose} aria-label="닫기"><Icon name="close" size={18} /></button>
         </div>
         {children}
       </div>
@@ -45,7 +45,7 @@ function AdminModal({ title, wide, onClose, children }) {
 function DocPreview({ url, title }) {
   const [state, setState] = useState('loading')
   return (
-    <div className="ad-doc">
+    <div className="admin-doc">
       {state === 'loading' && <p role="status">서류를 불러오는 중…</p>}
       {state === 'error' && <p role="alert">이 서류를 화면에 표시할 수 없습니다. 원본을 열어 확인해 주세요.</p>}
       {state !== 'error' && <img src={url} alt={title} onLoad={() => setState('done')} onError={() => setState('error')} />}
@@ -159,14 +159,14 @@ export default function AdminDashboard() {
     if (keys.size === 0) return null
 
     return (
-      <div className="ad-certs">
+      <div className="admin-certs">
         <p>인증 마크 증명서</p>
         {[...keys].map((key) => {
           const name = CERT_KEY_TO_NAME[key] || key
           return paths[key] ? (
             <Button key={key} variant="ghost" block size="sm" onClick={() => viewDoc(paths[key], name)}>📎 {name}</Button>
           ) : (
-            <span key={key} className="ad-missing">⚠️ {name}: 증명서 없음{item.restaurants?.is_verified && ' (공공데이터에 있던 마크일 수 있음)'}</span>
+            <span key={key} className="admin-missing">⚠️ {name}: 증명서 없음{item.restaurants?.is_verified && ' (공공데이터에 있던 마크일 수 있음)'}</span>
           )
         })}
       </div>
@@ -175,17 +175,17 @@ export default function AdminDashboard() {
 
   return (
     <MobileFrame wide>
-      <header className="ad-header">
+      <header className="admin-header">
         <h1>관리자 센터</h1>
-        <div className="ad-header-actions">
+        <div className="admin-header-actions">
           <button onClick={() => refetch()} disabled={isFetching}>{isFetching ? '확인 중…' : '새로고침'}</button>
           <button onClick={() => navigate('/?guest=1')}>손님 모드</button>
         </div>
       </header>
-      <main className="ad-main">
+      <main className="admin-main">
         {!loading && !loadFailed && (
-          <div className="ad-count reveal">
-            <span className="ad-count-num">{items.length}</span>
+          <div className="admin-count reveal">
+            <span className="admin-count-num">{items.length}</span>
             <span>건의 서류 심사가 대기 중입니다</span>
           </div>
         )}
@@ -200,18 +200,18 @@ export default function AdminDashboard() {
         ) : (
           items.map((item, i) => (
             <article key={item.id} className="card reveal" style={{ '--d': `${i * 50}ms`, padding: 20 }}>
-              <div className="ad-item-head">
-                <span className="ad-new">{!item.biz_reg_url ? '작성 중' : item.reject_reason ? '재제출' : '신규 접수'}</span>
-                <span className="ad-date">{new Date(item.updated_at ?? item.created_at).toLocaleDateString('ko-KR')}</span>
+              <div className="admin-item-head">
+                <span className="admin-new">{!item.biz_reg_url ? '작성 중' : item.reject_reason ? '재제출' : '신규 접수'}</span>
+                <span className="admin-date">{new Date(item.updated_at ?? item.created_at).toLocaleDateString('ko-KR')}</span>
               </div>
-              <h2 className="ad-store">{item.restaurants?.store_name}</h2>
-              <p className="ad-addr">📍 {item.restaurants?.road_name}</p>
-              <p className="ad-addr">🍽️ {item.restaurants?.biz_type || '업종 없음'}{item.restaurants?.phone && ` · 📞 ${item.restaurants.phone}`}</p>
+              <h2 className="admin-store">{item.restaurants?.store_name}</h2>
+              <p className="admin-addr">📍 {item.restaurants?.road_name}</p>
+              <p className="admin-addr">🍽️ {item.restaurants?.biz_type || '업종 없음'}{item.restaurants?.phone && ` · 📞 ${item.restaurants.phone}`}</p>
               {item.restaurants && (item.restaurants.lat == null || item.restaurants.lng == null) && (
-                <p className="ad-missing">⚠️ 지도 위치가 없어 승인해도 지도에 나오지 않습니다</p>
+                <p className="admin-missing">⚠️ 지도 위치가 없어 승인해도 지도에 나오지 않습니다</p>
               )}
-              <p className="ad-biz">📋 사업자번호: {item.biz_reg_number}</p>
-              {item.reject_reason && <p className="ad-prev">지난 반려 사유: {item.reject_reason}</p>}
+              <p className="admin-biz">📋 사업자번호: {item.biz_reg_number}</p>
+              {item.reject_reason && <p className="admin-prev">지난 반려 사유: {item.reject_reason}</p>}
 
               {item.biz_reg_url ? (
                 <Button variant="ghost" block onClick={() => viewDoc(item.biz_reg_url, '사업자등록증')} style={{ marginBottom: 8 }}>
@@ -225,7 +225,7 @@ export default function AdminDashboard() {
 
               {renderCerts(item)}
 
-              <div className="ad-actions">
+              <div className="admin-actions">
                 <Button
                   variant="danger-ghost"
                   style={{ flex: 1 }}
@@ -242,7 +242,7 @@ export default function AdminDashboard() {
                   승인하기
                 </Button>
               </div>
-              {!item.biz_reg_url && <p className="ad-hint">사업자등록증이 제출되면 승인할 수 있습니다.</p>}
+              {!item.biz_reg_url && <p className="admin-hint">사업자등록증이 제출되면 승인할 수 있습니다.</p>}
             </article>
           ))
         )}
@@ -258,7 +258,7 @@ export default function AdminDashboard() {
       {/* 반려 사유 입력 모달 */}
       {rejectModal && (
         <AdminModal title="반려 사유 입력" onClose={() => busyId !== rejectModal.id && setRejectModal(null)}>
-          <div className="ad-reject">
+          <div className="admin-reject">
             <p id="reject-desc"><strong>{rejectModal.restaurants?.store_name}</strong> 식당의 서류를 반려합니다. 사유는 사장님에게 그대로 전달됩니다.</p>
             <textarea
               value={rejectReason}
@@ -268,7 +268,7 @@ export default function AdminDashboard() {
               aria-describedby="reject-desc"
               rows={5}
             />
-            <div className="ad-actions">
+            <div className="admin-actions">
               <Button variant="ghost" block disabled={busyId === rejectModal.id} onClick={() => setRejectModal(null)}>취소</Button>
               <Button variant="danger" block disabled={busyId === rejectModal.id || !rejectReason.trim()} onClick={handleReject}>
                 {busyId === rejectModal.id ? '처리 중…' : '반려 확정'}

@@ -1,43 +1,47 @@
-.ad-header{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;background:var(--sun-400);padding:16px 20px}
-.ad-header h1{font-family:var(--font-display);font-size:var(--text-lg)}
-.ad-header-actions{display:flex;gap:8px}
-.ad-header-actions button{min-height:var(--touch-sm);padding:0 14px;border:0;border-radius:999px;background:var(--bg);color:var(--ink-700);font-size:var(--text-xs);font-weight:700;white-space:nowrap}
-.ad-main{padding:20px;display:flex;flex-direction:column;gap:14px;padding-bottom:calc(40px + env(safe-area-inset-bottom))}
-.ad-count{display:flex;align-items:baseline;gap:10px;padding:18px 20px;background:var(--brand-50);border:1px solid var(--brand-100);border-radius:var(--r-lg)}
-.ad-count-num{font-family:var(--font-display);font-size:var(--text-3xl);font-weight:800;color:var(--brand-600)}
-.ad-count span:last-child{font-size:var(--text-sm);font-weight:700;color:var(--ink-700)}
-.ad-item-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
-.ad-new{background:var(--brand-600);color:var(--on-color);font-size:var(--text-xs);font-weight:800;padding:4px 10px;border-radius:6px}
-.ad-date{font-size:var(--text-xs);color:var(--ink-500)}
-.ad-store{font-size:var(--text-lg);font-weight:800;color:var(--ink-900);margin-bottom:6px}
-.ad-addr{font-size:var(--text-sm);color:var(--ink-500);margin-bottom:4px}
-.ad-biz{font-size:var(--text-sm);color:var(--ink-700);font-weight:700;margin-bottom:14px}
-.ad-certs{background:var(--surface-warm);border:1px dashed var(--line-strong);border-radius:var(--r-md);padding:12px;margin-bottom:12px}
-.ad-certs p{font-size:var(--text-xs);font-weight:800;color:var(--ink-500);margin-bottom:8px}
-.ad-certs .btn + .btn,.ad-certs .btn + .ad-missing,.ad-certs .ad-missing + .btn{margin-top:6px}
-.ad-missing{display:block;font-size:var(--text-sm);font-weight:700;color:var(--warn-600);padding:4px 0}
-.ad-prev{font-size:var(--text-sm);color:var(--danger-600);margin-bottom:14px;overflow-wrap:anywhere}
-.ad-hint{margin-top:8px;font-size:var(--text-xs);color:var(--ink-500);text-align:center}
-.ad-actions{display:flex;gap:8px}
-.ad-modal{position:fixed;inset:0;background:var(--overlay-strong);display:grid;place-items:center;z-index:3000;padding:20px;animation:rise .2s both}
-.ad-modal-card{background:var(--surface);border-radius:var(--r-lg);max-width:440px;width:100%;max-height:85dvh;overflow:auto}
-.ad-modal-head{display:flex;justify-content:space-between;align-items:center;padding:16px 20px;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--surface)}
-.ad-modal-head strong{font-size:var(--text-base)}
-.ad-modal-close{display:grid;place-items:center;padding:0;border:0;background:var(--bg);width:40px;height:40px;border-radius:50%;font-size:14px}
-.ad-modal-card:focus{outline:none}
-.ad-modal-wide{max-width:760px}
-.ad-doc{padding:16px 20px 20px}
-.ad-doc img{width:100%;display:block;margin-bottom:12px}
-.ad-doc p{padding:32px 0;text-align:center;font-size:var(--text-sm);color:var(--ink-500)}
-.ad-reject{padding:20px}
-.ad-reject p{margin:0 0 12px;font-size:var(--text-sm);color:var(--ink-500)}
-.ad-reject textarea{width:100%;padding:12px;margin-bottom:16px;border:1px solid var(--line-strong);border-radius:var(--r-md);background:var(--surface);color:var(--ink-900);font:inherit;resize:vertical}
-.ad-reject textarea:focus-visible{outline:3px solid var(--brand-500);outline-offset:1px}
+/*
+ * 이름을 ad-로 시작하지 않는다. 광고 차단 확장 프로그램이 .ad-header, .ad-main 등을 광고로 보고 숨겨서
+ * 관리자 화면 전체가 빈 화면이 된 적이 있다 (EasyList)
+ */
+.admin-header{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;background:var(--sun-400);padding:16px 20px}
+.admin-header h1{font-family:var(--font-display);font-size:var(--text-lg)}
+.admin-header-actions{display:flex;gap:8px}
+.admin-header-actions button{min-height:var(--touch-sm);padding:0 14px;border:0;border-radius:999px;background:var(--bg);color:var(--ink-700);font-size:var(--text-xs);font-weight:700;white-space:nowrap}
+.admin-main{padding:20px;display:flex;flex-direction:column;gap:14px;padding-bottom:calc(40px + env(safe-area-inset-bottom))}
+.admin-count{display:flex;align-items:baseline;gap:10px;padding:18px 20px;background:var(--brand-50);border:1px solid var(--brand-100);border-radius:var(--r-lg)}
+.admin-count-num{font-family:var(--font-display);font-size:var(--text-3xl);font-weight:800;color:var(--brand-600)}
+.admin-count span:last-child{font-size:var(--text-sm);font-weight:700;color:var(--ink-700)}
+.admin-item-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.admin-new{background:var(--brand-600);color:var(--on-color);font-size:var(--text-xs);font-weight:800;padding:4px 10px;border-radius:6px}
+.admin-date{font-size:var(--text-xs);color:var(--ink-500)}
+.admin-store{font-size:var(--text-lg);font-weight:800;color:var(--ink-900);margin-bottom:6px}
+.admin-addr{font-size:var(--text-sm);color:var(--ink-500);margin-bottom:4px}
+.admin-biz{font-size:var(--text-sm);color:var(--ink-700);font-weight:700;margin-bottom:14px}
+.admin-certs{background:var(--surface-warm);border:1px dashed var(--line-strong);border-radius:var(--r-md);padding:12px;margin-bottom:12px}
+.admin-certs p{font-size:var(--text-xs);font-weight:800;color:var(--ink-500);margin-bottom:8px}
+.admin-certs .btn + .btn,.admin-certs .btn + .admin-missing,.admin-certs .admin-missing + .btn{margin-top:6px}
+.admin-missing{display:block;font-size:var(--text-sm);font-weight:700;color:var(--warn-600);padding:4px 0}
+.admin-prev{font-size:var(--text-sm);color:var(--danger-600);margin-bottom:14px;overflow-wrap:anywhere}
+.admin-hint{margin-top:8px;font-size:var(--text-xs);color:var(--ink-500);text-align:center}
+.admin-actions{display:flex;gap:8px}
+.admin-modal{position:fixed;inset:0;background:var(--overlay-strong);display:grid;place-items:center;z-index:3000;padding:20px;animation:rise .2s both}
+.admin-modal-card{background:var(--surface);border-radius:var(--r-lg);max-width:440px;width:100%;max-height:85dvh;overflow:auto}
+.admin-modal-head{display:flex;justify-content:space-between;align-items:center;padding:16px 20px;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--surface)}
+.admin-modal-head strong{font-size:var(--text-base)}
+.admin-modal-close{display:grid;place-items:center;padding:0;border:0;background:var(--bg);width:40px;height:40px;border-radius:50%;font-size:14px}
+.admin-modal-card:focus{outline:none}
+.admin-modal-wide{max-width:760px}
+.admin-doc{padding:16px 20px 20px}
+.admin-doc img{width:100%;display:block;margin-bottom:12px}
+.admin-doc p{padding:32px 0;text-align:center;font-size:var(--text-sm);color:var(--ink-500)}
+.admin-reject{padding:20px}
+.admin-reject p{margin:0 0 12px;font-size:var(--text-sm);color:var(--ink-500)}
+.admin-reject textarea{width:100%;padding:12px;margin-bottom:16px;border:1px solid var(--line-strong);border-radius:var(--r-md);background:var(--surface);color:var(--ink-900);font:inherit;resize:vertical}
+.admin-reject textarea:focus-visible{outline:3px solid var(--brand-500);outline-offset:1px}
 
 /* 태블릿·PC: 심사 카드를 여러 칸으로 놓는다 */
 @media(min-width:768px){
-  .ad-header{padding-inline:max(28px,calc(50% - 560px))}
-  .ad-main{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));align-items:start;gap:20px;
+  .admin-header{padding-inline:max(28px,calc(50% - 560px))}
+  .admin-main{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));align-items:start;gap:20px;
     padding-inline:max(28px,calc(50% - 560px))}
-  .ad-count,.ad-main > .empty,.ad-main > .ow-loading{grid-column:1 / -1}
+  .admin-count,.admin-main > .empty,.admin-main > .ow-loading{grid-column:1 / -1}
 }
