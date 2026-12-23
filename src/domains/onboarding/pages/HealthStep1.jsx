@@ -7,6 +7,8 @@ import { useToast } from '@/shared/ui/ToastProvider'
 import { DISEASE_CATEGORIES, DISEASES_WITH_STAGES } from '../constants'
 import { OnboardingApi } from '../api/onboarding.api'
 import { HEALTH_CONSENT_DOC } from '@/shared/legal/termsContent'
+import { DISCLAIMER_CLAUSES, DISCLAIMER_TITLE } from '../lib/disclaimerContent'
+import LegalModal from '@/shared/ui/LegalModal'
 import { getDiseaseDraft, setDiseaseDraft, clearDiseaseDraft } from '../lib/draft'
 import Icon from '@/shared/ui/Icon'
 import './onboarding.css'
@@ -23,6 +25,7 @@ export default function HealthStep1() {
     () => Boolean(getDiseaseDraft(user.id) || user?.healthProfile?.diseases?.length)
   )
   const [busy, setBusy] = useState(false)
+  const [guideOpen, setGuideOpen] = useState(false)
   // 온보딩을 마친 사용자 = 마이페이지에서 들어온 수정 화면.
   // 이때 질환을 모두 해제하고 누르면 건너뛰기가 아니라 "모두 지우고 저장"이라 글자를 "저장"으로 보여 줌
   const isEditing = !!user?.onboardingCompleted
@@ -100,8 +103,9 @@ export default function HealthStep1() {
             </dl>
             <label className="consent-check">
               <input type="checkbox" checked={agreed} onChange={() => setAgreed((v) => !v)} />
-              <span>건강 정보를 모으고 쓰는 데 동의합니다</span>
+              <span>건강 정보를 모으고 쓰는 데 동의하고, 이용 안내를 확인했습니다</span>
             </label>
+            <button type="button" className="consent-link" onClick={() => setGuideOpen(true)}>{DISCLAIMER_TITLE} 보기</button>
           </section>
         )}
 
@@ -109,6 +113,7 @@ export default function HealthStep1() {
           {busy ? '저장 중…' : selected.length ? '다음 단계' : isEditing ? '저장' : '건너뛰기'}
         </Button>
       </div>
+      {guideOpen && <LegalModal doc={{ title: DISCLAIMER_TITLE, sections: [{ list: DISCLAIMER_CLAUSES }] }} onClose={() => setGuideOpen(false)} />}
     </MobileFrame>
   )
 }

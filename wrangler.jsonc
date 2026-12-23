@@ -1,0 +1,16 @@
+// Cloudflare Workers 설정. 배포: WORKERS_CI=1 npm run build && npx wrangler deploy
+{
+  "name": "bareun-app-v2",
+  "main": "cloudflare/worker.js",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": true,
+  "preview_urls": true,
+  // PR마다 미리보기를 만들려면 비어 있어도 있어야 한다
+  "previews": {},
+  "assets": {
+    "directory": "./dist",
+    "binding": "ASSETS",
+    "run_worker_first": ["/*", "!/assets/*"]
+  },
+  "observability": { "enabled": true }
+}

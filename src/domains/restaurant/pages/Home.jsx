@@ -1,5 +1,5 @@
 // domains/restaurant/pages/Home.jsx
-import { useState, useEffect, useMemo, useRef } from 'react';
+import { Fragment, useState, useEffect, useMemo, useRef } from 'react';
 import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import { useInfiniteQuery, useQuery } from '@tanstack/react-query';
 import { MapContainer, TileLayer, Marker, useMap } from 'react-leaflet';
@@ -15,7 +15,10 @@ import { SkeletonCard } from '@/shared/ui/Skeleton';
 import Button from '@/shared/ui/Button';
 import { useToast } from '@/shared/ui/ToastProvider';
 import { useAuth } from '@/domains/auth';
-import { CHAT_ENABLED, ChatDock, ChatDockLocked, ChatPanel, useChatStore } from '@/domains/chat';
+import { useAppState } from '@/shared/hooks/useAppState';
+import NoticeBar from '@/shared/ui/NoticeBar';
+import { CHAT_ENABLED, ChatDock, ChatDockLocked, ChatDockOff, ChatPanel, useChatStore } from '@/domains/chat';
+import { recordAction } from '@/core/lib/usage';
 import { useDebounce } from '@/shared/hooks/useDebounce';
 import { useMediaQuery, WIDE_SCREEN } from '@/shared/hooks/useMediaQuery';
 import { DISTRICTS, EMD_BY_DISTRICT, districtOf } from '@/shared/constants/region';
@@ -23,14 +26,23 @@ import { BIZ_TYPE } from '@/shared/constants/tag';
 import { RestaurantApi } from '../api/restaurant.api';
 import { buildAvoidTags, unmappedDiseases, sortKnownAvoidTagsFirst } from '../lib/avoidTags';
 import { getCurrentPosition } from '@/core/utils/geo';
+import { sponsorFor } from '@/core/lib/sponsor';
+import { HEALTH_INPUT_ENABLED, SPONSOR_SLOT_LIST } from '@/core/config/env';
+import SponsorSlot from '@/shared/ui/SponsorSlot';
+import ShopSlot from '@/shared/ui/ShopSlot';
+import LegalModal from '@/shared/ui/LegalModal';
+import { PRIVACY_DOC } from '@/shared/legal/termsContent';
+import { DATA_SOURCES_DOC } from '@/shared/legal/dataSources';
 import { openDriveNavigation } from '@/core/utils/openLink';
 import { PAGE_SIZE } from '../constants';
-import { TILE_URL, TILE_ATTRIBUTION, storeIcon, clusterIcon, userIcon } from '../lib/map';
+import { TILE_URL, TILE_ATTRIBUTION } from '@/shared/constants/map';
+import { storeIcon, clusterIcon, userIcon } from '../lib/map';
 import { dishKind } from '@/shared/utils/dish';
 import { pickToday } from '../lib/todayPick';
 import { useFilterStore } from '../stores/filterStore';
 import Icon from '@/shared/ui/Icon';
 import './Home.css';
+import LocalEntry from '@/domains/local/components/LocalEntry';
 import ListSheet from '../components/ListSheet';
 import RestaurantCard from '../components/RestaurantCard';
 import RestaurantDetailModal from '../components/RestaurantDetailModal';
@@ -40,6 +52,17 @@ const NO_MARKERS = []; // 매번 새 배열을 만들면 지도 마커를 처음
 const PEEK = 172; // 접은 목록에서 보이는 높이: 제목 + 오늘의 인증 밥상
 const PEEK_TITLE = 60;
 const SHORT_SCREEN = '(max-height: 500px)';
+
+// 광고는 식당 4곳 뒤에 처음, 그다음부터 18곳마다, 많아도 3번. 두 줄 목록에서도 빈칸이 생기지 않게 짝수로 둔다
+const SPONSOR_FIRST = 4;
+const SPONSOR_EVERY = 18;
+const SPONSOR_MAX = 3;
+const LOCAL_AFTER = 2; // 동네 손맛 입구는 광고와 붙지 않게 식당 2곳 뒤에 둔다
+/** i번째 식당 뒤에 올 광고의 순서(0부터). 없으면 -1 */
+const sponsorAfter = (i) => {
+  const nth = (i + 1 - SPONSOR_FIRST) / SPONSOR_EVERY;
+  return Number.isInteger(nth) && nth >= 0 && nth < SPONSOR_MAX ? nth : -1;
+};
 
 // 창 크기를 바꾸거나 기기를 돌려도 지도가 빈 칸 없이 채워지게 하고, 가까이 보면 가게 이름표를 켠다
 const NAMES_FROM_ZOOM = 14;
@@ -134,6 +157,7 @@ export default function Home() {
   const [userLoc, setUserLoc] = useState(null);
   const [scrolled, setScrolled] = useState(false);
   const sentinelRef = useRef(null);
+  const [openDoc, setOpenDoc] = useState(null); // 처리방침이나 자료 출처 창
 
   const filters = useMemo(() => ({
     district: district !== '전체 지역' ? district : null,
@@ -195,6 +219,9 @@ export default function Home() {
     queryKey: ['markers', filters],
     queryFn: () => RestaurantApi.listMarkers({ filters }),
   });
+
+  // 오늘 쉬는 가게. 못 불러와도 목록은 그대로 쓴다
+  const { data: offToday } = useQuery({ queryKey: ['store-board', 'today'], queryFn: RestaurantApi.listOffToday });
 
   // 검색이나 필터를 바꾸면 AI 추천 표시를 풀어 새 조건의 식당이 지도에 보이게 한다
   const lastFilters = useRef(filters);
@@ -280,7 +307,8 @@ export default function Home() {
    */
   const fromApp = Boolean(location.state?.fromApp);
   // chat: AI 대화도 한 칸으로 쌓는다. 대화에서 연 상세를 닫으면 대화로 돌아온다
-  const chatOpen = CHAT_ENABLED && Boolean(user) && Boolean(location.state?.chat);
+  const chatOff = useAppState().off.chat; // 관리자가 채팅을 꺼 두면 안내 글이 들어 있다
+  const chatOpen = CHAT_ENABLED && chatOff === undefined && Boolean(user) && Boolean(location.state?.chat);
   const openChat = () => { if (!chatOpen) navigate('/', { state: { chat: true, fromApp: true } }); };
   // 가입해야 쓰는 기능(MEMBER_FEATURES)을 눌렀을 때
   const join = (feature) => navigate('/login', { state: { feature } });
@@ -291,7 +319,10 @@ export default function Home() {
   };
   const closeSheet = () => (fromApp ? navigate(-1) : navigate('/', { replace: true }));
   // 가게 위치만 카카오맵에 넘긴다. 경로는 카카오맵이 계산하고, 내 위치는 보내지 않는다
-  const openDirections = (r) => openDriveNavigation({ name: r.store_name, lat: r.lat, lng: r.lng });
+  const openDirections = (r) => {
+    recordAction('directions');
+    openDriveNavigation({ name: r.store_name, lat: r.lat, lng: r.lng });
+  };
 
   // 목록 제목의 식당 수: 내 위치가 꺼져 있으면 지도 마커 수(전체), 켜져 있으면 근처 목록 수
   const countReady = userLoc ? !isLoading && !isError : markersReady;
@@ -336,6 +367,12 @@ export default function Home() {
   );
 
   const diseases = user?.healthProfile?.diseases ?? [];
+  const sponsor = sponsorFor(user); // 'google' | 'shop' | null
+  const sponsorSlot = (i) => {
+    const nth = sponsorAfter(i);
+    if (!sponsor || nth < 0 || i + 1 >= restaurants.length) return null;
+    return sponsor === 'shop' ? <ShopSlot from={nth} /> : <SponsorSlot slot={SPONSOR_SLOT_LIST} />;
+  };
   const guide = (
     <section className="guide">
       <h2 className="guide-title">
@@ -350,12 +387,13 @@ export default function Home() {
         </div>
       )}
       <p className="guide-note">
+        {sponsor && <button type="button" className="guide-policy" onClick={() => setOpenDoc(PRIVACY_DOC)}>개인정보 처리방침</button>}
         {diseases.length > 0
           ? '피할 음식으로 확인된 식당은 빼고 보여드려요. 정보가 없는 식당은 거르지 못하니 가게에 확인해 주세요.'
-          : '국가 인증 식당을 보여드려요. 나트륨 수치는 추정값이에요.'}
+          : '정부·지자체가 지정한 식당을 보여드려요. 나트륨 수치는 추정값이에요.'}
         {unmapped.length > 0 && ` ${unmapped.join('·')}은(는) 아직 기준이 없어 필터에 반영되지 않아요.`}
       </p>
-      {!user && (
+      {HEALTH_INPUT_ENABLED && !user && (
         <button type="button" className="guide-join" onClick={() => join('health')}>
           <Icon name="heart" size={18} />내 건강에 맞게 보기<Icon name="chevron-right" size={18} />
         </button>
@@ -388,9 +426,13 @@ export default function Home() {
               actionLabel="전체 지역으로" onAction={() => reset()} />
         ) : (
           restaurants.map((r, i) => (
-            <RestaurantCard key={r.id} restaurant={r} index={i}
-              showDistance={Boolean(userLoc)} healthFilterActive={Boolean(filters.avoidTags)}
-              onOpen={openDetail} onDirections={openDirections} />
+            <Fragment key={r.id}>
+              <RestaurantCard restaurant={r} off={offToday?.[r.id]} index={i}
+                showDistance={Boolean(userLoc)} healthFilterActive={Boolean(filters.avoidTags)}
+                onOpen={openDetail} onDirections={openDirections} />
+              {sponsorSlot(i)}
+              {!filters.keyword && i + 1 === Math.min(LOCAL_AFTER, restaurants.length) && <LocalEntry />}
+            </Fragment>
           ))
         )}
 
@@ -401,6 +443,8 @@ export default function Home() {
 
       <p className="disclaimer">
         본 서비스는 공공데이터 기반 필터링 정보이며, 의학적 진단·처방을 대신할 수 없습니다. 취식 전 담당 의사와 상의하십시오.
+        <button type="button" onClick={() => setOpenDoc(DATA_SOURCES_DOC)}>식당 정보 출처</button>
+        <button type="button" onClick={() => navigate('/help')}>신고 · 문의</button>
       </p>
       {!user && (
         <button type="button" className="owner-join" onClick={() => join('owner')}>
@@ -437,6 +481,7 @@ export default function Home() {
             ? <button className="home-mypage" onClick={() => navigate('/mypage')}><Icon name="user" size={18} />마이페이지</button>
             : <button className="home-mypage" onClick={() => join()}><Icon name="user" size={18} />로그인</button>}
         </header>
+        <NoticeBar />
 
         {/* ── 넓은 화면의 목록 ── */}
         {wide && (
@@ -485,8 +530,10 @@ export default function Home() {
 
         {/* ── AI 채팅 ── */}
         {chatOpen && <ChatPanel avoidTags={filters.avoidTags} diseases={diseases} onOpenStore={openDetail} onClose={closeSheet} />}
-        {CHAT_ENABLED && (user ? <ChatDock onOpen={openChat} /> : <ChatDockLocked onJoin={() => join('chat')} />)}
+        {CHAT_ENABLED && (chatOff !== undefined ? <ChatDockOff message={chatOff} /> : user ? <ChatDock onOpen={openChat} /> : <ChatDockLocked onJoin={() => join('chat')} />)}
       </div>
+
+      {openDoc && <LegalModal doc={openDoc} onClose={() => setOpenDoc(null)} />}
 
       {detail && validStoreId && (
         <RestaurantDetailModal
@@ -494,8 +541,10 @@ export default function Home() {
           restaurant={detail}
           avoidTags={filters.avoidTags}
           diseases={diseases}
+          sponsor={sponsor}
           onClose={closeSheet}
           onDirections={openDirections}
+          onJoin={() => navigate('/login', { state: { feature: 'save', storeId: detail.id } })}
         />
       )}
     </MobileFrame>

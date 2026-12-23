@@ -17,6 +17,7 @@ import { queryClient } from '@/app/providers/QueryProvider'
 import { supabase } from '@/core/lib/supabase'
 import { useFilterStore } from '@/domains/restaurant/stores/filterStore'
 import { useChatStore } from '@/domains/chat/stores/chatStore'
+import { menuDraft, supplyDraft } from '@/domains/owner/lib/drafts'
 
 /**
  * [v3.2] 완전 초기화 (회원 탈퇴 전용)
@@ -76,6 +77,9 @@ export async function performFullCleanup(options = { hard: false }) {
       localStorage.removeItem(key)
       sessionStorage.removeItem(key)
     })
+
+    supplyDraft.clear() // 적다가 만 발주와 메뉴
+    menuDraft.clear()
 
     // 앱 전용 키가 있다면 추가
     // localStorage.removeItem('bareun-app-*')

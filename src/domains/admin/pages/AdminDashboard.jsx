@@ -1,45 +1,17 @@
 // src/domains/admin/pages/AdminDashboard.jsx
 import { supabase } from '@/core/lib/supabase'
-import { useRef, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
-import MobileFrame from '@/shared/ui/MobileFrame'
 import Button from '@/shared/ui/Button'
 import EmptyState from '@/shared/ui/EmptyState'
 import { useToast } from '@/shared/ui/ToastProvider'
-import { AdminApi } from '../api/admin.api'
-import AdminHeader from '../components/AdminHeader'
+import { AdminApi, pendingQuery } from '../api/admin.api'
+import ReviewSummary from '../components/ReviewSummary'
+import AdminModal from '../components/AdminModal'
+import AdminPageHead from '../components/AdminPageHead'
 import { CERT_KEY_TO_NAME, CERT_NAME_TO_KEY } from '@/shared/constants/cert'
 import { parseCerts } from '@/shared/utils/certs'
-import { useModalA11y } from '@/shared/hooks/useModalA11y'
-import Icon from '@/shared/ui/Icon'
 import './admin.css'
-
-const PENDING_KEY = ['admin', 'pending-verifications']
-
-/* 관리자 화면 공용 창: Esc·바깥 클릭으로 닫기, 포커스 가두기 */
-function AdminModal({ title, wide, onClose, children }) {
-  const cardRef = useRef(null)
-  useModalA11y(cardRef, onClose)
-  return (
-    <div className="admin-modal" onClick={onClose}>
-      <div
-        ref={cardRef}
-        className={`admin-modal-card ${wide ? 'admin-modal-wide' : ''}`}
-        role="dialog"
-        aria-modal="true"
-        aria-label={title}
-        tabIndex={-1}
-        onClick={(e) => e.stopPropagation()}
-      >
-        <div className="admin-modal-head">
-          <strong>{title}</strong>
-          <button className="admin-modal-close" onClick={onClose} aria-label="닫기"><Icon name="close" size={18} /></button>
-        </div>
-        {children}
-      </div>
-    </div>
-  )
-}
 
 /* 서류 이미지: 불러오는 중·실패를 알려 준다 (실패하면 빈 창만 보이던 문제) */
 function DocPreview({ url, title }) {
@@ -63,13 +35,12 @@ export default function AdminDashboard() {
   const [rejectModal, setRejectModal] = useState(null)  // ← 반려 사유 모달 상태
   const [rejectReason, setRejectReason] = useState('')  // ← 반려 사유 입력
 
-  const { data: items = [], isLoading: loading, isError, isFetching, refetch } = useQuery({
-    queryKey: PENDING_KEY,
-    queryFn: AdminApi.getPendingVerifications,
-    staleTime: 0, // 새로 접수된 심사가 바로 보이도록 들어올 때마다 조회
-  })
+  const { data: items = [], isLoading: loading, isError, isFetching, dataUpdatedAt, refetch } = useQuery(pendingQuery)
 
-  const reload = () => queryClient.invalidateQueries({ queryKey: PENDING_KEY })
+  const reload = () => {
+    queryClient.invalidateQueries({ queryKey: pendingQuery.queryKey })
+    queryClient.invalidateQueries({ queryKey: ['admin', 'insights'] })
+  }
   // 진행 중인 목록 조회가 실패했을 때 '심사 없음'으로 보이지 않게 구분한다
   const loadFailed = isError && items.length === 0
 
@@ -82,8 +53,12 @@ export default function AdminDashboard() {
   }
 
   // 승인 처리
+  // 지우지 못하면 심사 화면을 다시 열 때 한 번 더 지운다
+  const cleanDocs = useCallback(() => AdminApi.cleanReviewedDocs().catch((e) => toast.error(e.message)), [toast])
+  useEffect(() => { cleanDocs() }, [cleanDocs])
+
   const handleApprove = async (item) => {
-    const msg = `[${item.restaurants?.store_name}] 식당을 승인할까요?\n승인하면 사장님이 가게를 관리할 수 있고, 손님 앱에 바로 노출됩니다.`
+    const msg = `[${item.restaurants?.store_name}] 식당을 승인할까요?\n승인하면 사장님이 가게를 관리할 수 있고, 손님 앱에 바로 노출됩니다. 제출한 서류 사진은 지워집니다.`
     if (!window.confirm(msg)) return
     setBusyId(item.id)
     try {
@@ -91,6 +66,7 @@ export default function AdminDashboard() {
       toast.success('승인 처리되었습니다.')
       setPreview(null)
       reload()
+      cleanDocs()
 
       if (item.owner_id) {
         await supabase.functions.invoke('send-push', {
@@ -131,6 +107,7 @@ export default function AdminDashboard() {
       setRejectReason('')
       setPreview(null)
       reload()
+      cleanDocs()
 
       if (rejectModal.owner_id) {
         await supabase.functions.invoke('send-push', {
@@ -173,15 +150,10 @@ export default function AdminDashboard() {
   }
 
   return (
-    <MobileFrame wide>
-      <AdminHeader onRefresh={refetch} refreshing={isFetching} />
+    <>
+      <AdminPageHead title="서류 심사" updatedAt={dataUpdatedAt} onRefresh={refetch} refreshing={isFetching} />
       <main className="admin-main">
-        {!loading && !loadFailed && (
-          <div className="admin-count reveal">
-            <span className="admin-count-num">{items.length}</span>
-            <span>건의 서류 심사가 대기 중입니다</span>
-          </div>
-        )}
+        <ReviewSummary />
 
         {loading ? (
           <div className="ow-loading">불러오는 중…</div>
@@ -270,6 +242,6 @@ export default function AdminDashboard() {
           </div>
         </AdminModal>
       )}
-    </MobileFrame>
+    </>
   )
 }

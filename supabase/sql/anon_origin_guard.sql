@@ -33,7 +33,8 @@ begin
     'capacitor://localhost',    -- 아이폰 앱
     'http://localhost:5173',    -- 개발 (vite dev)
     'http://localhost:4173'     -- 개발 (vite preview)
-  ) or origin ~ '^https://bareun-[a-z0-9-]+-bateam\.vercel\.app$' then  -- Vercel 미리보기
+  ) or origin ~ '^https://bareun-[a-z0-9-]+-bateam\.vercel\.app$'  -- Vercel 미리보기
+    or origin ~ '^https://([a-z0-9-]+-)?bareun-app-v2\.leehyobum12\.workers\.dev$' then  -- Cloudflare 시험 주소와 미리보기
     return;
   end if;
 

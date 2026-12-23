@@ -16,6 +16,8 @@ import { parseCerts } from '@/shared/utils/certs'
 import { storeRegistrationSchema } from '../schemas/storeSchemas'
 import { districtOf } from '@/shared/constants/region'
 import { useAutoFormat } from '@/core/hooks/useAutoFormat'
+import LegalModal from '@/shared/ui/LegalModal'
+import { OWNER_TERMS_DOC, OWNER_CONSENT_DOC } from '@/shared/legal/ownerTerms'
 import AddressSearchModal from '../components/AddressSearchModal'
 import Icon from '@/shared/ui/Icon'
 import './owner.css'
@@ -26,6 +28,8 @@ export default function StoreRegistration({ initialData, onBack, onDone }) {
   const fileRef = useRef(null)
   const [showAddr, setShowAddr] = useState(false)
   const [busy, setBusy] = useState(false)
+  const [agreed, setAgreed] = useState(false)
+  const [openDoc, setOpenDoc] = useState(false)
 
   // [F-3] 모드·저장 대상 마운트 시 1회 캡처
   const [initial] = useState(() => initialData)
@@ -193,15 +197,11 @@ export default function StoreRegistration({ initialData, onBack, onDone }) {
     setValue('emd', addressData.emd)
     setValue('lat', addressData.lat)
     setValue('lng', addressData.lng)
-
-    if (addressData.lat == null || addressData.lng == null) {
-      toast.error('좌표 변환에 실패했습니다. 주소 검색을 다시 시도해 주세요.')
-    }
   }
 
   const onSubmit = async (data) => {
     if (!bizFile) return toast.error('사업자등록증 사진을 첨부해 주세요.')
-    if (data.lat == null || data.lng == null) return toast.error('주소의 지도 위치를 찾지 못했습니다. 주소를 다시 검색해 주세요.')
+    if (data.lat == null || data.lng == null) return toast.error('가게의 지도 위치가 없습니다. 주소를 다시 검색해 주세요.')
 
     // 새 가게의 인증 마크는 증명서를 낸 것만 표시된다. 공공데이터에 있던 마크는 증명서가 없어도 된다
     const kept = initial?.is_verified ? parseCerts(initial.certs) : []
@@ -445,12 +445,26 @@ export default function StoreRegistration({ initialData, onBack, onDone }) {
               {errors.closed_days && <p className="field-error">{errors.closed_days.message}</p>}
             </div>
 
-            <Button type="submit" size="lg" block disabled={busy} style={{ marginTop: 8 }}>
+            <section className="ow-consent" aria-labelledby="owner-consent-title">
+              <h3 id="owner-consent-title">{OWNER_CONSENT_DOC.title}</h3>
+              <dl>
+                {OWNER_CONSENT_DOC.rows.map(([name, text]) => <div key={name}><dt>{name}</dt><dd>{text}</dd></div>)}
+              </dl>
+              <label className="ow-consent-check">
+                <input type="checkbox" checked={agreed} onChange={() => setAgreed((v) => !v)} />
+                <span>개인정보를 모으고 쓰는 데 동의하고, 사장님 이용약관에 동의합니다</span>
+              </label>
+              <button type="button" className="ow-consent-link" onClick={() => setOpenDoc(true)}>사장님 이용약관 보기</button>
+            </section>
+
+            <Button type="submit" size="lg" block disabled={busy || !agreed} style={{ marginTop: 8 }}>
               {busy ? '제출 중…' : isClaim ? '서류 제출하기' : '가게 등록 신청하기'}
             </Button>
           </form>
         </main>
       </MobileFrame>
+
+      {openDoc && <LegalModal doc={OWNER_TERMS_DOC} onClose={() => setOpenDoc(false)} />}
 
       {/* ✅ 수정: 인라인 모달 → AddressSearchModal 컴포넌트 */}
       {showAddr && (

@@ -137,7 +137,7 @@ export default function ChatPanel({ avoidTags, diseases, onOpenStore, onClose })
         {agreed === null && !consentError && <p className="chat-bubble chat-wait"><span className="spinner" aria-hidden="true" />잠시만 기다려 주세요</p>}
         {agreed === false && <ConsentCard waiting={waiting} onAgree={() => consent(user.id, 'agree')} onClose={onClose} />}
         {agreed && messages.length === 0 && (
-          <p className="chat-bubble">드시고 싶은 음식이나 상황을 적어 주세요. 국가 인증 식당 중에서 골라 드릴게요.</p>
+          <p className="chat-bubble">드시고 싶은 음식이나 상황을 적어 주세요. 정부·지자체 지정 식당 중에서 골라 드릴게요.</p>
         )}
         {messages.map((m, i) => (
           // 대화는 뒤에 붙기만 하므로 순번을 key로 써도 된다

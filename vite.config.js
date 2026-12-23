@@ -1,13 +1,62 @@
 // vite.config.js
 
-import { defineConfig } from 'vite'
+import { defineConfig, loadEnv } from 'vite'
 import react from '@vitejs/plugin-react'
 import { VitePWA } from 'vite-plugin-pwa'
 import { fileURLToPath, URL } from 'node:url'
+import { assetHeadersFile } from './cloudflare/rules.js'
 
-export default defineConfig({
+/*
+ * 애드센스 사이트 확인: 게시자 번호(VITE_SPONSOR_CLIENT)가 있을 때만 head의 표시와 /ads.txt를 만든다
+ * https://support.google.com/adsense/answer/12169212
+ */
+function sponsorSite({ VITE_SPONSOR_CLIENT: client, VITE_SPONSOR_SLOT_LIST, VITE_SPONSOR_SLOT_DETAIL, VITE_SPONSOR_START: start }) {
+  if (!client) return null
+  if (!/^ca-pub-\d{16}$/.test(client)) throw new Error('VITE_SPONSOR_CLIENT는 ca-pub-로 시작하고 숫자 16자리여야 합니다.')
+  const on = VITE_SPONSOR_SLOT_LIST && VITE_SPONSOR_SLOT_DETAIL && start
+  return {
+    name: 'sponsor-site',
+    transformIndexHtml: () => [
+      { tag: 'meta', attrs: { name: 'google-adsense-account', content: client }, injectTo: 'head' },
+      // middleware.js가 광고용 보안 정책을 언제부터 쓸지 읽는다
+      ...(on ? [{ tag: 'meta', attrs: { name: 'sponsor-start', content: start }, injectTo: 'head' }] : []),
+    ],
+    generateBundle() {
+      this.emitFile({
+        type: 'asset',
+        fileName: 'ads.txt',
+        source: `google.com, ${client.replace('ca-', '')}, DIRECT, f08c47fec0942fa0\n`,
+      })
+    },
+  }
+}
+
+/*
+ * Vercel 무료 요금제는 상업적으로 쓸 수 없다. 같은 저장소를 Vercel과 Cloudflare가 함께 배포하므로,
+ * Vercel이 빌드할 때는 광고와 쿠팡 상품을 어디에 설정했든 끈다 (환경 변수가 .env.production보다 먼저다)
+ */
+if (process.env.VERCEL) {
+  for (const name of ['VITE_SPONSOR_SLOT_LIST', 'VITE_SPONSOR_SLOT_DETAIL', 'VITE_SPONSOR_START', 'VITE_SHOP_START']) {
+    process.env[name] = ''
+  }
+}
+
+/* Cloudflare가 빌드할 때만 assets에 붙일 헤더 파일을 만든다 */
+const cloudflareHeaders = () =>
+  process.env.WORKERS_CI && {
+    name: 'cloudflare-headers',
+    generateBundle() {
+      this.emitFile({ type: 'asset', fileName: '_headers', source: assetHeadersFile() })
+    },
+  }
+
+export default defineConfig(({ mode }) => ({
+  // 오류가 어느 배포에서 났는지 알 수 있게 커밋 번호를 넣는다 (Vercel과 Cloudflare가 빌드할 때 주는 값)
+  define: { 'import.meta.env.VITE_RELEASE': JSON.stringify((process.env.VERCEL_GIT_COMMIT_SHA ?? process.env.WORKERS_CI_COMMIT_SHA ?? 'dev').slice(0, 7)) },
   plugins: [
     react(),
+    sponsorSite(loadEnv(mode, process.cwd(), 'VITE_')),
+    cloudflareHeaders(),
 
     /*
      * [Phase 4] vite-plugin-pwa
@@ -64,4 +113,4 @@ export default defineConfig({
       '@': fileURLToPath(new URL('./src', import.meta.url)),
     },
   },
-})
+}))

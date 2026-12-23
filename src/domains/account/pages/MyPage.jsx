@@ -5,21 +5,20 @@ import { useAuth } from '@/domains/auth'
 import { useToast } from '@/shared/ui/ToastProvider'
 import { DISEASE_CATEGORIES } from '@/domains/onboarding/constants'
 import { AccountApi } from '../api/account.api'
+import { OnboardingApi } from '@/domains/onboarding/api/onboarding.api'
+import { HEALTH_INPUT_ENABLED } from '@/core/config/env'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
-import { requestPushPermission, getPushState, disablePush } from '@/core/lib/push'
+import { usePush } from '@/shared/hooks/usePush'
 import { supabase } from '@/core/lib/supabase'
 import Icon from '@/shared/ui/Icon'
+import { useStamps } from '@/domains/stamps/hooks/useStamps'
+import { gradeOf } from '@/domains/stamps/lib/stamps'
 import LegalModal from '@/shared/ui/LegalModal'
 import { PRIVACY_DOC, PRIVACY_NOTICE } from '@/shared/legal/termsContent'
+import { DATA_SOURCES_DOC } from '@/shared/legal/dataSources'
 import './account.css'
 
 const STAGE_LABEL = { stage1: '1단계', stage2: '2단계', grade1: '1등급', grade2: '2등급' }
-
-const PUSH_ERROR = {
-  unsupported: '이 기기나 브라우저에서는 알림을 지원하지 않습니다.',
-  denied: '알림 권한이 꺼져 있습니다. 브라우저 설정에서 허용해 주세요.',
-  'no-user': '로그인이 만료되었습니다. 다시 로그인해 주세요.',
-}
 
 export default function MyPage() {
   const { user, logout, refresh } = useAuth()
@@ -27,13 +26,14 @@ export default function MyPage() {
   const navigate = useNavigate()
   const isOwner = user?.userType === 'owner'
   const queryClient = useQueryClient()
-  const [pushOn, setPushOn] = useState(false)
-  const [pushBusy, setPushBusy] = useState(false)
+  const push = usePush()
+  const { data: stamps } = useStamps()
+  const grade = stamps && gradeOf(stamps)
   const [withdrawing, setWithdrawing] = useState(false)
-  const [privacyOpen, setPrivacyOpen] = useState(false)
+  const [clearing, setClearing] = useState(false)
+  const [openDoc, setOpenDoc] = useState(null)
   useEffect(() => {
     refresh?.()
-    getPushState().then(s => setPushOn(s === 'on')).catch(() => {})
   }, [])
 
   /* [알림] 목록 조회 */
@@ -59,26 +59,6 @@ export default function MyPage() {
     // 앱 안의 주소로만 이동한다. 다른 형식이 들어오면 오류 화면이나 바깥 사이트로 갈 수 있다
     if (/^\/(?![/\\])/.test(n.deeplink ?? '')) navigate(n.deeplink)
   }
-  const handleTogglePush = async () => {
-    if (pushBusy) return
-    setPushBusy(true)
-    try {
-      if (pushOn) {
-        await disablePush()
-        setPushOn(false)
-        toast.success('알림을 껐습니다.')
-      } else {
-        const r = await requestPushPermission()
-        if (r.ok) { setPushOn(true); toast.success('알림을 켰습니다.') }
-        else toast.error(PUSH_ERROR[r.reason] ?? '알림을 켜지 못했습니다. 잠시 후 다시 시도해 주세요.')
-      }
-    } catch (e) {
-      console.error('[MyPage] 알림 설정 실패:', e)
-      toast.error('알림 설정을 바꾸지 못했습니다. 잠시 후 다시 시도해 주세요.')
-    } finally {
-      setPushBusy(false)
-    }
-  }
 
   const providerBadge = (p) => {
     if (p === 'kakao') return <span className="mp-provider mp-kakao">카카오 계정 연동</span>
@@ -91,10 +71,21 @@ export default function MyPage() {
     navigate('/login', { replace: true })
   }
 
+  /* 건강 정보를 새로 받지 않는 동안에도 전에 넣은 것은 언제든 지울 수 있어야 한다 */
+  const clearHealth = async () => {
+    if (!window.confirm('저장된 건강 정보를 모두 지울까요?\n지금은 다시 넣을 수 없어요.')) return
+    setClearing(true)
+    try {
+      await OnboardingApi.saveHealthProfile(user.id, { diseases: [], stages: {} })
+      if (await refresh()) toast.success('건강 정보를 지웠어요.')
+    } catch (e) { toast.error(e.message) }
+    finally { setClearing(false) }
+  }
+
   const withdraw = async () => {
     const msg = isOwner
       ? '정말 탈퇴하시겠습니까?\n사장님으로 등록하신 모든 서류가 파기되고 가게 소유권이 초기화됩니다.\n\n이 작업은 되돌릴 수 없습니다.'
-      : '정말 탈퇴하시겠습니까?\n저장된 건강 필터와 프로필이 영구 삭제됩니다.\n\n이 작업은 되돌릴 수 없습니다.'
+      : '정말 탈퇴하시겠습니까?\n저장된 정보와 프로필이 영구 삭제됩니다.\n\n이 작업은 되돌릴 수 없습니다.'
     if (!window.confirm(msg)) return
 
     if (!window.confirm('마지막 확인: 정말로 탈퇴하시겠습니까?')) return
@@ -127,7 +118,7 @@ export default function MyPage() {
       {PRIVACY_NOTICE && (
         <div className="policy-notice">
           {PRIVACY_NOTICE}
-          <button type="button" onClick={() => setPrivacyOpen(true)}>바뀌는 내용 보기</button>
+          <button type="button" onClick={() => setOpenDoc(PRIVACY_DOC)}>바뀌는 내용 보기</button>
         </div>
       )}
 
@@ -137,12 +128,12 @@ export default function MyPage() {
         <div className="mp-cover">
           {/* 알림 On/Off 토글 — 커버 오른쪽 상단 */}
           <button
-            className={`mp-alarm-toggle ${pushOn ? 'on' : ''}`}
-            onClick={handleTogglePush}
-            disabled={pushBusy}
-            aria-label={pushOn ? '알림 끄기' : '알림 켜기'}
+            className={`mp-alarm-toggle ${push.on ? 'on' : ''}`}
+            onClick={push.toggle}
+            disabled={push.busy}
+            aria-label={push.on ? '알림 끄기' : '알림 켜기'}
           >
-            {pushOn ? '알림 켜짐' : '알림 꺼짐'}
+            {push.on ? '알림 켜짐' : '알림 꺼짐'}
           </button>
         </div>
         <div className="mp-avatar">{(user?.name ?? '?').slice(0, 1)}</div>
@@ -153,10 +144,13 @@ export default function MyPage() {
         </div>
       </section>
 
+      {(HEALTH_INPUT_ENABLED || user?.healthProfile?.diseases?.length > 0) && (
       <section className="card mp-section reveal" style={{ '--d': '60ms' }}>
         <div className="mp-section-head">
           <strong><Icon name="heart" size={20} />건강 정보</strong>
-          <button className="mp-edit" onClick={() => navigate('/health/step1')}>수정</button>
+          {HEALTH_INPUT_ENABLED
+            ? <button className="mp-edit" onClick={() => navigate('/health/step1')}>수정</button>
+            : <button className="mp-edit" onClick={clearHealth} disabled={clearing}>{clearing ? '지우는 중…' : '지우기'}</button>}
         </div>
         {user?.healthProfile?.diseases?.length > 0 ? (
           <div className="mp-diseases">
@@ -177,6 +171,7 @@ export default function MyPage() {
           <p className="mp-empty">등록된 건강 정보가 없어요.</p>
         )}
       </section>
+      )}
 
       <section className="mp-section mp-section-cta reveal" style={{ '--d': '100ms' }}>
         {isOwner ? (
@@ -224,17 +219,18 @@ export default function MyPage() {
       </section>
 
       <section className="mp-menu reveal" style={{ '--d': '140ms' }}>
-        {[
-          // TODO: 기능 준비 후 노출 (placeholder 숨김 결정, 2026-12-15)
-          // { icon: '💗', title: '찜한 식당', desc: '저장한 식당 목록 보기' },
-          // { icon: '💬', title: '이용 문의', desc: '불편사항 및 개선 요청' },
-        ].map((m) => (
-          <div key={m.title} className="mp-menu-row" onClick={m.onClick}>
-            <span className="mp-menu-ic">{m.icon}</span>
-            <div><strong>{m.title}</strong><small>{m.desc}</small></div>
-            <Icon name="chevron-right" size={22} className="mp-menu-chev" />
-          </div>
-        ))}
+        <button type="button" className="mp-menu-row" onClick={() => navigate('/stamps')}>
+          <div><strong>내 밥도장</strong><small>{grade?.now ? `${grade.now.name}${grade.next ? ` · ${grade.next.name}까지 ${grade.left}점` : ''}` : '저장한 식당과 다녀온 기록을 봅니다'}</small></div>
+          <Icon name="chevron-right" size={22} className="mp-menu-chev" />
+        </button>
+        <button type="button" className="mp-menu-row" onClick={() => navigate('/local/mine')}>
+          <div><strong>내가 추천한 식당</strong><small>동네 손맛에 추천한 식당이 어디까지 왔는지 봅니다</small></div>
+          <Icon name="chevron-right" size={22} className="mp-menu-chev" />
+        </button>
+        <button type="button" className="mp-menu-row" onClick={() => navigate('/help')}>
+          <div><strong>신고 · 문의</strong><small>궁금한 점을 묻고 답변을 확인합니다</small></div>
+          <Icon name="chevron-right" size={22} className="mp-menu-chev" />
+        </button>
         {/* 로그아웃 행은 기존 그대로 유지 */}
         <div
           className="mp-menu-row"
@@ -262,13 +258,14 @@ export default function MyPage() {
       </div>
 
       <footer className="mp-footer">
-        <button type="button" onClick={() => setPrivacyOpen(true)}>개인정보처리방침</button>
+        <button type="button" onClick={() => setOpenDoc(PRIVACY_DOC)}>개인정보처리방침</button>
+        <button type="button" onClick={() => setOpenDoc(DATA_SOURCES_DOC)}>식당 정보 출처</button>
         <p>바른인증식당 v2.0 · 운영 책임자 이효범</p>
         <p>본 서비스의 식재료·영양 정보는 공공데이터 기반 추정치입니다.</p>
         <p>© 2026 바른인증식당. All rights reserved.</p>
       </footer>
       </div>
-      {privacyOpen && <LegalModal doc={PRIVACY_DOC} onClose={() => setPrivacyOpen(false)} />}
+      {openDoc && <LegalModal doc={openDoc} onClose={() => setOpenDoc(null)} />}
     </MobileFrame>
   )
 }

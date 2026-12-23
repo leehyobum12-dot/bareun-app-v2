@@ -1,4 +1,4 @@
-import { useRef } from 'react'
+import { lazy, Suspense, useRef, useState } from 'react'
 import Button from '@/shared/ui/Button'
 import CertBadge from '@/shared/ui/CertBadge'
 import { officialCerts, parseCerts } from '@/shared/utils/certs'
@@ -6,11 +6,19 @@ import { sodiumDailyPercent, sodiumLevel } from '@/shared/utils/sodium'
 import { Soban } from '@/shared/ui/Dish'
 import { healthFit } from '../lib/healthFit'
 import { isSafeUrl } from '@/core/security/validators'
+import { recordAction } from '@/core/lib/usage'
 import { openExternalLink, openPlaceSearch } from '@/core/utils/openLink'
 import Icon from '@/shared/ui/Icon'
+import SponsorSlot from '@/shared/ui/SponsorSlot'
+import ShopSlot from '@/shared/ui/ShopSlot'
+import { HEALTH_INPUT_ENABLED, SPONSOR_SLOT_DETAIL } from '@/core/config/env'
 import { useModalA11y } from '@/shared/hooks/useModalA11y'
 import { useSlideSheet } from '@/shared/hooks/useSlideSheet'
+import StoreBoard from './StoreBoard'
+import StoreStamp from '@/domains/stamps/components/StoreStamp'
 import { districtOf } from '@/shared/constants/region'
+
+const StoreReport = lazy(() => import('@/domains/support/components/StoreReport'))
 
 /* 전화번호 → tel: 링크 (숫자와 + 만 남김) */
 const toTelHref = (phone) => {
@@ -22,14 +30,15 @@ const toTelHref = (phone) => {
  * 가게 상세 모달
  * - 라우트 페이지 대신 모달로 상세 제공 (주소는 /r/:storeId)
  * - 휴대폰은 아래에서 올라오는 창, 넓은 화면은 목록 자리에 놓이는 옆 창 (Home.css)
- * - 맨 위 세 칸(국가 인증·나트륨·내 건강 조건)은 이 식당을 골라도 되는지 판단할 근거다.
+ * - 맨 위 칸(공공 지정·나트륨·내 건강 조건)은 이 식당을 골라도 되는지 판단할 근거다.
  *   앱이 안전을 보증하는 것처럼 보이지 않게, 확인된 사실과 모르는 것만 적는다.
  */
-export default function RestaurantDetailModal({ restaurant: r, onClose, onDirections, avoidTags = null, diseases = [] }) {
+export default function RestaurantDetailModal({ restaurant: r, onClose, onDirections, onJoin, avoidTags = null, diseases = [], sponsor = null }) {
   const [show, handleClose] = useSlideSheet(onClose)
 
   const cardRef = useRef(null)
   const closeRef = useRef(null)
+  const [reporting, setReporting] = useState(false)
   useModalA11y(cardRef, handleClose, { initialFocusRef: closeRef, visible: show })
 
   const certs = parseCerts(r.certs)
@@ -41,9 +50,9 @@ export default function RestaurantDetailModal({ restaurant: r, onClose, onDirect
   const hasLocation = Boolean(r.lat && r.lng)
 
   const facts = [
-    { icon: 'shield', title: '국가 인증', text: official.length ? `${official.length}개 확인` : '확인된 정보 없음', tone: official.length ? 'good' : 'none' },
+    { icon: 'shield', title: '공공 지정', text: official.length ? `${official.length}개 확인` : '확인된 정보 없음', tone: official.length ? 'good' : 'none' },
     { icon: 'drop', title: level ? `나트륨 ${level.label}` : '나트륨', text: sodiumText ?? '정보 없음', tone: { 'na-safe': 'good', 'na-danger': 'warn' }[level?.cls] ?? 'none' },
-    { icon: 'heart', title: '내 건강 조건', text: fit.text, tone: fit.tone },
+    ...(HEALTH_INPUT_ENABLED || diseases?.length ? [{ icon: 'heart', title: '내 건강 조건', text: fit.text, tone: fit.tone }] : []),
   ]
 
   return (
@@ -67,7 +76,9 @@ export default function RestaurantDetailModal({ restaurant: r, onClose, onDirect
             <h2 id="rd-title" className="rd-title">{r.store_name}</h2>
             <p className="rd-sub">{[r.main_menu, r.biz_type].filter(Boolean).join(' · ')}</p>
 
-            <ul className="rd-facts">
+            <StoreBoard storeId={r.id} onReport={() => setReporting('news')} />
+
+            <ul className="rd-facts" style={{ '--facts': facts.length }}>
               {facts.map((f) => (
                 <li key={f.icon} className={`rd-fact rd-fact--${f.tone}`}>
                   <span className="rd-fact-ic"><Icon name={f.icon} size={22} /></span>
@@ -78,6 +89,8 @@ export default function RestaurantDetailModal({ restaurant: r, onClose, onDirect
             </ul>
 
             {certs.length > 0 && <div className="rd-certs">{certs.map(c => <CertBadge key={c} cert={c} />)}</div>}
+
+            <StoreStamp storeId={r.id} onJoin={onJoin} />
 
             {/* 상세 필드 — 방어적 렌더링 (없는 필드는 행 자체가 안 보임) */}
             <dl className="rd-list">
@@ -96,35 +109,41 @@ export default function RestaurantDetailModal({ restaurant: r, onClose, onDirect
                   <dt>연락처</dt>
                   <dd>
                     {telHref
-                      ? <a className="rd-tel" href={telHref} aria-label={`${r.store_name}에 전화 걸기 ${r.phone}`}>{r.phone}</a>
+                      ? <a className="rd-tel" href={telHref} onClick={() => recordAction('call')} aria-label={`${r.store_name}에 전화 걸기 ${r.phone}`}>{r.phone}</a>
                       : r.phone}
                   </dd>
                 </div>
               )}
               {r.open_time && (
-                <div className="rd-row"><dt>영업시간</dt><dd>{r.open_time} ~ {r.close_time}</dd></div>
+                <div className="rd-row"><dt>영업시간</dt><dd>{r.open_time.slice(0, 5)} ~ {r.close_time?.slice(0, 5)}</dd></div>
               )}
               {r.closed_days && (
                 <div className="rd-row"><dt>휴무</dt><dd>{r.closed_days}</dd></div>
               )}
             </dl>
 
+            <button type="button" className="rd-report" onClick={() => setReporting(true)}><Icon name="flag" size={18} />정보가 달라요</button>
             <p className="rd-note">음식 그림은 메뉴에 맞춰 고른 그림이에요. 의학적 조언이 아니니 식단은 의료진과 상의해 주세요.</p>
+            {/* 식당 정보를 다 본 뒤에만 나온다. 아래 버튼을 누르려다 광고를 누르지 않게 간격을 둔다 */}
+            {sponsor === 'google' && <SponsorSlot slot={SPONSOR_SLOT_DETAIL} className="rd-sponsor" />}
+            {sponsor === 'shop' && <ShopSlot count={3} className="rd-sponsor" />}
           </div>
         </div>
 
         <div className="rd-actions">
           {isSafeUrl(r.naver_url) ? (
-            <Button variant="soft" size="lg" onClick={() => openExternalLink(r.naver_url)}><Icon name="calendar" size={20} />예약하기</Button>
+            <Button variant="soft" size="lg" onClick={() => { recordAction('reserve'); openExternalLink(r.naver_url) }}><Icon name="calendar" size={20} />예약하기</Button>
           ) : (
             // 예약 주소가 없는 가게는 전화번호·영업시간을 찾아볼 수 있게 지도 검색으로 잇는다
-            <Button variant="soft" size="lg" onClick={() => openPlaceSearch(`${districtOf(r)} ${r.store_name}`.trim())}><Icon name="search" size={20} />카카오맵</Button>
+            <Button variant="soft" size="lg" onClick={() => { recordAction('kakaomap'); openPlaceSearch(`${districtOf(r)} ${r.store_name}`.trim()) }}><Icon name="search" size={20} />카카오맵</Button>
           )}
           <Button size="lg" disabled={!hasLocation} onClick={() => hasLocation && onDirections(r)}>
             <Icon name="navigation" size={20} />길찾기
           </Button>
         </div>
       </div>
+      {/* 바깥을 눌러도 상세까지 닫히지 않게 한다 */}
+      {reporting && <div onClick={(e) => e.stopPropagation()}><Suspense fallback={null}><StoreReport store={r} news={reporting === 'news'} onClose={() => setReporting(false)} /></Suspense></div>}
     </div>
   )
 }

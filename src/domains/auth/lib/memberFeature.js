@@ -2,18 +2,35 @@
 //
 // 지도·목록·가게 상세는 누구나 본다. 아래 기능만 로그인 화면을 거친다.
 // 로그인은 바깥 사이트(카카오·구글)를 다녀오므로 무엇을 하려던 중이었는지 탭 저장소에 적어 둔다.
-// 주소가 아니라 이름만 저장해, 저장된 값으로 다른 곳에 보내질 수 없다.
+// 주소가 아니라 이름(과 저장하려던 가게 번호)만 저장해, 저장된 값으로 다른 곳에 보내질 수 없다.
+
+import { HEALTH_INPUT_ENABLED } from '@/core/config/env'
 
 export const MEMBER_FEATURES = {
   chat: {
     to: '/', state: { chat: true },
     title: ['AI 채팅은', '회원만 쓸 수 있어요'],
-    sub: '가입하면 드시고 싶은 음식을 적기만 해도 AI가 국가 인증 식당 중에서 골라 드려요.',
+    sub: '가입하면 드시고 싶은 음식을 적기만 해도 AI가 정부·지자체 지정 식당 중에서 골라 드려요.',
   },
   health: {
     to: '/health/step1',
     title: ['건강 정보를 넣으려면', '가입이 필요해요'],
     sub: '혈압·당뇨·신장 건강을 알려 주시면 피할 음식으로 확인된 식당은 빼고 보여 드려요. 음식 정보는 확인되는 식당부터 반영하고 있어요.',
+  },
+  save: {
+    to: '/', store: '/r/',
+    title: ['저장과 다녀온 기록은', '회원만 쓸 수 있어요'],
+    sub: '가입하면 식당을 저장해 두고 인증이나 영업시간이 바뀔 때 알림을 받으실 수 있어요. 다녀온 식당마다 밥도장도 찍어 드려요.',
+  },
+  local: {
+    to: '/local/new', store: '/local/',
+    title: ['식당 추천은', '회원만 할 수 있어요'],
+    sub: '광고 글을 막으려고 회원의 추천만 받아요. 추천한 회원이 누구인지는 다른 손님에게 보이지 않아요.',
+  },
+  stamps: {
+    to: '/stamps',
+    title: ['내 밥도장은', '회원만 볼 수 있어요'],
+    sub: '가입하면 저장한 식당과 다녀온 기록을 한곳에서 보실 수 있어요.',
   },
   owner: {
     to: '/owner',
@@ -23,19 +40,27 @@ export const MEMBER_FEATURES = {
   mypage: {
     to: '/mypage',
     title: ['알림과 내 정보는', '회원만 볼 수 있어요'],
-    sub: '가입하면 알림을 받고 건강 정보와 가게를 한곳에서 관리하실 수 있어요.',
+    sub: HEALTH_INPUT_ENABLED ? '가입하면 알림을 받고 건강 정보와 가게를 한곳에서 관리하실 수 있어요.' : '가입하면 알림을 받고 가게를 한곳에서 관리하실 수 있어요.',
+  },
+  help: {
+    to: '/help',
+    title: ['문의를 남기려면', '로그인이 필요해요'],
+    sub: '답변을 앱 알림으로 보내 드려요. 로그인하지 않아도 식당 정보 신고와 권리 침해 신고는 할 수 있어요.',
   },
 }
 
 const KEY = 'after-login'
+const STORE_KEY = 'after-login-store'
 
 /** 주소가 어느 기능의 화면인지. 관리자·약관처럼 해당이 없으면 undefined */
 export const featureOfPath = (pathname) =>
-  ({ health: 'health', owner: 'owner', mypage: 'mypage' })[pathname.split('/')[1]]
+  ({ ...(HEALTH_INPUT_ENABLED && { health: 'health' }), owner: 'owner', mypage: 'mypage', stamps: 'stamps', local: 'local' })[pathname.split('/')[1]]
 
 // 저장소를 막아 둔 브라우저에서도 로그인은 되어야 하므로 실패는 넘어간다
-export function rememberFeature(name) {
+export function rememberFeature(name, storeId) {
   try {
+    if (name && storeId) sessionStorage.setItem(STORE_KEY, storeId)
+    else sessionStorage.removeItem(STORE_KEY)
     if (name) sessionStorage.setItem(KEY, name)
     else sessionStorage.removeItem(KEY)
   } catch { /* 로그인 뒤 홈으로 간다 */ }
@@ -45,6 +70,16 @@ export function rememberedFeature() {
   try {
     const name = sessionStorage.getItem(KEY)
     return name && Object.keys(MEMBER_FEATURES).includes(name) ? name : null
+  } catch {
+    return null
+  }
+}
+
+/** 저장하려던 가게 번호. 숫자가 아니면 null */
+export function rememberedStore() {
+  try {
+    const id = sessionStorage.getItem(STORE_KEY)
+    return /^\d{1,15}$/.test(id ?? '') ? id : null
   } catch {
     return null
   }

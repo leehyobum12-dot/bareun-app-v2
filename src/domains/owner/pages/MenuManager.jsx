@@ -13,7 +13,7 @@ import { menuSchema } from '../schemas/storeSchemas'
 import Icon from '@/shared/ui/Icon'
 import './owner.css'
 
-export default function MenuManager({ store, onBack, onSaved }) {
+export default function MenuManager({ store, suggested = null, onBack, onSaved }) {
   const toast = useToast()
   const [busy, setBusy] = useState(false)
 
@@ -31,7 +31,7 @@ export default function MenuManager({ store, onBack, onSaved }) {
   } = useForm({
     resolver: zodResolver(menuSchema),
     defaultValues: {
-      main_menu: store?.main_menu ?? '',
+      main_menu: suggested ?? store?.main_menu ?? '', // 메뉴 노트에서 고른 이름이 있으면 그것부터
       est_sodium_mg: store?.est_sodium_mg?.toString() ?? '',
       avoid_tags: store?.avoid_tags ?? [],
     },

@@ -1,0 +1,49 @@
+// 식당 관리, 작업 기록, 할 일에서 함께 쓰는 이름
+import { parseCerts } from '@/shared/utils/certs'
+import { count } from './usageFormat'
+
+export const FIELD_NAMES = {
+  store_name: '가게 이름', biz_type: '업종', phone: '전화번호', naver_url: '예약 주소', open_time: '여는 시간', close_time: '닫는 시간',
+  closed_days: '휴무일', main_menu: '대표 메뉴', est_sodium_mg: '나트륨', is_measurable: '나트륨 실측', avoid_tags: '피할 음식', certs: '인증',
+  road_name: '도로명 주소', lot_num: '지번 주소', region: '지역', si: '시', emd: '읍면동', lat: '위도', lng: '경도',
+  is_closed: '숨김', is_verified: '공개 확인',
+}
+
+export function fieldText(key, value) {
+  if (key === 'certs') return parseCerts(value).join(', ') || '없음'
+  if (Array.isArray(value)) return value.join(', ') || '없음'
+  if (value === null || value === undefined || value === '') return '없음'
+  if (typeof value === 'boolean') return value ? '예' : '아니오'
+  if (key.endsWith('_time')) return value.slice(0, 5)
+  if (key === 'est_sodium_mg') return `${count(value)}mg`
+  return String(value)
+}
+
+export const ACTIONS = {
+  store_edit: '식당 정보 고침', store_hide: '식당 숨김', store_show: '식당 다시 보임', store_undo: '되돌림',
+  review_approved: '서류 승인', review_rejected: '서류 반려', feedback_done: '신고 · 문의 처리', feedback_rejected: '신고 · 문의 반영 안 함',
+  notice_add: '공지 올림', notice_end: '공지 내림', news_hide: '사장님 소식 숨김', news_show: '사장님 소식 다시 보임', switch_on: '기능 켬', switch_off: '기능 끔',
+  local_show: '추천 식당 소개', local_hide: '추천 식당 내림', local_data: '영업 자료 올림', chore: '정기 점검',
+}
+export const UNDOABLE = ['store_edit', 'store_hide', 'store_show']
+
+export const SWITCHES = [
+  ['chat', 'AI 채팅', '무료 한도를 다 썼거나 답이 이상할 때 끕니다. 지도와 목록은 그대로 쓸 수 있어요.'],
+  ['owner', '가게 등록 신청', '심사할 사람이 없을 때 새 신청을 잠시 막습니다. 이미 받은 신청은 그대로 남아요.'],
+  ['local', '식당 추천 받기', '광고로 의심되는 추천이 몰릴 때 잠시 막습니다. 이미 소개한 식당은 그대로 보여요.'],
+  ['feedback', '신고 · 문의', '장난 신고가 몰릴 때 잠시 막습니다.'],
+]
+
+/** 사람이 정기적으로 할 일. days마다 한 번 */
+export const CHORES = [
+  { key: 'stores', days: 7, name: '식당 정보 채우기', why: '전화번호나 영업시간이 비어 있는 식당을 몇 곳씩 채우면 손님이 헛걸음하지 않아요.', to: '/admin/places?filter=no_phone', go: '전화번호 없는 식당' },
+  { key: 'backup', days: 30, name: '백업 확인', why: '백업하는 PC의 백업 폴더에서 members와 stores에 어제나 오늘 날짜 파일이 있는지 봅니다. 그다음 PowerShell에서 python src/scripts/backup.py check를 실행해 모두 정상인지 확인하세요. 복구 열쇠는 채팅에 붙이지 마세요.' },
+  { key: 'admins', days: 30, name: '관리자 계정 확인', why: 'Supabase, Vercel, GitHub, 카카오, 구글에 두 단계 인증이 켜져 있고 모르는 사람이 없는지 봅니다.' },
+  { key: 'policy', days: 90, name: '처리방침 확인', why: '새로 모으는 정보나 새로 쓰는 회사가 생겼는데 개인정보처리방침에 빠진 것이 없는지 봅니다.' },
+]
+
+/** 작업 기록의 제목. 이름 대신 열쇠말로 저장된 것을 바꿔 보여 준다 */
+export const logTitle = ({ action, title }) =>
+  action.startsWith('switch') ? SWITCHES.find(([key]) => key === title)?.[1] ?? title
+    : action === 'chore' ? CHORES.find((c) => c.key === title)?.name ?? title
+      : title

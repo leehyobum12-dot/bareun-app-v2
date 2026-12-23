@@ -10,11 +10,12 @@ import {
   useNavigate,
   useRouteError,
 } from 'react-router-dom'
-import { useAuth, MEMBER_FEATURES, featureOfPath, rememberFeature, rememberedFeature } from '@/domains/auth'
+import { useAuth, MEMBER_FEATURES, featureOfPath, rememberFeature, rememberedFeature, rememberedStore } from '@/domains/auth'
 import { ErrorFallback } from '@/shared/ui/ErrorBoundary'
 import ConnectionError from '@/shared/ui/ConnectionError'
-import { captureException } from '@/core/lib/sentry'
-import { startUsage } from '@/core/lib/usage'
+import { reportCrash } from '@/core/lib/health'
+import { recordReason, startUsage } from '@/core/lib/usage'
+import { HEALTH_INPUT_ENABLED } from '@/core/config/env'
 import { getOnboardingResumePath } from '@/domains/onboarding/lib/resume'
 
 /* ── Lazy Pages ── */
@@ -28,9 +29,28 @@ const Home = lazy(loadHome)
 if (window.location.pathname === '/' || window.location.pathname.startsWith('/r/')) {
   loadHome().catch(() => {}) // 실패하면 화면을 그릴 때 다시 시도한다
 }
+const Help = lazy(() => import('@/domains/support/pages/Help'))
+const Stamps = lazy(() => import('@/domains/stamps/pages/Stamps'))
+const Local = lazy(() => import('@/domains/local/pages/Local'))
+const LocalDetail = lazy(() => import('@/domains/local/pages/LocalDetail'))
+const LocalNew = lazy(() => import('@/domains/local/pages/LocalNew'))
+const LocalMine = lazy(() => import('@/domains/local/pages/LocalMine'))
 const MyPage = lazy(() => import('@/domains/account/pages/MyPage'))
 const OwnerDashboard = lazy(() => import('@/domains/owner/pages/OwnerDashboard'))
 const AdminDashboard = lazy(() => import('@/domains/admin/pages/AdminDashboard'))
+const AdminLayout = lazy(() => import('@/domains/admin/components/AdminLayout'))
+const AdminOverview = lazy(() => import('@/domains/admin/pages/AdminOverview'))
+const AdminGrowth = lazy(() => import('@/domains/admin/pages/AdminGrowth'))
+const AdminChat = lazy(() => import('@/domains/admin/pages/AdminChat'))
+const AdminStores = lazy(() => import('@/domains/admin/pages/AdminStores'))
+const AdminTodo = lazy(() => import('@/domains/admin/pages/AdminTodo'))
+const AdminPlaces = lazy(() => import('@/domains/admin/pages/AdminPlaces'))
+const AdminPlace = lazy(() => import('@/domains/admin/pages/AdminPlace'))
+const AdminFeedback = lazy(() => import('@/domains/admin/pages/AdminFeedback'))
+const AdminLocal = lazy(() => import('@/domains/admin/pages/AdminLocal'))
+const AdminNotices = lazy(() => import('@/domains/admin/pages/AdminNotices'))
+const AdminLog = lazy(() => import('@/domains/admin/pages/AdminLog'))
+const AdminStatus = lazy(() => import('@/domains/admin/pages/AdminStatus'))
 const AdminUsage = lazy(() => import('@/domains/admin/pages/AdminUsage'))
 
 /* ── 공통 UI ── */
@@ -50,7 +70,7 @@ const page = (Component) => (
  * - 로그인하지 않은 사람 → Home
  * - 가입을 마치지 않은 사람(약관·건강 정보 전) → 이어서 가입
  * - 가입이 필요한 기능을 누르고 로그인한 사람 → 그 기능
- * - admin → /admin (심사 화면)
+ * - admin → /admin (전체 성과)
  *
  * [우회] admin이 손님 홈을 봐야 할 때: /?guest=1
  * (AdminDashboard의 '손님 모드' 버튼이 이 경로를 사용)
@@ -63,9 +83,10 @@ function Landing() {
   const feature = user?.onboardingCompleted ? rememberedFeature() : null
   useEffect(() => {
     if (!feature) return
+    const { to, state, store: storePath } = MEMBER_FEATURES[feature]
+    const store = storePath && rememberedStore()
     rememberFeature(null)
-    const { to, state } = MEMBER_FEATURES[feature]
-    navigate(to, { replace: true, state })
+    navigate(store ? storePath + store : to, { replace: true, state })
   }, [feature, navigate])
 
   const guestMode = useRef(false)
@@ -122,7 +143,7 @@ function RequireOnboarding() {
   if (loading) return <Loader />
   if (user?.onboardingCompleted) return <Navigate to="/" replace />
   // 이미 약관에 동의했으면 약관 화면을 건너뛰고 건강정보 입력으로
-  if (user?.termsAgreed) return <Navigate to="/health/step1" replace />
+  if (HEALTH_INPUT_ENABLED && user?.termsAgreed) return <Navigate to="/health/step1" replace />
   return <Outlet />
 }
 
@@ -135,6 +156,7 @@ function RequireTerms() {
   const { user, loading } = useAuth()
   if (loading) return <Loader />
   if (!user?.termsAgreed) return <Navigate to="/terms" replace />
+  if (!HEALTH_INPUT_ENABLED) return <Navigate to="/mypage" replace />
   return <Outlet />
 }
 
@@ -171,11 +193,11 @@ function RequireRole({ role }) {
 
 /*
  * 화면을 그리다 난 오류는 라우터가 먼저 잡아 영어로 된 기본 오류 화면을 띄운다.
- * 앱의 오류 안내 화면을 대신 보여주고 Sentry에도 남긴다.
+ * 앱의 오류 안내 화면을 대신 보여주고 오류를 기록한다.
  */
 function RouteError() {
   const error = useRouteError()
-  useEffect(() => { captureException(error) }, [error])
+  useEffect(() => { reportCrash(error) }, [error])
   return <ErrorFallback />
 }
 
@@ -206,6 +228,13 @@ const routes = [
     ],
   },
 
+  /* 신고와 문의. 권리 침해 신고는 가입하지 않아도 할 수 있어야 한다 */
+  { path: '/help', element: page(Help) },
+
+  /* 동네 손맛: 인증 식당과 따로 모은 손님 추천 식당 */
+  { path: '/local', element: page(Local) },
+  { path: '/local/:id', element: page(LocalDetail) },
+
   /* ── 가입해야 쓰는 화면 (건강 정보·알림·가게 등록·관리자) ── */
   {
     element: <RequireAuth />,
@@ -233,6 +262,9 @@ const routes = [
         element: <RequireOnboarded />,
         children: [
           { path: '/mypage', element: page(MyPage) },
+          { path: '/stamps', element: page(Stamps) },
+          { path: '/local/new', element: page(LocalNew) },
+          { path: '/local/mine', element: page(LocalMine) },
 
           /*
            * [수정] /owner는 온보딩 완료 사용자 모두 접근 가능
@@ -246,8 +278,26 @@ const routes = [
           {
             element: <RequireRole role="admin" />,
             children: [
-              { path: '/admin', element: page(AdminDashboard) },
-              { path: '/admin/usage', element: page(AdminUsage) },
+              {
+                path: '/admin',
+                element: page(AdminLayout),
+                children: [
+                  { index: true, element: <AdminOverview /> },
+                  { path: 'usage', element: <AdminUsage /> },
+                  { path: 'growth', element: <AdminGrowth /> },
+                  { path: 'chat', element: <AdminChat /> },
+                  { path: 'stores', element: <AdminStores /> },
+                  { path: 'todo', element: <AdminTodo /> },
+                  { path: 'places', element: <AdminPlaces /> },
+                  { path: 'places/:storeId', element: <AdminPlace /> },
+                  { path: 'feedback', element: <AdminFeedback /> },
+                  { path: 'local', element: <AdminLocal /> },
+                  { path: 'notices', element: <AdminNotices /> },
+                  { path: 'log', element: <AdminLog /> },
+                  { path: 'status', element: <AdminStatus /> },
+                  { path: 'reviews', element: <AdminDashboard /> },
+                ],
+              },
             ],
           },
         ],
@@ -268,6 +318,15 @@ export default function AppRouter() {
   useEffect(() => {
     who.current.member = Boolean(user)
     who.current.admin = user?.userType === 'admin'
+  }, [user])
+  // 가입을 마치는 순간을 센다. 하려던 기능은 홈으로 가면 지워지므로 가입하는 동안 기억해 둔다
+  const joining = useRef(null)
+  useEffect(() => {
+    if (user && !user.onboardingCompleted) joining.current = { id: user.id, feature: rememberedFeature() }
+    else if (user && joining.current?.id === user.id) {
+      recordReason('signup', joining.current.feature)
+      joining.current = null
+    }
   }, [user])
   useEffect(() => (loading ? undefined : startUsage({ router, who: who.current })), [loading])
 

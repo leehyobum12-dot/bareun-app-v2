@@ -5,6 +5,7 @@ import { useLocation, useNavigate } from 'react-router-dom'
 import MobileFrame from '@/shared/ui/MobileFrame'
 import { useToast } from '@/shared/ui/ToastProvider'
 import { AuthApi } from '../api/auth.api'
+import { recordReason } from '@/core/lib/usage'
 import { MEMBER_FEATURES, rememberFeature } from '../lib/memberFeature'
 import { SERVICE_TERMS_DOC, PRIVACY_DOC, PRIVACY_NOTICE } from '@/shared/legal/termsContent'
 import { Soban } from '@/shared/ui/Dish'
@@ -30,11 +31,12 @@ export default function Login() {
   const toast = useToast()
   const navigate = useNavigate()
   // 가입이 필요한 기능을 누르고 왔으면 왜 필요한지 먼저 알려 준다
-  const feature = useLocation().state?.feature
+  const { feature, storeId } = useLocation().state ?? {}
   const { title, sub } = MEMBER_FEATURES[feature] ?? {
     title: ['어디서 드시든,', '안심되는 밥상'],
-    sub: '국가 인증을 받은 식당을 모았어요. 지도에서 보고 메뉴와 위치를 확인하세요.',
+    sub: '정부·지자체가 지정한 식당을 모았어요. 지도에서 보고 메뉴와 위치를 확인하세요.',
   }
+  useEffect(() => { recordReason('login', feature) }, [feature])
   const [pending, setPending] = useState(false)
   const [openDoc, setOpenDoc] = useState(null)
   /**
@@ -52,7 +54,7 @@ export default function Login() {
   const handleOAuth = async (provider) => {
     if (pending) return
     setPending(true)
-    rememberFeature(feature)
+    rememberFeature(feature, storeId)
     try {
       await AuthApi.signInWithOAuth(provider)
     } catch (e) {

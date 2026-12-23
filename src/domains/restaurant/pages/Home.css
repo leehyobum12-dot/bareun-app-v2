@@ -241,6 +241,19 @@
   gap: 8px;
 }
 
+/* 광고를 싣는 화면에서는 처리방침을 바로 열 수 있게 한다 */
+.guide-policy {
+  float: right;
+  min-height: 32px;
+  margin-left: 12px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font-size: var(--text-xs);
+  text-decoration: underline;
+}
+
 /* ── 식당 목록 ── */
 /* 필터를 바꿔 목록이 비었다 다시 찰 때 브라우저가 옛 스크롤 위치로 되돌리지 않게 한다 */
 html:has(.home) {
@@ -254,6 +267,8 @@ html:has(.home) {
 }
 .feed-head,
 .feed-end,
+.feed > .sponsor-slot,
+.feed > .shop-slot,
 .feed > .empty {
   grid-column: 1 / -1;
 }
@@ -375,6 +390,19 @@ html:has(.home) {
   line-height: 1.6;
   color: var(--ink-700);
   word-break: keep-all;
+}
+
+.disclaimer button {
+  display: block;
+  min-height: var(--touch-sm);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font-size: inherit;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 
 /* ── 지도 ── */
@@ -845,7 +873,7 @@ body:has(.home--chat) .toast-stack {
 }
 .rd-facts {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(var(--facts, 3), minmax(0, 1fr));
   gap: 8px;
   margin: 18px 0 14px;
   padding: 0;
@@ -892,6 +920,70 @@ body:has(.home--chat) .toast-stack {
   flex-wrap: wrap;
   gap: 6px;
 }
+.r-card-off {
+  background: var(--danger-100);
+  color: var(--danger-600);
+}
+.rd-board {
+  display: grid;
+  gap: 14px;
+  margin: 14px 0;
+}
+.rd-notice {
+  display: flex;
+  gap: 10px;
+  padding: 14px 16px;
+  border-radius: var(--r-md);
+  background: var(--danger-100);
+  color: var(--danger-600);
+}
+.rd-notice.hours {
+  background: var(--warn-100);
+  color: var(--warn-600);
+}
+.rd-notice .icon {
+  flex: none;
+  margin-top: 2px;
+}
+.rd-notice p {
+  margin: 0;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.rd-notice span {
+  display: block;
+  font-size: var(--text-sm);
+  color: var(--ink-700);
+}
+.rd-news h3 {
+  margin: 0 0 8px;
+  font-size: var(--text-base);
+  font-weight: 800;
+}
+.rd-news ul {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.rd-news li {
+  padding: 12px 14px;
+  border-radius: var(--r-sm);
+  background: var(--surface-warm);
+}
+.rd-news p {
+  margin: 0;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+.rd-news small {
+  font-size: var(--text-xs);
+  color: var(--ink-500);
+}
+.rd-news .rd-report {
+  margin-bottom: 0;
+}
 .rd-list {
   margin: 14px 0 0;
 }
@@ -914,6 +1006,21 @@ body:has(.home--chat) .toast-stack {
   margin: 0;
   overflow-wrap: anywhere;
 }
+.rd-report {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: var(--touch-sm);
+  margin: 4px 0 8px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ink-700);
+  font-size: var(--text-sm);
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
 /* 전화번호를 누르면 전화 걸기 */
 .rd-tel {
   display: inline-flex;
@@ -930,6 +1037,9 @@ body:has(.home--chat) .toast-stack {
   font-size: var(--text-xs);
   color: var(--ink-500);
   word-break: keep-all;
+}
+.rd-sponsor {
+  margin: 28px 0 20px;
 }
 .rd-actions {
   display: grid;
@@ -1011,7 +1121,8 @@ body:has(.home--chat) .toast-stack {
     grid-template-columns: var(--list-w) minmax(0, 1fr);
     align-items: start;
   }
-  .home--split .home-header {
+  .home--split .home-header,
+  .home--split .notice-bar {
     grid-column: 1 / -1;
   }
   .home--split .brand h1 {

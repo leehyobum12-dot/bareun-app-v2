@@ -1,6 +1,6 @@
 // src/domains/restaurant/api/restaurant.api.js
 
-import { from, run } from '@/core/lib/api';
+import { from, rpc, run } from '@/core/lib/api';
 import { PAGE_SIZE, RESTAURANT_PUBLIC_COLUMNS } from '../constants';
 import { ETC_BIZ, NAMED_BIZ_TYPES } from '../lib/bizType';
 import { distanceMeters } from '@/core/utils/geo';
@@ -32,9 +32,21 @@ function applySearchFilters(q, filters) {
 }
 
 /** Supabase 기본 최대 응답 행 수(1,000)와 같은 값 */
-const MARKER_PAGE = 1000;
-/** 번호로 조회할 때 주소가 너무 길어지지 않게 나누는 단위 */
-const ID_PAGE = 100;
+const MAX_ROWS = 1000;
+
+/** 필터에 맞는 공개 식당 전체. 한 번에 받을 수 있는 행 수가 있어, 식당이 늘어나면 나눠서 받는다 */
+async function listAll(columns, filters, errorMessage) {
+  const all = [];
+  for (let start = 0; ; start += MAX_ROWS) {
+    const q = applySearchFilters(
+      from('restaurants').select(columns).eq('is_verified', true).eq('is_closed', false),
+      filters
+    );
+    const { data } = await run(q.order('id').range(start, start + MAX_ROWS - 1), errorMessage);
+    all.push(...(data ?? []));
+    if ((data?.length ?? 0) < MAX_ROWS) return all;
+  }
+}
 
 /**
  * [계약] 페이지는 이 객체만 압니다.
@@ -42,22 +54,16 @@ const ID_PAGE = 100;
  */
 export const RestaurantApi = {
   /**
-   * 내 주변 식당. 현재 위치를 서버로 보내지 않고 이 기기에서 거리를 잰다.
-   * 서버가 받는 것은 고른 식당의 번호뿐이다.
+   * 내 주변 식당. 필터에 맞는 식당을 모두 받아 이 기기에서 거리를 재고 고른다.
+   * 가까운 식당의 번호만 다시 요청하면 그 번호로 위치가 드러나므로, 요청에는 위치에 따라 달라지는 값을 넣지 않는다.
    */
   async listNearby({ lat, lng, filters, radiusMeters = 3000 }) {
-    const near = (await RestaurantApi.listMarkers({ filters }))
-      .filter((m) => m.lat && m.lng)
-      .map((m) => ({ id: m.id, distance_meters: distanceMeters([lat, lng], [m.lat, m.lng]) }))
-      .filter((m) => m.distance_meters <= radiusMeters)
+    const all = await listAll(RESTAURANT_PUBLIC_COLUMNS, filters, '식당을 불러오지 못했습니다.');
+    return all
+      .filter((r) => r.lat && r.lng)
+      .map((r) => ({ ...r, distance_meters: distanceMeters([lat, lng], [r.lat, r.lng]) }))
+      .filter((r) => r.distance_meters <= radiusMeters)
       .sort((a, b) => a.distance_meters - b.distance_meters);
-
-    const pages = [];
-    for (let i = 0; i < near.length; i += ID_PAGE) {
-      pages.push(RestaurantApi.listByIds(near.slice(i, i + ID_PAGE).map((m) => m.id)));
-    }
-    const rows = new Map((await Promise.all(pages)).flat().map((r) => [r.id, r]));
-    return near.flatMap((m) => (rows.has(m.id) ? [{ ...rows.get(m.id), ...m }] : []));
   },
 
   /* [7-c-1b] 인바운드 딥링크용 단건 조회 */
@@ -105,26 +111,15 @@ export const RestaurantApi = {
     return data ?? [];
   },
 
+  /** 사장님이 알린 오늘 영업과 최근 소식 */
+  getBoard: (id) => rpc('store_board', { p_store: id }, '가게 소식을 불러오지 못했습니다.'),
+  /** 오늘 쉬거나 재료가 떨어진 가게. { 식당 번호: 'closed' | 'sold_out' | 'hours' } */
+  listOffToday: () => rpc('stores_off_today', undefined, '오늘 쉬는 가게를 불러오지 못했습니다.'),
+
   /**
    * 지도 마커용 경량 조회
    */
-  async listMarkers({ filters }) {
-    const all = [];
-    // 서버가 한 번에 돌려주는 최대 행 수가 있어, 식당이 늘어나면 나눠서 받는다
-    for (let start = 0; ; start += MARKER_PAGE) {
-      const q = applySearchFilters(
-        from('restaurants')
-          .select('id, lat, lng, store_name, biz_type, main_menu')
-          .eq('is_verified', true)
-          .eq('is_closed', false),
-        filters
-      );
-      const { data } = await run(
-        q.order('id').range(start, start + MARKER_PAGE - 1),
-        '지도 정보를 불러오지 못했습니다.'
-      );
-      all.push(...(data ?? []));
-      if ((data?.length ?? 0) < MARKER_PAGE) return all;
-    }
+  listMarkers({ filters }) {
+    return listAll('id, lat, lng, store_name, biz_type, main_menu', filters, '지도 정보를 불러오지 못했습니다.');
   },
 };

@@ -17,7 +17,24 @@ import StoreSearch from './StoreSearch'
 import StoreRegistration from './StoreRegistration'
 import MenuManager from './MenuManager'
 import StoreEdit from './StoreEdit'
+import SupplyOrder from './SupplyOrder'
+import { SupplyHistory, SupplyItem } from './SupplyHistory'
+import SupplyPrices from './SupplyPrices'
+import SupplyCard from '../components/SupplyCard'
+import { useSupply } from '../hooks/useSupply'
+import StoreTell from './StoreTell'
+import OwnerDates, { OwnerDateForm } from './OwnerDates'
+import MenuNotes, { MenuNoteForm } from './MenuNotes'
+import TodayCard from '../components/TodayCard'
+import DateList from '../components/DateList'
+import { useDesk } from '../hooks/useDesk'
+import { soonDates } from '../lib/ownerDates'
+import { supplyDraft } from '../lib/drafts'
+import Icon from '@/shared/ui/Icon'
+import { todayKst } from '@/shared/utils/day'
 import './owner.css'
+import './supply.css'
+import './desk.css'
 
 export default function OwnerDashboard() {
   const { user, logout, refresh } = useAuth()
@@ -31,6 +48,7 @@ export default function OwnerDashboard() {
    */
   const { state: nav } = useLocation()
   const open = (view, claim = null) => navigate('/owner', { state: { view, claim } })
+  const openSupply = (view, target = null) => navigate('/owner', { state: { view, target } })
   const goBack = () => navigate(-1)
   const goHome = () => navigate('/owner', { replace: true })
 
@@ -73,6 +91,11 @@ export default function OwnerDashboard() {
 
   // 심사 상태를 아직 모를 때도 잠근다. 미승인 가게가 잠깐 수정 가능해지는 일을 막는다
   const locked = status !== 'approved'
+
+  const supply = useSupply(store?.id, Boolean(store) && !locked)
+  const desk = useDesk(store?.id, Boolean(store) && !locked)
+
+  const soon = soonDates(desk.dates, todayKst())
 
   // [F-7] alert → toast
   const goAction = (target) => {
@@ -145,7 +168,7 @@ export default function OwnerDashboard() {
 
   // [F-8] store 가드
   if (view === 'menu' && store)
-    return <MenuManager store={store} onBack={goBack} onSaved={invalidateOwner} />
+    return <MenuManager store={store} suggested={nav?.claim} onBack={goBack} onSaved={invalidateOwner} />
 
   // [F-8] store 가드 + [F-6] onDisconnected 원자 초기화 + refresh
   if (view === 'edit' && store)
@@ -161,6 +184,36 @@ export default function OwnerDashboard() {
         }}
       />
     )
+
+  // 알리기, 챙길 날짜, 메뉴 노트. 새로고침해도 다 불러온 뒤에 연다. 못 불러왔으면 첫 화면의 '다시 시도'로 간다
+  if (['tell', 'dates', 'date', 'menus', 'menu-note'].includes(view) && !locked && !desk.isError) {
+    if (desk.isLoading || supply.isLoading) return <MobileFrame><div className="ow-loading">정보를 불러오는 중…</div></MobileFrame>
+    const date = desk.dates.find((d) => d.id === nav.target)
+    const note = desk.menus.find((m) => m.id === nav.target)
+    if (view === 'tell') return <StoreTell store={store} desk={desk} onBack={goBack} />
+    if (view === 'date' && (date || !nav.target)) return <OwnerDateForm key={nav.target ?? 'new'} store={store} date={date} onBack={goBack} />
+    if (view === 'menu-note' && (note || !nav.target))
+      return <MenuNoteForm key={nav.target ?? 'new'} store={store} note={note} bought={supply.items} onBack={goBack} onUse={(name) => open('menu', name)} />
+    return view.startsWith('date')
+      ? <OwnerDates store={store} desk={desk} onBack={goBack} onNew={() => openSupply('date')} onEdit={(id) => openSupply('date', id)} />
+      : <MenuNotes store={store} desk={desk} bought={supply.items} onBack={goBack} onNew={() => openSupply('menu-note')} onEdit={(id) => openSupply('menu-note', id)} />
+  }
+
+  // 발주 화면. 주소만 남기고 새로고침해도 기록을 다 불러온 뒤에 연다
+  if (['order', 'orders', 'item', 'prices'].includes(view) && !locked) {
+    if (supply.isLoading) return <MobileFrame><div className="ow-loading">정보를 불러오는 중…</div></MobileFrame>
+    const order = supply.orders.find((o) => o.id === nav.target)
+    const item = supply.items.find((i) => i.key === nav.target)
+    if (view === 'order' && (order || !nav.target) && !supply.isError)
+      return <SupplyOrder key={nav.target ?? 'new'} store={store} supply={supply} order={order} onBack={goBack} onDone={goBack} />
+    if (view === 'item' && item) return <SupplyItem item={item} onBack={goBack} />
+    if (view === 'prices') return <SupplyPrices supply={supply} onItem={(key) => openSupply('item', key)} onBack={goBack} />
+    return (
+      <SupplyHistory supply={supply} byItem={Boolean(nav.byItem)} onBack={goBack} onNew={() => openSupply('order')}
+        onTab={(byItem) => navigate('/owner', { state: { view: 'orders', byItem }, replace: true })}
+        onOrder={(id) => openSupply('order', id)} onItem={(key) => openSupply('item', key)} />
+    )
+  }
 
   return (
     <MobileFrame>
@@ -217,11 +270,43 @@ export default function OwnerDashboard() {
       <main className="ow-main">
         <section className="reveal">
           <h2 className="ow-greet">오늘도 건강한 한 끼를<br />준비해주셔서 감사합니다, <strong>{user?.name ?? '사장'}님!</strong></h2>
-          <p className="ow-greet-sub">{store?.is_verified ? '손님들에게 우리 가게가 이렇게 보여요.' : '승인되면 손님들에게 이렇게 보여요.'}</p>
+          <p className="ow-greet-sub">{locked ? '승인되면 가게 관리와 발주 기록을 쓸 수 있어요.' : '오늘 할 일부터 보여 드려요.'}</p>
         </section>
 
+        {store && !locked && (
+          <>
+            <TodayCard storeId={store.id} desk={desk} onTell={() => openSupply('tell')} />
+            {soon.length > 0 && (
+              <section className="card desk-card reveal" aria-label="곧 챙길 날짜">
+                <h2>곧 챙길 날짜</h2>
+                <DateList storeId={store.id} dates={soon} onEdit={(id) => openSupply('date', id)} />
+              </section>
+            )}
+            <SupplyCard supply={supply} hasDraft={Boolean(supplyDraft.get(store.id))} onOpen={openSupply} />
+          </>
+        )}
+
+        {[
+          ...(locked ? [] : [
+            ['장부와 일정', [['orders', 'history', '발주 내역', openSupply], ['menus', 'clipboard-list', '메뉴 노트', openSupply], ['prices', 'tag', '시세와 상품', openSupply], ['dates', 'calendar', '챙길 날짜', openSupply]]],
+          ]),
+          ['손님에게 보이는 것', [...(locked ? [] : [['tell', 'megaphone', '손님에게 알리기', openSupply]]), ['menu', 'soup', '메뉴·영양소 관리', goAction], ['edit', 'store', '가게 정보 수정', goAction]]],
+        ].map(([title, actions]) => (
+          <section key={title} className="reveal" style={{ '--d': '60ms' }} aria-label={title}>
+            <h2 className="ow-group">{title}</h2>
+            <div className="ow-actions">
+              {actions.map(([target, icon, label, onClick]) => (
+                <button key={target} className={`ow-action ${locked ? 'locked' : ''}`} onClick={() => onClick(target)}>
+                  {locked ? <span aria-hidden="true">🔒</span> : <Icon name={icon} size={26} />}{label}
+                </button>
+              ))}
+            </div>
+          </section>
+        ))}
+
         {store && (
-          <article className="card ow-store reveal" style={{ '--d': '60ms' }}>
+          <article className="card ow-store reveal" style={{ '--d': '120ms' }}>
+            <h2 className="ow-store-caption">{store.is_verified ? '손님에게 보이는 우리 가게' : '승인되면 손님에게 이렇게 보여요'}</h2>
             <div className="ow-store-top">
               <div className="ow-store-emoji">🍲</div>
               <div className="ow-store-body">
@@ -239,15 +324,6 @@ export default function OwnerDashboard() {
             </div>
           </article>
         )}
-
-        <section className="ow-actions reveal" style={{ '--d': '120ms' }}>
-          <button className={`ow-action ${locked ? 'locked' : ''}`} onClick={() => goAction('menu')}>
-            <span>{locked ? '🔒' : '🍲'}</span>메뉴·영양소 관리
-          </button>
-          <button className={`ow-action ow-action-light ${locked ? 'locked' : ''}`} onClick={() => goAction('edit')}>
-            <span>{locked ? '🔒' : '🏪'}</span>가게 정보 수정
-          </button>
-        </section>
       </main>
     </MobileFrame>
   )

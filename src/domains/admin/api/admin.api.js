@@ -58,6 +58,118 @@ export const AdminApi = {
     )
   },
 
+  /**
+   * 심사가 끝난 신청의 서류 사진을 지운다. 처리방침대로 서류는 심사에만 쓴다.
+   * 앞서 지우지 못한 것도 함께 지우므로 심사 화면을 열 때와 처리한 뒤에 부른다.
+   */
+  async cleanReviewedDocs() {
+    const { data } = await run(
+      from('owner_verifications').select('id, biz_reg_url, cert_paths').neq('status', 'pending').not('biz_reg_url', 'is', null),
+      '지울 서류를 확인하지 못했습니다.'
+    )
+    for (const v of data ?? []) {
+      const paths = [v.biz_reg_url, ...Object.values(v.cert_paths ?? {})].filter(Boolean)
+      await run(supabase.storage.from('business_docs').remove(paths), '심사가 끝난 서류 사진을 지우지 못했습니다.')
+      await rpc('clear_review_docs', { p_verification_id: v.id }, '심사가 끝난 서류 사진을 지우지 못했습니다.')
+    }
+  },
+
+  /** 전체 성과, 가입·재방문, AI 채팅, 서류 심사, 식당 정보. days: 1, 7, 30, 90 */
+  async getInsights(days) {
+    return rpc('admin_insights', { p_days: days }, '통계를 불러오지 못했습니다.')
+  },
+
+  /** 모니터링: 상태 점검, 앱 오류, 속도, 사용량 */
+  async getStatus() {
+    return rpc('monitor_report', {}, '모니터링 정보를 불러오지 못했습니다.')
+  },
+
+  /** 내 기기로 시험 알림을 보낸다. 받은 기기 수를 돌려준다 */
+  async sendTestPush(userId) {
+    const { data } = await run(
+      supabase.functions.invoke('send-push', {
+        body: { userIds: [userId], title: '시험 알림', body: '문제가 생기면 이렇게 알려드려요.', deeplink: '/admin/status' },
+      }),
+      '시험 알림을 보내지 못했습니다.'
+    )
+    return (typeof data === 'string' ? JSON.parse(data) : data)?.sent ?? 0
+  },
+
+  /* ── 식당 관리와 작업 기록 ── */
+  async findStores({ query, filter, page }) {
+    return rpc('admin_stores', { p_query: query, p_filter: filter, p_page: page }, '식당 목록을 불러오지 못했습니다.')
+  },
+  async getStore(id) {
+    return rpc('admin_store', { p_id: id }, '식당을 불러오지 못했습니다.')
+  },
+  async getStoreNews(id) {
+    return rpc('admin_store_news', { p_store: id }, '사장님 소식을 불러오지 못했습니다.')
+  },
+  async hideNews(id, hidden) {
+    return rpc('admin_hide_news', { p_id: id, p_hidden: hidden }, '바꾸지 못했습니다. 잠시 후 다시 시도해 주세요.')
+  },
+  /** before: 화면에서 본 값. 그사이 다른 사람이 바꿨으면 DB가 저장을 막는다 */
+  async editStore(id, before, after, note) {
+    return rpc('admin_edit_store', { p_id: id, p_before: before, p_after: after, p_note: note }, '식당 정보를 저장하지 못했습니다.')
+  },
+  async showStore(id, show, note) {
+    return rpc('admin_show_store', { p_id: id, p_show: show, p_note: note }, '처리하지 못했습니다.')
+  },
+  async getLogs({ store = null, before = null }) {
+    return rpc('admin_logs', { p_store: store, p_before: before }, '작업 기록을 불러오지 못했습니다.')
+  },
+  async undo(logId) {
+    return rpc('admin_undo', { p_log_id: logId }, '되돌리지 못했습니다.')
+  },
+
+  /* ── 신고와 문의 ── */
+  async getFeedback({ open, before = null }) {
+    return rpc('admin_feedback', { p_open: open, p_before: before }, '신고와 문의를 불러오지 못했습니다.')
+  },
+  async closeFeedback(id, status, reply) {
+    return rpc('admin_close_feedback', { p_id: id, p_status: status, p_reply: reply }, '처리하지 못했습니다.')
+  },
+
+  /* ── 손님 추천 식당 ── */
+  async getLocal(view) {
+    return rpc('admin_local', { p_view: view }, '추천 식당을 불러오지 못했습니다.')
+  },
+  async decideLocal(id, show, menu, checked) {
+    return rpc('admin_decide_local', { p_id: id, p_show: show, p_menu: menu, p_checked: checked }, '처리하지 못했습니다.')
+  },
+  async hideLocalLine(id, hidden) {
+    return rpc('admin_hide_local_line', { p_id: id, p_hidden: hidden }, '처리하지 못했습니다.')
+  },
+  async loadLicenses(rows, asOf) {
+    return rpc('admin_load_licenses', { p_rows: rows, p_as_of: asOf }, '자료를 올리지 못했습니다. 같은 파일로 다시 올려 주세요.')
+  },
+  /** 새 자료에 없는 곳을 지우고 그 수를 돌려준다 */
+  async finishLicenses(asOf, total) {
+    return rpc('admin_finish_licenses', { p_as_of: asOf, p_total: total }, '자료를 정리하지 못했습니다. 같은 파일로 다시 올려 주세요.')
+  },
+
+  /* ── 공지와 기능 ── */
+  async getNotices() {
+    return rpc('admin_notices', {}, '공지와 기능을 불러오지 못했습니다.')
+  },
+  async addNotice({ body, tone, startsAt, endsAt }) {
+    return rpc('admin_add_notice', { p_body: body, p_tone: tone, p_starts_at: startsAt, p_ends_at: endsAt }, '공지를 올리지 못했습니다.')
+  },
+  async endNotice(id) {
+    return rpc('admin_end_notice', { p_id: id }, '공지를 내리지 못했습니다.')
+  },
+  async setSwitch(name, enabled, message) {
+    return rpc('admin_set_switch', { p_name: name, p_enabled: enabled, p_message: message }, '바꾸지 못했습니다.')
+  },
+
+  /* ── 할 일 ── */
+  async getTodo() {
+    return rpc('admin_todo', {}, '할 일을 불러오지 못했습니다.')
+  },
+  async doneChore(name) {
+    return rpc('admin_done_chore', { p_name: name }, '기록하지 못했습니다.')
+  },
+
   /** 이용 분석. days: 1, 7, 30, 90 */
   async getUsage(days) {
     return rpc('usage_report', { p_days: days }, '이용 분석을 불러오지 못했습니다.')
@@ -75,4 +187,33 @@ export const AdminApi = {
       '반려 처리에 실패했습니다.'
     )
   },
+}
+
+/** 대기 중인 심사. 심사 화면과 메뉴의 숫자가 같은 목록을 쓴다 */
+export const pendingQuery = {
+  queryKey: ['admin', 'pending-verifications'],
+  queryFn: AdminApi.getPendingVerifications,
+  staleTime: 0, // 새로 접수된 심사가 바로 보이도록 들어올 때마다 조회
+}
+
+/** 모니터링 화면과 메뉴의 표시가 함께 쓴다. 점검은 5분마다 하므로 열어 두면 1분마다 다시 읽는다 */
+export const statusQuery = {
+  queryKey: ['admin', 'status'],
+  queryFn: AdminApi.getStatus,
+  staleTime: 30_000,
+  refetchInterval: 60_000,
+}
+
+/** 여러 통계 화면이 같은 결과를 나눠 쓴다. 새 기간을 받는 동안 이전 숫자가 보이므로 어느 기간인지 함께 담는다 */
+export const insightsQuery = (days) => ({
+  queryKey: ['admin', 'insights', days],
+  queryFn: async () => ({ days, data: await AdminApi.getInsights(days) }),
+  staleTime: 60_000,
+})
+
+/** 할 일 화면과 메뉴의 숫자가 함께 쓴다 */
+export const todoQuery = {
+  queryKey: ['admin', 'todo'],
+  queryFn: AdminApi.getTodo,
+  staleTime: 30_000,
 }
