@@ -171,7 +171,7 @@ export const PRIVACY_DOC = {
     {
       heading: '8. 시행일',
       paragraphs: [
-        '이 개인정보처리방침은 2026년 12월 24일부터 적용됩니다. (이전 시행일: 2026년 12월 23일)',
+        '이 개인정보처리방침은 2026년 12월 23일부터 적용됩니다. (이전 시행일: 2026년 12월 14일)',
         ...whenAiChat('AI 채팅 관련 항목은 AI 채팅을 제공하기 시작한 날부터 적용됩니다.'),
         ...whenUsage(`이용 기록 관련 항목은 ${USAGE_START_TEXT}부터 적용되며, 그 전에는 이용 기록을 모으지 않습니다.`),
         ...whenSponsor(`온라인 광고와 쿠키 항목은 ${koreanDate(SPONSOR_START)}부터 적용됩니다.`),
