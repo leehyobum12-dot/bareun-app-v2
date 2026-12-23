@@ -2,6 +2,7 @@
 
 import { createClient } from '@supabase/supabase-js'
 import { SUPABASE_URL, SUPABASE_ANON_KEY } from '@/core/config/env'
+import { reportServerError } from './health'
 
 /*
  * 인터넷이 끊긴 것이 확실하면 바로 실패시킨다.
@@ -11,7 +12,10 @@ import { SUPABASE_URL, SUPABASE_ANON_KEY } from '@/core/config/env'
 const offlineAwareFetch = (input, init) =>
   navigator.onLine === false
     ? Promise.reject(new DOMException('Failed to fetch', 'AbortError'))
-    : fetch(input, init)
+    : fetch(input, init).then((res) => {
+        if (res.status >= 500) reportServerError(input, init?.method, res.status)
+        return res
+      })
 
 /**
  * [L-2 수정] PKCE 플로우 활성화

@@ -17,6 +17,12 @@ const INPUTS = ['pointerdown', 'pointermove', 'keydown', 'wheel', 'touchmove', '
 
 const SCREENS = { '': 'home', r: 'detail', login: 'login', terms: 'signup', health: 'signup', mypage: 'mypage', owner: 'owner' }
 
+/** 주소가 어느 화면인지. 가게 번호 같은 뒷부분은 버린다. 관리자 화면은 이용 기록에서 세지 않는다 */
+export const screenOf = (pathname) => {
+  const first = pathname.split('/')[1]
+  return first === 'admin' ? 'admin' : SCREENS[first]
+}
+
 /* ── 화면에서 알려 주는 것: 누른 행동과 로그인·가입하게 된 기능 ── */
 let live = null        // 기록 중일 때만 있다
 let early = []         // 기록을 시작하기 전에 들어온 것
@@ -66,7 +72,7 @@ const deviceType = () => {
   return Math.min(window.screen.width, window.screen.height) >= 600 ? 'tablet' : 'mobile'
 }
 
-const canRecord = () =>
+export const canRecord = () =>
   Boolean(USAGE_HOST) &&
   [USAGE_HOST, `www.${USAGE_HOST}`].includes(window.location.hostname) &&
   !navigator.webdriver &&

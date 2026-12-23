@@ -28,6 +28,8 @@ function sponsorSite(client) {
 }
 
 export default defineConfig(({ mode }) => ({
+  // 오류가 어느 배포에서 났는지 알 수 있게 커밋 번호를 넣는다 (Vercel이 빌드할 때 주는 값)
+  define: { 'import.meta.env.VITE_RELEASE': JSON.stringify((process.env.VERCEL_GIT_COMMIT_SHA ?? 'dev').slice(0, 7)) },
   plugins: [
     react(),
     sponsorSite(loadEnv(mode, process.cwd(), 'VITE_').VITE_SPONSOR_CLIENT),

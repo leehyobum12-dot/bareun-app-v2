@@ -5,7 +5,7 @@ import { useQuery } from '@tanstack/react-query'
 import BrandMark from '@/shared/ui/BrandMark'
 import Icon from '@/shared/ui/Icon'
 import MobileFrame from '@/shared/ui/MobileFrame'
-import { pendingQuery } from '../api/admin.api'
+import { pendingQuery, statusQuery } from '../api/admin.api'
 import '../pages/admin.css'
 
 const MENU = [
@@ -18,6 +18,7 @@ const MENU = [
   { group: '운영', items: [
     { to: '/admin/reviews', icon: 'file-check', name: '서류 심사' },
     { to: '/admin/stores', icon: 'map-pin', name: '식당 정보' },
+    { to: '/admin/status', icon: 'activity', name: '모니터링' },
   ] },
 ]
 
@@ -31,6 +32,11 @@ export default function AdminLayout() {
     window.scrollTo(0, 0)
   }, [pathname])
   const { data: pending = [] } = useQuery(pendingQuery)
+  const { data: status } = useQuery(statusQuery)
+  const badges = {
+    '/admin/reviews': [pending.length, '대기'],
+    '/admin/status': [status?.incidents.filter((i) => !i.ended_at).length ?? 0, '문제'],
+  }
   return (
     <MobileFrame wide>
       <div className="admin">
@@ -43,9 +49,7 @@ export default function AdminLayout() {
                 {items.map(({ to, end, icon, name }) => (
                   <NavLink key={to} to={to} end={end}>
                     <Icon name={icon} size={20} />{name}
-                    {to === '/admin/reviews' && pending.length > 0 && (
-                      <b aria-label={`대기 ${pending.length}건`}>{pending.length}</b>
-                    )}
+                    {badges[to]?.[0] > 0 && <b aria-label={`${badges[to][1]} ${badges[to][0]}건`}>{badges[to][0]}</b>}
                   </NavLink>
                 ))}
               </div>
