@@ -5,23 +5,18 @@ import Button from '@/shared/ui/Button'
 import { useAuth } from '@/domains/auth'
 import { useToast } from '@/shared/ui/ToastProvider'
 import { OnboardingApi } from '../api/onboarding.api'
-import { DISCLAIMER_CLAUSES, DISCLAIMER_TITLE } from '../lib/disclaimerContent'
+import { HEALTH_INPUT_ENABLED } from '@/core/config/env'
 import { SERVICE_TERMS_DOC, LOCATION_TERMS_DOC, MEMBER_CONSENT_DOC } from '@/shared/legal/termsContent'
 import LegalModal from '@/shared/ui/LegalModal'
 import './onboarding.css'
 
 // 필수 동의 문구는 외부 링크(Notion)에 의존하지 않고 앱 내 모달로 전문을 보여준다
-// 건강 정보는 넣지 않아도 가입할 수 있으므로, 그 동의는 건강 정보를 넣는 화면(HealthStep1)에서 따로 받는다
+// 건강 정보는 넣지 않아도 가입할 수 있으므로, 그 동의와 건강 필터 안내는 건강 정보를 넣는 화면(HealthStep1)에서 따로 받는다
 const CONSENTS = [
   { key: 'age', label: '만 14세 이상입니다' },
   { key: 'terms', label: '서비스 이용약관 동의', doc: SERVICE_TERMS_DOC },
   { key: 'location', label: '위치기반서비스 이용약관 동의', doc: LOCATION_TERMS_DOC },
   { key: 'privacy', label: '개인정보 수집·이용 동의', doc: MEMBER_CONSENT_DOC },
-  {
-    key: 'disclaimer',
-    label: '건강 필터링 면책 조항 동의',
-    doc: { title: DISCLAIMER_TITLE, sections: [{ list: DISCLAIMER_CLAUSES }] },
-  },
 ]
 
 const checkAll = (value) => Object.fromEntries(CONSENTS.map((c) => [c.key, value]))
@@ -45,7 +40,7 @@ export default function Terms() {
       // refresh가 실패하면 이동하지 않는다 (동의는 저장돼 있어 재시도 가능)
       if (!(await refresh())) return
       toast.success('동의가 완료되었습니다.')
-      navigate('/health/step1')
+      navigate(HEALTH_INPUT_ENABLED ? '/health/step1' : '/', { replace: true })
     } catch (e) { toast.error(e.message) }
     finally { setBusy(false) }
   }
@@ -64,7 +59,7 @@ export default function Terms() {
         <h1 className="ob-title reveal">서비스 이용을 위해<br />약관에 동의해 주세요</h1>
 
         <div className="ob-disclaimer reveal" style={{ '--d': '60ms' }}>
-          <strong>건강 필터링 서비스 면책 고지</strong>
+          <strong>식당 정보 안내</strong>
           <p>본 서비스의 나트륨·식재료 정보는 <b>공공데이터 추정치</b>이며 실제 조리법에 따라 오차가 있을 수 있습니다.
             중증 질환이나 치명적 알레르기가 있으신 경우 취식 전 반드시 식당에 직접 확인해 주세요.</p>
         </div>
