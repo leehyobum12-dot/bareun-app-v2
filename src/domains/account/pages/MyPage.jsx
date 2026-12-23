@@ -215,6 +215,10 @@ export default function MyPage() {
       </section>
 
       <section className="mp-menu reveal" style={{ '--d': '140ms' }}>
+        <button type="button" className="mp-menu-row" onClick={() => navigate('/stamps')}>
+          <div><strong>내 밥도장</strong><small>저장한 식당과 다녀온 기록을 봅니다</small></div>
+          <Icon name="chevron-right" size={22} className="mp-menu-chev" />
+        </button>
         <button type="button" className="mp-menu-row" onClick={() => navigate('/help')}>
           <div><strong>신고 · 문의</strong><small>궁금한 점을 묻고 답변을 확인합니다</small></div>
           <Icon name="chevron-right" size={22} className="mp-menu-chev" />

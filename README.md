@@ -190,6 +190,8 @@ AI 채팅을 켜는 순서: `supabase/sql/ai_chat.sql` 실행, 비밀 값 등록
 
 모니터링(`/admin/status`)을 켜는 순서: `supabase/sql/monitoring.sql`을 실행하고 `monitor` 함수를 배포한 뒤 앱을 배포합니다. DB의 예약 작업이 5분마다 `monitor` 함수를 불러 사이트, 식당 정보, 로그인, AI 채팅을 점검하고, 문제가 생기거나 풀리면 알림을 켠 관리자 기기로 알립니다. DB가 통째로 멈춘 경우는 `.github/workflows/uptime.yml`이 30분마다 바깥에서 확인하고, 실패하면 GitHub가 이메일을 보냅니다. 앱 오류와 속도는 이용 기록과 같은 날(`VITE_USAGE_START`)부터 모읍니다.
 
+식당 저장과 밥도장(`/stamps`)을 켜는 순서: `supabase/sql/admin_tools.sql` 다음에 `supabase/sql/member_stamps.sql`을 실행한 뒤 앱을 배포합니다. 먼저 배포하면 가게 상세와 내 밥도장에 '불러오지 못했어요'가 나옵니다. 저장한 식당의 인증, 영업시간, 공개 여부가 바뀌면 DB의 예약 작업이 매일 오전 9시에 앱 안 알림을 만듭니다(휴대폰 푸시는 아직 보내지 않습니다).
+
 관리자 도구를 켜는 순서: `supabase/sql/monitoring.sql` 다음에 `supabase/sql/admin_tools.sql`을 실행한 뒤 앱을 배포합니다. 먼저 배포하면 홈은 그대로 나오지만 신고와 관리자 도구가 오류 안내를 냅니다. 기능을 끄는 스위치는 화면뿐 아니라 DB 함수도 막습니다.
 
 ## 📌 알려진 한계

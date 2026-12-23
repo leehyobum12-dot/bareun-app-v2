@@ -31,7 +31,7 @@ export default function Login() {
   const toast = useToast()
   const navigate = useNavigate()
   // 가입이 필요한 기능을 누르고 왔으면 왜 필요한지 먼저 알려 준다
-  const feature = useLocation().state?.feature
+  const { feature, storeId } = useLocation().state ?? {}
   const { title, sub } = MEMBER_FEATURES[feature] ?? {
     title: ['어디서 드시든,', '안심되는 밥상'],
     sub: '정부·지자체가 지정한 식당을 모았어요. 지도에서 보고 메뉴와 위치를 확인하세요.',
@@ -54,7 +54,7 @@ export default function Login() {
   const handleOAuth = async (provider) => {
     if (pending) return
     setPending(true)
-    rememberFeature(feature)
+    rememberFeature(feature, storeId)
     try {
       await AuthApi.signInWithOAuth(provider)
     } catch (e) {

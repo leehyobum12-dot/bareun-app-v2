@@ -10,7 +10,7 @@ import {
   useNavigate,
   useRouteError,
 } from 'react-router-dom'
-import { useAuth, MEMBER_FEATURES, featureOfPath, rememberFeature, rememberedFeature } from '@/domains/auth'
+import { useAuth, MEMBER_FEATURES, featureOfPath, rememberFeature, rememberedFeature, rememberedStore } from '@/domains/auth'
 import { ErrorFallback } from '@/shared/ui/ErrorBoundary'
 import ConnectionError from '@/shared/ui/ConnectionError'
 import { reportCrash } from '@/core/lib/health'
@@ -30,6 +30,7 @@ if (window.location.pathname === '/' || window.location.pathname.startsWith('/r/
   loadHome().catch(() => {}) // 실패하면 화면을 그릴 때 다시 시도한다
 }
 const Help = lazy(() => import('@/domains/support/pages/Help'))
+const Stamps = lazy(() => import('@/domains/stamps/pages/Stamps'))
 const MyPage = lazy(() => import('@/domains/account/pages/MyPage'))
 const OwnerDashboard = lazy(() => import('@/domains/owner/pages/OwnerDashboard'))
 const AdminDashboard = lazy(() => import('@/domains/admin/pages/AdminDashboard'))
@@ -77,9 +78,10 @@ function Landing() {
   const feature = user?.onboardingCompleted ? rememberedFeature() : null
   useEffect(() => {
     if (!feature) return
-    rememberFeature(null)
     const { to, state } = MEMBER_FEATURES[feature]
-    navigate(to, { replace: true, state })
+    const store = feature === 'save' && rememberedStore()
+    rememberFeature(null)
+    navigate(store ? `/r/${store}` : to, { replace: true, state })
   }, [feature, navigate])
 
   const guestMode = useRef(false)
@@ -251,6 +253,7 @@ const routes = [
         element: <RequireOnboarded />,
         children: [
           { path: '/mypage', element: page(MyPage) },
+          { path: '/stamps', element: page(Stamps) },
 
           /*
            * [수정] /owner는 온보딩 완료 사용자 모두 접근 가능
