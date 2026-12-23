@@ -4,7 +4,7 @@ import webpush from 'web-push'
 const VAPID_PUBLIC = Deno.env.get('VAPID_PUBLIC_KEY')
 const VAPID_PRIVATE = Deno.env.get('VAPID_PRIVATE_KEY')
 
-/* [CORS] directions-proxy 와 동일 */
+/* [CORS] 다른 함수와 동일 */
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
   'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',

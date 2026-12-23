@@ -1,9 +1,3 @@
-
-[functions.directions-proxy]
-enabled = true
-verify_jwt = true
-entrypoint = "./functions/directions-proxy/index.ts"
-
 [functions.geocode-proxy]
 enabled = true
 verify_jwt = true
