@@ -12,6 +12,8 @@
 .chat-join{justify-content:space-between;width:100%;border:0;color:var(--ink-700);text-align:left}
 .chat-join b{flex:none;padding:8px 14px;border-radius:999px;background:var(--brand-600);color:var(--on-color);font-size:var(--text-sm)}
 
+.chat-field.chat-off{justify-content:center;padding:0 16px;font-size:var(--text-sm);line-height:1.35;color:var(--ink-700);text-align:center;word-break:keep-all}
+
 .chat-panel{position:fixed;inset:auto 0 var(--dock-h);z-index:1150;display:flex;flex-direction:column;height:62%;
   border-radius:var(--r-lg) var(--r-lg) 0 0;background:var(--surface);box-shadow:var(--shadow-sheet);animation:rise .28s both}
 .chat-head{display:flex;align-items:center;gap:6px;padding:14px 12px 8px 20px}

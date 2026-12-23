@@ -6,8 +6,8 @@ import { ACTION_NAMES, count, groupSources, percent, topWithRest } from '../lib/
 
 /* 아직 우리 앱에 없는 값. external_daily에 숫자가 들어오면 자동으로 바뀐다 */
 const EXTERNAL = [
-  ['inquiry_done', '문의 완료', '건', '앱에 문의 화면을 만들면 연결돼요'],
-  ['inquiry_open', '문의 화면 열기', '회', '앱에 문의 화면을 만들면 연결돼요'],
+  ['inquiry_done', '문의 완료', '건', '첫 문의가 들어오면 나와요'],
+  ['inquiry_open', '문의 화면 열기', '회', '문의 화면의 방문 기록을 더하면 연결돼요'],
   ['meta_spend', 'Meta 광고비', '원', 'Meta 광고 계정을 이으면 연결돼요'],
 ]
 

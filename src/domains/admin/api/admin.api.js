@@ -95,6 +95,57 @@ export const AdminApi = {
     return (typeof data === 'string' ? JSON.parse(data) : data)?.sent ?? 0
   },
 
+  /* ── 식당 관리와 작업 기록 ── */
+  async findStores({ query, filter, page }) {
+    return rpc('admin_stores', { p_query: query, p_filter: filter, p_page: page }, '식당 목록을 불러오지 못했습니다.')
+  },
+  async getStore(id) {
+    return rpc('admin_store', { p_id: id }, '식당을 불러오지 못했습니다.')
+  },
+  /** before: 화면에서 본 값. 그사이 다른 사람이 바꿨으면 DB가 저장을 막는다 */
+  async editStore(id, before, after, note) {
+    return rpc('admin_edit_store', { p_id: id, p_before: before, p_after: after, p_note: note }, '식당 정보를 저장하지 못했습니다.')
+  },
+  async showStore(id, show, note) {
+    return rpc('admin_show_store', { p_id: id, p_show: show, p_note: note }, '처리하지 못했습니다.')
+  },
+  async getLogs({ store = null, before = null }) {
+    return rpc('admin_logs', { p_store: store, p_before: before }, '작업 기록을 불러오지 못했습니다.')
+  },
+  async undo(logId) {
+    return rpc('admin_undo', { p_log_id: logId }, '되돌리지 못했습니다.')
+  },
+
+  /* ── 신고와 문의 ── */
+  async getFeedback({ open, before = null }) {
+    return rpc('admin_feedback', { p_open: open, p_before: before }, '신고와 문의를 불러오지 못했습니다.')
+  },
+  async closeFeedback(id, status, reply) {
+    return rpc('admin_close_feedback', { p_id: id, p_status: status, p_reply: reply }, '처리하지 못했습니다.')
+  },
+
+  /* ── 공지와 기능 ── */
+  async getNotices() {
+    return rpc('admin_notices', {}, '공지와 기능을 불러오지 못했습니다.')
+  },
+  async addNotice({ body, tone, startsAt, endsAt }) {
+    return rpc('admin_add_notice', { p_body: body, p_tone: tone, p_starts_at: startsAt, p_ends_at: endsAt }, '공지를 올리지 못했습니다.')
+  },
+  async endNotice(id) {
+    return rpc('admin_end_notice', { p_id: id }, '공지를 내리지 못했습니다.')
+  },
+  async setSwitch(name, enabled, message) {
+    return rpc('admin_set_switch', { p_name: name, p_enabled: enabled, p_message: message }, '바꾸지 못했습니다.')
+  },
+
+  /* ── 할 일 ── */
+  async getTodo() {
+    return rpc('admin_todo', {}, '할 일을 불러오지 못했습니다.')
+  },
+  async doneChore(name) {
+    return rpc('admin_done_chore', { p_name: name }, '기록하지 못했습니다.')
+  },
+
   /** 이용 분석. days: 1, 7, 30, 90 */
   async getUsage(days) {
     return rpc('usage_report', { p_days: days }, '이용 분석을 불러오지 못했습니다.')
@@ -135,3 +186,10 @@ export const insightsQuery = (days) => ({
   queryFn: async () => ({ days, data: await AdminApi.getInsights(days) }),
   staleTime: 60_000,
 })
+
+/** 할 일 화면과 메뉴의 숫자가 함께 쓴다 */
+export const todoQuery = {
+  queryKey: ['admin', 'todo'],
+  queryFn: AdminApi.getTodo,
+  staleTime: 30_000,
+}

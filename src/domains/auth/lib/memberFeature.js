@@ -27,6 +27,11 @@ export const MEMBER_FEATURES = {
     title: ['알림과 내 정보는', '회원만 볼 수 있어요'],
     sub: HEALTH_INPUT_ENABLED ? '가입하면 알림을 받고 건강 정보와 가게를 한곳에서 관리하실 수 있어요.' : '가입하면 알림을 받고 가게를 한곳에서 관리하실 수 있어요.',
   },
+  help: {
+    to: '/help',
+    title: ['문의를 남기려면', '로그인이 필요해요'],
+    sub: '답변을 앱 알림으로 보내 드려요. 로그인하지 않아도 식당 정보 신고와 권리 침해 신고는 할 수 있어요.',
+  },
 }
 
 const KEY = 'after-login'

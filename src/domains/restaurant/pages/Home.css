@@ -942,6 +942,21 @@ body:has(.home--chat) .toast-stack {
   margin: 0;
   overflow-wrap: anywhere;
 }
+.rd-report {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: var(--touch-sm);
+  margin: 4px 0 8px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ink-700);
+  font-size: var(--text-sm);
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
 /* 전화번호를 누르면 전화 걸기 */
 .rd-tel {
   display: inline-flex;
@@ -1042,7 +1057,8 @@ body:has(.home--chat) .toast-stack {
     grid-template-columns: var(--list-w) minmax(0, 1fr);
     align-items: start;
   }
-  .home--split .home-header {
+  .home--split .home-header,
+  .home--split .notice-bar {
     grid-column: 1 / -1;
   }
   .home--split .brand h1 {

@@ -26,6 +26,7 @@ const getFocusable = (container) =>
  * visible: 창이 실제로 보이는지 여부. 슬라이드업처럼 처음엔 visibility:hidden 이라
  *          포커스를 줄 수 없는 경우, 보이게 된 뒤에 첫 포커스를 옮긴다.
  */
+const openModals = []; // 창 위에 창이 열리면 맨 위 창만 키보드를 받는다
 let lockCount = 0;
 let restoreBody = null;
 
@@ -70,8 +71,11 @@ export function useModalA11y(containerRef, onClose, { initialFocusRef, visible =
   // Esc 닫기 + Tab 가두기
   useEffect(() => {
     const container = containerRef.current;
+    const me = {};
+    openModals.push(me);
 
     const onKeyDown = (e) => {
+      if (openModals.at(-1) !== me) return;
       if (e.key === 'Escape') {
         e.stopPropagation();
         onCloseRef.current();
@@ -100,6 +104,9 @@ export function useModalA11y(containerRef, onClose, { initialFocusRef, visible =
     };
 
     document.addEventListener('keydown', onKeyDown);
-    return () => document.removeEventListener('keydown', onKeyDown);
+    return () => {
+      openModals.splice(openModals.indexOf(me), 1);
+      document.removeEventListener('keydown', onKeyDown);
+    };
   }, [containerRef]);
 }
