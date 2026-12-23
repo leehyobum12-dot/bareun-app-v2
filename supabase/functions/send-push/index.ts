@@ -1,5 +1,6 @@
 import { createClient } from '@supabase/supabase-js'
 import webpush from 'web-push'
+import { readStatus, testText } from '../_shared/alerts.js'
 import { sendSlack } from '../_shared/slack.ts'
 
 const VAPID_PUBLIC = Deno.env.get('VAPID_PUBLIC_KEY')
@@ -50,7 +51,7 @@ Deno.serve(async (req) => {
   const { userIds, title, body, deeplink, test } = await req.json()
   console.log('[send-push] 수신자:', userIds, '제목:', title)
 
-  const slack = test === true ? await sendSlack('시험 알림이에요. 문제가 생기면 이렇게 알려드려요.', '/admin/status') : 'off'
+  const slack = test === true ? await sendSlack(testText(await readStatus(admin))) : 'off'
 
   const { error: notiErr } = await admin.from('notifications').insert(
     userIds.map((uid:string) => ({ user_id: uid, title, body, deeplink, is_read: false }))
