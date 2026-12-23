@@ -1,0 +1,49 @@
+/* 언어 고르기: 처음 여는 화면(lang-gate), 머리말 단추(lang-button), 마이페이지 줄 */
+.lang-app{display:contents}
+.lang-gate{position:fixed;inset:0;z-index:3000;display:flex;flex-direction:column;overflow-y:auto;background:var(--sun-400)}
+.lang-hero{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px;
+  padding:calc(24px + env(safe-area-inset-top)) 28px 28px}
+.lang-brand{display:flex;align-items:center;gap:10px;margin:0;font-size:var(--text-xl);font-weight:800;letter-spacing:-.02em}
+.lang-soban{width:min(260px,32dvh)}
+.lang-panel{padding:32px 24px calc(28px + env(safe-area-inset-bottom));background:var(--bg);border-radius:var(--r-xl) var(--r-xl) 0 0}
+.lang-panel h1{margin:0 0 24px;font-size:var(--text-2xl);font-weight:800;letter-spacing:-.03em;line-height:1.3}
+.lang-panel h1 span{display:block;margin-top:4px;color:var(--ink-500);font-size:var(--text-base);font-weight:600;letter-spacing:0}
+.lang-choices{display:flex;flex-direction:column;gap:12px}
+.lang-choice{display:flex;align-items:center;justify-content:space-between;min-height:68px;padding:12px 20px 12px 24px;
+  border:2px solid var(--line-strong);border-radius:var(--r-md);background:var(--surface);color:var(--ink-900);font-size:var(--text-lg);
+  text-align:left;transition:transform .15s,border-color .15s}
+.lang-choice:hover{border-color:var(--brand-400)}
+.lang-choice:active{transform:scale(.98)}
+.lang-choice:focus-visible{border-radius:var(--r-md)}
+.lang-choice .icon{flex:none;color:var(--brand-600)}
+.lang-note{margin:20px 0 0;color:var(--ink-500);font-size:var(--text-sm);line-height:1.6;text-align:center;word-break:keep-all}
+.lang-failed{color:var(--danger-600)}
+/* 낮은 화면(iPhone SE)에서도 두 단추가 한눈에 들어오게 */
+@media(max-height:620px) and (orientation:portrait){
+  .lang-hero{gap:12px;padding-block:calc(16px + env(safe-area-inset-top)) 16px}
+  .lang-soban{width:24dvh}
+  .lang-panel{padding-top:24px}
+  .lang-panel h1{margin-bottom:16px}
+  .lang-choice{min-height:60px}
+  .lang-note{margin-top:14px}
+}
+@media(min-width:600px) and (max-width:1023px){
+  .lang-panel{padding-inline:max(24px,calc(50% - 220px))}
+}
+@media(min-width:1024px),(orientation:landscape) and (max-height:500px){
+  .lang-gate{display:grid;grid-template-columns:1.15fr 1fr}
+  .lang-hero{gap:32px}
+  .lang-soban{width:min(440px,56dvh)}
+  .lang-panel{display:flex;flex-direction:column;justify-content:center;border-radius:var(--r-xl) 0 0 var(--r-xl);
+    padding-inline:max(24px,calc(50% - 210px))}
+}
+
+.lang-button{display:inline-flex;align-items:center;gap:5px;flex:none;min-height:var(--touch-sm);padding:0 12px;border:0;border-radius:999px;
+  background:var(--sun-200);color:var(--ink-900);font-size:min(var(--text-sm),19px);font-weight:700;white-space:nowrap}
+.lang-button:hover{background:var(--sun-100)}
+.lang-row-next{display:inline-flex;align-items:center;gap:6px;flex:none;color:var(--brand-700);font-size:var(--text-sm);font-weight:700}
+
+/* 영어로 볼 때 곁들이는 한국어 이름 */
+.name-ko{margin:2px 0 0;color:var(--ink-500);font-size:var(--text-sm);font-weight:500;line-height:1.4}
+strong .name-ko,h3 .name-ko{display:block}
+.legal-translated{margin:0;padding:12px 14px;border-radius:var(--r-sm);background:var(--info-50);color:var(--info-900);font-size:var(--text-sm)}

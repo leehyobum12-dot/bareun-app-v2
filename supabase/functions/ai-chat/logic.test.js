@@ -1,7 +1,7 @@
 // 실행: deno test supabase/functions/ai-chat/  (네트워크와 키가 필요 없다)
 import assert from 'node:assert/strict'
 import { buildAvoidTags } from '../../../src/domains/restaurant/lib/avoidTags.js'
-import { buildPrompt, DISEASE_TO_AVOID, pickCandidates, readAnswer, readMessages, withoutAvoided } from './logic.js'
+import { buildPrompt, DISEASE_TO_AVOID, pickCandidates, readAnswer, readLang, readMessages, withoutAvoided } from './logic.js'
 
 const store = (id, over = {}) => ({
   id, store_name: `가게${id}`, biz_type: '한식', region: '서귀포시 중문동', emd: '중문동', main_menu: '흑돼지구이',
@@ -73,4 +73,24 @@ Deno.test('답변 검사: 후보에 없는 식당, 중복, 넘치는 값은 버�
   assert.deepEqual(out.suggestions, ['a', 'b', 'c'])
   assert.equal(readAnswer('```json\n{"reply":"네"}\n```', list).reply, '네')
   for (const bad of [null, undefined, '', '죄송합니다', '{"reply":', { picks: [] }]) assert.equal(readAnswer(bad, list), null)
+})
+
+Deno.test('영어로 물으면 한국어 자료에서 찾고 영어로 답하게 한다', () => {
+  const list = [
+    { id: 1, store_name: '가', region: '제주시 애월읍', main_menu: '흑돼지구이', biz_type: '한식' },
+    { id: 2, store_name: '나', region: '서귀포시 성산읍', main_menu: '갈치조림', biz_type: '한식' },
+    { id: 3, store_name: '다', region: '제주시 노형동', main_menu: '파스타', biz_type: '서양식', certs: '나트륨줄이기' },
+  ]
+  const first = (content) => pickCandidates(list, [{ role: 'user', content }], 1)[0].id
+  assert.equal(first('black pork in Aewol'), 1)
+  assert.equal(first('Where can I eat hairtail in Seongsan?'), 2)
+  assert.equal(first("Soups that aren't too salty"), 3)
+  assert.equal(readLang({ lang: 'en' }), 'en')
+  assert.equal(readLang({ lang: 'fr' }), 'ko')
+  assert.match(buildPrompt(list, 'en'), /영어로 쓰고/)
+  assert.doesNotMatch(buildPrompt(list), /영어로 쓰고/)
+  const raw = { reply: 'a'.repeat(400), picks: [{ id: 1, reason: 'b'.repeat(100) }], suggestions: ['c'.repeat(50)] }
+  const answer = readAnswer(raw, list, 'en')
+  assert.deepEqual([answer.reply.length, answer.picks[0].reason.length, answer.suggestions[0].length], [400, 100, 50])
+  assert.equal(readAnswer(raw, list).reply.length, 300)
 })

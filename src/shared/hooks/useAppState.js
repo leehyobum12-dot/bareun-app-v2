@@ -1,5 +1,6 @@
 import { useQuery } from '@tanstack/react-query'
 import { rpc } from '@/core/lib/api'
+import { tr } from '@/core/i18n'
 
 const NONE = { notices: [], off: {} }
 
@@ -9,6 +10,6 @@ const NONE = { notices: [], off: {} }
  * off: { chat: '손님에게 보일 말' } 꺼 둔 기능만 들어 있다
  */
 export function useAppState() {
-  const { data } = useQuery({ queryKey: ['app-state'], queryFn: () => rpc('app_state', {}, '공지를 불러오지 못했습니다.') })
+  const { data } = useQuery({ queryKey: ['app-state'], queryFn: () => rpc('app_state', {}, tr('공지를 불러오지 못했습니다.')) })
   return data ?? NONE
 }

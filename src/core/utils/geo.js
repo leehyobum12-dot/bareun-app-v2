@@ -3,6 +3,7 @@
 // 현재 위치는 서버로 보내지 않고 기기 안에서만 쓴다. 거리도 여기서 잰다.
 
 import { AppError } from '@/core/lib/api';
+import { tr } from '@/core/i18n';
 
 const rad = (deg) => (deg * Math.PI) / 180;
 
@@ -22,13 +23,13 @@ export function distanceMeters([lat1, lng1], [lat2, lng2]) {
 export function getCurrentPosition() {
   return new Promise((resolve, reject) => {
     if (!navigator.geolocation) {
-      return reject(new AppError('이 기기에서는 위치 정보를 사용할 수 없습니다.'));
+      return reject(new AppError(tr('이 기기에서는 위치 정보를 사용할 수 없습니다.')));
     }
     navigator.geolocation.getCurrentPosition(
       pos => resolve([pos.coords.latitude, pos.coords.longitude]),
       err => reject(new AppError(err.code === 1 // PERMISSION_DENIED
-        ? '위치 권한을 허용해 주세요. 설정에서 변경할 수 있습니다.'
-        : '현재 위치를 찾지 못했습니다. 잠시 후 다시 시도해 주세요.')),
+        ? tr('위치 권한을 허용해 주세요. 설정에서 변경할 수 있습니다.')
+        : tr('현재 위치를 찾지 못했습니다. 잠시 후 다시 시도해 주세요.'))),
       { enableHighAccuracy: false, timeout: 8000 }
     );
   });

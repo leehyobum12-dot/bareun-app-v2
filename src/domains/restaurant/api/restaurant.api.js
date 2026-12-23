@@ -6,6 +6,7 @@ import { ETC_BIZ, NAMED_BIZ_TYPES } from '../lib/bizType';
 import { searchColumns, searchWords } from '../lib/search';
 import { distanceMeters } from '@/core/utils/geo';
 import { containsPattern, orIlikePattern, orArrayLiteral } from '@/shared/utils/postgrestSearch';
+import { tr } from '@/core/i18n';
 
 /**
  * 지역·업종·인증·회피 태그·키워드 필터 공통 적용.
@@ -69,7 +70,7 @@ export const RestaurantApi = {
    * 가까운 식당의 번호만 다시 요청하면 그 번호로 위치가 드러나므로, 요청에는 위치에 따라 달라지는 값을 넣지 않는다.
    */
   async listNearby({ lat, lng, filters, radiusMeters = 3000 }) {
-    const all = await listAll(RESTAURANT_PUBLIC_COLUMNS, filters, '식당을 불러오지 못했습니다.');
+    const all = await listAll(RESTAURANT_PUBLIC_COLUMNS, filters, tr('식당을 불러오지 못했습니다.'));
     return all
       .filter((r) => r.lat && r.lng)
       .map((r) => ({ ...r, distance_meters: distanceMeters([lat, lng], [r.lat, r.lng]) }))
@@ -81,7 +82,7 @@ export const RestaurantApi = {
    * 필터에 맞는 식당 전체의 카드 정보. 지도에 보이는 식당은 이 기기에서 고른다.
    * 보이는 식당 번호만 요청하면 보고 있는 동네가 서버에 드러난다 (listNearby와 같은 이유)
    */
-  listAllCards: ({ filters }) => listAll(RESTAURANT_PUBLIC_COLUMNS, filters, '식당을 불러오지 못했습니다.'),
+  listAllCards: ({ filters }) => listAll(RESTAURANT_PUBLIC_COLUMNS, filters, tr('식당을 불러오지 못했습니다.')),
 
   /* [7-c-1b] 인바운드 딥링크용 단건 조회 */
   async getById(id) {
@@ -92,7 +93,7 @@ export const RestaurantApi = {
         .eq('is_verified', true)
         .eq('is_closed', false)
         .maybeSingle(),
-      '식당을 불러오지 못했습니다.'
+      tr('식당을 불러오지 못했습니다.')
     );
     return data;
   },
@@ -105,7 +106,7 @@ export const RestaurantApi = {
         .in('id', ids)
         .eq('is_verified', true)
         .eq('is_closed', false),
-      '식당을 불러오지 못했습니다.'
+      tr('식당을 불러오지 못했습니다.')
     );
     return data ?? [];
   },
@@ -123,20 +124,20 @@ export const RestaurantApi = {
 
     const { data } = await run(
       q.order('id').range(page * PAGE_SIZE, (page + 1) * PAGE_SIZE - 1),
-      '식당 목록을 불러오지 못했습니다.'
+      tr('식당 목록을 불러오지 못했습니다.')
     );
     return data ?? [];
   },
 
   /** 사장님이 알린 오늘 영업과 최근 소식 */
-  getBoard: (id) => rpc('store_board', { p_store: id }, '가게 소식을 불러오지 못했습니다.'),
+  getBoard: (id) => rpc('store_board', { p_store: id }, tr('가게 소식을 불러오지 못했습니다.')),
   /** 오늘 쉬거나 재료가 떨어진 가게. { 식당 번호: 'closed' | 'sold_out' | 'hours' } */
-  listOffToday: () => rpc('stores_off_today', undefined, '오늘 쉬는 가게를 불러오지 못했습니다.'),
+  listOffToday: () => rpc('stores_off_today', undefined, tr('오늘 쉬는 가게를 불러오지 못했습니다.')),
 
   /**
    * 지도 마커용 경량 조회
    */
   listMarkers({ filters }) {
-    return listAll('id, lat, lng, store_name, biz_type, main_menu', filters, '지도 정보를 불러오지 못했습니다.');
+    return listAll('id, lat, lng, store_name, biz_type, main_menu', filters, tr('지도 정보를 불러오지 못했습니다.'));
   },
 };

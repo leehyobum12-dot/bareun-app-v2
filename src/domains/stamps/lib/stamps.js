@@ -4,6 +4,7 @@
 // 식당이 받은 인증(CertBadge)과 헷갈리지 않게 '인증'이라는 말과 배지 모양을 쓰지 않는다.
 
 import { districtOf, DISTRICTS } from '../../../shared/constants/region.js'
+import { placeName, tr } from '../../../core/i18n/index.js'
 
 export const REGULAR = [3, 5, 10]
 const PLACES = [5, 15, 30]
@@ -22,17 +23,17 @@ export function countStamps({ places, keeper }) {
   const place = level(PLACES, places.length)
 
   const list = [
-    { key: 'first', dish: 'rice', name: '첫 끼니', done: total > 0, text: total > 0 ? '처음 다녀왔어요' : '한 번 다녀오면' },
+    { key: 'first', dish: 'rice', name: tr('첫 끼니'), done: total > 0, text: total > 0 ? tr('처음 다녀왔어요') : tr('한 번 다녀오면') },
     {
-      key: 'regular', dish: 'soup', name: '단골', done: Boolean(regular.done), level: regular.done,
-      text: regular.done ? (regular.next ? `${most}번 · 다음은 ${regular.next}번` : `같은 곳 ${most}번`) : `같은 곳 ${most} / ${REGULAR[0]}번`,
+      key: 'regular', dish: 'soup', name: tr('단골'), done: Boolean(regular.done), level: regular.done,
+      text: regular.done ? (regular.next ? tr('{most}번 · 다음은 {next}번', { most, next: regular.next }) : tr('같은 곳 {most}번', { most })) : tr('같은 곳 {most} / {need}번', { most, need: REGULAR[0] }),
     },
     {
-      key: 'places', dish: 'fish', name: PLACE_NAMES[place.done ?? PLACES[0]], done: Boolean(place.done), level: place.done,
-      text: place.next ? (place.done ? `${places.length}곳 · 다음은 ${place.next}곳` : `${places.length} / ${place.next}곳`) : `${places.length}곳`,
+      key: 'places', dish: 'fish', name: tr(PLACE_NAMES[place.done ?? PLACES[0]]), done: Boolean(place.done), level: place.done,
+      text: place.next ? (place.done ? tr('{places}곳 · 다음은 {next}곳', { places: places.length, next: place.next }) : tr('{places} / {next}곳', { places: places.length, next: place.next })) : tr('{places}곳', { places: places.length }),
     },
-    { key: 'round', icon: 'map-pin', name: '동네 한 바퀴', done: seen === districts.length, text: seen === districts.length ? districts.join(' · ') : `${seen} / ${districts.length} 지역` },
-    { key: 'keeper', icon: 'flag', name: '정보 지킴이', done: keeper, text: keeper ? '식당 정보를 고쳤어요' : '틀린 정보를 알리면' },
+    { key: 'round', icon: 'map-pin', name: tr('동네 한 바퀴'), done: seen === districts.length, text: seen === districts.length ? districts.map((d) => placeName(d)).join(' · ') : tr('{seen} / {districts} 지역', { seen, districts: districts.length }) },
+    { key: 'keeper', icon: 'flag', name: tr('정보 지킴이'), done: keeper, text: keeper ? tr('식당 정보를 고쳤어요') : tr('틀린 정보를 알리면') },
   ]
   return { total, regulars: regulars.length, list }
 }
@@ -65,7 +66,7 @@ export function guideBadges({ places }) {
   for (const { emd } of places) if (emd) count[emd] = (count[emd] ?? 0) + 1
   const all = Object.entries(count).sort((a, b) => b[1] - a[1]).map(([emd, have]) => {
     const { done, next } = level(GUIDE, have)
-    return { key: emd, icon: 'map-pin', name: `${emd} 길잡이`, done: Boolean(done), level: done, text: next ? (done ? `${have}곳 · 다음은 ${next}곳` : `${have} / ${next}곳`) : `${have}곳` }
+    return { key: emd, icon: 'map-pin', name: tr('{emd} 길잡이', { emd: placeName(emd) }), done: Boolean(done), level: done, text: next ? (done ? tr('{have}곳 · 다음은 {next}곳', { have, next }) : tr('{have} / {next}곳', { have, next })) : tr('{have}곳', { have }) }
   })
   // 받은 것은 모두, 모으는 중인 것은 가까운 세 동네만
   return [...all.filter((b) => b.done), ...all.filter((b) => !b.done).slice(0, 3)]
@@ -88,11 +89,11 @@ export function visitNews(before, after) {
   const grade = gradeOf(after).now
   const goal = monthGoal(after).have >= MONTH_GOAL && monthGoal(before).have < MONTH_GOAL
   return [
-    stamps.length > 0 && `${stamps.join(', ')} 도장을 찍었어요!`,
-    guide && `${guide.name} 뱃지를 ${guide.level > GUIDE[0] ? `${guide.level}곳으로 올렸어요` : '받았어요'}!`,
-    grade && grade !== gradeOf(before).now && `이제 '${grade.name}' 등급이에요.`,
-    goal && '이번 달 목표도 이뤘어요.',
-  ].filter(Boolean).join(' ') || '다녀온 기록을 남겼어요.'
+    stamps.length > 0 && tr('{stamps} 도장을 찍었어요!', { stamps: stamps.join(', ') }),
+    guide && (guide.level > GUIDE[0] ? tr('{name} 뱃지를 {level}곳으로 올렸어요!', guide) : tr('{name} 뱃지를 받았어요!', guide)),
+    grade && grade !== gradeOf(before).now && tr('이제 \'{name}\' 등급이에요.', { name: tr(grade.name) }),
+    goal && tr('이번 달 목표도 이뤘어요.'),
+  ].filter(Boolean).join(' ') || tr('다녀온 기록을 남겼어요.')
 }
 
 /** 방금 새로 받거나 한 단계 오른 도장의 이름 */

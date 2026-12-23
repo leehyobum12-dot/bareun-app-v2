@@ -2,6 +2,7 @@
 import { useState } from 'react'
 import { useAppState } from '@/shared/hooks/useAppState'
 import Icon from './Icon'
+import { tr } from '@/core/i18n'
 
 const KEY = 'notices-closed'
 const readClosed = () => {
@@ -28,7 +29,7 @@ export default function NoticeBar() {
     <div className={`notice-bar ${notice.tone}`} role="status">
       <Icon name={notice.tone === 'warn' ? 'alert' : 'megaphone'} size={20} />
       <p>{notice.body}</p>
-      <button type="button" onClick={close} aria-label="공지 닫기"><Icon name="close" size={18} /></button>
+      <button type="button" onClick={close} aria-label={tr('공지 닫기')}><Icon name="close" size={18} /></button>
     </div>
   )
 }

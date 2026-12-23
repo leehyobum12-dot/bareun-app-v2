@@ -5,6 +5,7 @@ import Icon from '@/shared/ui/Icon'
 import { useAppState } from '@/shared/hooks/useAppState'
 import { useLocalList } from '../hooks/useLocal'
 import './local.css'
+import { tr } from '@/core/i18n'
 
 export default function LocalEntry() {
   const { data } = useLocalList()
@@ -14,9 +15,9 @@ export default function LocalEntry() {
     <Link to="/local" className="lc-entry">
       <Dish kind="noodle" />
       <span>
-        <strong>동네 손맛</strong>
-        <b>{data.length ? `손님 추천과 백년가게 ${data.length}곳` : '숨은 동네 식당을 추천해 주세요'}</b>
-        <small>인증 식당과 따로 모았어요</small>
+        <strong>{tr('동네 손맛')}</strong>
+        <b>{data.length ? tr('손님 추천과 백년가게 {data}곳', { data: data.length }) : tr('숨은 동네 식당을 추천해 주세요')}</b>
+        <small>{tr('인증 식당과 따로 모았어요')}</small>
       </span>
       <Icon name="chevron-right" size={22} />
     </Link>

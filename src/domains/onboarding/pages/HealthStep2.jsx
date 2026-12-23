@@ -12,6 +12,7 @@ import { clearDiseaseDraft } from '../lib/draft'
 import Icon from '@/shared/ui/Icon'
 import { allowedStagesFor, UNKNOWN_STAGE } from '../lib/healthProfile'
 import './onboarding.css'
+import { rich, tr } from '@/core/i18n'
 
 export default function HealthStep2() {
   const { user, refresh } = useAuth()
@@ -55,7 +56,7 @@ export default function HealthStep2() {
       await OnboardingApi.saveHealthProfile(user.id, { diseases, stages })
       clearDiseaseDraft()
       if (!(await refresh())) return
-      toast.success('건강 프로필이 완성되었습니다.')
+      toast.success(tr('건강 프로필이 완성되었습니다.'))
       navigate('/', { replace: true })
     } catch (e) {
       toast.error(e.message)
@@ -67,15 +68,15 @@ export default function HealthStep2() {
   return (
     <MobileFrame as="main">
       <div className="ob-page">
-        <button type="button" className="ow-back ob-back" onClick={() => navigate('/health/step1', { replace: true })} aria-label="뒤로">
+        <button type="button" className="ow-back ob-back" onClick={() => navigate('/health/step1', { replace: true })} aria-label={tr('뒤로')}>
           <Icon name="arrow-left" size={24} />
         </button>
         <div className="ob-progress reveal">
           <div className="ob-progress-track"><i style={{ width: '100%' }} /></div>
           <span>2 / 2</span>
         </div>
-        <h1 className="ob-title reveal">조금 더 자세히<br />알려주세요</h1>
-        <p className="ob-sub reveal" style={{ '--d': '40ms' }}>선택하신 질환의 현재 단계를 알려주세요.</p>
+        <h1 className="ob-title reveal">{rich('조금 더 자세히<br>알려주세요')}</h1>
+        <p className="ob-sub reveal" style={{ '--d': '40ms' }}>{tr('선택하신 질환의 현재 단계를 알려주세요.')}</p>
 
         {targets.map((d, i) => {
           const q = STAGE_QUESTIONS[d]
@@ -85,8 +86,8 @@ export default function HealthStep2() {
           ]
           return (
             <section className="ob-stage reveal" style={{ '--d': `${80 + i * 60}ms` }} key={d}>
-              <h2 className="ob-stage-title">{q.title}</h2>
-              {q.subtitle && <p className="ob-stage-sub">{q.subtitle}</p>}
+              <h2 className="ob-stage-title">{tr(q.title)}</h2>
+              {q.subtitle && <p className="ob-stage-sub">{tr(q.subtitle)}</p>}
               <div className="ob-stage-list">
                 {options.map((opt) => (
                   <button
@@ -98,8 +99,8 @@ export default function HealthStep2() {
                   >
                     <span className="ob-stage-ic" aria-hidden="true">{opt.icon}</span>
                     <span>
-                      <b>{opt.label}</b>
-                      {opt.desc && <small>{opt.desc}</small>}
+                      <b>{tr(opt.label)}</b>
+                      {opt.desc && <small>{tr(opt.desc)}</small>}
                     </span>
                   </button>
                 ))}
@@ -109,7 +110,7 @@ export default function HealthStep2() {
         })}
 
         <Button size="lg" block disabled={busy || !allStagesSelected} onClick={handleComplete}>
-          {busy ? '저장 중…' : '완료하기'}
+          {busy ? tr('저장 중…') : tr('완료하기')}
         </Button>
       </div>
     </MobileFrame>

@@ -64,6 +64,38 @@
   color: var(--ink-700);
   white-space: nowrap;
 }
+/* 영어 이름은 길어서 휴대폰에서는 두 줄로 적는다 */
+@media (max-width: 599px) {
+  :lang(en) > body .brand em {
+    display: none;
+  }
+  :lang(en) > body .brand h1 {
+    font-size: min(var(--text-sm), 18px);
+    white-space: normal;
+  }
+}
+/* 머리말 단추. 휴대폰에서는 앱 이름이 잘리지 않게 지구본만 남긴다 */
+.home-header .lang-button {
+  margin-left: auto;
+}
+@media (max-width: 479px) {
+  .home-header {
+    gap: 8px;
+  }
+  .home-header .lang-button {
+    width: var(--touch-sm);
+    justify-content: center;
+    padding: 0;
+  }
+  .home-header .lang-button span {
+    display: none;
+  }
+}
+@media (max-width: 359px) {
+  :lang(en) > body .home-header .brand-mark {
+    display: none;
+  }
+}
 .home-mypage {
   display: inline-flex;
   align-items: center;
@@ -392,6 +424,11 @@ html:has(.home) {
   flex-wrap: wrap;
   gap: 6px;
   min-width: 0;
+}
+:lang(en) > body .r-card-badges .na-badge {
+  border-radius: 14px;
+  line-height: 1.35;
+  white-space: normal;
 }
 /* 길찾기는 카드 덮개보다 위에 둬서 따로 눌린다 */
 .r-card-btn {
