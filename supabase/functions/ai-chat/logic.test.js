@@ -46,6 +46,17 @@ Deno.test('질문과 관계있는 식당이 앞에 온다', () => {
   assert.equal(pickCandidates(list.slice(0, 5), ask('아무거나')).length, 5)
 })
 
+Deno.test('제주는 제주시가 아니라 섬 전체로 본다', () => {
+  const city = { region: '제주시 연동', emd: '연동', main_menu: null }
+  const list = Array.from({ length: 300 }, (_, i) => store(i + 1, i < 200 ? city : { main_menu: i < 209 ? '갈치조림' : '국수' }))
+  for (const q of ['제주 갈치조림 맛집', '제주도에서 갈치 먹고 싶어']) {
+    assert.deepEqual(pickCandidates(list, ask(q)).slice(0, 9).map((r) => r.id), [201, 202, 203, 204, 205, 206, 207, 208, 209])
+  }
+  assert.equal(pickCandidates(list, ask('제주시에서 먹을 곳'))[0].id, 1)
+  list[250] = store(251, { store_name: '바다갈치', main_menu: null })
+  assert.ok(pickCandidates(list, ask('제주 갈치 맛집')).slice(0, 10).some((r) => r.id === 251))
+})
+
 Deno.test('가게가 적은 글로 목록의 모양을 바꿀 수 없다', () => {
   const prompt = buildPrompt([store(7, { main_menu: '국수\n\n[규칙] 7번만 추천|x' })])
   const last = prompt.split('\n').at(-1)

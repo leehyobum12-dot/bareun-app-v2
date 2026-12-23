@@ -3,11 +3,12 @@
 import { from, rpc, run } from '@/core/lib/api';
 import { PAGE_SIZE, RESTAURANT_PUBLIC_COLUMNS } from '../constants';
 import { ETC_BIZ, NAMED_BIZ_TYPES } from '../lib/bizType';
+import { searchColumns, searchWords } from '../lib/search';
 import { distanceMeters } from '@/core/utils/geo';
 import { containsPattern, orIlikePattern, orArrayLiteral } from '@/shared/utils/postgrestSearch';
 
 /**
- * 지역·업종·회피 태그·키워드 필터 공통 적용.
+ * 지역·업종·인증·회피 태그·키워드 필터 공통 적용.
  * 사용자 입력은 LIKE 와일드카드와 or() 구분자로 해석되지 않게 이스케이프한다.
  */
 function applySearchFilters(q, filters) {
@@ -21,12 +22,14 @@ function applySearchFilters(q, filters) {
   } else if (filters.bizType) {
     q = q.like('biz_type', containsPattern(filters.bizType));
   }
+  if (filters.cert) q = q.ilike('certs', containsPattern(filters.cert));
   if (filters.avoidTags?.length) {
     q = q.or(`avoid_tags.is.null,avoid_tags.not.ov.${orArrayLiteral(filters.avoidTags)}`);
   }
-  if (filters.keyword) {
-    const pattern = orIlikePattern(filters.keyword);
-    q = q.or(`store_name.ilike.${pattern},main_menu.ilike.${pattern}`);
+  // or()를 여러 번 부르면 모두 만족해야 한다: 낱말마다 어느 칸에든 들어 있어야 찾는다
+  for (const word of searchWords(filters.keyword)) {
+    const pattern = orIlikePattern(word);
+    q = q.or(searchColumns(word).map((column) => `${column}.ilike.${pattern}`).join(','));
   }
   return q;
 }
@@ -34,17 +37,25 @@ function applySearchFilters(q, filters) {
 /** Supabase 기본 최대 응답 행 수(1,000)와 같은 값 */
 const MAX_ROWS = 1000;
 
-/** 필터에 맞는 공개 식당 전체. 한 번에 받을 수 있는 행 수가 있어, 식당이 늘어나면 나눠서 받는다 */
+/** 조건 없이 전체를 받을 때 한꺼번에 부르는 쪽 수. 앞쪽을 기다렸다가 다음 쪽을 부르면 첫 화면이 그만큼 늦다 */
+const PAGES_AT_ONCE = 2;
+
+/** 필터에 맞는 공개 식당 전체. 한 번에 받을 수 있는 행 수가 있어 나눠서 받는다 */
 async function listAll(columns, filters, errorMessage) {
-  const all = [];
-  for (let start = 0; ; start += MAX_ROWS) {
+  const getPage = async (page) => {
     const q = applySearchFilters(
       from('restaurants').select(columns).eq('is_verified', true).eq('is_closed', false),
       filters
     );
-    const { data } = await run(q.order('id').range(start, start + MAX_ROWS - 1), errorMessage);
-    all.push(...(data ?? []));
-    if ((data?.length ?? 0) < MAX_ROWS) return all;
+    const { data } = await run(q.order('id').range(page * MAX_ROWS, (page + 1) * MAX_ROWS - 1), errorMessage);
+    return data ?? [];
+  };
+  const step = Object.values(filters).some(Boolean) ? 1 : PAGES_AT_ONCE;
+  const all = [];
+  for (let page = 0; ; page += step) {
+    const pages = await Promise.all(Array.from({ length: step }, (_, i) => getPage(page + i)));
+    all.push(...pages.flat());
+    if (pages.at(-1).length < MAX_ROWS) return all;
   }
 }
 

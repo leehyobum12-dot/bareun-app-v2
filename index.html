@@ -4,11 +4,15 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <!-- 휴대폰 설정의 글자 크기를 따른다 (tokens.css의 --px) -->
+    <meta name="text-scale" content="scale" />
     <title>바른인증식당 — 제주 인증 식당 찾기</title>
     <meta name="description" content="안심식당, 식품안심업소, 나트륨 줄이기 실천음식점처럼 인증을 받은 제주 식당을 지도에서 찾아보세요." />
     <meta name="theme-color" content="#FFD36B" />
     <!-- 글꼴 서버와 미리 연결해 글자가 늦게 바뀌는 시간을 줄인다 -->
     <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
+    <!-- 식당 자료를 받을 서버와도 미리 연결한다 -->
+    <link rel="preconnect" href="%VITE_SUPABASE_URL%" crossorigin />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <meta name="apple-mobile-web-app-capable" content="yes" />

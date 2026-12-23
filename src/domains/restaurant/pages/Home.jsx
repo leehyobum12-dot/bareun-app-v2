@@ -1,7 +1,7 @@
 // domains/restaurant/pages/Home.jsx
 import { Fragment, lazy, Suspense, useCallback, useState, useEffect, useMemo, useRef } from 'react';
 import { useLocation, useNavigate, useParams } from 'react-router-dom';
-import { useInfiniteQuery, useQuery } from '@tanstack/react-query';
+import { useInfiniteQuery, useQuery, useQueryClient } from '@tanstack/react-query';
 import MobileFrame from '@/shared/ui/MobileFrame';
 import BrandMark from '@/shared/ui/BrandMark';
 import Dish from '@/shared/ui/Dish';
@@ -29,7 +29,9 @@ import LegalModal from '@/shared/ui/LegalModal';
 import { PRIVACY_DOC } from '@/shared/legal/termsContent';
 import { DATA_SOURCES_DOC } from '@/shared/legal/dataSources';
 import { openDriveNavigation } from '@/core/utils/openLink';
-import { PAGE_SIZE } from '../constants';
+import { CERT_FILTERS } from '../constants';
+import { suggestKeyword } from '../lib/search';
+import { markersQuery, NO_FILTERS, storesQuery } from '../lib/storeQueries';
 import { pickToday } from '../lib/todayPick';
 import { useFilterStore } from '../stores/filterStore';
 import Icon from '@/shared/ui/Icon';
@@ -44,9 +46,12 @@ const loadStoreMap = () => import('../map/StoreMap');
 const StoreMap = lazy(loadStoreMap);
 loadStoreMap().catch(() => {}); // 식당을 받는 동안 함께 받는다. 실패하면 그릴 때 다시 시도한다
 
+const PLACES = Object.values(EMD_BY_DISTRICT).flat();
 const NO_MARKERS = []; // 매번 새 배열을 만들면 지도 마커를 처음부터 다시 그린다
-const PEEK = 172; // 접은 목록에서 보이는 높이: 제목 + 오늘의 인증 밥상
 const PEEK_TITLE = 60;
+// 접은 목록에서 보이는 높이: 제목 + 오늘의 인증 밥상. 휴대폰 글자를 키우면 밥상 칸도 높아진다 (Home.css의 .today)
+const textScale = () => parseFloat(getComputedStyle(document.body).fontSize) / 17;
+const todayHeight = () => Math.max(92, 24 + 64 * textScale());
 const SHORT_SCREEN = '(max-height: 500px)';
 
 // 광고는 식당 4곳 뒤에 처음, 그다음부터 18곳마다, 많아도 3번. 두 줄 목록에서도 빈칸이 생기지 않게 짝수로 둔다
@@ -70,12 +75,13 @@ export default function Home() {
   const toast = useToast();
 
   // [Zustand] 필터 상태 — 컴포넌트 내부에서 호출
-  const { search, district, emd, bizType, viewMode, setSearch, setDistrict, setEmd, setBizType, setViewMode, reset } = useFilterStore();
+  const { search, district, emd, bizType, cert, viewMode, setSearch, setDistrict, setEmd, setBizType, setCert, setViewMode, reset } = useFilterStore();
   const debounced = useDebounce(search, 500);
 
   // 넓은 화면(PC·가로 태블릿)은 목록과 지도를 나란히, 좁은 화면은 지도 위로 목록을 끌어올린다
   const wide = useMediaQuery(WIDE_SCREEN);
   const short = useMediaQuery(SHORT_SCREEN);
+  const peekFull = PEEK_TITLE + todayHeight() + 20;
   const listOpen = viewMode === 'list';
   const listScrollRef = useRef(null);
   const feedRef = useRef(null);
@@ -95,14 +101,14 @@ export default function Home() {
     district: district !== '전체 지역' ? district : null,
     emd: district !== '전체 지역' && emd !== '전체 동네' ? emd : null,
     bizType: bizType !== '전체' ? bizType : null,
+    cert,
     avoidTags: buildAvoidTags(user?.healthProfile),
     keyword: debounced.trim() || null,
-  }), [district, emd, bizType, debounced, user?.healthProfile]);
+  }), [district, emd, bizType, cert, debounced, user?.healthProfile]);
 
   /*
    * [TanStack Query] 식당 목록 — 무한 스크롤
    * - queryKey에 filters/userLoc 포함 → 필터 변경 시 자동 리페치
-   * - getNextPageParam: userLoc 모드(근처)는 페이지네이션 없음
    * - 5분 캐시 (staleTime), 2회 재시도 (retry)
    */
   const {
@@ -114,17 +120,7 @@ export default function Home() {
     isError,
     refetch,
     error,
-  } = useInfiniteQuery({
-    queryKey: ['restaurants', filters, userLoc],
-    queryFn: ({ pageParam = 0 }) =>
-      userLoc
-        ? RestaurantApi.listNearby({ lat: userLoc[0], lng: userLoc[1], filters })
-        : RestaurantApi.listByFilter({ filters, page: pageParam }),
-    getNextPageParam: (lastPage, allPages) => {
-      if (userLoc) return undefined;
-      return lastPage.length === PAGE_SIZE ? allPages.length : undefined;
-    },
-  });
+  } = useInfiniteQuery(storesQuery(filters, userLoc));
 
   const rawRestaurants = useMemo(() => data?.pages.flat() ?? [], [data]);
   // 건강 필터 적용 시 정보 확인된 식당 먼저, 정보 없는 식당은 뒤로 (제외하지 않음)
@@ -176,13 +172,19 @@ export default function Home() {
    */
   const {
     data: markers = NO_MARKERS,
-    isSuccess: markersReady,
-    isError: markersFailed,
+    isError: markersError,
     refetch: refetchMarkers,
-  } = useQuery({
-    queryKey: ['markers', filters],
-    queryFn: () => RestaurantApi.listMarkers({ filters }),
-  });
+  } = useQuery(markersQuery(filters));
+  // 새로 받지 못해도 지난 목록이 있으면 그대로 보여 준다
+  const markersReady = markers !== NO_MARKERS;
+  const markersFailed = markersError && !markersReady;
+
+  // 검색 결과가 없으면 비슷한 메뉴나 동네를 권한다
+  const queryClient = useQueryClient();
+  const suggestion = useMemo(() => {
+    if (!filters.keyword || !markersReady || markers.length) return null;
+    return suggestKeyword(filters.keyword, queryClient.getQueryData(markersQuery(NO_FILTERS).queryKey) ?? [], PLACES);
+  }, [filters.keyword, markersReady, markers, queryClient]);
 
   // 오늘 쉬는 가게. 못 불러와도 목록은 그대로 쓴다
   const { data: offToday } = useQuery({ queryKey: ['store-board', 'today'], queryFn: RestaurantApi.listOffToday });
@@ -302,7 +304,7 @@ export default function Home() {
     <div className="home-controls">
       <div className="search">
         <Icon name="search" size={22} className="search-ico" />
-        <input value={search} onChange={e => setSearch(e.target.value)} enterKeyHint="search" maxLength={50} placeholder="식당, 메뉴 검색" aria-label="식당 검색" />
+        <input value={search} onChange={e => setSearch(e.target.value)} enterKeyHint="search" maxLength={50} placeholder="식당, 메뉴, 지역 검색" aria-label="식당 검색" />
         {search && <button className="search-clear" onClick={() => setSearch('')} aria-label="지우기"><Icon name="close" size={14} strokeWidth={2.6} /></button>}
       </div>
 
@@ -326,9 +328,15 @@ export default function Home() {
             {EMD_BY_DISTRICT[district]?.map(e => <option key={e} value={e}>{e}</option>)}
           </select>
         )}
+        <nav className="chips-row" aria-label="인증">
+          {CERT_FILTERS.map(({ label, value }) => (
+            <button key={value} className={`chip chip-cert ${cert === value ? 'on' : ''}`} aria-pressed={cert === value}
+              onClick={() => setCert(cert === value ? null : value)}><Icon name="shield" size={16} />{label}</button>
+          ))}
+        </nav>
         <nav className="chips-row" aria-label="업종">
           {BIZ_TYPE.map(t => (
-            <button key={t} className={`chip ${bizType === t ? 'on' : ''}`} aria-pressed={bizType === t} onClick={() => setBizType(t)}>{t}</button>
+            <button key={t} className={`chip ${bizType === t ? 'on' : ''}`} aria-pressed={bizType === t} onClick={() => setBizType(t)}>{t === '전체' ? '모든 업종' : t}</button>
           ))}
         </nav>
       </div>
@@ -398,7 +406,10 @@ export default function Home() {
             ? <EmptyState title="내 주변 3km 안에 맞는 식당이 없어요" description="내 위치를 끄면 전체 식당을 볼 수 있어요."
               actionLabel="내 위치 끄기" onAction={toggleLocation} />
             : filters.keyword
-            ? <EmptyState title={`'${filters.keyword}' 검색 결과가 없어요`} description="다른 키워드로 검색해 보세요." />
+            ? <EmptyState title={`'${filters.keyword}' 검색 결과가 없어요`}
+              description={suggestion ? '혹시 이 말을 찾으셨나요?' : '낱말을 줄이거나 다른 말로 검색해 보세요.'}
+              actionLabel={suggestion ? `'${suggestion}' 검색하기` : '전체 식당 보기'}
+              onAction={() => (suggestion ? setSearch(suggestion) : reset())} />
             : <EmptyState title="조건에 맞는 식당이 없어요" description="동네를 바꾸거나 건강 필터를 확인해 보세요."
               actionLabel="전체 지역으로" onAction={() => reset()} />
         ) : (
@@ -436,19 +447,21 @@ export default function Home() {
   // 휴대폰은 위쪽 검색·필터와 아래쪽 목록만큼 비워서 맞춘다. 넓은 화면은 지도를 가리는 것이 없다
   const mapPadding = useMemo(() => {
     if (wide) return { top: 60, right: 60, bottom: 60, left: 60 };
-    const bottom = short ? PEEK_TITLE : PEEK;
+    const bottom = short ? PEEK_TITLE : peekFull;
     const gap = mapPicks ? 84 : 24; // 추천 안내 단추 자리
     return short // 가로로 든 휴대폰: 검색·필터가 한 줄
       ? { top: 80, right: 70, bottom: bottom + gap, left: 40, cover: bottom, coverTop: 64 }
       : { top: 156, right: 40, bottom: bottom + gap, left: 40, cover: bottom, coverTop: 126 };
-  }, [wide, short, mapPicks]);
+  }, [wide, short, mapPicks, peekFull]);
+  // 지도를 다시 맞출 때를 정한다: 조건, 추천, 내 위치, '전체 보기'가 바뀔 때
+  const mapView = JSON.stringify([fitKey, filters, mapPicks?.map((p) => p.id), Boolean(userLoc)]);
   const openSpot = (ids) => {
     showArea(ids, true);
     if (!wide) setViewMode('list');
   };
 
   const showToday = !short && Boolean(today) && markers.length > 0;
-  const peek = showToday ? PEEK : PEEK_TITLE;
+  const peek = showToday ? peekFull : PEEK_TITLE;
   const listTitle = `${listName}${countReady ? ` ${totalCount}곳` : ''}`;
   const todayCard = showToday && (
     <button type="button" className="today" onClick={() => openDetail(today.id)}>
@@ -491,7 +504,7 @@ export default function Home() {
           {!noMap && (
             <Suspense fallback={null}>
               <StoreMap stores={mapStores} selectedId={storeId} position={userLoc}
-                fit={!userLoc || Boolean(mapPicks)} fitKey={fitKey} padding={mapPadding} allNames={Boolean(mapPicks)}
+                fit={!userLoc || Boolean(mapPicks)} fitKey={mapView} padding={mapPadding} allNames={Boolean(mapPicks)}
                 onOpen={openDetail} onView={showArea} onSpot={openSpot} onUnavailable={() => setNoMap(true)} />
             </Suspense>
           )}
@@ -508,6 +521,7 @@ export default function Home() {
           ) : markersReady && markers.length === 0 && !mapPicks && (
             <div className="map-notice" role="status">
               <p>{filters.keyword ? `'${filters.keyword}' 검색 결과가 없어요.` : '조건에 맞는 식당이 없어요.'}</p>
+              {suggestion && <Button size="sm" onClick={() => setSearch(suggestion)}>{`'${suggestion}' 검색하기`}</Button>}
               <Button size="sm" variant="ghost" onClick={() => reset()}>전체 식당 보기</Button>
             </div>
           )}

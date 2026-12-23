@@ -16,6 +16,8 @@ import ConnectionError from '@/shared/ui/ConnectionError'
 import { reportCrash } from '@/core/lib/health'
 import { recordReason, startUsage } from '@/core/lib/usage'
 import { HEALTH_INPUT_ENABLED } from '@/core/config/env'
+import { startFirstLoad } from '@/domains/restaurant/lib/storeQueries'
+import { queryClient } from '@/app/providers/QueryProvider'
 import { getOnboardingResumePath } from '@/domains/onboarding/lib/resume'
 
 /* ── Lazy Pages ── */
@@ -28,6 +30,7 @@ const Home = lazy(loadHome)
 // 홈으로 들어온 경우 회원 정보를 기다리는 동안 홈 코드를 미리 받아 둔다
 if (window.location.pathname === '/' || window.location.pathname.startsWith('/r/')) {
   loadHome().catch(() => {}) // 실패하면 화면을 그릴 때 다시 시도한다
+  startFirstLoad(queryClient).catch(() => {}) // 실패하면 홈이 다시 받는다
 }
 const Help = lazy(() => import('@/domains/support/pages/Help'))
 const Stamps = lazy(() => import('@/domains/stamps/pages/Stamps'))

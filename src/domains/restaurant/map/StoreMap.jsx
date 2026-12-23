@@ -34,7 +34,7 @@ function boundsOf(stores) {
 
 /**
  * stores: 표시할 식당 [{ id, lat, lng, store_name, … }]
- * fit: 식당이 바뀌면 모두 보이게 맞춘다. fitKey를 바꾸면 다시 맞춘다
+ * fit: 식당이 바뀌면 모두 보이게 맞춘다. fitKey가 그대로면 손님이 움직인 지도는 건드리지 않는다
  * padding: 지도를 가린 검색창과 목록의 크기 { top, right, bottom, left }
  * onView(ids): 지도를 움직여 보이는 식당이 바뀜(가운데에서 가까운 순). 전체에 맞춘 상태면 null
  * onSpot(ids): 같은 자리에 겹친 식당들을 누름
@@ -44,6 +44,7 @@ export default function StoreMap({ stores, selectedId, position, fit, fitKey, pa
   const [map, setMap] = useState(null); // 식당 층까지 준비된 지도
   const [zoom, setZoom] = useState(null);
   const moved = useRef(false); // 손님이 지도를 움직였는지
+  const fitted = useRef(null); // 마지막으로 맞춘 fitKey
   const latest = useRef({});
   latest.current = {
     stores, padding, onOpen, onSpot, onUnavailable,
@@ -119,10 +120,13 @@ export default function StoreMap({ stores, selectedId, position, fit, fitKey, pa
 
   const fitAll = () => {
     const { top, right, bottom, left } = padding;
+    fitted.current = fitKey;
     map.fitBounds(boundsOf(stores), { padding: { top, right, bottom, left }, maxZoom: 15, animate: false }, { fitted: true });
   };
   useEffect(() => {
-    if (map && fit && stores.length) fitAll();
+    if (!fit) fitted.current = null; // 내 위치를 보다가 끄면 다시 맞춘다
+    // 지난 목록을 새 목록으로 바꿨을 뿐이면 보던 자리를 지킨다
+    if (map && fit && stores.length && !(moved.current && fitted.current === fitKey)) fitAll();
   }, [map, stores, fit, fitKey]); // eslint-disable-line react-hooks/exhaustive-deps
   // 가려진 크기만 바뀌었을 때는 손님이 보던 자리를 지킨다
   useEffect(() => {

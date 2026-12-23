@@ -14,6 +14,7 @@ export const useFilterStore = create((set) => ({
   district: '전체 지역',
   emd: '전체 동네',
   bizType: '전체',
+  cert: null, // 고른 인증 (CERT_FILTERS의 value). 없으면 모든 인증
   // 홈 화면 보기 방식: 'map'(지도, 기본) | 'list'(목록). 상세 갔다 와도 유지
   viewMode: 'map',
 
@@ -22,5 +23,6 @@ export const useFilterStore = create((set) => ({
   setDistrict: (v) => set({ district: v, emd: '전체 동네' }),
   setEmd: (v) => set({ emd: v }),
   setBizType: (v) => set({ bizType: v }),
-  reset: () => set({ search: '', district: '전체 지역', emd: '전체 동네', bizType: '전체' }),
+  setCert: (v) => set({ cert: v }),
+  reset: () => set({ search: '', district: '전체 지역', emd: '전체 동네', bizType: '전체', cert: null }),
 }))

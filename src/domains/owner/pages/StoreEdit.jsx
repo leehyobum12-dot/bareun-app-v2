@@ -161,7 +161,7 @@ export default function StoreEdit({ store, onBack, onChanged, onDisconnected }) 
                 readOnly
                 style={{ background: 'var(--surface-warm)', color: 'var(--ink-500)' }}
               />
-              <p style={{ fontSize: 12, color: 'var(--ink-500)', marginTop: 4 }}>
+              <p style={{ fontSize: 'var(--text-xs)', color: 'var(--ink-500)', marginTop: 4 }}>
                 * 상호명은 승인 후 변경할 수 없습니다
               </p>
             </div>
@@ -181,7 +181,7 @@ export default function StoreEdit({ store, onBack, onChanged, onDisconnected }) 
               {roadName && (
                 <div className="ow-addrbox">
                   <p>📍 <strong>도로명:</strong> {roadName}</p>
-                  <p style={{ fontSize: 13, color: 'var(--ink-500)' }}>
+                  <p style={{ fontSize: 'var(--text-xs)', color: 'var(--ink-500)' }}>
                     지번: {lotNum || '(없음)'}
                   </p>
                 </div>
