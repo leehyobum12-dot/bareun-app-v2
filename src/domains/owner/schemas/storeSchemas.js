@@ -1,17 +1,15 @@
 // src/domains/owner/schemas/storeSchemas.js
 
 import { z } from 'zod'
+import { PHONE } from '@/core/security/validators'
 
 // 보안 정책(CSP)이 막는 new Function을 시도하지 않게 한다
 z.config({ jitless: true })
 
-/*
- * [공통] 전화번호: 빈 문자열 허용 (선택 입력)
- * isPhone 검증과 동일한 정규식
- */
+/* [공통] 전화번호: 빈 문자열 허용 (선택 입력) */
 const phoneSchema = z
   .string()
-  .regex(/^0\d{1,2}-?\d{3,4}-?\d{4}$/, '연락처 형식이 올바르지 않습니다. (예: 064-123-4567)')
+  .regex(PHONE, '연락처 형식이 올바르지 않습니다. (예: 064-123-4567)')
   .or(z.literal(''))
   .optional()
 
@@ -21,6 +19,12 @@ const phoneSchema = z
 const bizNumberSchema = z
   .string()
   .regex(/^\d{3}-?\d{2}-?\d{5}$/, '사업자등록번호 형식이 올바르지 않습니다. (예: 123-45-67890)')
+
+/* [공통] 여는 시간만 있으면 언제까지 하는지 알 수 없어 손님 화면에 쓸 수 없다. 비우려면 둘 다 비운다 */
+const bothTimes = [
+  (v) => Boolean(v.open_time) === Boolean(v.close_time),
+  { path: ['close_time'], message: '여는 시간과 닫는 시간을 함께 적어 주세요.' },
+]
 
 /*
  * StoreEdit — 가게 운영 정보 수정
@@ -39,7 +43,7 @@ export const storeEditSchema = z.object({
   emd: z.string().min(1, '읍/면/동 정보가 필요합니다.'),
   lat: z.number({ required_error: '좌표가 필요합니다. 주소 검색을 사용해 주세요.' }).nullable(),
   lng: z.number({ required_error: '좌표가 필요합니다. 주소 검색을 사용해 주세요.' }).nullable(),
-})
+}).refine(...bothTimes)
 
 /*
  * MenuManager — 메뉴·영양소 관리
@@ -72,4 +76,4 @@ export const storeRegistrationSchema = z.object({
   closed_days: z.string().max(100).optional(),
   certs: z.array(z.string()),
   biz_reg_number: bizNumberSchema,
-})
+}).refine(...bothTimes)

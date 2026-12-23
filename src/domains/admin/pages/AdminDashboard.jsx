@@ -127,6 +127,9 @@ export default function AdminDashboard() {
     }
   }
 
+  // 앱에는 인증받은 식당만 나온다. 새 가게가 증명서를 하나도 안 냈으면 승인할 수 없다 (DB도 막는다)
+  const lacksCert = (item) => Boolean(item.biz_reg_url) && !item.restaurants?.is_verified && !Object.values(item.cert_paths ?? {}).some(Boolean)
+
   // 사장님이 고른 인증 마크와 제출한 증명서를 함께 보여준다. 마크만 고르고 증명서를 안 낸 경우도 드러나야 한다.
   const renderCerts = (item) => {
     const paths = item.cert_paths && typeof item.cert_paths === 'object' ? item.cert_paths : {}
@@ -201,13 +204,14 @@ export default function AdminDashboard() {
                 </Button>
                 <Button
                   style={{ flex: 1 }}
-                  disabled={busyId === item.id || !item.biz_reg_url}
+                  disabled={busyId === item.id || !item.biz_reg_url || lacksCert(item)}
                   onClick={() => handleApprove(item)}
                 >
                   승인하기
                 </Button>
               </div>
               {!item.biz_reg_url && <p className="admin-hint">사업자등록증이 제출되면 승인할 수 있습니다.</p>}
+              {lacksCert(item) && <p className="admin-hint">인증 증명서가 없어 승인할 수 없습니다. 반려하고 증명서를 요청해 주세요.</p>}
             </article>
           ))
         )}
