@@ -15,7 +15,7 @@
 .tool-chores{display:grid;gap:14px;margin:16px 0 0;padding:0;list-style:none}
 .tool-chores li{padding:16px;border:1px solid var(--line);border-radius:var(--r-sm)}
 .tool-chore-head{display:flex;align-items:center;justify-content:space-between;gap:12px}
-.tool-chores p{margin:8px 0 4px;font-size:var(--text-sm);line-height:1.6;color:var(--ink-700);word-break:keep-all}
+.tool-chores p{margin:8px 0 4px;font-size:var(--text-sm);line-height:1.6;color:var(--ink-700);word-break:keep-all;overflow-wrap:anywhere}
 .tool-chores small{font-size:var(--text-xs);color:var(--ink-500)}
 .tool-chores a{text-decoration:none}
 
