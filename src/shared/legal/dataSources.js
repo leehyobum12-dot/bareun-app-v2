@@ -18,6 +18,10 @@ export const DATA_SOURCES_DOC = {
       paragraphs: ['식품의약품안전처, 나트륨 줄이기 실천음식점 지정업체 대장'],
     },
     {
+      heading: '사장님 화면의 도매 시세',
+      paragraphs: ['한국농수산식품유통공사, 일별 도 · 소매 가격정보'],
+    },
+    {
       heading: '지도',
       paragraphs: ['© OpenStreetMap 기여자'],
     },
