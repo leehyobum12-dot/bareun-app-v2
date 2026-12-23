@@ -9,13 +9,16 @@ import { fileURLToPath, URL } from 'node:url'
  * 애드센스 사이트 확인: 게시자 번호(VITE_SPONSOR_CLIENT)가 있을 때만 head의 표시와 /ads.txt를 만든다
  * https://support.google.com/adsense/answer/12169212
  */
-function sponsorSite(client) {
+function sponsorSite({ VITE_SPONSOR_CLIENT: client, VITE_SPONSOR_SLOT_LIST, VITE_SPONSOR_SLOT_DETAIL, VITE_SPONSOR_START: start }) {
   if (!client) return null
   if (!/^ca-pub-\d{16}$/.test(client)) throw new Error('VITE_SPONSOR_CLIENT는 ca-pub-로 시작하고 숫자 16자리여야 합니다.')
+  const on = VITE_SPONSOR_SLOT_LIST && VITE_SPONSOR_SLOT_DETAIL && start
   return {
     name: 'sponsor-site',
     transformIndexHtml: () => [
       { tag: 'meta', attrs: { name: 'google-adsense-account', content: client }, injectTo: 'head' },
+      // middleware.js가 광고용 보안 정책을 언제부터 쓸지 읽는다
+      ...(on ? [{ tag: 'meta', attrs: { name: 'sponsor-start', content: start }, injectTo: 'head' }] : []),
     ],
     generateBundle() {
       this.emitFile({
@@ -32,7 +35,7 @@ export default defineConfig(({ mode }) => ({
   define: { 'import.meta.env.VITE_RELEASE': JSON.stringify((process.env.VERCEL_GIT_COMMIT_SHA ?? 'dev').slice(0, 7)) },
   plugins: [
     react(),
-    sponsorSite(loadEnv(mode, process.cwd(), 'VITE_').VITE_SPONSOR_CLIENT),
+    sponsorSite(loadEnv(mode, process.cwd(), 'VITE_')),
 
     /*
      * [Phase 4] vite-plugin-pwa

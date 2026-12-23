@@ -177,7 +177,7 @@ AI 채팅을 켜는 순서: `supabase/sql/ai_chat.sql` 실행, 비밀 값 등록
 2. 애드센스에 가입해 `.env.production`의 `VITE_SPONSOR_CLIENT`에 게시자 번호를 넣고 배포한 뒤, 사이트 확인과 검토를 요청합니다.
 3. 애드센스의 차단 관리에서 민감한 카테고리(체중 감량, 의약품 · 보조제, 미용 시술, 데이팅, 성적인 내용, 선정적인 광고, 일확천금, 대출, 소셜 카지노)를 차단하고, 주류와 도박은 꺼진 상태로 둡니다. **자동 광고는 끕니다.** 켜면 지도와 채팅에도 광고가 나옵니다.
 4. 승인되면 반응형 디스플레이 광고 단위를 2개 만들어 `VITE_SPONSOR_SLOT_LIST`, `VITE_SPONSOR_SLOT_DETAIL`에 넣고, `VITE_SPONSOR_START`에 7일 뒤 이후의 시작일(`2027-01-15` 형식)을 넣어 배포합니다. 개인정보 처리방침에는 바로 나오고 광고는 시작일부터 나옵니다.
-5. 시작일 전에 `vercel.json`의 `Content-Security-Policy`를 애드센스용으로 고치고 `Content-Security-Policy-Report-Only`로 먼저 시험합니다. 구글은 주소 허용 목록을 지원하지 않고 [nonce와 strict-dynamic 방식](https://support.google.com/adsense/answer/16283098)만 지원합니다. 고치지 않으면 광고 코드가 막혀 광고 자리가 사라집니다.
+5. 같은 배포에서 `middleware.js`의 `matcher`를 파일 안에 적어 둔 값으로 바꿉니다. 그래야 시작일부터 비회원 화면이 구글 광고를 허용하는 보안 정책으로 열립니다. 구글은 주소 허용 목록을 지원하지 않고 [nonce와 strict-dynamic 방식](https://support.google.com/adsense/answer/16283098)만 지원합니다. 회원 화면은 `vercel.json`의 엄격한 정책을 그대로 씁니다. 켜기 전에는 `/sponsor-check` 주소로 정책이 제대로 나가는지 볼 수 있습니다.
 
 회원에게 쿠팡 상품을 보여 주는 순서: 쿠팡 파트너스에 가입하고 앱에 링크를 넣어도 되는지 약관을 확인한 뒤, `src/core/config/shop.js`에 상품과 파트너스 링크를, `VITE_SHOP_START`에 7일 뒤 이후의 시작일을 넣어 배포합니다. 상품은 모든 회원에게 똑같이 나옵니다. 건강 정보로 상품을 고르거나 효능을 적지 않습니다.
 

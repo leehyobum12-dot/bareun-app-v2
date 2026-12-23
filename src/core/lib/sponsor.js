@@ -12,6 +12,7 @@
 import { isWeb } from '@/core/utils/platform'
 import { SPONSOR_CLIENT, SPONSOR_ENABLED, SPONSOR_PREVIEW, SPONSOR_START } from '@/core/config/env'
 import { SHOP_ENABLED, SHOP_START } from '@/core/config/shop'
+import { MEMBER_COOKIE, sponsorStarted } from '@/core/security/sponsorPage'
 
 const SRC = 'https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js'
 
@@ -28,10 +29,11 @@ const needsCookieConsent = () =>
   /^(Europe\/|Arctic\/|Atlantic\/(Reykjavik|Canary|Madeira|Azores|Faroe)|Asia\/(Nicosia|Famagusta))/
     .test(Intl.DateTimeFormat().resolvedOptions().timeZone ?? '')
 
-const started = (day) => new Date() >= new Date(`${day}T00:00:00+09:00`)
+// 광고용 보안 정책으로 열린 화면에만 있는 일회용 번호. 없으면 브라우저가 구글 코드를 막으므로 자리도 만들지 않는다
+const pageNonce = () => document.querySelector('meta[property="csp-nonce"]')?.nonce
 
 const canLoadGoogle = () =>
-  SPONSOR_ENABLED && started(SPONSOR_START) && isWeb && !isInstalledWindow() && !needsCookieConsent() && !hasLoginCode()
+  SPONSOR_ENABLED && sponsorStarted(SPONSOR_START) && Boolean(pageNonce()) && isWeb && !isInstalledWindow() && !needsCookieConsent() && !hasLoginCode()
 
 /**
  * 이 사람에게 보여 줄 광고. 광고 표시 조건은 여기서만 정한다.
@@ -39,12 +41,23 @@ const canLoadGoogle = () =>
  * @returns {'google'|'shop'|null}
  */
 export function sponsorFor(user) {
-  if (user) return SPONSOR_PREVIEW || (SHOP_ENABLED && started(SHOP_START)) ? 'shop' : null
+  if (user) return SPONSOR_PREVIEW || (SHOP_ENABLED && sponsorStarted(SHOP_START)) ? 'shop' : null
   return SPONSOR_PREVIEW || canLoadGoogle() ? 'google' : null
 }
 
-/** 광고 코드가 이 페이지에서 실행됐는지. 실행된 뒤에는 새로고침해야만 사라진다 */
-export const sponsorLoaded = () => loading !== null
+/**
+ * 로그인 여부를 쿠키로 남겨, 다음에 열 때 회원은 엄격한 보안 정책을 받게 한다.
+ * @returns {boolean} 지금 화면을 새로 열어야 하는지. 회원인데 광고 코드가 실행됐거나 광고용 정책으로 열린 화면이다
+ */
+export function markMember(member) {
+  if (!isWeb) return false
+  const secure = window.location.protocol === 'https:' ? '; Secure' : ''
+  document.cookie = `${MEMBER_COOKIE}=1; Path=/; SameSite=Lax; Max-Age=${member ? 31536000 : 0}${secure}`
+  if (!member) return false
+  // 쿠키를 막은 브라우저에서 새로 열기를 되풀이하지 않게, 정말 저장됐을 때만 정책 때문에 새로 연다
+  const saved = document.cookie.split('; ').includes(`${MEMBER_COOKIE}=1`)
+  return loading !== null || (saved && Boolean(pageNonce()))
+}
 
 /** 광고가 화면 가까이 왔을 때 한 번만 불러온다 */
 export function loadSponsor() {
@@ -55,6 +68,7 @@ export function loadSponsor() {
     el.src = `${SRC}?client=${SPONSOR_CLIENT}`
     el.async = true
     el.crossOrigin = 'anonymous'
+    el.nonce = pageNonce()
     el.onload = resolve
     el.onerror = () => reject(new Error('광고를 불러오지 못했습니다.')) // 광고 차단기, 연결 끊김
     document.head.append(el)
