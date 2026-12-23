@@ -1,7 +1,7 @@
 // node --test supabase/functions/market-prices/logic.test.js
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { readPage, toDaily } from './logic.js'
+import { plainKey, readPage, reasonOf, toDaily } from './logic.js'
 
 const row = (o) => ({ exmn_ymd: '20261222', se_nm: '도매', item_nm: '양파', vrty_nm: '양파', exmn_dd_cnvs_prc: '1,100', ...o })
 
@@ -20,4 +20,14 @@ test('한 줄만 오거나 비어 있어도 읽는다', () => {
   assert.equal(readPage(page('')).rows.length, 0)
   assert.throws(() => readPage(page('', '30')), /오류 30/)
   assert.throws(() => readPage({}), /형식 다름/)
+})
+test('인증키는 두 모양 모두 받는다', () => {
+  assert.equal(plainKey(' ab%2Bc%3D%3D\n'), 'ab+c==')
+  assert.equal(plainKey('ab+c=='), 'ab+c==')
+  assert.equal(plainKey(undefined), '')
+})
+test('거절된 까닭을 꺼낸다', () => {
+  assert.equal(reasonOf('<errMsg>SERVICE ERROR</errMsg><returnReasonCode>30</returnReasonCode>'), '30 SERVICE ERROR')
+  assert.equal(reasonOf('{"cmmMsgHeader":{"returnReasonCode":"20"}}'), '20')
+  assert.equal(reasonOf('Forbidden'), 'Forbidden')
 })

@@ -220,6 +220,9 @@ export default function Home() {
     queryFn: () => RestaurantApi.listMarkers({ filters }),
   });
 
+  // 오늘 쉬는 가게. 못 불러와도 목록은 그대로 쓴다
+  const { data: offToday } = useQuery({ queryKey: ['store-board', 'today'], queryFn: RestaurantApi.listOffToday });
+
   // 검색이나 필터를 바꾸면 AI 추천 표시를 풀어 새 조건의 식당이 지도에 보이게 한다
   const lastFilters = useRef(filters);
   useEffect(() => {
@@ -424,7 +427,7 @@ export default function Home() {
         ) : (
           restaurants.map((r, i) => (
             <Fragment key={r.id}>
-              <RestaurantCard restaurant={r} index={i}
+              <RestaurantCard restaurant={r} off={offToday?.[r.id]} index={i}
                 showDistance={Boolean(userLoc)} healthFilterActive={Boolean(filters.avoidTags)}
                 onOpen={openDetail} onDirections={openDirections} />
               {sponsorSlot(i)}

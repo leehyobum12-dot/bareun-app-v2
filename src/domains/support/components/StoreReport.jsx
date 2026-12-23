@@ -9,14 +9,14 @@ import { SupportApi } from '../api/support.api'
 import { MAX_BODY, REASONS } from '../lib/feedback'
 import './support.css'
 
-export default function StoreReport({ store, onClose }) {
+export default function StoreReport({ store, news = false, onClose }) {
   const toast = useToast()
   const navigate = useNavigate()
   const sheetRef = useRef(null)
   const closeRef = useRef(null)
   useModalA11y(sheetRef, onClose, { initialFocusRef: closeRef })
-  const [reason, setReason] = useState(null)
-  const [body, setBody] = useState('')
+  const [reason, setReason] = useState(news ? 'etc' : null)
+  const [body, setBody] = useState(news ? '[사장님 소식] ' : '')
   const [busy, setBusy] = useState(false)
 
   const submit = async (e) => {
@@ -37,16 +37,18 @@ export default function StoreReport({ store, onClose }) {
       <form className="legal-sheet" ref={sheetRef} tabIndex={-1} role="dialog" aria-modal="true" aria-labelledby="report-title"
         onClick={(e) => e.stopPropagation()} onSubmit={submit}>
         <div className="legal-head">
-          <h2 id="report-title">어떤 정보가 다른가요?</h2>
+          <h2 id="report-title">{news ? '소식에 어떤 문제가 있나요?' : '어떤 정보가 다른가요?'}</h2>
           <button type="button" ref={closeRef} className="legal-close" aria-label="닫기" onClick={onClose}><Icon name="close" size={22} /></button>
         </div>
         <div className="legal-body support-body">
           <p className="support-store">{store.store_name}</p>
-          <div className="support-reasons" role="group" aria-label="다른 정보">
-            {REASONS.report.map(([key, name]) => (
-              <button type="button" key={key} className={`chip ${reason === key ? 'on' : ''}`} aria-pressed={reason === key} onClick={() => setReason(key)}>{name}</button>
-            ))}
-          </div>
+          {!news && (
+            <div className="support-reasons" role="group" aria-label="다른 정보">
+              {REASONS.report.map(([key, name]) => (
+                <button type="button" key={key} className={`chip ${reason === key ? 'on' : ''}`} aria-pressed={reason === key} onClick={() => setReason(key)}>{name}</button>
+              ))}
+            </div>
+          )}
           <div>
             <label className="label" htmlFor="report-body">자세한 내용 {reason === 'etc' ? <span className="req">*</span> : '(선택)'}</label>
             <textarea id="report-body" className="textarea" rows={3} maxLength={MAX_BODY} value={body} onChange={(e) => setBody(e.target.value)}
@@ -59,7 +61,7 @@ export default function StoreReport({ store, onClose }) {
             내 사진이나 글이 허락 없이 쓰였나요?
           </button>
         </div>
-        <Button type="submit" size="lg" block disabled={busy || !reason || (reason === 'etc' && !body.trim())}>{busy ? '보내는 중…' : '보내기'}</Button>
+        <Button type="submit" size="lg" block disabled={busy || !reason || (reason === 'etc' && !body.replace('[사장님 소식]', '').trim())}>{busy ? '보내는 중…' : '보내기'}</Button>
       </form>
     </div>
   )

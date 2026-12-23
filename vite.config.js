@@ -31,6 +31,16 @@ function sponsorSite({ VITE_SPONSOR_CLIENT: client, VITE_SPONSOR_SLOT_LIST, VITE
   }
 }
 
+/*
+ * Vercel 무료 요금제는 상업적으로 쓸 수 없다. 같은 저장소를 Vercel과 Cloudflare가 함께 배포하므로,
+ * Vercel이 빌드할 때는 광고와 쿠팡 상품을 어디에 설정했든 끈다 (환경 변수가 .env.production보다 먼저다)
+ */
+if (process.env.VERCEL) {
+  for (const name of ['VITE_SPONSOR_SLOT_LIST', 'VITE_SPONSOR_SLOT_DETAIL', 'VITE_SPONSOR_START', 'VITE_SHOP_START']) {
+    process.env[name] = ''
+  }
+}
+
 /* Cloudflare가 빌드할 때만 assets에 붙일 헤더 파일을 만든다 */
 const cloudflareHeaders = () =>
   process.env.WORKERS_CI && {

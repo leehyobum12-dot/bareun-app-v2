@@ -4,10 +4,12 @@ import { useQueryClient } from '@tanstack/react-query'
 import MobileFrame from '@/shared/ui/MobileFrame'
 import Button from '@/shared/ui/Button'
 import Icon from '@/shared/ui/Icon'
+import { newId } from '@/shared/utils/id'
 import { useToast } from '@/shared/ui/ToastProvider'
 import { SupplyApi } from '../api/supply.api'
-import { addDays, counter, dayText, itemKey, orderTotal, won } from '../lib/supply'
-import { clearSupplyDraft, getSupplyDraft, setSupplyDraft } from '../lib/supplyDraft'
+import { addDays, dayText } from '@/shared/utils/day'
+import { counter, itemKey, orderTotal, won } from '../lib/supply'
+import { supplyDraft } from '../lib/drafts'
 import './owner.css'
 import './supply.css'
 
@@ -15,8 +17,6 @@ const MAX_QTY = 9999
 const toQty = (text) => Math.min(MAX_QTY, Math.round((Number(text) || 0) * 10) / 10)
 const digits = (text) => text.replace(/\D/g, '').slice(0, 8)
 const lineOf = ({ name, unit, usual, last }) => ({ name, unit, qty: String(usual), price: last ? String(last.price) : '' })
-const newId = () => crypto.randomUUID?.()
-  ?? '10000000-1000-4000-8000-100000000000'.replace(/[018]/g, (c) => (c ^ (crypto.getRandomValues(new Uint8Array(1))[0] & (15 >> (c / 4)))).toString(16))
 
 function Line({ line, known, onChange }) {
   const { name, unit, qty, price } = line
@@ -106,15 +106,15 @@ export default function SupplyOrder({ store, supply, order, onBack, onDone }) {
     if (order) {
       return { id: order.id, day: order.day, lines: order.items.map((i) => ({ ...i, qty: String(i.qty), price: i.price ? String(i.price) : '' })) }
     }
-    const draft = getSupplyDraft(store.id)
+    const draft = supplyDraft.get(store.id)
     if (draft) return draft.form
     // 오늘 이미 적었다면 빠뜨린 것을 더 적는 중이므로 평소 수량을 또 채우지 않는다
     return { id: newId(), day: today, lines: rhythm.last === today ? [] : suggested.map(lineOf) }
   })
-  const [changed, setChanged] = useState(() => !order && Boolean(getSupplyDraft(store.id)))
+  const [changed, setChanged] = useState(() => !order && Boolean(supplyDraft.get(store.id)))
   const saved = useRef(false)
   useEffect(() => {
-    if (changed && !order && !saved.current) setSupplyDraft({ storeId: store.id, form })
+    if (changed && !order && !saved.current) supplyDraft.set({ storeId: store.id, form })
   }, [changed, form, order, store.id])
 
   const change = (patch) => { setChanged(true); setForm((f) => ({ ...f, ...patch(f) })) }
@@ -124,7 +124,7 @@ export default function SupplyOrder({ store, supply, order, onBack, onDone }) {
 
   const finish = async (message) => {
     saved.current = true
-    if (!order) clearSupplyDraft()
+    if (!order) supplyDraft.clear()
     await queryClient.invalidateQueries({ queryKey: ['owner', 'supply', store.id] })
     toast.success(message)
     onDone()
@@ -148,7 +148,7 @@ export default function SupplyOrder({ store, supply, order, onBack, onDone }) {
   }
   const discard = () => {
     if (!window.confirm('적던 내용을 지우고 처음부터 다시 적을까요?')) return
-    clearSupplyDraft()
+    supplyDraft.clear()
     setChanged(false)
     setForm({ id: newId(), day: today, lines: rhythm.last === today ? [] : suggested.map(lineOf) })
   }

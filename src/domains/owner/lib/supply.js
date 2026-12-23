@@ -1,16 +1,11 @@
 // 발주 기록으로 평소 수량, 발주 주기, 산 가격을 셈한다. 화면이 없는 순수 함수만 둔다.
 // 발주: { id, day: '2026-12-16', items: [{ name, unit, qty, price }] }  price는 한 단위 가격, 모르면 null
 
-const DAY = 86400_000
+import { addDays, daysBetween } from '../../../shared/utils/day.js'
+
 const RECENT = 5           // 평소 수량은 최근 5번의 평균
 export const ENOUGH = 3    // 이만큼은 쌓여야 '평소'라고 말한다. 그 전에는 '지난번'
 
-export const todayKst = () => new Date().toLocaleDateString('sv-SE', { timeZone: 'Asia/Seoul' })
-const toTime = (day) => Date.parse(`${day}T00:00:00Z`)
-export const daysBetween = (from, to) => Math.round((toTime(to) - toTime(from)) / DAY)
-export const addDays = (day, n) => new Date(toTime(day) + n * DAY).toISOString().slice(0, 10)
-export const dayText = (day, options = { month: 'long', day: 'numeric' }) =>
-  new Date(toTime(day)).toLocaleDateString('ko-KR', { ...options, timeZone: 'UTC' })
 export const won = (n) => `${Math.round(n).toLocaleString('ko-KR')}원`
 
 const squash = (s) => String(s ?? '').replace(/\s+/g, '').toLowerCase()

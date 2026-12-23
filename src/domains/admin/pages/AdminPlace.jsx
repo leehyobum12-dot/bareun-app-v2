@@ -167,6 +167,41 @@ function HideModal({ store, onClose, onDone }) {
   )
 }
 
+/** 사장님이 올린 소식. 신고가 오거나 문제가 있는 소식만 손님 화면에서 숨긴다 */
+function NewsCard({ storeId }) {
+  const toast = useToast()
+  const queryClient = useQueryClient()
+  const [busy, setBusy] = useState(false)
+  const { data = [] } = useQuery({ queryKey: ['admin', 'news', storeId], queryFn: () => AdminApi.getStoreNews(storeId) })
+  if (!data.length) return null
+  const toggle = async (n) => {
+    if (!n.hidden && !window.confirm('이 소식을 손님 화면에서 숨길까요?\n\n사장님 화면에는 숨겨졌다고 보여요.')) return
+    setBusy(true)
+    try {
+      await AdminApi.hideNews(n.id, !n.hidden)
+      toast.success(n.hidden ? '다시 보이게 했습니다.' : '소식을 숨겼습니다.')
+      await Promise.all([['admin'], ['store-board']].map((queryKey) => queryClient.invalidateQueries({ queryKey })))
+    } catch (e) {
+      toast.error(e.message)
+    } finally {
+      setBusy(false)
+    }
+  }
+  return (
+    <Card title="사장님 소식" sub="최근 20개">
+      <ul className="status-list">
+        {data.map((n) => (
+          <li key={n.id}>
+            <div><strong>{n.hidden ? '숨김' : '보임'}</strong><small>{timeLabel(n.at)}</small></div>
+            <p className="tool-body">{n.body}</p>
+            <Button size="sm" variant="ghost" disabled={busy} onClick={() => toggle(n)}>{n.hidden ? '다시 보이게 하기' : '숨기기'}</Button>
+          </li>
+        ))}
+      </ul>
+    </Card>
+  )
+}
+
 export default function AdminPlace() {
   const { storeId } = useParams()
   const navigate = useNavigate()
@@ -238,6 +273,7 @@ export default function AdminPlace() {
                 <Button size="sm" variant="ghost" onClick={() => navigate('/admin/feedback')} style={{ marginTop: 12 }}>신고 · 문의로 가기</Button>
               </Card>
             )}
+            <NewsCard storeId={store.id} />
             <Card title="정보 고치기"><EditForm key={dataUpdatedAt} store={store} owned={data.owned} onSaved={reload} /></Card>
             <Card title="이 식당의 작업 기록"><LogList store={store.id} /></Card>
           </>

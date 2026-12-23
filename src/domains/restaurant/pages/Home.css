@@ -920,6 +920,70 @@ body:has(.home--chat) .toast-stack {
   flex-wrap: wrap;
   gap: 6px;
 }
+.r-card-off {
+  background: var(--danger-100);
+  color: var(--danger-600);
+}
+.rd-board {
+  display: grid;
+  gap: 14px;
+  margin: 14px 0;
+}
+.rd-notice {
+  display: flex;
+  gap: 10px;
+  padding: 14px 16px;
+  border-radius: var(--r-md);
+  background: var(--danger-100);
+  color: var(--danger-600);
+}
+.rd-notice.hours {
+  background: var(--warn-100);
+  color: var(--warn-600);
+}
+.rd-notice .icon {
+  flex: none;
+  margin-top: 2px;
+}
+.rd-notice p {
+  margin: 0;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.rd-notice span {
+  display: block;
+  font-size: var(--text-sm);
+  color: var(--ink-700);
+}
+.rd-news h3 {
+  margin: 0 0 8px;
+  font-size: var(--text-base);
+  font-weight: 800;
+}
+.rd-news ul {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.rd-news li {
+  padding: 12px 14px;
+  border-radius: var(--r-sm);
+  background: var(--surface-warm);
+}
+.rd-news p {
+  margin: 0;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+.rd-news small {
+  font-size: var(--text-xs);
+  color: var(--ink-500);
+}
+.rd-news .rd-report {
+  margin-bottom: 0;
+}
 .rd-list {
   margin: 14px 0 0;
 }

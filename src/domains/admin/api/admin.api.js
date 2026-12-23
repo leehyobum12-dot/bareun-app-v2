@@ -102,6 +102,12 @@ export const AdminApi = {
   async getStore(id) {
     return rpc('admin_store', { p_id: id }, '식당을 불러오지 못했습니다.')
   },
+  async getStoreNews(id) {
+    return rpc('admin_store_news', { p_store: id }, '사장님 소식을 불러오지 못했습니다.')
+  },
+  async hideNews(id, hidden) {
+    return rpc('admin_hide_news', { p_id: id, p_hidden: hidden }, '바꾸지 못했습니다. 잠시 후 다시 시도해 주세요.')
+  },
   /** before: 화면에서 본 값. 그사이 다른 사람이 바꿨으면 DB가 저장을 막는다 */
   async editStore(id, before, after, note) {
     return rpc('admin_edit_store', { p_id: id, p_before: before, p_after: after, p_note: note }, '식당 정보를 저장하지 못했습니다.')

@@ -1,6 +1,6 @@
 // src/domains/restaurant/api/restaurant.api.js
 
-import { from, run } from '@/core/lib/api';
+import { from, rpc, run } from '@/core/lib/api';
 import { PAGE_SIZE, RESTAURANT_PUBLIC_COLUMNS } from '../constants';
 import { ETC_BIZ, NAMED_BIZ_TYPES } from '../lib/bizType';
 import { distanceMeters } from '@/core/utils/geo';
@@ -110,6 +110,11 @@ export const RestaurantApi = {
     );
     return data ?? [];
   },
+
+  /** 사장님이 알린 오늘 영업과 최근 소식 */
+  getBoard: (id) => rpc('store_board', { p_store: id }, '가게 소식을 불러오지 못했습니다.'),
+  /** 오늘 쉬거나 재료가 떨어진 가게. { 식당 번호: 'closed' | 'sold_out' | 'hours' } */
+  listOffToday: () => rpc('stores_off_today', undefined, '오늘 쉬는 가게를 불러오지 못했습니다.'),
 
   /**
    * 지도 마커용 경량 조회
