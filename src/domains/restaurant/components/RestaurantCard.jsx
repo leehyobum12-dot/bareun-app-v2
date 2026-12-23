@@ -6,6 +6,7 @@ import Icon from '@/shared/ui/Icon';
 import SodiumBadge from '@/shared/ui/SodiumBadge';
 import { districtOf } from '@/shared/constants/region';
 import { parseCerts } from '@/shared/utils/certs';
+import { OFF_LABEL } from '@/shared/utils/storeToday';
 import { dishKind } from '@/shared/utils/dish';
 import { hasAvoidTagInfo } from '../lib/avoidTags';
 
@@ -18,7 +19,7 @@ const PLATE = {
 
 const formatDistance = (m) => (m < 1000 ? `${Math.round(m)}m` : `${(m / 1000).toFixed(1)}km`);
 
-export default function RestaurantCard({ restaurant: r, index = 0, showDistance, healthFilterActive, onOpen, onDirections }) {
+export default function RestaurantCard({ restaurant: r, off = null, index = 0, showDistance, healthFilterActive, onOpen, onDirections }) {
   const hasLocation = Boolean(r.lat && r.lng);
   return (
     <article
@@ -42,6 +43,7 @@ export default function RestaurantCard({ restaurant: r, index = 0, showDistance,
 
       <div className="r-card-foot">
         <div className="r-card-badges">
+          {OFF_LABEL[off] && <span className={`na-badge ${off === 'hours' ? 'na-warn' : 'r-card-off'}`}><span className="dot" />{OFF_LABEL[off]}</span>}
           <SodiumBadge sodium={r.est_sodium_mg} isMeasurable={r.is_measurable} compact />
           {healthFilterActive && !hasAvoidTagInfo(r) && (
             <span className="na-badge na-unknown"><span className="dot" />건강 정보 확인 중</span>

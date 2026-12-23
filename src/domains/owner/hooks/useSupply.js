@@ -2,7 +2,8 @@
 import { useMemo } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { SupplyApi } from '../api/supply.api'
-import { orderRhythm, suggestItems, summarizeItems, todayKst } from '../lib/supply'
+import { todayKst } from '@/shared/utils/day'
+import { orderRhythm, suggestItems, summarizeItems } from '../lib/supply'
 
 export function useSupply(storeId, enabled = true) {
   const query = useQuery({
