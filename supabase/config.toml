@@ -21,3 +21,10 @@ enabled = true
 verify_jwt = false
 import_map = "./functions/monitor/deno.json"
 entrypoint = "./functions/monitor/index.ts"
+
+# 로그인 대신 함수 안에서 Vault의 열쇠를 확인한다
+[functions.market-prices]
+enabled = true
+verify_jwt = false
+import_map = "./functions/market-prices/deno.json"
+entrypoint = "./functions/market-prices/index.ts"

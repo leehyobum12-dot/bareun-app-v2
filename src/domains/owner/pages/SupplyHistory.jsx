@@ -1,0 +1,99 @@
+// 발주 내역: 날짜별과 품목별, 그리고 품목 하나의 기록
+import { useState } from 'react'
+import MobileFrame from '@/shared/ui/MobileFrame'
+import EmptyState from '@/shared/ui/EmptyState'
+import Icon from '@/shared/ui/Icon'
+import { useMarketPrices } from '../hooks/useSupply'
+import { counter, dayText, findMarket, orderTotal, weightOf, won } from '../lib/supply'
+import './owner.css'
+import './supply.css'
+
+const withYear = { year: 'numeric', month: 'long', day: 'numeric', weekday: 'short' }
+
+function Page({ title, onBack, children }) {
+  return (
+    <MobileFrame>
+      <header className="ow-subheader">
+        <button className="ow-back" onClick={onBack} aria-label="뒤로"><Icon name="arrow-left" size={24} /></button>
+        <h1>{title}</h1>
+      </header>
+      <main className="ow-main">{children}</main>
+    </MobileFrame>
+  )
+}
+
+export function SupplyHistory({ supply, byItem, onTab, onOrder, onItem, onNew, onBack }) {
+  const { orders, items, isError, refetch } = supply
+  const [count, setCount] = useState(20)
+  if (isError) return <Page title="발주 내역" onBack={onBack}><EmptyState title="발주 기록을 불러오지 못했어요" description="네트워크 연결을 확인하고 다시 시도해 주세요." actionLabel="다시 시도" onAction={() => refetch()} /></Page>
+  if (!orders.length) return <Page title="발주 내역" onBack={onBack}><EmptyState title="아직 기록이 없어요" description="발주할 때마다 적으면 평소 수량을 알려 드려요." actionLabel="발주 기록하기" onAction={onNew} /></Page>
+  return (
+    <Page title="발주 내역" onBack={onBack}>
+      <div className="sup-tabs" role="group" aria-label="보는 방법">
+        <button className={`chip ${byItem ? '' : 'on'}`} aria-pressed={!byItem} onClick={() => onTab(false)}>날짜별</button>
+        <button className={`chip ${byItem ? 'on' : ''}`} aria-pressed={byItem} onClick={() => onTab(true)}>품목별</button>
+      </div>
+      <ul className="sup-rows">
+        {byItem
+          ? items.map((item) => (
+            <li key={item.key}>
+              <button className="card sup-row" onClick={() => onItem(item.key)}>
+                <span><strong>{item.name}</strong> <small>{item.unit}</small>
+                  <em>{item.enough ? '평소' : '지난번'} {item.usual}{counter(item.unit)}{item.gap && `, ${item.gap}일마다`}</em></span>
+                {item.last && <b>{won(item.last.price)}</b>}
+                <Icon name="chevron-right" />
+              </button>
+            </li>
+          ))
+          : orders.slice(0, count).map((order) => (
+            <li key={order.id}>
+              <button className="card sup-row" onClick={() => onOrder(order.id)}>
+                <span><strong>{dayText(order.day, withYear)}</strong>
+                  <em>{order.items.map((i) => `${i.name} ${i.qty}${counter(i.unit)}`).join(', ')}</em></span>
+                <b>{won(orderTotal(order.items))}</b>
+                <Icon name="chevron-right" />
+              </button>
+            </li>
+          ))}
+      </ul>
+      {!byItem && orders.length > count && <button className="btn btn-ghost" onClick={() => setCount(count + 20)}>더 보기</button>}
+    </Page>
+  )
+}
+
+export function SupplyItem({ item, onBack }) {
+  const { data: prices = [] } = useMarketPrices()
+  const word = counter(item.unit)
+  const bars = item.history.slice(0, 6).reverse()
+  const top = Math.max(...bars.map((b) => b.qty))
+  const kg = weightOf(item.unit)
+  const market = kg && item.last ? findMarket(item.name, prices) : null
+  return (
+    <Page title={item.name} onBack={onBack}>
+      <section className="card sup-card">
+        <p className="ow-supply-sub">{item.enough ? '평소 발주량' : '지난번 발주량'} ({item.unit})</p>
+        <h2 className="sup-big">한 번에 {item.usual}{word}{item.gap && `, ${item.gap}일마다`}</h2>
+        <ol className="sup-bars" aria-label="최근 발주 수량">
+          {bars.map((b, i) => (
+            <li key={b.day} className={i === bars.length - 1 ? 'now' : ''}>
+              <b>{b.qty}</b><i style={{ height: `${Math.max(4, (b.qty / top) * 96)}px` }} /><span>{dayText(b.day, { month: 'numeric', day: 'numeric' })}</span>
+            </li>
+          ))}
+        </ol>
+        <p className="field-hint">{item.enough ? `최근 ${Math.min(5, item.history.length)}번을 평균한 수량이에요.` : '세 번 적으면 평소 수량을 알려 드려요.'}</p>
+      </section>
+      <section className="card sup-card">
+        <h2>내가 산 가격</h2>
+        {item.last ? (
+          <dl className="sup-prices">
+            <div><dt>지난번 <small>{dayText(item.last.day)}</small></dt><dd>1{word} {won(item.last.price)}</dd></div>
+            <div><dt>가장 싸게 산 날 <small>{dayText(item.lowest.day)}</small></dt><dd>1{word} {won(item.lowest.price)}</dd></div>
+            {kg && <div><dt>1kg으로 바꾸면</dt><dd>{won(item.last.price / kg)}</dd></div>}
+            {market && <div><dt>전국 도매 평균 1kg <small>{dayText(market.day)}</small></dt><dd>{won(market.price)}</dd></div>}
+          </dl>
+        ) : <p className="field-hint">발주할 때 가격을 적으면 여기서 비교해 드려요.</p>}
+        {market && <p className="field-hint">도매 시세는 참고용이에요. 품종, 등급, 배송비에 따라 실제 가격은 달라요. 출처: 한국농수산식품유통공사</p>}
+      </section>
+    </Page>
+  )
+}

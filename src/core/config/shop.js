@@ -21,5 +21,15 @@ const SAMPLES = [
   { id: 's3', name: '유리 반찬통 (예시)', note: '먹을 만큼 덜어 둘 때' },
 ]
 
+// 사장님 화면의 '시세와 상품'에 보여 주는 가게 소모품. 모든 사장님에게 같은 상품을 보여 주고, 발주 기록으로 고르지 않는다.
+// 다른 곳의 가격을 모두 알 수 없으므로 '최저가', '가장 싼'이라고 적지 않는다. 가격은 수시로 바뀌므로 적지 않는다
+const OWNER_PRODUCTS = []
+const OWNER_SAMPLES = [
+  { id: 'o1', name: '위생장갑 (예시)', note: '주방에서 자주 쓰는 소모품' },
+  { id: 'o2', name: '포장 용기 (예시)', note: '뚜껑이 함께 있는 묶음' },
+  { id: 'o3', name: '키친타월 (예시)', note: '업소용 큰 묶음' },
+]
+
 export const SHOP_ENABLED = PRODUCTS.length > 0 && /^\d{4}-\d{2}-\d{2}$/.test(SHOP_START)
 export const SHOP_PRODUCTS = SPONSOR_PREVIEW && !SHOP_ENABLED ? SAMPLES : PRODUCTS
+export const OWNER_SHOP_PRODUCTS = SPONSOR_PREVIEW && !OWNER_PRODUCTS.length ? OWNER_SAMPLES : OWNER_PRODUCTS
