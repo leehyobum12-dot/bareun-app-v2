@@ -4,6 +4,7 @@ import { defineConfig, loadEnv } from 'vite'
 import react from '@vitejs/plugin-react'
 import { VitePWA } from 'vite-plugin-pwa'
 import { fileURLToPath, URL } from 'node:url'
+import { assetHeadersFile } from './cloudflare/rules.js'
 
 /*
  * 애드센스 사이트 확인: 게시자 번호(VITE_SPONSOR_CLIENT)가 있을 때만 head의 표시와 /ads.txt를 만든다
@@ -30,12 +31,22 @@ function sponsorSite({ VITE_SPONSOR_CLIENT: client, VITE_SPONSOR_SLOT_LIST, VITE
   }
 }
 
+/* Cloudflare가 빌드할 때만 assets에 붙일 헤더 파일을 만든다 */
+const cloudflareHeaders = () =>
+  process.env.WORKERS_CI && {
+    name: 'cloudflare-headers',
+    generateBundle() {
+      this.emitFile({ type: 'asset', fileName: '_headers', source: assetHeadersFile() })
+    },
+  }
+
 export default defineConfig(({ mode }) => ({
-  // 오류가 어느 배포에서 났는지 알 수 있게 커밋 번호를 넣는다 (Vercel이 빌드할 때 주는 값)
-  define: { 'import.meta.env.VITE_RELEASE': JSON.stringify((process.env.VERCEL_GIT_COMMIT_SHA ?? 'dev').slice(0, 7)) },
+  // 오류가 어느 배포에서 났는지 알 수 있게 커밋 번호를 넣는다 (Vercel과 Cloudflare가 빌드할 때 주는 값)
+  define: { 'import.meta.env.VITE_RELEASE': JSON.stringify((process.env.VERCEL_GIT_COMMIT_SHA ?? process.env.WORKERS_CI_COMMIT_SHA ?? 'dev').slice(0, 7)) },
   plugins: [
     react(),
     sponsorSite(loadEnv(mode, process.cwd(), 'VITE_')),
+    cloudflareHeaders(),
 
     /*
      * [Phase 4] vite-plugin-pwa

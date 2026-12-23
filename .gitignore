@@ -32,3 +32,7 @@ dist-ssr
 
 # Supabase CLI
 supabase/.temp
+
+# Cloudflare
+.wrangler
+.dev.vars
