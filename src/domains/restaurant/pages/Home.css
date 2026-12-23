@@ -873,7 +873,7 @@ body:has(.home--chat) .toast-stack {
 }
 .rd-facts {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(var(--facts, 3), minmax(0, 1fr));
   gap: 8px;
   margin: 18px 0 14px;
   padding: 0;

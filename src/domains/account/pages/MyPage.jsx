@@ -5,6 +5,8 @@ import { useAuth } from '@/domains/auth'
 import { useToast } from '@/shared/ui/ToastProvider'
 import { DISEASE_CATEGORIES } from '@/domains/onboarding/constants'
 import { AccountApi } from '../api/account.api'
+import { OnboardingApi } from '@/domains/onboarding/api/onboarding.api'
+import { HEALTH_INPUT_ENABLED } from '@/core/config/env'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { usePush } from '@/shared/hooks/usePush'
 import { supabase } from '@/core/lib/supabase'
@@ -24,6 +26,7 @@ export default function MyPage() {
   const queryClient = useQueryClient()
   const push = usePush()
   const [withdrawing, setWithdrawing] = useState(false)
+  const [clearing, setClearing] = useState(false)
   const [openDoc, setOpenDoc] = useState(null)
   useEffect(() => {
     refresh?.()
@@ -64,10 +67,21 @@ export default function MyPage() {
     navigate('/login', { replace: true })
   }
 
+  /* 건강 정보를 새로 받지 않는 동안에도 전에 넣은 것은 언제든 지울 수 있어야 한다 */
+  const clearHealth = async () => {
+    if (!window.confirm('저장된 건강 정보를 모두 지울까요?\n지금은 다시 넣을 수 없어요.')) return
+    setClearing(true)
+    try {
+      await OnboardingApi.saveHealthProfile(user.id, { diseases: [], stages: {} })
+      if (await refresh()) toast.success('건강 정보를 지웠어요.')
+    } catch (e) { toast.error(e.message) }
+    finally { setClearing(false) }
+  }
+
   const withdraw = async () => {
     const msg = isOwner
       ? '정말 탈퇴하시겠습니까?\n사장님으로 등록하신 모든 서류가 파기되고 가게 소유권이 초기화됩니다.\n\n이 작업은 되돌릴 수 없습니다.'
-      : '정말 탈퇴하시겠습니까?\n저장된 건강 필터와 프로필이 영구 삭제됩니다.\n\n이 작업은 되돌릴 수 없습니다.'
+      : '정말 탈퇴하시겠습니까?\n저장된 정보와 프로필이 영구 삭제됩니다.\n\n이 작업은 되돌릴 수 없습니다.'
     if (!window.confirm(msg)) return
 
     if (!window.confirm('마지막 확인: 정말로 탈퇴하시겠습니까?')) return
@@ -126,10 +140,13 @@ export default function MyPage() {
         </div>
       </section>
 
+      {(HEALTH_INPUT_ENABLED || user?.healthProfile?.diseases?.length > 0) && (
       <section className="card mp-section reveal" style={{ '--d': '60ms' }}>
         <div className="mp-section-head">
           <strong><Icon name="heart" size={20} />건강 정보</strong>
-          <button className="mp-edit" onClick={() => navigate('/health/step1')}>수정</button>
+          {HEALTH_INPUT_ENABLED
+            ? <button className="mp-edit" onClick={() => navigate('/health/step1')}>수정</button>
+            : <button className="mp-edit" onClick={clearHealth} disabled={clearing}>{clearing ? '지우는 중…' : '지우기'}</button>}
         </div>
         {user?.healthProfile?.diseases?.length > 0 ? (
           <div className="mp-diseases">
@@ -150,6 +167,7 @@ export default function MyPage() {
           <p className="mp-empty">등록된 건강 정보가 없어요.</p>
         )}
       </section>
+      )}
 
       <section className="mp-section mp-section-cta reveal" style={{ '--d': '100ms' }}>
         {isOwner ? (

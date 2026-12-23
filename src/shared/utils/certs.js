@@ -55,6 +55,6 @@ export function parseCerts(value) {
   return labels
 }
 
-/** 국가 인증만 골라낸다 ('관광 정보'·'일반음식점'은 인증이 아니라 분류라 뺀다) */
+/** 정부·지자체 지정만 골라낸다 ('관광 정보'·'일반음식점'은 인증이 아니라 분류라 뺀다) */
 export const officialCerts = (value) =>
   parseCerts(value).filter((label) => CERT_OPTIONS.includes(label) || label.startsWith('위생등급'))

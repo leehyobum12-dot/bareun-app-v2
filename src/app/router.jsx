@@ -15,6 +15,7 @@ import { ErrorFallback } from '@/shared/ui/ErrorBoundary'
 import ConnectionError from '@/shared/ui/ConnectionError'
 import { reportCrash } from '@/core/lib/health'
 import { recordReason, startUsage } from '@/core/lib/usage'
+import { HEALTH_INPUT_ENABLED } from '@/core/config/env'
 import { getOnboardingResumePath } from '@/domains/onboarding/lib/resume'
 
 /* ── Lazy Pages ── */
@@ -135,7 +136,7 @@ function RequireOnboarding() {
   if (loading) return <Loader />
   if (user?.onboardingCompleted) return <Navigate to="/" replace />
   // 이미 약관에 동의했으면 약관 화면을 건너뛰고 건강정보 입력으로
-  if (user?.termsAgreed) return <Navigate to="/health/step1" replace />
+  if (HEALTH_INPUT_ENABLED && user?.termsAgreed) return <Navigate to="/health/step1" replace />
   return <Outlet />
 }
 
@@ -148,6 +149,7 @@ function RequireTerms() {
   const { user, loading } = useAuth()
   if (loading) return <Loader />
   if (!user?.termsAgreed) return <Navigate to="/terms" replace />
+  if (!HEALTH_INPUT_ENABLED) return <Navigate to="/mypage" replace />
   return <Outlet />
 }
 

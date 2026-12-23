@@ -1,6 +1,6 @@
 // src/domains/admin/pages/AdminDashboard.jsx
 import { supabase } from '@/core/lib/supabase'
-import { useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import Button from '@/shared/ui/Button'
 import EmptyState from '@/shared/ui/EmptyState'
@@ -53,8 +53,12 @@ export default function AdminDashboard() {
   }
 
   // 승인 처리
+  // 지우지 못하면 심사 화면을 다시 열 때 한 번 더 지운다
+  const cleanDocs = useCallback(() => AdminApi.cleanReviewedDocs().catch((e) => toast.error(e.message)), [toast])
+  useEffect(() => { cleanDocs() }, [cleanDocs])
+
   const handleApprove = async (item) => {
-    const msg = `[${item.restaurants?.store_name}] 식당을 승인할까요?\n승인하면 사장님이 가게를 관리할 수 있고, 손님 앱에 바로 노출됩니다.`
+    const msg = `[${item.restaurants?.store_name}] 식당을 승인할까요?\n승인하면 사장님이 가게를 관리할 수 있고, 손님 앱에 바로 노출됩니다. 제출한 서류 사진은 지워집니다.`
     if (!window.confirm(msg)) return
     setBusyId(item.id)
     try {
@@ -62,6 +66,7 @@ export default function AdminDashboard() {
       toast.success('승인 처리되었습니다.')
       setPreview(null)
       reload()
+      cleanDocs()
 
       if (item.owner_id) {
         await supabase.functions.invoke('send-push', {
@@ -102,6 +107,7 @@ export default function AdminDashboard() {
       setRejectReason('')
       setPreview(null)
       reload()
+      cleanDocs()
 
       if (rejectModal.owner_id) {
         await supabase.functions.invoke('send-push', {

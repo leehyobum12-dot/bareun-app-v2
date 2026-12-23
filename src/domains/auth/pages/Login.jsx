@@ -34,7 +34,7 @@ export default function Login() {
   const feature = useLocation().state?.feature
   const { title, sub } = MEMBER_FEATURES[feature] ?? {
     title: ['어디서 드시든,', '안심되는 밥상'],
-    sub: '국가 인증을 받은 식당을 모았어요. 지도에서 보고 메뉴와 위치를 확인하세요.',
+    sub: '정부·지자체가 지정한 식당을 모았어요. 지도에서 보고 메뉴와 위치를 확인하세요.',
   }
   useEffect(() => { recordReason('login', feature) }, [feature])
   const [pending, setPending] = useState(false)
