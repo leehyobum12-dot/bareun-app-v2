@@ -21,6 +21,7 @@ const policy = (nonce) => [
   "default-src 'self'",
   // strict-dynamic을 아는 브라우저는 unsafe-inline과 https:를 무시한다. 옛 브라우저를 위한 값이다
   `script-src 'nonce-${nonce}' 'strict-dynamic' 'unsafe-inline' 'unsafe-eval' https: http:`,
+  "worker-src 'self'",
   "style-src 'self' 'unsafe-inline' https:",
   "font-src 'self' data: https:",
   "img-src 'self' data: blob: https:",

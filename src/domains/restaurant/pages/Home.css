@@ -422,16 +422,8 @@ html:has(.home) {
   min-height: 0;
   z-index: 0;
 }
-.map-stage .leaflet-container {
-  position: absolute;
-  inset: 0;
-}
-.leaflet-container {
-  background: var(--sun-200);
-  font-family: var(--font-body);
-}
-.leaflet-tile-pane {
-  filter: sepia(.28) saturate(.85) brightness(1.03); /* 지도도 앱과 같은 따뜻한 색으로 */
+.map-stage {
+  background: #B5DDF5; /* 지도(map/style.js)의 바다색 */
 }
 .map-stage .home-controls {
   position: absolute;
@@ -448,29 +440,6 @@ html:has(.home) {
 .map-stage .chip {
   box-shadow: var(--shadow-1);
 }
-/* 확대·축소 버튼은 검색·필터 아래로 */
-.home--map .leaflet-top {
-  top: var(--controls-h);
-}
-/* 접힌 목록 위로 지도 출처 표시가 보이게 */
-.home--map .leaflet-bottom {
-  bottom: var(--peek-h);
-}
-.leaflet-touch .leaflet-bar,
-.leaflet-bar {
-  border: 0;
-  border-radius: 14px;
-  overflow: hidden;
-  box-shadow: var(--shadow-2);
-}
-.leaflet-bar a,
-.leaflet-touch .leaflet-bar a {
-  width: 40px;
-  height: 40px;
-  line-height: 40px;
-  color: var(--ink-900);
-}
-
 /* 지도 위 안내 (불러오기 실패 · 결과 없음) */
 .map-notice {
   position: absolute;
@@ -494,81 +463,25 @@ html:has(.home) {
   overflow-wrap: anywhere;
 }
 
-/* 음식 그림 마커 */
-.dish-marker {
+/* 목록이 지도에 보이는 식당만 보여 주는 동안, 전체로 돌아가는 길 */
+.feed-whole {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  grid-column: 1 / -1;
+  width: 100%;
+  min-height: 44px;
+  padding: 0 4px;
   border: 0;
   background: none;
+  color: var(--ink-700);
+  font-size: var(--text-sm);
+  text-align: left;
 }
-.dish-pin {
-  position: relative;
-  display: block;
-  width: 100%;
-  height: 100%;
-}
-.dish-pin img {
-  display: block;
-  width: 100%;
-  height: 100%;
-  padding: 4px;
-  border-radius: 50%;
-  background: var(--surface);
-  box-shadow: var(--shadow-2);
-  transition: transform .15s;
-}
-.dish-marker:hover .dish-pin img {
-  transform: scale(1.08);
-}
-.dish-marker:focus-visible {
-  border-radius: 50%;
-}
-.dish-pin b {
-  position: absolute;
-  top: calc(100% - 8px);
-  left: 50%;
-  max-width: 132px;
-  padding: 2px 10px;
-  overflow: hidden;
-  transform: translateX(-50%);
-  border-radius: 999px;
-  background: var(--surface);
-  box-shadow: var(--shadow-1);
-  color: var(--ink-900);
-  font-size: var(--text-xs);
-  font-weight: 800;
-  line-height: 1.5;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-/* 이름표는 충분히 확대했을 때만 (멀리서는 서로 겹친다) */
-.dish-marker:not(.dish-marker--group) b {
-  visibility: hidden;
-}
-.names-on .dish-marker b,
-.home--picks .dish-marker b,
-.dish-marker:hover b,
-.dish-marker:focus b {
-  visibility: visible;
-}
-.dish-marker:hover,
-.dish-marker:focus {
-  z-index: 10000 !important; /* Leaflet이 위도 순서로 넣는 인라인 z-index보다 위 */
-}
-.dish-marker--group .dish-pin b {
-  background: var(--brand-600);
-  color: var(--on-color);
-}
-.me-marker {
-  border: 0;
-  background: none;
-}
-.me-marker i {
-  display: block;
-  width: 28px;
-  height: 28px;
-  border: 5px solid var(--surface);
-  border-radius: 50%;
-  background: var(--info-600);
-  box-shadow: var(--shadow-2);
+.feed-whole b {
+  flex: none;
+  color: var(--brand-700);
 }
 
 /* AI 추천만 표시 중 */
@@ -1162,10 +1075,6 @@ body:has(.home--chat) .toast-stack {
     border-radius: var(--r-xl);
     overflow: hidden;
   }
-  .home--split .leaflet-control-attribution {
-    margin-right: 24px; /* 둥근 모서리에 가려지지 않게 */
-  }
-
   /* 상세는 목록 자리에 놓여 지도에서 위치를 함께 볼 수 있다 */
   .rd-overlay {
     flex-direction: row;

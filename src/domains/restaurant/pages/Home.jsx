@@ -1,12 +1,7 @@
 // domains/restaurant/pages/Home.jsx
-import { Fragment, useState, useEffect, useMemo, useRef } from 'react';
+import { Fragment, lazy, Suspense, useCallback, useState, useEffect, useMemo, useRef } from 'react';
 import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import { useInfiniteQuery, useQuery } from '@tanstack/react-query';
-import { MapContainer, TileLayer, Marker, useMap } from 'react-leaflet';
-import L from 'leaflet';
-import 'leaflet/dist/leaflet.css';
-import 'leaflet.markercluster';
-import 'leaflet.markercluster/dist/MarkerCluster.css';
 import MobileFrame from '@/shared/ui/MobileFrame';
 import BrandMark from '@/shared/ui/BrandMark';
 import Dish from '@/shared/ui/Dish';
@@ -35,19 +30,20 @@ import { PRIVACY_DOC } from '@/shared/legal/termsContent';
 import { DATA_SOURCES_DOC } from '@/shared/legal/dataSources';
 import { openDriveNavigation } from '@/core/utils/openLink';
 import { PAGE_SIZE } from '../constants';
-import { TILE_URL, TILE_ATTRIBUTION } from '@/shared/constants/map';
-import { storeIcon, clusterIcon, userIcon } from '../lib/map';
-import { dishKind } from '@/shared/utils/dish';
 import { pickToday } from '../lib/todayPick';
 import { useFilterStore } from '../stores/filterStore';
 import Icon from '@/shared/ui/Icon';
 import './Home.css';
+import '../map/preload';
 import LocalEntry from '@/domains/local/components/LocalEntry';
 import ListSheet from '../components/ListSheet';
 import RestaurantCard from '../components/RestaurantCard';
 import RestaurantDetailModal from '../components/RestaurantDetailModal';
 
-const JEJU_CENTER = [33.4996, 126.5312];
+const loadStoreMap = () => import('../map/StoreMap');
+const StoreMap = lazy(loadStoreMap);
+loadStoreMap().catch(() => {}); // 식당을 받는 동안 함께 받는다. 실패하면 그릴 때 다시 시도한다
+
 const NO_MARKERS = []; // 매번 새 배열을 만들면 지도 마커를 처음부터 다시 그린다
 const PEEK = 172; // 접은 목록에서 보이는 높이: 제목 + 오늘의 인증 밥상
 const PEEK_TITLE = 60;
@@ -64,75 +60,7 @@ const sponsorAfter = (i) => {
   return Number.isInteger(nth) && nth >= 0 && nth < SPONSOR_MAX ? nth : -1;
 };
 
-// 창 크기를 바꾸거나 기기를 돌려도 지도가 빈 칸 없이 채워지게 하고, 가까이 보면 가게 이름표를 켠다
-const NAMES_FROM_ZOOM = 14;
-function MapBehavior() {
-  const map = useMap();
-  useEffect(() => {
-    const el = map.getContainer();
-    const ro = new ResizeObserver(() => map.invalidateSize({ animate: false }));
-    ro.observe(el);
-    const onZoom = () => el.classList.toggle('names-on', map.getZoom() >= NAMES_FROM_ZOOM);
-    map.on('zoomend', onZoom);
-    onZoom();
-    return () => { ro.disconnect(); map.off('zoomend', onZoom); };
-  }, [map]);
-  return null;
-}
-
-// 내 위치를 켜면 지도를 그 위치로 이동
-function MapRecenter({ position }) {
-  const map = useMap();
-  useEffect(() => {
-    if (!position) return;
-    map.flyTo(position, Math.max(map.getZoom(), 14), { duration: 0.6 });
-  }, [position, map]);
-  return null;
-}
-
-/*
- * 식당 마커 — leaflet.markercluster로 묶어서 표시 (공개 식당 650여 곳)
- * - 같은 좌표의 식당은 최대 확대 시 거미줄처럼 펼쳐져 하나씩 누를 수 있음
- * - 마커를 누르면 바로 onOpen(id) (상세 모달 /r/:id)
- * - fit: 마커가 바뀌면 전체가 보이도록 지도 범위를 맞춤
- */
-function RestaurantClusters({ markers, onOpen, fit, wide, bottom }) {
-  const map = useMap();
-  const onOpenRef = useRef(onOpen);
-  onOpenRef.current = onOpen;
-
-  useEffect(() => {
-    const group = L.markerClusterGroup({
-      showCoverageOnHover: false,
-      spiderfyOnMaxZoom: true,
-      maxClusterRadius: 80, // 그림 마커와 이름표가 서로 겹치지 않는 간격
-      iconCreateFunction: clusterIcon,
-    });
-    const valid = markers.filter(m => m.lat && m.lng);
-    valid.forEach(m => {
-      // 마커를 누르면 팝업 없이 바로 가게 상세가 열린다 (키보드 Enter도 같은 click)
-      group.addLayer(
-        L.marker([m.lat, m.lng], { icon: storeIcon(m), dishKind: dishKind(m), title: m.store_name, keyboard: true })
-          .on('click', () => onOpenRef.current(m.id)),
-      );
-    });
-    map.addLayer(group);
-    if (fit && valid.length) {
-      // animate: false — 확대 애니메이션 중 지도가 사라지면 _leaflet_pos 오류가 남
-      // 휴대폰은 위쪽 검색·필터와 아래쪽 목록(bottom)만큼 비워서 맞춘다
-      const short = map.getSize().y < 360; // 가로로 든 휴대폰: 검색·필터가 한 줄
-      const padding = short
-        ? { paddingTopLeft: [70, 80], paddingBottomRight: [40, bottom + 24] }
-        : wide
-        ? { paddingTopLeft: [60, 60], paddingBottomRight: [60, 60] }
-        : { paddingTopLeft: [32, 140], paddingBottomRight: [32, bottom + 24] };
-      map.fitBounds(group.getBounds(), { ...padding, maxZoom: 15, animate: false });
-    }
-    return () => { map.removeLayer(group); };
-  }, [markers, fit, wide, bottom, map]);
-
-  return null;
-}
+const CARDS_STEP = 20; // 지도에 보이는 식당 목록을 한 번에 더 보여 주는 수
 
 export default function Home() {
   const { user } = useAuth();
@@ -155,6 +83,10 @@ export default function Home() {
 
   // [useState] 필터 외 UI 상태
   const [userLoc, setUserLoc] = useState(null);
+  const [area, setArea] = useState(null); // 손님이 지도를 움직인 뒤 보이는 식당 { ids, spot }. 전체를 보는 중이면 null
+  const [cardLimit, setCardLimit] = useState(CARDS_STEP);
+  const [fitKey, setFitKey] = useState(0);
+  const [noMap, setNoMap] = useState(false); // 지도를 그릴 수 없는 기기
   const [scrolled, setScrolled] = useState(false);
   const sentinelRef = useRef(null);
   const [openDoc, setOpenDoc] = useState(null); // 처리방침이나 자료 출처 창
@@ -200,6 +132,38 @@ export default function Home() {
     () => (filters.avoidTags ? sortKnownAvoidTagsFirst(rawRestaurants) : rawRestaurants),
     [rawRestaurants, filters.avoidTags],
   );
+  // 지도를 움직이면 목록도 지도에 보이는 식당으로 바뀐다. 내 위치나 AI 추천을 보는 동안은 그 목록이 먼저다
+  const shownArea = !userLoc && !mapPicks ? area : null;
+  const { data: allCards, isError: areaFailed, refetch: refetchArea } = useQuery({
+    queryKey: ['restaurants', 'cards', filters],
+    queryFn: () => RestaurantApi.listAllCards({ filters }),
+    enabled: Boolean(shownArea) && (wide || listOpen),
+  });
+  const areaCards = useMemo(() => {
+    if (!shownArea || !allCards) return null;
+    const byId = new Map(allCards.map((r) => [r.id, r]));
+    const cards = shownArea.ids.map((id) => byId.get(id)).filter(Boolean);
+    return filters.avoidTags ? sortKnownAvoidTagsFirst(cards) : cards;
+  }, [shownArea, allCards, filters.avoidTags]);
+  const list = useMemo(() => {
+    if (!shownArea) {
+      return { cards: restaurants, loading: isLoading, failed: isError, retry: refetch, hasMore: Boolean(hasNextPage) && !userLoc, more: fetchNextPage };
+    }
+    return {
+      cards: areaCards?.slice(0, cardLimit) ?? [],
+      loading: !areaCards && !areaFailed,
+      failed: areaFailed && !areaCards,
+      retry: refetchArea,
+      hasMore: (areaCards?.length ?? 0) > cardLimit,
+      more: () => setCardLimit((n) => n + CARDS_STEP),
+    };
+  }, [shownArea, areaCards, areaFailed, refetchArea, cardLimit, restaurants, isLoading, isError, refetch, hasNextPage, fetchNextPage, userLoc]);
+
+  const showArea = useCallback((ids, spot = false) => {
+    setArea(ids && { ids, spot });
+    setCardLimit(CARDS_STEP);
+  }, []);
+  const showWhole = () => { showArea(null); setFitKey((n) => n + 1); };
   const unmapped = unmappedDiseases(user?.healthProfile);
   // 첫 쪽에서만 고른다. 받은 목록 전체에서 고르면 스크롤할 때마다 추천이 바뀐다
   const firstPage = data?.pages[0];
@@ -229,13 +193,14 @@ export default function Home() {
     if (lastFilters.current === filters) return;
     lastFilters.current = filters;
     clearMapPicks();
-  }, [filters, clearMapPicks]);
+    showArea(null);
+  }, [filters, clearMapPicks, showArea]);
 
   // 내려 본 채로 검색이나 필터를 바꾸면 새 결과의 맨 위부터 보여 준다 (휴대폰은 펼친 목록, 넓은 화면은 페이지가 스크롤된다)
   useEffect(() => {
     if (listScrollRef.current) listScrollRef.current.scrollTop = 0;
     else if (feedRef.current?.getBoundingClientRect().top < 0) feedRef.current.scrollIntoView();
-  }, [filters, userLoc]);
+  }, [filters, userLoc, area]);
 
   // 에러 토스트
   useEffect(() => {
@@ -260,7 +225,7 @@ export default function Home() {
     queryKey: ['restaurants', 'detail', storeId],
     queryFn: () => RestaurantApi.getById(storeId),
     enabled: validStoreId,
-    initialData: () => restaurants.find(r => String(r.id) === storeId),
+    initialData: () => list.cards.find(r => String(r.id) === storeId),
   });
   const detailMissing = Boolean(storeId) && (!validStoreId || detail === null);
   useEffect(() => {
@@ -272,17 +237,17 @@ export default function Home() {
   /*
    * [TanStack Query] IntersectionObserver → fetchNextPage
    * - hasNextPage / isFetchingNextPage 자동 관리
-   * - userLoc 모드에서는 무한 스크롤 비활성
+   * - userLoc 모드에서는 무한 스크롤 비활성, 지도에 보이는 식당은 받아 둔 카드를 조금씩 더 그린다
    */
   useEffect(() => {
-    if (!sentinelRef.current || !hasNextPage || isFetchingNextPage || isLoading || userLoc) return;
+    if (!sentinelRef.current || !list.hasMore || isFetchingNextPage || list.loading) return;
     const obs = new IntersectionObserver(
-      entries => { if (entries[0].isIntersecting) fetchNextPage(); },
+      entries => { if (entries[0].isIntersecting) list.more(); },
       { root: wide ? null : listScrollRef.current, rootMargin: '200px' }
     );
     obs.observe(sentinelRef.current);
     return () => obs.disconnect();
-  }, [hasNextPage, isFetchingNextPage, isLoading, fetchNextPage, userLoc, wide]);
+  }, [list, isFetchingNextPage, wide]);
 
   // 내 위치 켜기/끄기 — 켜면 가까운 순, 끄면 원래 필터 목록으로
   const [locating, setLocating] = useState(false);
@@ -326,7 +291,11 @@ export default function Home() {
 
   // 목록 제목의 식당 수: 내 위치가 꺼져 있으면 지도 마커 수(전체), 켜져 있으면 근처 목록 수
   const countReady = userLoc ? !isLoading && !isError : markersReady;
-  const totalCount = (userLoc ? restaurants.length : markers.length).toLocaleString('ko-KR');
+  const count = userLoc ? restaurants.length : shownArea ? shownArea.ids.length : markers.length;
+  const totalCount = count.toLocaleString('ko-KR');
+  const listName = userLoc ? '내 주변 식당'
+    : shownArea ? (shownArea.spot ? '이 자리에' : '이 지도에')
+    : filters.avoidTags ? '건강 필터 식당' : '인증 식당';
 
   // 검색·지역·업종 — 휴대폰에서는 지도 위에 떠 있고, 넓은 화면에서는 목록 위에 놓인다
   const controls = (
@@ -370,7 +339,7 @@ export default function Home() {
   const sponsor = sponsorFor(user); // 'google' | 'shop' | null
   const sponsorSlot = (i) => {
     const nth = sponsorAfter(i);
-    if (!sponsor || nth < 0 || i + 1 >= restaurants.length) return null;
+    if (!sponsor || nth < 0 || i + 1 >= list.cards.length) return null;
     return sponsor === 'shop' ? <ShopSlot from={nth} /> : <SponsorSlot slot={SPONSOR_SLOT_LIST} />;
   };
   const guide = (
@@ -404,19 +373,27 @@ export default function Home() {
     <>
       <div className="feed" ref={feedRef}>
         {wide && <div className="feed-head">
-          <h2>{userLoc ? '내 주변 식당' : filters.avoidTags ? '건강 필터 식당' : '인증 식당'}</h2>
+          <h2>{shownArea ? `${listName} 있는 식당` : listName}</h2>
           {/* 총 개수: 근처 모드는 3km 안 전체를 한 번에 받고, 그 외에는 지도 마커 쿼리가 필터에 맞는 전체 목록이다 */}
           {!isLoading && (userLoc || markersReady) && (
-            <span>{userLoc ? `내 주변 3km · 총 ${restaurants.length}곳` : `총 ${markers.length.toLocaleString('ko-KR')}곳`}</span>
+            <span>{userLoc ? `내 주변 3km · 총 ${totalCount}곳` : shownArea ? `${totalCount}곳` : `총 ${totalCount}곳`}</span>
           )}
         </div>}
+        {shownArea && count > 0 && (
+          <button type="button" className="feed-whole" onClick={showWhole}>
+            {shownArea.spot ? '같은 자리에 있는 식당이에요' : '지도를 움직이면 목록도 바뀌어요'}<b>전체 보기</b>
+          </button>
+        )}
 
-        {isLoading ? (
+        {shownArea && count === 0 ? (
+          <EmptyState title="이 지도 안에는 맞는 식당이 없어요" description="지도를 옮기거나 축소해 보세요."
+            actionLabel="전체 식당 보기" onAction={showWhole} />
+        ) : list.loading ? (
           <>{[0, 1, 2].map(i => <SkeletonCard key={i} />)}</>
-        ) : isError && restaurants.length === 0 ? (
+        ) : list.failed && list.cards.length === 0 ? (
           <EmptyState title="식당을 불러오지 못했어요" description="인터넷 연결을 확인한 뒤 다시 시도해 주세요."
-            actionLabel="다시 시도" onAction={() => refetch()} />
-        ) : restaurants.length === 0 ? (
+            actionLabel="다시 시도" onAction={() => list.retry()} />
+        ) : list.cards.length === 0 ? (
           userLoc
             ? <EmptyState title="내 주변 3km 안에 맞는 식당이 없어요" description="내 위치를 끄면 전체 식당을 볼 수 있어요."
               actionLabel="내 위치 끄기" onAction={toggleLocation} />
@@ -425,20 +402,20 @@ export default function Home() {
             : <EmptyState title="조건에 맞는 식당이 없어요" description="동네를 바꾸거나 건강 필터를 확인해 보세요."
               actionLabel="전체 지역으로" onAction={() => reset()} />
         ) : (
-          restaurants.map((r, i) => (
+          list.cards.map((r, i) => (
             <Fragment key={r.id}>
               <RestaurantCard restaurant={r} off={offToday?.[r.id]} index={i}
                 showDistance={Boolean(userLoc)} healthFilterActive={Boolean(filters.avoidTags)}
                 onOpen={openDetail} onDirections={openDirections} />
               {sponsorSlot(i)}
-              {!filters.keyword && i + 1 === Math.min(LOCAL_AFTER, restaurants.length) && <LocalEntry />}
+              {!filters.keyword && i + 1 === Math.min(LOCAL_AFTER, list.cards.length) && <LocalEntry />}
             </Fragment>
           ))
         )}
 
-        {isFetchingNextPage && <SkeletonCard />}
-        {hasNextPage && !isLoading && <div ref={sentinelRef} style={{ height: 10 }} />}
-        {!hasNextPage && restaurants.length > 0 && <p className="feed-end">마지막 식당이에요</p>}
+        {!shownArea && isFetchingNextPage && <SkeletonCard />}
+        {list.hasMore && !list.loading && <div ref={sentinelRef} style={{ height: 10 }} />}
+        {!list.hasMore && !list.loading && list.cards.length > 0 && <p className="feed-end">마지막 식당이에요</p>}
       </div>
 
       <p className="disclaimer">
@@ -454,9 +431,25 @@ export default function Home() {
     </>
   );
 
+  // 좌표가 없는 식당은 지도에 놓을 수 없다
+  const mapStores = useMemo(() => (mapPicks ?? markers).filter((m) => m.lat && m.lng), [mapPicks, markers]);
+  // 휴대폰은 위쪽 검색·필터와 아래쪽 목록만큼 비워서 맞춘다. 넓은 화면은 지도를 가리는 것이 없다
+  const mapPadding = useMemo(() => {
+    if (wide) return { top: 60, right: 60, bottom: 60, left: 60 };
+    const bottom = short ? PEEK_TITLE : PEEK;
+    const gap = mapPicks ? 84 : 24; // 추천 안내 단추 자리
+    return short // 가로로 든 휴대폰: 검색·필터가 한 줄
+      ? { top: 80, right: 70, bottom: bottom + gap, left: 40, cover: bottom, coverTop: 64 }
+      : { top: 156, right: 40, bottom: bottom + gap, left: 40, cover: bottom, coverTop: 126 };
+  }, [wide, short, mapPicks]);
+  const openSpot = (ids) => {
+    showArea(ids, true);
+    if (!wide) setViewMode('list');
+  };
+
   const showToday = !short && Boolean(today) && markers.length > 0;
   const peek = showToday ? PEEK : PEEK_TITLE;
-  const listTitle = `${userLoc ? '내 주변 식당' : filters.avoidTags ? '건강 필터 식당' : '인증 식당'}${countReady ? ` ${totalCount}곳` : ''}`;
+  const listTitle = `${listName}${countReady ? ` ${totalCount}곳` : ''}`;
   const todayCard = showToday && (
     <button type="button" className="today" onClick={() => openDetail(today.id)}>
       <span className="today-dish"><Dish store={today} /></span>
@@ -495,14 +488,19 @@ export default function Home() {
         {/* ── 지도 ── 마커를 누르면 바로 가게 상세가 열림 */}
         <div className="map-stage">
           {!wide && controls}
-          <MapContainer center={userLoc ?? JEJU_CENTER} zoom={12} style={{ width: '100%', height: '100%' }}>
-            <TileLayer url={TILE_URL} attribution={TILE_ATTRIBUTION} />
-            <MapBehavior />
-            <MapRecenter position={userLoc} />
-            {userLoc && <Marker position={userLoc} icon={userIcon} title="내 위치" keyboard={false} interactive={false} />}
-            <RestaurantClusters markers={mapPicks ?? markers} onOpen={openDetail} fit={!userLoc || Boolean(mapPicks)} wide={wide} bottom={(short ? PEEK_TITLE : PEEK) + (mapPicks ? 60 : 0)} />
-          </MapContainer>
-          {markersFailed ? (
+          {!noMap && (
+            <Suspense fallback={null}>
+              <StoreMap stores={mapStores} selectedId={storeId} position={userLoc}
+                fit={!userLoc || Boolean(mapPicks)} fitKey={fitKey} padding={mapPadding} allNames={Boolean(mapPicks)}
+                onOpen={openDetail} onView={showArea} onSpot={openSpot} onUnavailable={() => setNoMap(true)} />
+            </Suspense>
+          )}
+          {noMap ? (
+            <div className="map-notice" role="status">
+              <p>이 기기에서는 지도를 보여드릴 수 없어요. 식당은 목록에서 찾아 주세요.</p>
+              {!wide && <Button size="sm" onClick={() => setViewMode('list')}>목록 보기</Button>}
+            </div>
+          ) : markersFailed ? (
             <div className="map-notice" role="alert">
               <p>식당 위치를 불러오지 못했어요.</p>
               <Button size="sm" onClick={() => refetchMarkers()}>다시 시도</Button>
