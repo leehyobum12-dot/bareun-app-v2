@@ -1,8 +1,7 @@
 // middleware.js — 비회원이 처음 열 때 구글 광고용 보안 정책으로 화면을 보낸다 (Vercel Routing Middleware)
 //
 // 지금은 시험 주소(/sponsor-check)에서만 실행되어 다른 화면에 영향이 없다.
-// 광고를 켤 때 matcher를 아래 값으로 바꾼다. 점이 든 주소(파일)와 assets를 뺀 모든 화면이다.
-//   matcher: ['/((?!assets/|.*\\.).*)']
+// 광고는 Cloudflare에서만 켜므로(cloudflare/worker.js) 여기의 matcher는 넓히지 않는다.
 import { guestPage } from './src/core/security/guestPage.js'
 
 export const config = { matcher: ['/sponsor-check'] }
