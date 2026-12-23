@@ -51,8 +51,8 @@
 .gr-steps [aria-current] i{outline:3px solid var(--surface)}
 .gr-steps small{display:block;font-size:var(--text-xs);font-weight:500}
 .gr-card .gr-rule{margin-top:14px;font-size:var(--text-xs)}
-.st-guides .on .stamp{border:0;outline:2px solid var(--sun-400);outline-offset:-8px;background:var(--brand-600);color:var(--on-color)}
-.st-guides .on .stamp b{background:var(--ink-900)}
+.st-guides .stamps-grid .on .stamp{border:0;outline:2px solid var(--sun-400);outline-offset:-8px;background:var(--brand-600);color:var(--on-color)}
+.st-guides .stamps-grid .on .stamp b{background:var(--ink-900)}
 .st-goal{display:flex;flex-wrap:wrap;align-items:center;gap:12px 16px}
 .st-goal > div{flex:1;min-width:180px}
 .stamps .st-goal h2{margin-bottom:4px;word-break:keep-all}
