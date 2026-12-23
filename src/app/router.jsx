@@ -28,6 +28,7 @@ const Home = lazy(loadHome)
 if (window.location.pathname === '/' || window.location.pathname.startsWith('/r/')) {
   loadHome().catch(() => {}) // 실패하면 화면을 그릴 때 다시 시도한다
 }
+const Help = lazy(() => import('@/domains/support/pages/Help'))
 const MyPage = lazy(() => import('@/domains/account/pages/MyPage'))
 const OwnerDashboard = lazy(() => import('@/domains/owner/pages/OwnerDashboard'))
 const AdminDashboard = lazy(() => import('@/domains/admin/pages/AdminDashboard'))
@@ -36,6 +37,12 @@ const AdminOverview = lazy(() => import('@/domains/admin/pages/AdminOverview'))
 const AdminGrowth = lazy(() => import('@/domains/admin/pages/AdminGrowth'))
 const AdminChat = lazy(() => import('@/domains/admin/pages/AdminChat'))
 const AdminStores = lazy(() => import('@/domains/admin/pages/AdminStores'))
+const AdminTodo = lazy(() => import('@/domains/admin/pages/AdminTodo'))
+const AdminPlaces = lazy(() => import('@/domains/admin/pages/AdminPlaces'))
+const AdminPlace = lazy(() => import('@/domains/admin/pages/AdminPlace'))
+const AdminFeedback = lazy(() => import('@/domains/admin/pages/AdminFeedback'))
+const AdminNotices = lazy(() => import('@/domains/admin/pages/AdminNotices'))
+const AdminLog = lazy(() => import('@/domains/admin/pages/AdminLog'))
 const AdminStatus = lazy(() => import('@/domains/admin/pages/AdminStatus'))
 const AdminUsage = lazy(() => import('@/domains/admin/pages/AdminUsage'))
 
@@ -212,6 +219,9 @@ const routes = [
     ],
   },
 
+  /* 신고와 문의. 권리 침해 신고는 가입하지 않아도 할 수 있어야 한다 */
+  { path: '/help', element: page(Help) },
+
   /* ── 가입해야 쓰는 화면 (건강 정보·알림·가게 등록·관리자) ── */
   {
     element: <RequireAuth />,
@@ -261,6 +271,12 @@ const routes = [
                   { path: 'growth', element: <AdminGrowth /> },
                   { path: 'chat', element: <AdminChat /> },
                   { path: 'stores', element: <AdminStores /> },
+                  { path: 'todo', element: <AdminTodo /> },
+                  { path: 'places', element: <AdminPlaces /> },
+                  { path: 'places/:storeId', element: <AdminPlace /> },
+                  { path: 'feedback', element: <AdminFeedback /> },
+                  { path: 'notices', element: <AdminNotices /> },
+                  { path: 'log', element: <AdminLog /> },
                   { path: 'status', element: <AdminStatus /> },
                   { path: 'reviews', element: <AdminDashboard /> },
                 ],

@@ -17,6 +17,13 @@ export function ChatDockLocked({ onJoin }) {
   )
 }
 
+/** 관리자가 채팅을 꺼 둔 동안 */
+export const ChatDockOff = ({ message }) => (
+  <div className="chat-dock">
+    <p className="chat-field chat-off">{message || 'AI 추천은 잠시 쉬고 있어요. 지도와 목록은 그대로 쓰실 수 있어요.'}</p>
+  </div>
+)
+
 export default function ChatDock({ onOpen }) {
   const [text, setText] = useState('')
   const { ask, messages, pending: answering, agreed, waiting, consentError } = useChatStore()

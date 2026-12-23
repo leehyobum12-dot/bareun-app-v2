@@ -15,7 +15,9 @@ import { SkeletonCard } from '@/shared/ui/Skeleton';
 import Button from '@/shared/ui/Button';
 import { useToast } from '@/shared/ui/ToastProvider';
 import { useAuth } from '@/domains/auth';
-import { CHAT_ENABLED, ChatDock, ChatDockLocked, ChatPanel, useChatStore } from '@/domains/chat';
+import { useAppState } from '@/shared/hooks/useAppState';
+import NoticeBar from '@/shared/ui/NoticeBar';
+import { CHAT_ENABLED, ChatDock, ChatDockLocked, ChatDockOff, ChatPanel, useChatStore } from '@/domains/chat';
 import { recordAction } from '@/core/lib/usage';
 import { useDebounce } from '@/shared/hooks/useDebounce';
 import { useMediaQuery, WIDE_SCREEN } from '@/shared/hooks/useMediaQuery';
@@ -300,7 +302,8 @@ export default function Home() {
    */
   const fromApp = Boolean(location.state?.fromApp);
   // chat: AI 대화도 한 칸으로 쌓는다. 대화에서 연 상세를 닫으면 대화로 돌아온다
-  const chatOpen = CHAT_ENABLED && Boolean(user) && Boolean(location.state?.chat);
+  const chatOff = useAppState().off.chat; // 관리자가 채팅을 꺼 두면 안내 글이 들어 있다
+  const chatOpen = CHAT_ENABLED && chatOff === undefined && Boolean(user) && Boolean(location.state?.chat);
   const openChat = () => { if (!chatOpen) navigate('/', { state: { chat: true, fromApp: true } }); };
   // 가입해야 쓰는 기능(MEMBER_FEATURES)을 눌렀을 때
   const join = (feature) => navigate('/login', { state: { feature } });
@@ -435,6 +438,7 @@ export default function Home() {
       <p className="disclaimer">
         본 서비스는 공공데이터 기반 필터링 정보이며, 의학적 진단·처방을 대신할 수 없습니다. 취식 전 담당 의사와 상의하십시오.
         <button type="button" onClick={() => setOpenDoc(DATA_SOURCES_DOC)}>식당 정보 출처</button>
+        <button type="button" onClick={() => navigate('/help')}>신고 · 문의</button>
       </p>
       {!user && (
         <button type="button" className="owner-join" onClick={() => join('owner')}>
@@ -471,6 +475,7 @@ export default function Home() {
             ? <button className="home-mypage" onClick={() => navigate('/mypage')}><Icon name="user" size={18} />마이페이지</button>
             : <button className="home-mypage" onClick={() => join()}><Icon name="user" size={18} />로그인</button>}
         </header>
+        <NoticeBar />
 
         {/* ── 넓은 화면의 목록 ── */}
         {wide && (
@@ -519,7 +524,7 @@ export default function Home() {
 
         {/* ── AI 채팅 ── */}
         {chatOpen && <ChatPanel avoidTags={filters.avoidTags} diseases={diseases} onOpenStore={openDetail} onClose={closeSheet} />}
-        {CHAT_ENABLED && (user ? <ChatDock onOpen={openChat} /> : <ChatDockLocked onJoin={() => join('chat')} />)}
+        {CHAT_ENABLED && (chatOff !== undefined ? <ChatDockOff message={chatOff} /> : user ? <ChatDock onOpen={openChat} /> : <ChatDockLocked onJoin={() => join('chat')} />)}
       </div>
 
       {openDoc && <LegalModal doc={openDoc} onClose={() => setOpenDoc(null)} />}

@@ -1,43 +1,17 @@
 // src/domains/admin/pages/AdminDashboard.jsx
 import { supabase } from '@/core/lib/supabase'
-import { useRef, useState } from 'react'
+import { useState } from 'react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import Button from '@/shared/ui/Button'
 import EmptyState from '@/shared/ui/EmptyState'
 import { useToast } from '@/shared/ui/ToastProvider'
 import { AdminApi, pendingQuery } from '../api/admin.api'
 import ReviewSummary from '../components/ReviewSummary'
+import AdminModal from '../components/AdminModal'
 import AdminPageHead from '../components/AdminPageHead'
 import { CERT_KEY_TO_NAME, CERT_NAME_TO_KEY } from '@/shared/constants/cert'
 import { parseCerts } from '@/shared/utils/certs'
-import { useModalA11y } from '@/shared/hooks/useModalA11y'
-import Icon from '@/shared/ui/Icon'
 import './admin.css'
-
-/* 관리자 화면 공용 창: Esc·바깥 클릭으로 닫기, 포커스 가두기 */
-function AdminModal({ title, wide, onClose, children }) {
-  const cardRef = useRef(null)
-  useModalA11y(cardRef, onClose)
-  return (
-    <div className="admin-modal" onClick={onClose}>
-      <div
-        ref={cardRef}
-        className={`admin-modal-card ${wide ? 'admin-modal-wide' : ''}`}
-        role="dialog"
-        aria-modal="true"
-        aria-label={title}
-        tabIndex={-1}
-        onClick={(e) => e.stopPropagation()}
-      >
-        <div className="admin-modal-head">
-          <strong>{title}</strong>
-          <button className="admin-modal-close" onClick={onClose} aria-label="닫기"><Icon name="close" size={18} /></button>
-        </div>
-        {children}
-      </div>
-    </div>
-  )
-}
 
 /* 서류 이미지: 불러오는 중·실패를 알려 준다 (실패하면 빈 창만 보이던 문제) */
 function DocPreview({ url, title }) {

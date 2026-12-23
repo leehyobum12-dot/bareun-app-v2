@@ -1,4 +1,4 @@
-import { useRef } from 'react'
+import { lazy, Suspense, useRef, useState } from 'react'
 import Button from '@/shared/ui/Button'
 import CertBadge from '@/shared/ui/CertBadge'
 import { officialCerts, parseCerts } from '@/shared/utils/certs'
@@ -15,6 +15,8 @@ import { SPONSOR_SLOT_DETAIL } from '@/core/config/env'
 import { useModalA11y } from '@/shared/hooks/useModalA11y'
 import { useSlideSheet } from '@/shared/hooks/useSlideSheet'
 import { districtOf } from '@/shared/constants/region'
+
+const StoreReport = lazy(() => import('@/domains/support/components/StoreReport'))
 
 /* 전화번호 → tel: 링크 (숫자와 + 만 남김) */
 const toTelHref = (phone) => {
@@ -34,6 +36,7 @@ export default function RestaurantDetailModal({ restaurant: r, onClose, onDirect
 
   const cardRef = useRef(null)
   const closeRef = useRef(null)
+  const [reporting, setReporting] = useState(false)
   useModalA11y(cardRef, handleClose, { initialFocusRef: closeRef, visible: show })
 
   const certs = parseCerts(r.certs)
@@ -106,13 +109,14 @@ export default function RestaurantDetailModal({ restaurant: r, onClose, onDirect
                 </div>
               )}
               {r.open_time && (
-                <div className="rd-row"><dt>영업시간</dt><dd>{r.open_time} ~ {r.close_time}</dd></div>
+                <div className="rd-row"><dt>영업시간</dt><dd>{r.open_time.slice(0, 5)} ~ {r.close_time?.slice(0, 5)}</dd></div>
               )}
               {r.closed_days && (
                 <div className="rd-row"><dt>휴무</dt><dd>{r.closed_days}</dd></div>
               )}
             </dl>
 
+            <button type="button" className="rd-report" onClick={() => setReporting(true)}><Icon name="flag" size={18} />정보가 달라요</button>
             <p className="rd-note">음식 그림은 메뉴에 맞춰 고른 그림이에요. 의학적 조언이 아니니 식단은 의료진과 상의해 주세요.</p>
             {/* 식당 정보를 다 본 뒤에만 나온다. 아래 버튼을 누르려다 광고를 누르지 않게 간격을 둔다 */}
             {sponsor === 'google' && <SponsorSlot slot={SPONSOR_SLOT_DETAIL} className="rd-sponsor" />}
@@ -132,6 +136,8 @@ export default function RestaurantDetailModal({ restaurant: r, onClose, onDirect
           </Button>
         </div>
       </div>
+      {/* 바깥을 눌러도 상세까지 닫히지 않게 한다 */}
+      {reporting && <div onClick={(e) => e.stopPropagation()}><Suspense fallback={null}><StoreReport store={r} onClose={() => setReporting(false)} /></Suspense></div>}
     </div>
   )
 }
