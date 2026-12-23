@@ -6,6 +6,7 @@
 // 문제인지 판단하는 규칙은 DB의 monitor_save에 있다. 여기서는 재고, 알리기만 한다.
 import { createClient } from '@supabase/supabase-js'
 import webpush from 'web-push'
+import { sendSlack } from '../_shared/slack.ts'
 
 const SITE = 'https://bareun-restaurant.shop'
 const TIMEOUT_MS = 10_000
@@ -91,7 +92,7 @@ Deno.serve(async (req) => {
     if (error) throw error
     for (const { kind, state } of changes as { kind: string; state: 'started' | 'ended' }[]) {
       const title = NAMES[kind]?.[state === 'started' ? 0 : 1]
-      if (title) await notifyAdmins(title)
+      if (title) await Promise.all([sendSlack(title, '/admin/status'), notifyAdmins(title)])
     }
     return json({ checks, changes })
   } catch (error) {

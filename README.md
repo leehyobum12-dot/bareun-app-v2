@@ -166,7 +166,7 @@ VITE_USAGE_START=
 
 Edge Function이 쓰는 키는 Supabase Edge Function의 비밀 값(Secrets)에 넣습니다.
 
-- `send-push`, `monitor`: `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`
+- `send-push`, `monitor`: `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`. 선택: `SLACK_WEBHOOK_URL`(슬랙 웹훅 주소. 넣으면 모니터링 알림이 그 채널로도 감)
 - `market-prices`: `DATA_GO_KR_KEY` (공공데이터포털)
 - `ai-chat`: `CLOUDFLARE_ACCOUNT_ID`, `CLOUDFLARE_API_TOKEN` (Cloudflare Workers AI 무료 요금제). 선택: `AI_CHAT_USER_DAILY_LIMIT`(기본 20), `AI_CHAT_TOTAL_DAILY_LIMIT`(기본 150)
 

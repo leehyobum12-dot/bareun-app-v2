@@ -84,15 +84,16 @@ export const AdminApi = {
     return rpc('monitor_report', {}, '모니터링 정보를 불러오지 못했습니다.')
   },
 
-  /** 내 기기로 시험 알림을 보낸다. 받은 기기 수를 돌려준다 */
+  /** 내 기기와 슬랙으로 시험 알림을 보낸다. sent는 받은 기기 수, slack은 ok, failed, off(연결 안 함) */
   async sendTestPush(userId) {
     const { data } = await run(
       supabase.functions.invoke('send-push', {
-        body: { userIds: [userId], title: '시험 알림', body: '문제가 생기면 이렇게 알려드려요.', deeplink: '/admin/status' },
+        body: { userIds: [userId], title: '시험 알림', body: '문제가 생기면 이렇게 알려드려요.', deeplink: '/admin/status', test: true },
       }),
       '시험 알림을 보내지 못했습니다.'
     )
-    return (typeof data === 'string' ? JSON.parse(data) : data)?.sent ?? 0
+    const { sent = 0, slack = 'off' } = (typeof data === 'string' ? JSON.parse(data) : data) ?? {}
+    return { sent, slack }
   },
 
   /* ── 식당 관리와 작업 기록 ── */
