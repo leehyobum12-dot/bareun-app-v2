@@ -3,7 +3,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useAuth } from '@/domains/auth'
 import { useToast } from '@/shared/ui/ToastProvider'
 import { StampsApi } from '../api/stamps.api'
-import { newStamps } from '../lib/stamps'
+import { visitNews } from '../lib/stamps'
 
 /** 내 저장과 다녀온 기록. 로그인하지 않았으면 부르지 않는다 */
 export function useStamps() {
@@ -42,10 +42,7 @@ export function useStamps() {
     ),
     visit: (storeId) => {
       const before = query.data
-      start(() => StampsApi.visit(storeId), (after) => {
-        const names = after ? newStamps(before, after) : []
-        toast.success(names.length ? `${names.join(', ')} 도장을 찍었어요!` : '다녀온 기록을 남겼어요.')
-      })
+      start(() => StampsApi.visit(storeId), (after) => toast.success(after ? visitNews(before, after) : '다녀온 기록을 남겼어요.'))
     },
     removeVisit: (id) => start(() => StampsApi.removeVisit(id), () => toast.success('기록을 지웠어요.')),
   }

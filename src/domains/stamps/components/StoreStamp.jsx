@@ -1,8 +1,9 @@
 // 가게 상세의 '저장'과 '다녀왔어요', 그리고 이 식당의 단골 도장판
+import { Link } from 'react-router-dom'
 import Button from '@/shared/ui/Button'
 import Icon from '@/shared/ui/Icon'
 import { useStamps } from '../hooks/useStamps'
-import { REGULAR } from '../lib/stamps'
+import { gradeOf, REGULAR } from '../lib/stamps'
 import './stamps.css'
 
 const CELLS = [1, 2, 3]
@@ -13,6 +14,7 @@ export default function StoreStamp({ storeId, onJoin }) {
   const visits = data?.places.find((p) => p.id === storeId)?.visits ?? 0
   const today = data?.recent.find((v) => v.store.id === storeId && v.on === data.today)
   const waiting = busy || (signedIn && !data)
+  const grade = data && gradeOf(data)
   const next = REGULAR.find((n) => visits < n)
 
   if (isError && !data) {
@@ -47,6 +49,12 @@ export default function StoreStamp({ storeId, onJoin }) {
             {next ? `${next - visits}번 더 다녀오면 ${visits >= REGULAR[0] ? `단골 ${next}번` : '단골'} 도장을 받아요.` : '가장 높은 단골 도장을 받았어요.'}
             {today && <button type="button" disabled={busy} onClick={() => removeVisit(today.id)}>오늘 기록 취소</button>}
           </p>
+          {grade?.now && (
+            <Link className="st-grade" to="/stamps">
+              <span>내 등급 <b>{grade.now.name}</b>{grade.next && ` · ${grade.next.name}까지 ${grade.left}점`}</span>
+              <Icon name="chevron-right" size={18} />
+            </Link>
+          )}
         </div>
       )}
     </section>
