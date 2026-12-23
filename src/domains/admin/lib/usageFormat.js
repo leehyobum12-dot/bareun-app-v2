@@ -22,6 +22,18 @@ export const dayShort = (day) => `${Number(day.slice(5, 7))}/${Number(day.slice(
 export const SCREEN_NAMES = {
   home: '홈 (지도 · 목록)', detail: '가게 상세', login: '로그인', signup: '가입 · 정보 입력', mypage: '마이페이지', owner: '사장님 화면',
 }
+/** 모니터링에서 부르는 이름 */
+export const TARGET_NAMES = { site: '사이트', data: '식당 정보(DB)', login: '로그인', chat: 'AI 채팅' }
+export const INCIDENT_NAMES = {
+  site: '사이트가 열리지 않음', data: '식당 정보를 불러오지 못함', login: '로그인 서버 응답 없음', chat: 'AI 채팅 응답 없음',
+  chat_failed: 'AI 채팅이 자주 답하지 못함', chat_limit: 'AI 채팅 한도의 80% 사용', errors: '앱 오류가 갑자기 늘어남', storage: '저장 공간의 80% 사용',
+}
+export const PROBLEM_KINDS = { error: '앱 오류', crash: '화면 멈춤', server: '서버 오류' }
+
+/** '12월 23일 오후 3:05' */
+export const timeLabel = (at) => new Date(at).toLocaleString('ko-KR', { month: 'long', day: 'numeric', hour: 'numeric', minute: '2-digit' })
+export const megabytes = (bytes) => `${count(Math.round(bytes / 1024 / 1024))}MB`
+
 export const DEVICE_NAMES = { mobile: '휴대폰', tablet: '태블릿', desktop: 'PC' }
 
 export const ACTION_NAMES = { directions: '길찾기', call: '전화', kakaomap: '카카오맵', reserve: '예약' }

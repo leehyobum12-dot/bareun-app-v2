@@ -33,6 +33,7 @@
 | | 전체 성과(`/admin`): 방문 → 가게 상세 → 길찾기 · 전화로 이어지는 흐름, 유입 경로, 방문 참여도, 문의 · Meta 광고비 자리(연결 전) |
 | | 이용 분석(`/admin/usage`): 방문자 · 방문 · 화면 조회 · 실제 사용 시간, 유입 경로, 많이 본 화면 · 가게, 기기, 시간대를 오늘 · 7일 · 30일 · 90일로 보고 이전 기간과 비교, 관심 있는 지역 |
 | | 가입 · 재방문(`/admin/growth`), AI 채팅 이용량과 실패율(`/admin/chat`), 심사 처리 시간(`/admin/reviews`), 식당 정보 채움률(`/admin/stores`) |
+| | 모니터링(`/admin/status`): 서비스 상태, 앱 오류, 화면 속도, 사용량, 문제가 생기면 알림 |
 
 **질환별 필터**: 질환마다 피할 음식 태그를 `src/domains/restaurant/lib/avoidTags.js` 한 곳에 정해 두었습니다(고혈압 · 만성콩팥병 → 고나트륨, 당뇨 → 단순당, 고지혈증 → 고지방). 이 태그가 붙은 식당은 목록 · 지도 마커 · 내 위치 검색에서 빠집니다.
 
@@ -62,9 +63,9 @@ src/
 │  ├─ restaurant/    홈 (검색 · 필터 · 지도 · 상세 · 길찾기)
 │  ├─ account/       마이페이지 · 알림 · 탈퇴
 │  ├─ owner/         사장님 (가게 찾기 · 등록 · 수정, 메뉴 관리)
-│  └─ admin/         관리자 (인증 심사)
+│  └─ admin/         관리자 (통계, 인증 심사, 모니터링)
 └─ sw.js           서비스 워커
-supabase/functions/  Edge Functions: geocode-proxy, directions-proxy, delete-account, send-push, ai-chat
+supabase/functions/  Edge Functions: geocode-proxy, directions-proxy, delete-account, send-push, ai-chat, monitor
 android/ · ios/      Capacitor 프로젝트
 ```
 
@@ -128,7 +129,7 @@ android/ · ios/      Capacitor 프로젝트
 코드는 있지만 아직 완성하지 않았거나 운영 서비스에서 켜지 않은 기능입니다.
 
 - **푸시 알림 (Web Push)**: 마이페이지의 알림 켜기 · 끄기와 받은 알림 목록, 관리자가 승인 · 반려하면 사장님에게 보내는 알림(`send-push` Edge Function) 코드가 있지만 아직 완성 전입니다.
-- **오류 모니터링 (Sentry)**: 앱 시작 때 초기화하는 코드는 있지만, 운영 배포판에는 DSN이 없어 꺼져 있습니다(2026-12-15 운영 사이트에서 확인).
+- **외부 오류 모니터링 (Sentry)**: 앱 시작 때 초기화하는 코드는 있지만, 운영 배포판에는 DSN이 없어 꺼져 있습니다(2026-12-15 운영 사이트에서 확인).
 - **앱 출시 (Capacitor 8)**: Android · iOS 프로젝트(`com.bareun.restaurant`)를 만들어 둔 단계입니다.
 
 ## ▶️ 실행 방법
@@ -161,7 +162,7 @@ VITE_USAGE_START=
 Edge Function이 쓰는 키는 Supabase Edge Function의 비밀 값(Secrets)에 넣습니다.
 
 - `directions-proxy`: `ORS_API_KEY`
-- `send-push`: `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`
+- `send-push`, `monitor`: `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`
 - `ai-chat`: `CLOUDFLARE_ACCOUNT_ID`, `CLOUDFLARE_API_TOKEN` (Cloudflare Workers AI 무료 요금제). 선택: `AI_CHAT_USER_DAILY_LIMIT`(기본 20), `AI_CHAT_TOTAL_DAILY_LIMIT`(기본 150)
 
 AI 채팅을 켜는 순서: `supabase/sql/ai_chat.sql` 실행, 비밀 값 등록, `ai-chat` 배포, 주소 뒤에 `?ai-test=1`을 붙여 그 탭에서만 시험, `VITE_AI_CHAT_ENABLED=true`로 다시 배포(`.env.production`). 규칙 시험은 `deno test --allow-read supabase/functions/ai-chat/`로 돌립니다.
@@ -179,6 +180,8 @@ AI 채팅을 켜는 순서: `supabase/sql/ai_chat.sql` 실행, 비밀 값 등록
 구글 광고는 로그인하지 않은 사람에게만 나오고, 맞춤이 아닌 광고만 요청합니다. 회원 화면, 설치한 앱, 유럽과 영국 시간대의 기기에는 광고 코드를 싣지 않습니다.
 
 이용 분석을 켜는 순서: `supabase/sql/usage_stats.sql`을 실행하고, `VITE_USAGE_START`를 배포일에서 7일 이상 뒤로 맞춘 뒤 배포합니다. 먼저 배포하면 방문은 기록되지 않고 관리자 화면에 오류 안내가 나옵니다. 나머지 관리자 통계는 `supabase/sql/admin_stats.sql`을 이어서 실행하고 `ai-chat` 함수를 다시 배포해야 나옵니다. 앱 밖의 숫자(문의, Meta 광고비)는 `external_daily` 표에 하루 한 줄씩 넣으면 '연결 전' 대신 나옵니다.
+
+모니터링(`/admin/status`)을 켜는 순서: `supabase/sql/monitoring.sql`을 실행하고 `monitor` 함수를 배포한 뒤 앱을 배포합니다. DB의 예약 작업이 5분마다 `monitor` 함수를 불러 사이트, 식당 정보, 로그인, AI 채팅을 점검하고, 문제가 생기거나 풀리면 알림을 켠 관리자 기기로 알립니다. DB가 통째로 멈춘 경우는 `.github/workflows/uptime.yml`이 30분마다 바깥에서 확인하고, 실패하면 GitHub가 이메일을 보냅니다. 앱 오류와 속도는 이용 기록과 같은 날(`VITE_USAGE_START`)부터 모읍니다.
 
 ## 📌 알려진 한계
 

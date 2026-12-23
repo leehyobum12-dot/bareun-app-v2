@@ -13,7 +13,7 @@ import {
 import { useAuth, MEMBER_FEATURES, featureOfPath, rememberFeature, rememberedFeature } from '@/domains/auth'
 import { ErrorFallback } from '@/shared/ui/ErrorBoundary'
 import ConnectionError from '@/shared/ui/ConnectionError'
-import { captureException } from '@/core/lib/sentry'
+import { reportCrash } from '@/core/lib/health'
 import { recordReason, startUsage } from '@/core/lib/usage'
 import { getOnboardingResumePath } from '@/domains/onboarding/lib/resume'
 
@@ -36,6 +36,7 @@ const AdminOverview = lazy(() => import('@/domains/admin/pages/AdminOverview'))
 const AdminGrowth = lazy(() => import('@/domains/admin/pages/AdminGrowth'))
 const AdminChat = lazy(() => import('@/domains/admin/pages/AdminChat'))
 const AdminStores = lazy(() => import('@/domains/admin/pages/AdminStores'))
+const AdminStatus = lazy(() => import('@/domains/admin/pages/AdminStatus'))
 const AdminUsage = lazy(() => import('@/domains/admin/pages/AdminUsage'))
 
 /* ── 공통 UI ── */
@@ -176,11 +177,11 @@ function RequireRole({ role }) {
 
 /*
  * 화면을 그리다 난 오류는 라우터가 먼저 잡아 영어로 된 기본 오류 화면을 띄운다.
- * 앱의 오류 안내 화면을 대신 보여주고 Sentry에도 남긴다.
+ * 앱의 오류 안내 화면을 대신 보여주고 오류를 기록한다.
  */
 function RouteError() {
   const error = useRouteError()
-  useEffect(() => { captureException(error) }, [error])
+  useEffect(() => { reportCrash(error) }, [error])
   return <ErrorFallback />
 }
 
@@ -260,6 +261,7 @@ const routes = [
                   { path: 'growth', element: <AdminGrowth /> },
                   { path: 'chat', element: <AdminChat /> },
                   { path: 'stores', element: <AdminStores /> },
+                  { path: 'status', element: <AdminStatus /> },
                   { path: 'reviews', element: <AdminDashboard /> },
                 ],
               },

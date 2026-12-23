@@ -1,0 +1,37 @@
+/* 모니터링. 상태는 색만으로 알리지 않고 아이콘과 글자를 함께 쓴다 */
+.status-now{grid-column:1 / -1;display:flex;align-items:center;gap:14px;padding:20px;border-radius:var(--r-md);background:var(--surface);border:1px solid var(--line)}
+.status-now .icon{flex:none}
+.status-now h2{margin:0;font-size:var(--text-xl);line-height:1.35;color:var(--ink-900)}
+.status-now p{margin:2px 0 0;font-size:var(--text-sm);color:var(--ink-700)}
+.status-now.good{background:var(--safe-100);border-color:var(--safe-100)}
+.status-now.good .icon{color:var(--safe-600)}
+.status-now.warn{background:var(--warn-100);border-color:var(--warn-200)}
+.status-now.warn .icon{color:var(--warn-600)}
+.status-now.bad{background:var(--danger-100);border-color:var(--danger-200)}
+.status-now.bad .icon{color:var(--danger-600)}
+
+.status-tone{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;font-size:var(--text-sm);font-weight:800;line-height:1.4;background:var(--neutral-100);color:var(--ink-700)}
+.status-tone.good{background:var(--safe-100);color:var(--safe-600)}
+.status-tone.warn{background:var(--warn-100);color:var(--warn-800)}
+.status-tone.bad{background:var(--danger-100);color:var(--danger-800)}
+.status-line{margin:8px 0}
+
+.status-slots{display:flex;gap:2px;height:40px;margin-top:16px}
+.status-slots i{flex:1;min-width:0;border-radius:3px}
+.status-slots .good,.status-legend .good{background:var(--safe-600)}
+.status-slots .bad,.status-legend .bad{background:var(--danger-600)}
+.status-slots .none,.status-legend .none{background:var(--neutral-100)}
+.status-slots .good{height:70%;align-self:flex-end}
+.status-slots .none{height:30%;align-self:flex-end}
+.status-legend{display:flex;flex-wrap:wrap;gap:4px 16px;margin:12px 0 0;font-size:var(--text-xs);color:var(--ink-700)}
+.status-legend span{display:inline-flex;align-items:center;gap:6px}
+.status-legend i{width:10px;height:10px;border-radius:3px}
+
+.status-buttons{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
+.status-list{list-style:none;margin:12px 0 0;padding:0}
+.status-list li{padding:14px 0;border-bottom:1px solid var(--line)}
+.status-list li:last-child{border-bottom:0;padding-bottom:0}
+.status-list li > div{display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:var(--text-sm)}
+.status-list small{display:block;margin-top:4px;font-size:var(--text-xs);line-height:1.5;color:var(--ink-500);overflow-wrap:anywhere}
+.status-list code{display:block;margin-top:6px;font-size:13px;line-height:1.5;color:var(--ink-900);overflow-wrap:anywhere}
+.status-kind{padding:2px 8px;border-radius:6px;background:var(--bg);font-size:var(--text-xs);font-weight:700;color:var(--ink-700)}

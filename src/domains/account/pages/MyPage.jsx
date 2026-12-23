@@ -6,7 +6,7 @@ import { useToast } from '@/shared/ui/ToastProvider'
 import { DISEASE_CATEGORIES } from '@/domains/onboarding/constants'
 import { AccountApi } from '../api/account.api'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
-import { requestPushPermission, getPushState, disablePush } from '@/core/lib/push'
+import { usePush } from '@/shared/hooks/usePush'
 import { supabase } from '@/core/lib/supabase'
 import Icon from '@/shared/ui/Icon'
 import LegalModal from '@/shared/ui/LegalModal'
@@ -16,25 +16,17 @@ import './account.css'
 
 const STAGE_LABEL = { stage1: '1단계', stage2: '2단계', grade1: '1등급', grade2: '2등급' }
 
-const PUSH_ERROR = {
-  unsupported: '이 기기나 브라우저에서는 알림을 지원하지 않습니다.',
-  denied: '알림 권한이 꺼져 있습니다. 브라우저 설정에서 허용해 주세요.',
-  'no-user': '로그인이 만료되었습니다. 다시 로그인해 주세요.',
-}
-
 export default function MyPage() {
   const { user, logout, refresh } = useAuth()
   const toast = useToast()
   const navigate = useNavigate()
   const isOwner = user?.userType === 'owner'
   const queryClient = useQueryClient()
-  const [pushOn, setPushOn] = useState(false)
-  const [pushBusy, setPushBusy] = useState(false)
+  const push = usePush()
   const [withdrawing, setWithdrawing] = useState(false)
   const [openDoc, setOpenDoc] = useState(null)
   useEffect(() => {
     refresh?.()
-    getPushState().then(s => setPushOn(s === 'on')).catch(() => {})
   }, [])
 
   /* [알림] 목록 조회 */
@@ -59,26 +51,6 @@ export default function MyPage() {
     }
     // 앱 안의 주소로만 이동한다. 다른 형식이 들어오면 오류 화면이나 바깥 사이트로 갈 수 있다
     if (/^\/(?![/\\])/.test(n.deeplink ?? '')) navigate(n.deeplink)
-  }
-  const handleTogglePush = async () => {
-    if (pushBusy) return
-    setPushBusy(true)
-    try {
-      if (pushOn) {
-        await disablePush()
-        setPushOn(false)
-        toast.success('알림을 껐습니다.')
-      } else {
-        const r = await requestPushPermission()
-        if (r.ok) { setPushOn(true); toast.success('알림을 켰습니다.') }
-        else toast.error(PUSH_ERROR[r.reason] ?? '알림을 켜지 못했습니다. 잠시 후 다시 시도해 주세요.')
-      }
-    } catch (e) {
-      console.error('[MyPage] 알림 설정 실패:', e)
-      toast.error('알림 설정을 바꾸지 못했습니다. 잠시 후 다시 시도해 주세요.')
-    } finally {
-      setPushBusy(false)
-    }
   }
 
   const providerBadge = (p) => {
@@ -138,12 +110,12 @@ export default function MyPage() {
         <div className="mp-cover">
           {/* 알림 On/Off 토글 — 커버 오른쪽 상단 */}
           <button
-            className={`mp-alarm-toggle ${pushOn ? 'on' : ''}`}
-            onClick={handleTogglePush}
-            disabled={pushBusy}
-            aria-label={pushOn ? '알림 끄기' : '알림 켜기'}
+            className={`mp-alarm-toggle ${push.on ? 'on' : ''}`}
+            onClick={push.toggle}
+            disabled={push.busy}
+            aria-label={push.on ? '알림 끄기' : '알림 켜기'}
           >
-            {pushOn ? '알림 켜짐' : '알림 꺼짐'}
+            {push.on ? '알림 켜짐' : '알림 꺼짐'}
           </button>
         </div>
         <div className="mp-avatar">{(user?.name ?? '?').slice(0, 1)}</div>

@@ -63,6 +63,22 @@ export const AdminApi = {
     return rpc('admin_insights', { p_days: days }, '통계를 불러오지 못했습니다.')
   },
 
+  /** 모니터링: 상태 점검, 앱 오류, 속도, 사용량 */
+  async getStatus() {
+    return rpc('monitor_report', {}, '모니터링 정보를 불러오지 못했습니다.')
+  },
+
+  /** 내 기기로 시험 알림을 보낸다. 받은 기기 수를 돌려준다 */
+  async sendTestPush(userId) {
+    const { data } = await run(
+      supabase.functions.invoke('send-push', {
+        body: { userIds: [userId], title: '시험 알림', body: '문제가 생기면 이렇게 알려드려요.', deeplink: '/admin/status' },
+      }),
+      '시험 알림을 보내지 못했습니다.'
+    )
+    return (typeof data === 'string' ? JSON.parse(data) : data)?.sent ?? 0
+  },
+
   /** 이용 분석. days: 1, 7, 30, 90 */
   async getUsage(days) {
     return rpc('usage_report', { p_days: days }, '이용 분석을 불러오지 못했습니다.')
@@ -87,6 +103,14 @@ export const pendingQuery = {
   queryKey: ['admin', 'pending-verifications'],
   queryFn: AdminApi.getPendingVerifications,
   staleTime: 0, // 새로 접수된 심사가 바로 보이도록 들어올 때마다 조회
+}
+
+/** 모니터링 화면과 메뉴의 표시가 함께 쓴다. 점검은 5분마다 하므로 열어 두면 1분마다 다시 읽는다 */
+export const statusQuery = {
+  queryKey: ['admin', 'status'],
+  queryFn: AdminApi.getStatus,
+  staleTime: 30_000,
+  refetchInterval: 60_000,
 }
 
 /** 여러 통계 화면이 같은 결과를 나눠 쓴다. 새 기간을 받는 동안 이전 숫자가 보이므로 어느 기간인지 함께 담는다 */
