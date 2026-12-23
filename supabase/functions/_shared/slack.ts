@@ -2,12 +2,11 @@
 //
 // 비밀 값 SLACK_WEBHOOK_URL이 있을 때만 보낸다. 주소를 아는 사람은 누구나 그 채널에 글을 쓸 수 있으므로 로그에 남기지 않는다.
 // 바깥 서비스로 나가는 글이므로 회원 정보, 신고나 문의 내용은 넣지 않는다.
-const SITE = 'https://bareun-restaurant.shop'
 
 export type SlackResult = 'ok' | 'failed' | 'off'
 
 /** 실패해도 던지지 않는다. 슬랙이 멈춰도 다른 알림은 가야 한다 */
-export async function sendSlack(title: string, path: string): Promise<SlackResult> {
+export async function sendSlack(text: string): Promise<SlackResult> {
   const hook = Deno.env.get('SLACK_WEBHOOK_URL')?.trim()
   if (!hook) return 'off'
   if (!hook.startsWith('https://hooks.slack.com/services/')) {
@@ -19,7 +18,7 @@ export async function sendSlack(title: string, path: string): Promise<SlackResul
       method: 'POST',
       // 슬랙 앱은 기본 설정에서 이름을 부른 글만 휴대폰으로 알리므로 <!channel>을 붙인다
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ text: `<!channel> *[바른인증식당]* ${title}\n<${SITE}${path}|모니터링 화면 열기>` }),
+      body: JSON.stringify({ text: `<!channel> ${text}`, unfurl_links: false }),
       signal: AbortSignal.timeout(10_000),
     })
     const reason = await res.text() // 거절하면 no_service처럼 짧은 까닭이 온다
