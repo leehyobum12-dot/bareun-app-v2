@@ -11,7 +11,7 @@ import { openExternalLink, openPlaceSearch } from '@/core/utils/openLink'
 import Icon from '@/shared/ui/Icon'
 import SponsorSlot from '@/shared/ui/SponsorSlot'
 import ShopSlot from '@/shared/ui/ShopSlot'
-import { SPONSOR_SLOT_DETAIL } from '@/core/config/env'
+import { HEALTH_INPUT_ENABLED, SPONSOR_SLOT_DETAIL } from '@/core/config/env'
 import { useModalA11y } from '@/shared/hooks/useModalA11y'
 import { useSlideSheet } from '@/shared/hooks/useSlideSheet'
 import { districtOf } from '@/shared/constants/region'
@@ -26,7 +26,7 @@ const toTelHref = (phone) => {
  * 가게 상세 모달
  * - 라우트 페이지 대신 모달로 상세 제공 (주소는 /r/:storeId)
  * - 휴대폰은 아래에서 올라오는 창, 넓은 화면은 목록 자리에 놓이는 옆 창 (Home.css)
- * - 맨 위 세 칸(국가 인증·나트륨·내 건강 조건)은 이 식당을 골라도 되는지 판단할 근거다.
+ * - 맨 위 칸(공공 지정·나트륨·내 건강 조건)은 이 식당을 골라도 되는지 판단할 근거다.
  *   앱이 안전을 보증하는 것처럼 보이지 않게, 확인된 사실과 모르는 것만 적는다.
  */
 export default function RestaurantDetailModal({ restaurant: r, onClose, onDirections, avoidTags = null, diseases = [], sponsor = null }) {
@@ -45,9 +45,9 @@ export default function RestaurantDetailModal({ restaurant: r, onClose, onDirect
   const hasLocation = Boolean(r.lat && r.lng)
 
   const facts = [
-    { icon: 'shield', title: '국가 인증', text: official.length ? `${official.length}개 확인` : '확인된 정보 없음', tone: official.length ? 'good' : 'none' },
+    { icon: 'shield', title: '공공 지정', text: official.length ? `${official.length}개 확인` : '확인된 정보 없음', tone: official.length ? 'good' : 'none' },
     { icon: 'drop', title: level ? `나트륨 ${level.label}` : '나트륨', text: sodiumText ?? '정보 없음', tone: { 'na-safe': 'good', 'na-danger': 'warn' }[level?.cls] ?? 'none' },
-    { icon: 'heart', title: '내 건강 조건', text: fit.text, tone: fit.tone },
+    ...(HEALTH_INPUT_ENABLED || diseases?.length ? [{ icon: 'heart', title: '내 건강 조건', text: fit.text, tone: fit.tone }] : []),
   ]
 
   return (
@@ -71,7 +71,7 @@ export default function RestaurantDetailModal({ restaurant: r, onClose, onDirect
             <h2 id="rd-title" className="rd-title">{r.store_name}</h2>
             <p className="rd-sub">{[r.main_menu, r.biz_type].filter(Boolean).join(' · ')}</p>
 
-            <ul className="rd-facts">
+            <ul className="rd-facts" style={{ '--facts': facts.length }}>
               {facts.map((f) => (
                 <li key={f.icon} className={`rd-fact rd-fact--${f.tone}`}>
                   <span className="rd-fact-ic"><Icon name={f.icon} size={22} /></span>

@@ -58,6 +58,22 @@ export const AdminApi = {
     )
   },
 
+  /**
+   * 심사가 끝난 신청의 서류 사진을 지운다. 처리방침대로 서류는 심사에만 쓴다.
+   * 앞서 지우지 못한 것도 함께 지우므로 심사 화면을 열 때와 처리한 뒤에 부른다.
+   */
+  async cleanReviewedDocs() {
+    const { data } = await run(
+      from('owner_verifications').select('id, biz_reg_url, cert_paths').neq('status', 'pending').not('biz_reg_url', 'is', null),
+      '지울 서류를 확인하지 못했습니다.'
+    )
+    for (const v of data ?? []) {
+      const paths = [v.biz_reg_url, ...Object.values(v.cert_paths ?? {})].filter(Boolean)
+      await run(supabase.storage.from('business_docs').remove(paths), '심사가 끝난 서류 사진을 지우지 못했습니다.')
+      await rpc('clear_review_docs', { p_verification_id: v.id }, '심사가 끝난 서류 사진을 지우지 못했습니다.')
+    }
+  },
+
   /** 전체 성과, 가입·재방문, AI 채팅, 서류 심사, 식당 정보. days: 1, 7, 30, 90 */
   async getInsights(days) {
     return rpc('admin_insights', { p_days: days }, '통계를 불러오지 못했습니다.')

@@ -1,6 +1,7 @@
 // src/domains/onboarding/api/onboarding.api.js
 
 import { from, run } from '@/core/lib/api'
+import { HEALTH_INPUT_ENABLED } from '@/core/config/env'
 import { validateHealthProfile } from '../lib/healthProfile'
 
 export const OnboardingApi = {
@@ -20,8 +21,9 @@ export const OnboardingApi = {
           terms_agreed: true,
           location_agreed: true,
           privacy_agreed: true,
-          disclaimer_agreed: true,
-          agreed_version: 'v1.1' /* 만 14세 확인을 받고, 건강 정보 동의를 따로 받는 판 */,
+          agreed_version: 'v1.2' /* 건강 필터 안내를 가입 동의에서 뺀 판 */,
+          // 건강정보를 받지 않는 동안에는 여기서 가입이 끝난다
+          ...(HEALTH_INPUT_ENABLED ? {} : { onboarding_completed: true }),
           agreed_at: new Date().toISOString(),
           updated_at: new Date().toISOString(),
         })
@@ -86,6 +88,8 @@ export const OnboardingApi = {
         from('profiles')
           .update({
             onboarding_completed: true,
+            // 건강 필터 안내는 건강 정보를 넣는 화면에서 함께 보여 주고 동의를 받는다
+            disclaimer_agreed: selected.length > 0,
             updated_at: new Date().toISOString(),
           })
           .eq('id', userId),

@@ -3,7 +3,7 @@ import { officialCerts } from '@/shared/utils/certs';
 import { sodiumLevel } from '@/shared/utils/sodium';
 
 /*
- * 국가 인증이 있고 나트륨이 '높음'이 아닌 식당 중에서 날짜로 하나를 고른다.
+ * 정부·지자체 지정이 있고 나트륨이 '높음'이 아닌 식당 중에서 날짜로 하나를 고른다.
  * 같은 날에는 같은 식당이 나오고, 광고나 순위의 뜻은 없다.
  */
 export function pickToday(restaurants, now = new Date()) {
