@@ -25,7 +25,7 @@ import { RestaurantApi } from '../api/restaurant.api';
 import { buildAvoidTags, unmappedDiseases, sortKnownAvoidTagsFirst } from '../lib/avoidTags';
 import { getCurrentPosition } from '@/core/utils/geo';
 import { sponsorFor } from '@/core/lib/sponsor';
-import { SPONSOR_SLOT_LIST } from '@/core/config/env';
+import { HEALTH_INPUT_ENABLED, SPONSOR_SLOT_LIST } from '@/core/config/env';
 import SponsorSlot from '@/shared/ui/SponsorSlot';
 import ShopSlot from '@/shared/ui/ShopSlot';
 import LegalModal from '@/shared/ui/LegalModal';
@@ -382,10 +382,10 @@ export default function Home() {
         {sponsor && <button type="button" className="guide-policy" onClick={() => setOpenDoc(PRIVACY_DOC)}>개인정보 처리방침</button>}
         {diseases.length > 0
           ? '피할 음식으로 확인된 식당은 빼고 보여드려요. 정보가 없는 식당은 거르지 못하니 가게에 확인해 주세요.'
-          : '국가 인증 식당을 보여드려요. 나트륨 수치는 추정값이에요.'}
+          : '정부·지자체가 지정한 식당을 보여드려요. 나트륨 수치는 추정값이에요.'}
         {unmapped.length > 0 && ` ${unmapped.join('·')}은(는) 아직 기준이 없어 필터에 반영되지 않아요.`}
       </p>
-      {!user && (
+      {HEALTH_INPUT_ENABLED && !user && (
         <button type="button" className="guide-join" onClick={() => join('health')}>
           <Icon name="heart" size={18} />내 건강에 맞게 보기<Icon name="chevron-right" size={18} />
         </button>

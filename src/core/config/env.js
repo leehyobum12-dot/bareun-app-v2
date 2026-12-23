@@ -57,3 +57,9 @@ export const USAGE_HOST = usageHost && usageHost !== 'off' ? usageHost : ''
 /** 이용 기록을 시작하는 날(한국 시간). 처리방침의 시행일로도 쓰고, 그 전에는 기록하지 않고 미리 알리기만 한다 */
 export const USAGE_START = import.meta.env.VITE_USAGE_START || '2026-12-30'
 export const usageStarted = () => Date.now() >= Date.parse(`${USAGE_START}T00:00:00+09:00`)
+
+/**
+ * 건강 정보 입력. 음식 정보가 확인된 식당이 없어 넣어도 걸러지는 곳이 없으므로 받지 않는다 (2026-12-23, 필요한 만큼만 모으기).
+ * 다시 켜기 전에: 식당의 avoid_tags를 채우고, 필터에 쓰지 않는 질환(avoidTags.js에 기준이 없는 것)과 단계는 입력 화면에서 뺀다.
+ */
+export const HEALTH_INPUT_ENABLED = import.meta.env.VITE_HEALTH_INPUT_ENABLED === 'true'
