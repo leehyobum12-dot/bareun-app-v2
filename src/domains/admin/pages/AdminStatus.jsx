@@ -92,9 +92,11 @@ function Alerts({ devices, onChanged }) {
   const test = async () => {
     setSending(true)
     try {
-      const sent = await AdminApi.sendTestPush(user.id)
-      if (sent > 0) toast.success(`시험 알림을 기기 ${sent}대로 보냈습니다.`)
-      else toast.error('알림을 받은 기기가 없습니다. 알림을 껐다가 다시 켜 주세요.')
+      const { sent, slack } = await AdminApi.sendTestPush(user.id)
+      if (slack === 'failed') toast.error(`슬랙으로 보내지 못했습니다. 웹훅 주소를 확인해 주세요.${sent > 0 ? ` 기기 ${sent}대로는 보냈습니다.` : ''}`)
+      else if (slack === 'ok') toast.success(sent > 0 ? `시험 알림을 기기 ${sent}대와 슬랙으로 보냈습니다.` : '시험 알림을 슬랙으로 보냈습니다.')
+      else if (sent > 0) toast.success(`시험 알림을 기기 ${sent}대로 보냈습니다.`)
+      else toast.error('알림을 받은 곳이 없습니다. 이 기기에서 알림을 켜 주세요.')
     } catch (e) {
       toast.error(e.message)
     } finally {
@@ -110,9 +112,9 @@ function Alerts({ devices, onChanged }) {
         <Button variant={push.on ? 'soft' : 'primary'} onClick={toggle} disabled={push.busy}>
           <Icon name="bell" size={20} />{push.on ? '이 기기 알림 끄기' : '이 기기에서 알림 받기'}
         </Button>
-        {push.on && <Button variant="soft" onClick={test} disabled={sending}>{sending ? '보내는 중…' : '시험 알림 보내기'}</Button>}
+        <Button variant="soft" onClick={test} disabled={sending}>{sending ? '보내는 중…' : '시험 알림 보내기'}</Button>
       </div>
-      <p className="usage-help">아이폰은 앱을 홈 화면에 추가한 뒤 그 앱에서 켜야 알림이 옵니다.</p>
+      <p className="usage-help">아이폰은 앱을 홈 화면에 추가한 뒤 그 앱에서 켜야 알림이 옵니다. 슬랙을 연결했다면 시험 알림이 슬랙으로도 갑니다.</p>
     </Card>
   )
 }
