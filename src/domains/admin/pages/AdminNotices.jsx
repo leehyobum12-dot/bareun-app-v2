@@ -166,7 +166,7 @@ export default function AdminNotices() {
           <div className="usage-body">
             <Card title="공지 올리기" sub="홈 화면 위쪽에 나와요"><NoticeForm onDone={reload} /></Card>
             <div className="usage-col">
-              <Card title="기능 켜고 끄기" sub="문제가 생기면 그 기능만 잠시 끄세요"><Switches switches={data.switches} onDone={reload} /></Card>
+              <Card title="기능 켜고 끄기" sub="문제가 생기면 그 기능만 잠시 끄세요"><Switches switches={data.switches ?? []} onDone={reload} /></Card>
               <Card title="올린 공지" sub="최근 20개"><Notices notices={data.notices} onDone={reload} /></Card>
             </div>
           </div>

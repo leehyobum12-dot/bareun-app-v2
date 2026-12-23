@@ -37,10 +37,12 @@ import { pickToday } from '../lib/todayPick';
 import { useFilterStore } from '../stores/filterStore';
 import Icon from '@/shared/ui/Icon';
 import './Home.css';
+import './Home.mobile.css';
 import '../map/preload';
 import LocalEntry from '@/domains/local/components/LocalEntry';
 import ListSheet from '../components/ListSheet';
 import RestaurantCard from '../components/RestaurantCard';
+import StoreRow from '../components/mobile/StoreRow';
 import RestaurantDetailModal from '../components/RestaurantDetailModal';
 import { bizName, isEnglish, locale, menuName, placeName, rich, searchKeyword, storeName, tr } from '@/core/i18n';
 
@@ -50,10 +52,10 @@ loadStoreMap().catch(() => {}); // 식당을 받는 동안 함께 받는다. 실
 
 const PLACES = Object.values(EMD_BY_DISTRICT).flat();
 const NO_MARKERS = []; // 매번 새 배열을 만들면 지도 마커를 처음부터 다시 그린다
-const PEEK_TITLE = 60;
-// 접은 목록에서 보이는 높이: 제목 + 오늘의 인증 밥상. 휴대폰 글자를 키우면 밥상 칸도 높아진다 (Home.css의 .today)
+const PEEK_TITLE = 52;
+// 접은 목록에서 보이는 높이: 제목 + 오늘의 인증 밥상. 휴대폰 글자를 키우면 밥상 칸도 높아진다 (Home.mobile.css의 .today)
 const textScale = () => parseFloat(getComputedStyle(document.body).fontSize) / 17;
-const todayHeight = () => Math.max(92, 24 + 64 * textScale());
+const todayHeight = () => Math.max(76, 16 + 60 * textScale());
 const SHORT_SCREEN = '(max-height: 500px)';
 
 // 광고는 식당 4곳 뒤에 처음, 그다음부터 18곳마다, 많아도 3번. 두 줄 목록에서도 빈칸이 생기지 않게 짝수로 둔다
@@ -83,7 +85,6 @@ export default function Home() {
   // 넓은 화면(PC·가로 태블릿)은 목록과 지도를 나란히, 좁은 화면은 지도 위로 목록을 끌어올린다
   const wide = useMediaQuery(WIDE_SCREEN);
   const short = useMediaQuery(SHORT_SCREEN);
-  const peekFull = PEEK_TITLE + todayHeight() + 20;
   const listOpen = viewMode === 'list';
   const listScrollRef = useRef(null);
   const feedRef = useRef(null);
@@ -354,6 +355,7 @@ export default function Home() {
     if (!sponsor || nth < 0 || i + 1 >= list.cards.length) return null;
     return sponsor === 'shop' ? <ShopSlot from={nth} /> : <SponsorSlot slot={SPONSOR_SLOT_LIST} />;
   };
+  const guideFirst = diseases.length > 0 || Boolean(sponsor) || (HEALTH_INPUT_ENABLED && !user);
   const guide = (
     <section className="guide">
       <h2 className="guide-title">
@@ -381,6 +383,7 @@ export default function Home() {
       )}
     </section>
   );
+  const StoreItem = wide ? RestaurantCard : StoreRow; // PC와 휴대폰은 목록 모양이 다르다
   const feed = (
     <>
       <div className="feed" ref={feedRef}>
@@ -419,7 +422,7 @@ export default function Home() {
         ) : (
           list.cards.map((r, i) => (
             <Fragment key={r.id}>
-              <RestaurantCard restaurant={r} off={offToday?.[r.id]} index={i}
+              <StoreItem restaurant={r} off={offToday?.[r.id]} index={i}
                 showDistance={Boolean(userLoc)} healthFilterActive={Boolean(filters.avoidTags)}
                 onOpen={openDetail} onDirections={openDirections} />
               {sponsorSlot(i)}
@@ -448,15 +451,19 @@ export default function Home() {
 
   // 좌표가 없는 식당은 지도에 놓을 수 없다
   const mapStores = useMemo(() => (mapPicks ?? markers).filter((m) => m.lat && m.lng), [mapPicks, markers]);
+  // 식당을 찾는 중에는 찾은 결과만 보이게 오늘의 밥상을 접는다
+  const searching = Boolean(filters.keyword || filters.district || filters.bizType || filters.cert);
+  const showToday = !wide && !short && !searching && Boolean(today) && markers.length > 0;
+  const peek = showToday ? PEEK_TITLE + todayHeight() + 16 : PEEK_TITLE;
   // 휴대폰은 위쪽 검색·필터와 아래쪽 목록만큼 비워서 맞춘다. 넓은 화면은 지도를 가리는 것이 없다
   const mapPadding = useMemo(() => {
     if (wide) return { top: 60, right: 60, bottom: 60, left: 60 };
-    const bottom = short ? PEEK_TITLE : peekFull;
+    const bottom = peek;
     const gap = mapPicks ? 84 : 24; // 추천 안내 단추 자리
     return short // 가로로 든 휴대폰: 검색·필터가 한 줄
       ? { top: 80, right: 70, bottom: bottom + gap, left: 40, cover: bottom, coverTop: 64 }
-      : { top: 156, right: 40, bottom: bottom + gap, left: 40, cover: bottom, coverTop: 126 };
-  }, [wide, short, mapPicks, peekFull]);
+      : { top: 142, right: 40, bottom: bottom + gap, left: 40, cover: bottom, coverTop: 112 };
+  }, [wide, short, mapPicks, peek]);
   // 지도를 다시 맞출 때를 정한다: 조건, 추천, 내 위치, '전체 보기'가 바뀔 때
   const mapView = JSON.stringify([fitKey, filters, mapPicks?.map((p) => p.id), Boolean(userLoc)]);
   const openSpot = (ids) => {
@@ -464,8 +471,6 @@ export default function Home() {
     if (!wide) setViewMode('list');
   };
 
-  const showToday = !short && Boolean(today) && markers.length > 0;
-  const peek = showToday ? peekFull : PEEK_TITLE;
   const listTitle = countReady ? tr('{listName} {totalCount}곳', { listName, totalCount }) : listName;
   const todayCard = showToday && (
     <button type="button" className="today" onClick={() => openDetail(today.id)}>
@@ -540,8 +545,10 @@ export default function Home() {
           {!wide && (
             <ListSheet open={listOpen} onChange={(open) => setViewMode(open ? 'list' : 'map')}
               peek={peek} title={listTitle} preview={todayCard} scrollRef={listScrollRef}>
-              {guide}
+              {/* 건강 필터나 광고 안내가 있을 때만 위에 두고, 아니면 식당부터 보여 준다 */}
+              {guideFirst && guide}
               {feed}
+              {!guideFirst && guide}
             </ListSheet>
           )}
         </div>

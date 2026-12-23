@@ -206,6 +206,7 @@ export default function StoreRegistration({ initialData, onBack, onDone }) {
     // 새 가게의 인증 마크는 증명서를 낸 것만 표시된다. 공공데이터에 있던 마크는 증명서가 없어도 된다
     const kept = initial?.is_verified ? parseCerts(initial.certs) : []
     const unproven = data.certs.find((c) => !certFiles[c] && !kept.includes(c))
+    if (!initial?.is_verified && !data.certs.length) return toast.error('바른인증식당에는 인증받은 식당만 나와요. 받은 인증 마크를 고르고 증명서 사진을 첨부해 주세요.')
     if (unproven) return toast.error(`${unproven} 증명서 사진을 첨부하거나 선택을 해제해 주세요.`)
 
     setBusy(true)
@@ -307,7 +308,7 @@ export default function StoreRegistration({ initialData, onBack, onDone }) {
             </div>
 
             <hr className="ow-hr" />
-            <h3 className="ow-section">🏆 공공 인증 마크 <small>(선택)</small></h3>
+            <h3 className="ow-section">🏆 공공 인증 마크 {initial?.is_verified ? <small>(선택)</small> : <small>(하나 이상)</small>}</h3>
             <div className="ow-cert-grid">
               {CERT_OPTIONS.map((c) => (
                 <label key={c} className={`ow-cert ${certs.includes(c) ? 'on' : ''}`}>
@@ -438,6 +439,7 @@ export default function StoreRegistration({ initialData, onBack, onDone }) {
               <div className="field"><label className="label" htmlFor="open_time">오픈</label><input id="open_time" className="input" type="time" {...register('open_time')} /></div>
               <div className="field"><label className="label" htmlFor="close_time">마감</label><input id="close_time" className="input" type="time" {...register('close_time')} /></div>
             </div>
+            {errors.close_time && <p className="field-error">{errors.close_time.message}</p>}
             <div className="field">
               <label className="label" htmlFor="closed_days">휴무일 안내</label>
               <input id="closed_days" className="input" placeholder="예) 매주 월요일, 명절 연휴"

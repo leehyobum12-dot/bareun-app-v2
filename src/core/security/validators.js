@@ -1,5 +1,7 @@
 // core/security/validators.js
-export const isPhone = v => !v || /^0\d{1,2}-?\d{3,4}-?\d{4}$/.test(v);
+// 지역번호·휴대폰 | 0507 같은 안심번호 | 1588 같은 대표번호. DB의 is_store_phone과 같은 기준이다
+export const PHONE = /^(0\d{1,2}-?\d{3,4}-?\d{4}|050\d-?\d{3,4}-?\d{4}|1[568]\d{2}-?\d{4})$/
+export const isPhone = v => !v || PHONE.test(v);
 export const isBizNumber = v => /^\d{3}-?\d{2}-?\d{5}$/.test(v);
 export const sanitizeText = (v, max = 100) => String(v ?? '').trim().slice(0, max);
 export const isSafeUrl = url => typeof url === 'string' && /^https?:\/\//i.test(url);

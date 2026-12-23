@@ -18,6 +18,7 @@ import LegalModal from '@/shared/ui/LegalModal'
 import { PRIVACY_DOC, PRIVACY_NOTICE } from '@/shared/legal/termsContent'
 import { DATA_SOURCES_DOC } from '@/shared/legal/dataSources'
 import './account.css'
+import './account.mobile.css'
 import { locale, tr, trLegal } from '@/core/i18n'
 
 const STAGE_LABEL = { stage1: '1단계', stage2: '2단계', grade1: '1등급', grade2: '2등급' }

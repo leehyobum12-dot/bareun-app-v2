@@ -6,22 +6,12 @@
 // 문제인지 판단하는 규칙은 DB의 monitor_save에 있다. 여기서는 재고, 알리기만 한다.
 import { createClient } from '@supabase/supabase-js'
 import webpush from 'web-push'
+import { alertText, KINDS, readFacts } from '../_shared/alerts.js'
+import { sendSlack } from '../_shared/slack.ts'
 
 const SITE = 'https://bareun-restaurant.shop'
 const TIMEOUT_MS = 10_000
 const STALE_SECONDS = 20 * 60 // 5분마다 하는 점검이 이만큼 없으면 멈춘 것으로 본다
-
-const NAMES: Record<string, [string, string]> = {
-  site: ['사이트가 열리지 않아요', '사이트가 다시 열려요'],
-  data: ['식당 정보를 불러오지 못하고 있어요', '식당 정보를 다시 불러와요'],
-  login: ['로그인 서버가 응답하지 않아요', '로그인이 다시 돼요'],
-  chat: ['AI 채팅이 응답하지 않아요', 'AI 채팅이 다시 응답해요'],
-  chat_failed: ['AI 채팅이 자주 답하지 못하고 있어요', 'AI 채팅이 다시 잘 답해요'],
-  errors: ['앱 오류가 갑자기 늘었어요', '앱 오류가 줄었어요'],
-  // 끝났다고 알릴 필요는 없는 것
-  chat_limit: ['오늘 AI 채팅 한도의 80%를 썼어요', ''],
-  storage: ['저장 공간의 80%를 썼어요', ''],
-}
 
 const url = Deno.env.get('SUPABASE_URL')!
 const anonKey = Deno.env.get('SUPABASE_ANON_KEY')!
@@ -31,17 +21,19 @@ const admin = createClient(url, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!, {
 const json = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' } })
 
-type Check = { target: string; ok: boolean; ms: number }
+type Check = { target: string; ok: boolean; ms: number; status: number } // status 0: 답을 받지 못함
+type Kind = keyof typeof KINDS
 
 async function check(target: string, address: string, init: RequestInit, works: (body: string) => boolean): Promise<Check> {
   const start = performance.now()
-  let ok = false
+  let [ok, status] = [false, 0]
   try {
     const res = await fetch(address, { ...init, signal: AbortSignal.timeout(TIMEOUT_MS) })
     const body = await res.text()
+    status = res.status
     ok = res.ok && works(body)
   } catch { /* 연결하지 못했거나 너무 오래 걸렸다 */ }
-  return { target, ok, ms: Math.round(performance.now() - start) }
+  return { target, ok, ms: Math.round(performance.now() - start), status }
 }
 
 /** 손님이 쓰는 길을 그대로 지나간다 */
@@ -54,12 +46,12 @@ const checkAll = () => Promise.all([
 ])
 
 /** 관리자의 앱 안 알림 목록에 남기고, 알림을 켠 기기로 보낸다 */
-async function notifyAdmins(title: string) {
+async function notifyAdmins(title: string, body: string) {
   const { data: admins, error } = await admin.from('profiles').select('id').eq('user_type', 'admin')
   if (error) throw error
   const ids = admins.map((a) => a.id)
   if (!ids.length) return
-  const message = { title, body: '눌러서 모니터링 화면을 확인하세요.', deeplink: '/admin/status' }
+  const message = { title, body, deeplink: '/admin/status' }
   const { error: saveError } = await admin.from('notifications').insert(ids.map((user_id) => ({ user_id, ...message, is_read: false })))
   if (saveError) console.error('[monitor] 알림 저장', saveError.code)
 
@@ -89,9 +81,14 @@ Deno.serve(async (req) => {
     const checks = await checkAll()
     const { data: changes, error } = await admin.rpc('monitor_save', { p_checks: checks })
     if (error) throw error
-    for (const { kind, state } of changes as { kind: string; state: 'started' | 'ended' }[]) {
-      const title = NAMES[kind]?.[state === 'started' ? 0 : 1]
-      if (title) await notifyAdmins(title)
+    for (const { kind, state } of changes as { kind: Kind; state: 'started' | 'ended' }[]) {
+      const title = KINDS[kind]?.[state]
+      if (!title) continue // 끝났다고 알릴 필요가 없는 것
+      const facts = { ...await readFacts(admin, kind), check: checks.find((c) => c.target === kind) }
+      await Promise.all([
+        sendSlack(alertText(kind, state, facts)!),
+        notifyAdmins(title, state === 'started' ? KINDS[kind].effect : '눌러서 모니터링 화면을 확인하세요.'),
+      ])
     }
     return json({ checks, changes })
   } catch (error) {

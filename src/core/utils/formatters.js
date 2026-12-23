@@ -12,6 +12,7 @@
  * 지원 형식:
  * - 휴대폰: 010-1234-5678 (3-4-4)
  * - 지역번호: 02-123-4567, 031-123-4567 (2-3-4 또는 3-3-4)
+ * - 안심번호: 0507-1234-5678 (4-4-4 또는 4-3-4)
  * - 대표번호: 1588-1234 (4-4)
  * 
  * @param {string} value - 입력값 (하이픈 포함/미포함 모두 가능)
@@ -30,8 +31,16 @@ export function formatPhoneNumber(value) {
   if (digits.startsWith('02')) {
     if (digits.length <= 4) return digits
     if (digits.length <= 7) return `${digits.slice(0, 2)}-${digits.slice(2)}`
-    if (digits.length <= 10) return `${digits.slice(0, 2)}-${digits.slice(2, 5)}-${digits.slice(5)}`
+    if (digits.length <= 9) return `${digits.slice(0, 2)}-${digits.slice(2, 5)}-${digits.slice(5)}`
     return `${digits.slice(0, 2)}-${digits.slice(2, 6)}-${digits.slice(6, 10)}`
+  }
+  
+  // 0507 같은 안심번호 (4-4-4 또는 4-3-4)
+  if (digits.startsWith('050')) {
+    if (digits.length <= 4) return digits
+    if (digits.length <= 7) return `${digits.slice(0, 4)}-${digits.slice(4)}`
+    const middle = digits.length <= 11 ? 7 : 8
+    return `${digits.slice(0, 4)}-${digits.slice(4, middle)}-${digits.slice(middle, 12)}`
   }
   
   // 15xx, 16xx, 18xx 대표번호 (4-4)

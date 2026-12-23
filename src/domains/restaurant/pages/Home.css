@@ -4,7 +4,8 @@
    - 600px~   태블릿: 휴대폰과 같고 카드 한 줄에 둘
    - 1024px~  PC·가로 태블릿: 목록과 지도를 나란히
    - 1440px~  넓은 PC: 목록 카드 한 줄에 둘
-   높이가 낮은 화면(가로로 든 휴대폰)은 맨 아래에서 따로 다룬다 */
+   높이가 낮은 화면(가로로 든 휴대폰)은 맨 아래에서 따로 다룬다
+   휴대폰·세로 태블릿의 크기와 모양은 Home.mobile.css에서 고친다 */
 
 .home {
   --gap: 20px;
@@ -1037,15 +1038,6 @@ body:has(.home--chat) .toast-stack {
   .guide-title {
     font-size: calc(28 * var(--px));
   }
-  .r-card {
-    padding: 16px;
-  }
-  .r-card-dish {
-    width: 128px;
-  }
-  .r-card-body {
-    padding-right: 86px;
-  }
   .rd-body {
     padding-inline: 16px;
   }
@@ -1206,26 +1198,5 @@ body:has(.home--chat) .toast-stack {
   }
   .dir-card {
     max-height: 96dvh;
-  }
-  /* 상세는 그림을 왼쪽에 두고 내용을 오른쪽에 */
-  .rd-card {
-    max-width: 760px;
-  }
-  .rd-scroll {
-    display: grid;
-    grid-template-columns: 200px minmax(0, 1fr);
-  }
-  .rd-hero {
-    padding: 24px 16px;
-  }
-  .rd-hero .soban {
-    position: sticky;
-    top: 24px;
-    width: 168px;
-  }
-  .rd-body {
-    margin: 0;
-    padding-right: 72px; /* 닫기 버튼 자리 */
-    border-radius: 0;
   }
 }

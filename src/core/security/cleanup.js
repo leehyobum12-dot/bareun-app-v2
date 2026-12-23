@@ -20,6 +20,19 @@ import { useChatStore } from '@/domains/chat/stores/chatStore'
 import { menuDraft, supplyDraft } from '@/domains/owner/lib/drafts'
 
 /**
+ * 이 기기의 메모리와 임시 저장에 남은 이전 사람의 흔적을 지운다.
+ * 다른 탭에서 로그아웃했을 때는 그 탭의 정리가 이 탭까지 닿지 않으므로, 사람이 바뀐 것을 안 탭이 직접 부른다
+ */
+export function forgetPerson() {
+  queryClient.clear()
+  supplyDraft.clear() // 적다가 만 발주와 메뉴
+  menuDraft.clear()
+  // 이전 사람이 쓰던 검색어·지역이 다음 로그인에 남지 않게 한다
+  useFilterStore.setState(useFilterStore.getInitialState())
+  useChatStore.setState(useChatStore.getInitialState()) // 대화에 건강 이야기가 있을 수 있다
+}
+
+/**
  * [v3.2] 완전 초기화 (회원 탈퇴 전용)
  * 
  * 모든 스토리지 계층을 정리하지만,
@@ -77,9 +90,6 @@ export async function performFullCleanup(options = { hard: false }) {
       localStorage.removeItem(key)
       sessionStorage.removeItem(key)
     })
-
-    supplyDraft.clear() // 적다가 만 발주와 메뉴
-    menuDraft.clear()
 
     // 앱 전용 키가 있다면 추가
     // localStorage.removeItem('bareun-app-*')
@@ -162,9 +172,7 @@ export async function performFullCleanup(options = { hard: false }) {
   // Step 6: Zustand 스토어 초기화
   // ─────────────────────────────────────────────
   try {
-    // 이전 사람이 쓰던 검색어·지역이 다음 로그인에 남지 않게 한다
-    useFilterStore.setState(useFilterStore.getInitialState())
-    useChatStore.setState(useChatStore.getInitialState()) // 대화에 건강 이야기가 있을 수 있다
+    forgetPerson()
     results.zustand = true
     console.log('[Cleanup] Zustand 스토어 초기화 완료')
   } catch (error) {

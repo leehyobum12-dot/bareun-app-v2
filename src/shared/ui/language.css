@@ -45,5 +45,5 @@
 
 /* 영어로 볼 때 곁들이는 한국어 이름 */
 .name-ko{margin:2px 0 0;color:var(--ink-500);font-size:var(--text-sm);font-weight:500;line-height:1.4}
-strong .name-ko,h3 .name-ko{display:block}
+strong .name-ko,h3 .name-ko,span.name-ko{display:block}
 .legal-translated{margin:0;padding:12px 14px;border-radius:var(--r-sm);background:var(--info-50);color:var(--info-900);font-size:var(--text-sm)}

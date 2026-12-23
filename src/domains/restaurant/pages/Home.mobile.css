@@ -1,0 +1,376 @@
+/* domains/restaurant/pages/Home.mobile.css — 휴대폰·세로 태블릿의 홈과 가게 상세
+   PC와 섞이지 않게 이 파일의 규칙은 모두 (max-width: 1023px) 안에만 쓴다.
+   PC(1024px~)는 Home.css에서 고치고, 이 파일은 PC에 아무 영향을 주지 않는다.
+   크기 기준: 이름 17 · 본문 15 · 보조 13, 누르는 곳 44px 이상, 굵은 글씨는 이름과 단추에만 */
+
+/* ── 세로로 든 화면의 머리말·검색·AI 입력창 (가로로 든 휴대폰은 Home.css 맨 아래) ── */
+@media (max-width: 1023px) and (min-height: 501px) {
+  .home {
+    --gap: 16px;
+    --header-h: calc(56px + env(safe-area-inset-top));
+    --controls-h: 112px;
+  }
+  .home--chat {
+    --dock-h: calc(64px + env(safe-area-inset-bottom));
+  }
+  .home-header .brand-mark {
+    width: 32px;
+    height: 32px;
+  }
+  .home-header .brand h1 {
+    font-size: min(var(--text-base), 20px);
+  }
+  .map-stage .home-controls {
+    padding-top: 8px;
+  }
+  .map-stage .search {
+    height: max(48px, 2.4em);
+    padding: 0 16px;
+  }
+  .map-stage .filterbar {
+    margin-top: 0;
+    padding-block: 8px;
+  }
+  .home .chat-dock {
+    padding-top: 8px;
+  }
+  .home .chat-field {
+    height: 48px;
+    padding-left: 18px;
+  }
+  .home .chat-send {
+    position: relative;
+    width: 40px;
+    height: 40px;
+  }
+  /* 작게 보이되 누르는 영역은 48px */
+  .home .chat-send::before {
+    content: '';
+    position: absolute;
+    inset: -4px;
+  }
+}
+
+@media (max-width: 1023px) {
+  .home-mypage {
+    min-height: 44px;
+    font-weight: 600;
+  }
+  .map-stage .filterbar > select,
+  .map-stage .locate,
+  .map-stage .chip {
+    min-height: 44px;
+    padding-inline: 14px;
+    font-weight: 600;
+  }
+  /* 결과 없음 안내와 확대 단추가 겹치지 않게 */
+  .map-stage:has(.map-notice) .map-zoom {
+    display: none;
+  }
+
+  /* ── 끌어올리는 목록 ── */
+  .list-sheet {
+    border-radius: 20px 20px 0 0;
+    background: var(--surface);
+  }
+  .sheet-toggle {
+    height: 52px;
+    padding-top: 10px;
+    font-size: var(--text-base);
+    font-weight: 700;
+  }
+  .sheet-toggle::before {
+    top: 6px;
+    width: 36px;
+    height: 4px;
+  }
+  .sheet-toggle small {
+    font-weight: 600;
+  }
+  .today {
+    height: max(76px, calc(16px + 60 * var(--px))); /* Home.jsx의 todayHeight와 같은 값 */
+    margin-top: 4px;
+    padding: 8px 12px 8px 10px;
+    border-radius: 16px;
+    background: var(--sun-50);
+    box-shadow: none;
+  }
+  .today-dish {
+    width: 52px;
+    border-radius: 12px;
+  }
+  .today-text {
+    line-height: 1.3;
+  }
+  .today-text em {
+    font-weight: 600;
+  }
+  .today-text strong {
+    font-size: var(--text-base);
+    font-weight: 700;
+  }
+  .list-sheet .guide {
+    padding: 8px var(--gap);
+  }
+  .list-sheet .guide-note {
+    margin-top: 4px;
+    font-size: var(--text-xs);
+  }
+
+  /* ── 식당 한 줄 ── */
+  .list-sheet .feed {
+    gap: 0;
+    padding-top: 0;
+    column-gap: 24px;
+  }
+  .list-sheet .feed > .sponsor-slot,
+  .list-sheet .feed > .shop-slot {
+    margin-block: 12px;
+  }
+  .m-row {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+    padding: 12px 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .m-row-dish {
+    flex: none;
+    width: 60px;
+    padding: 4px;
+    border-radius: 14px;
+    background: var(--sun-100);
+  }
+  .m-row-dish .dish {
+    width: 100%;
+  }
+  .m-row-body {
+    flex: 1;
+    min-width: 0;
+    line-height: 1.4;
+  }
+  .m-row h3 {
+    margin: 0;
+    font-size: var(--text-base);
+    font-weight: 700;
+    letter-spacing: -.01em;
+    line-height: 1.35;
+    overflow-wrap: anywhere;
+  }
+  /* 이름 버튼을 줄 전체로 늘린다 (stretched link) */
+  .m-row-link {
+    all: unset;
+    cursor: pointer;
+  }
+  .m-row-link::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+  }
+  .m-row-link:active::after {
+    background: rgba(120, 60, 0, .05);
+  }
+  .m-row-link:focus-visible::after {
+    outline: 3px solid var(--brand-600);
+    outline-offset: -3px;
+  }
+  .m-row-menu,
+  .m-row-place {
+    margin: 0;
+    overflow: hidden;
+    font-size: var(--text-sm);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .m-row-menu {
+    color: var(--ink-700);
+  }
+  .m-row-place {
+    color: var(--ink-500);
+  }
+  .m-row-place b {
+    font-weight: 600;
+    color: var(--ink-900);
+  }
+  .m-row-tags {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 6px;
+    margin-top: 2px;
+    font-size: var(--text-xs);
+  }
+  .m-row-tags:empty {
+    display: none;
+  }
+  .m-row-tags .na-badge {
+    padding: 2px 8px;
+    font-size: var(--text-xs);
+    font-weight: 600;
+  }
+  .m-row-cert {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-weight: 500;
+    color: var(--safe-600);
+  }
+  .m-row-cert .icon {
+    flex: none;
+  }
+  /* 길찾기는 줄 덮개보다 위에 둬서 따로 눌린다 */
+  .m-row-go {
+    position: relative;
+    z-index: 2;
+    display: grid;
+    flex: none;
+    place-items: center;
+    align-content: center;
+    gap: 2px;
+    min-width: 52px;
+    min-height: 56px;
+    margin-right: -6px;
+    padding: 0;
+    border: 0;
+    border-radius: 14px;
+    background: none;
+    color: var(--brand-600);
+    font-size: var(--text-xs);
+    font-weight: 600;
+    line-height: 1.3;
+  }
+  .m-row-go:active {
+    background: var(--brand-50);
+  }
+  .m-row-go:disabled {
+    opacity: .45;
+  }
+  .list-sheet .feed > .lc-entry {
+    margin-block: 12px;
+    padding: 10px 12px;
+    border-width: 1px;
+  }
+  .list-sheet .lc-entry .dish {
+    width: 48px;
+    height: 48px;
+  }
+  .list-sheet .lc-entry strong {
+    font-size: var(--text-base);
+    font-weight: 700;
+  }
+  .list-sheet .lc-entry b {
+    font-weight: 400;
+  }
+  .list-sheet .lc-entry small {
+    font-weight: 500;
+  }
+
+  .home .disclaimer button,
+  .home .owner-join {
+    min-height: 44px;
+  }
+
+  /* ── 가게 상세 ── */
+  .rd-body {
+    margin-top: 0;
+    padding: 20px;
+    border-radius: 0;
+  }
+  .rd-close {
+    top: 10px;
+    right: 10px;
+    background: var(--sun-100);
+    box-shadow: none;
+  }
+  .m-detail-head {
+    display: grid;
+    grid-template-columns: 64px minmax(0, 1fr);
+    align-items: center;
+    gap: 12px 14px;
+  }
+  .m-detail-head > div {
+    padding-right: 40px; /* 닫기 버튼 자리 */
+  }
+  .m-detail-dish {
+    padding: 5px;
+    border-radius: 16px;
+    background: var(--sun-200);
+  }
+  .m-detail-dish .dish {
+    width: 100%;
+  }
+  .rd-title {
+    font-size: var(--text-xl);
+    font-weight: 700;
+    letter-spacing: -.02em;
+  }
+  .rd-sub {
+    font-size: var(--text-sm);
+    font-weight: 400;
+    line-height: 1.45;
+  }
+  .m-detail-addr {
+    display: flex;
+    gap: 6px;
+    grid-column: 1 / -1;
+    margin: 0;
+    font-size: var(--text-sm);
+    line-height: 1.45;
+    color: var(--ink-700);
+    overflow-wrap: anywhere;
+  }
+  .m-detail-addr .icon {
+    flex: none;
+    margin-top: 2px;
+    color: var(--brand-600);
+  }
+  .rd-facts {
+    margin: 16px 0 12px;
+  }
+  .rd-fact {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+    gap: 0 10px;
+    padding: 10px 12px;
+    border-radius: 14px;
+    text-align: left;
+  }
+  .rd-fact-ic {
+    grid-row: span 2;
+    width: 34px;
+    height: 34px;
+    margin: 0;
+  }
+  .rd-fact strong {
+    align-self: end;
+  }
+  .rd-fact > span:last-child {
+    align-self: start;
+  }
+  .rd-news h3 {
+    font-size: var(--text-sm);
+    font-weight: 700;
+  }
+  .rd-news p,
+  .rd-row {
+    font-size: var(--text-sm);
+  }
+  .rd-actions {
+    padding-block: 10px calc(10px + env(safe-area-inset-bottom));
+  }
+  .rd-actions .btn {
+    min-height: 48px;
+    font-size: var(--text-base);
+  }
+}
+
+/* 세 칸을 나란히 놓으면 글자가 좁아지는 화면 */
+@media (max-width: 599px) {
+  .rd-facts:has(.rd-fact:nth-child(3)) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

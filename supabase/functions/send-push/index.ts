@@ -1,5 +1,7 @@
 import { createClient } from '@supabase/supabase-js'
 import webpush from 'web-push'
+import { readStatus, testText } from '../_shared/alerts.js'
+import { sendSlack } from '../_shared/slack.ts'
 
 const VAPID_PUBLIC = Deno.env.get('VAPID_PUBLIC_KEY')
 const VAPID_PRIVATE = Deno.env.get('VAPID_PRIVATE_KEY')
@@ -45,8 +47,11 @@ Deno.serve(async (req) => {
   }
 
   /* ── 발송 ── */
-  const { userIds, title, body, deeplink } = await req.json()
+  // test: 관리자 모니터링 화면의 시험 알림. 슬랙으로도 보내 연결을 확인한다
+  const { userIds, title, body, deeplink, test } = await req.json()
   console.log('[send-push] 수신자:', userIds, '제목:', title)
+
+  const slack = test === true ? await sendSlack(testText(await readStatus(admin))) : 'off'
 
   const { error: notiErr } = await admin.from('notifications').insert(
     userIds.map((uid:string) => ({ user_id: uid, title, body, deeplink, is_read: false }))
@@ -59,7 +64,7 @@ Deno.serve(async (req) => {
   console.log('[send-push] tokens 수:', tokens?.length, '에러:', tokErr?.message ?? '없음')
 
   if (!tokens?.length) {
-    return new Response(JSON.stringify({ sent: 0, total: 0 }), { status: 200, headers: corsHeaders })
+    return new Response(JSON.stringify({ sent: 0, total: 0, slack }), { status: 200, headers: corsHeaders })
   }
 
   const payload = JSON.stringify({ title, body, deeplink })
@@ -69,5 +74,5 @@ Deno.serve(async (req) => {
   console.log('[send-push] 발송 결과:', JSON.stringify(results.map(r => r.status === 'fulfilled' ? 'ok' : r.reason?.message)))
 
   const sent = results.filter(r => r.status === 'fulfilled').length
-  return new Response(JSON.stringify({ sent, total: tokens.length }), { status: 200, headers: corsHeaders })
+  return new Response(JSON.stringify({ sent, total: tokens.length, slack }), { status: 200, headers: corsHeaders })
 })

@@ -27,7 +27,7 @@ import { run, onSessionExpired } from '@/core/lib/api'
 import { supabase } from '@/core/lib/supabase'
 import { disablePush } from '@/core/lib/push'
 import { markMember } from '@/core/lib/sponsor'
-import { performFullCleanup } from '@/core/security/cleanup'
+import { forgetPerson, performFullCleanup } from '@/core/security/cleanup'
 import { isAllowedProvider } from '../api/auth.api'
 import { tr } from '@/core/i18n'
 
@@ -193,6 +193,7 @@ export function AuthProvider({ children }) {
     // 최신 상태를 덮지 않도록 순서 번호로 마지막 동기화만 반영한다.
     let syncSeq = 0
     let authEventSeen = false
+    let lastId = null // 이 탭이 마지막으로 본 회원
 
     onSessionExpired(async () => {
       if (!mounted) return
@@ -207,6 +208,18 @@ export function AuthProvider({ children }) {
       if (initial && authEventSeen) return
       const seq = ++syncSeq
       const isCurrent = () => mounted && seq === syncSeq
+
+      // 다른 탭에서 로그아웃하거나 다른 계정으로 바꾸면 이 탭에 남은 이전 사람의 알림·문의가 다음 사람에게 보인다
+      const id = session?.user?.id ?? null
+      const changed = lastId !== null && lastId !== id
+      lastId = id
+      if (changed) {
+        forgetPerson()
+        if (id) {
+          window.location.reload() // 열려 있던 화면이 들고 있는 값까지 비운다
+          return
+        }
+      }
 
       if (!session?.user) {
         if (isCurrent()) {
