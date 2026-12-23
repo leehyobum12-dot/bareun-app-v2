@@ -130,6 +130,24 @@ export const AdminApi = {
     return rpc('admin_close_feedback', { p_id: id, p_status: status, p_reply: reply }, '처리하지 못했습니다.')
   },
 
+  /* ── 손님 추천 식당 ── */
+  async getLocal(view) {
+    return rpc('admin_local', { p_view: view }, '추천 식당을 불러오지 못했습니다.')
+  },
+  async decideLocal(id, show, menu, checked) {
+    return rpc('admin_decide_local', { p_id: id, p_show: show, p_menu: menu, p_checked: checked }, '처리하지 못했습니다.')
+  },
+  async hideLocalLine(id, hidden) {
+    return rpc('admin_hide_local_line', { p_id: id, p_hidden: hidden }, '처리하지 못했습니다.')
+  },
+  async loadLicenses(rows, asOf) {
+    return rpc('admin_load_licenses', { p_rows: rows, p_as_of: asOf }, '자료를 올리지 못했습니다. 같은 파일로 다시 올려 주세요.')
+  },
+  /** 새 자료에 없는 곳을 지우고 그 수를 돌려준다 */
+  async finishLicenses(asOf, total) {
+    return rpc('admin_finish_licenses', { p_as_of: asOf, p_total: total }, '자료를 정리하지 못했습니다. 같은 파일로 다시 올려 주세요.')
+  },
+
   /* ── 공지와 기능 ── */
   async getNotices() {
     return rpc('admin_notices', {}, '공지와 기능을 불러오지 못했습니다.')

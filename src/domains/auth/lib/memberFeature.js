@@ -18,9 +18,14 @@ export const MEMBER_FEATURES = {
     sub: '혈압·당뇨·신장 건강을 알려 주시면 피할 음식으로 확인된 식당은 빼고 보여 드려요. 음식 정보는 확인되는 식당부터 반영하고 있어요.',
   },
   save: {
-    to: '/',
+    to: '/', store: '/r/',
     title: ['저장과 다녀온 기록은', '회원만 쓸 수 있어요'],
     sub: '가입하면 식당을 저장해 두고 인증이나 영업시간이 바뀔 때 알림을 받으실 수 있어요. 다녀온 식당마다 밥도장도 찍어 드려요.',
+  },
+  local: {
+    to: '/local/new', store: '/local/',
+    title: ['식당 추천은', '회원만 할 수 있어요'],
+    sub: '광고 글을 막으려고 회원의 추천만 받아요. 추천한 회원이 누구인지는 다른 손님에게 보이지 않아요.',
   },
   stamps: {
     to: '/stamps',
@@ -49,7 +54,7 @@ const STORE_KEY = 'after-login-store'
 
 /** 주소가 어느 기능의 화면인지. 관리자·약관처럼 해당이 없으면 undefined */
 export const featureOfPath = (pathname) =>
-  ({ ...(HEALTH_INPUT_ENABLED && { health: 'health' }), owner: 'owner', mypage: 'mypage', stamps: 'stamps' })[pathname.split('/')[1]]
+  ({ ...(HEALTH_INPUT_ENABLED && { health: 'health' }), owner: 'owner', mypage: 'mypage', stamps: 'stamps', local: 'local' })[pathname.split('/')[1]]
 
 // 저장소를 막아 둔 브라우저에서도 로그인은 되어야 하므로 실패는 넘어간다
 export function rememberFeature(name, storeId) {

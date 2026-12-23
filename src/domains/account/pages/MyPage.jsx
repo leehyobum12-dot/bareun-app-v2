@@ -223,6 +223,10 @@ export default function MyPage() {
           <div><strong>내 밥도장</strong><small>{grade?.now ? `${grade.now.name}${grade.next ? ` · ${grade.next.name}까지 ${grade.left}점` : ''}` : '저장한 식당과 다녀온 기록을 봅니다'}</small></div>
           <Icon name="chevron-right" size={22} className="mp-menu-chev" />
         </button>
+        <button type="button" className="mp-menu-row" onClick={() => navigate('/local/mine')}>
+          <div><strong>내가 추천한 식당</strong><small>동네 손맛에 추천한 식당이 어디까지 왔는지 봅니다</small></div>
+          <Icon name="chevron-right" size={22} className="mp-menu-chev" />
+        </button>
         <button type="button" className="mp-menu-row" onClick={() => navigate('/help')}>
           <div><strong>신고 · 문의</strong><small>궁금한 점을 묻고 답변을 확인합니다</small></div>
           <Icon name="chevron-right" size={22} className="mp-menu-chev" />

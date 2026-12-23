@@ -22,6 +22,7 @@ const MENU = [
   { group: '운영', items: [
     { to: '/admin/reviews', icon: 'file-check', name: '서류 심사' },
     { to: '/admin/places', icon: 'store', name: '식당 관리' },
+    { to: '/admin/local', icon: 'soup', name: '손님 추천' },
     { to: '/admin/feedback', icon: 'flag', name: '신고 · 문의' },
     { to: '/admin/notices', icon: 'megaphone', name: '공지 · 기능' },
     { to: '/admin/status', icon: 'activity', name: '모니터링' },
@@ -39,6 +40,7 @@ export default function AdminLayout() {
   const badges = {
     '/admin/reviews': [pending.length, '대기'],
     '/admin/status': [status?.incidents.filter((i) => !i.ended_at).length ?? 0, '문제'],
+    '/admin/local': [todo?.local?.n ?? 0, '대기'],
     '/admin/feedback': [todo ? todo.reports.n + todo.rights.n + todo.inquiries.n : 0, '대기'],
   }
   useEffect(() => { window.scrollTo(0, 0) }, [pathname])

@@ -22,10 +22,11 @@ const NOW_ITEMS = [
   ['inquiries', 'message', '답변을 기다리는 문의', '손님에게 답을 보내 주세요', '/admin/feedback'],
   ['reports', 'flag', '식당 정보 신고', '확인한 뒤 식당 정보를 고치거나 숨기세요', '/admin/feedback'],
   ['reviews', 'file-check', '서류 심사', '사장님이 승인을 기다려요', '/admin/reviews'],
+  ['local', 'soup', '손님 추천 식당 확인', '소개할지 정하거나 다시 확인할 곳이 있어요', '/admin/local'],
 ]
 
 function Now({ data }) {
-  const items = NOW_ITEMS.filter(([key]) => data[key].n > 0)
+  const items = NOW_ITEMS.filter(([key]) => data[key]?.n > 0) // local은 local_picks.sql을 적용한 뒤부터 온다
   const offs = SWITCHES.filter(([key]) => data.off.includes(key))
   if (!items.length && !offs.length) {
     return (

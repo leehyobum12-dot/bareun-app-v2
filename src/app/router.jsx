@@ -31,6 +31,10 @@ if (window.location.pathname === '/' || window.location.pathname.startsWith('/r/
 }
 const Help = lazy(() => import('@/domains/support/pages/Help'))
 const Stamps = lazy(() => import('@/domains/stamps/pages/Stamps'))
+const Local = lazy(() => import('@/domains/local/pages/Local'))
+const LocalDetail = lazy(() => import('@/domains/local/pages/LocalDetail'))
+const LocalNew = lazy(() => import('@/domains/local/pages/LocalNew'))
+const LocalMine = lazy(() => import('@/domains/local/pages/LocalMine'))
 const MyPage = lazy(() => import('@/domains/account/pages/MyPage'))
 const OwnerDashboard = lazy(() => import('@/domains/owner/pages/OwnerDashboard'))
 const AdminDashboard = lazy(() => import('@/domains/admin/pages/AdminDashboard'))
@@ -43,6 +47,7 @@ const AdminTodo = lazy(() => import('@/domains/admin/pages/AdminTodo'))
 const AdminPlaces = lazy(() => import('@/domains/admin/pages/AdminPlaces'))
 const AdminPlace = lazy(() => import('@/domains/admin/pages/AdminPlace'))
 const AdminFeedback = lazy(() => import('@/domains/admin/pages/AdminFeedback'))
+const AdminLocal = lazy(() => import('@/domains/admin/pages/AdminLocal'))
 const AdminNotices = lazy(() => import('@/domains/admin/pages/AdminNotices'))
 const AdminLog = lazy(() => import('@/domains/admin/pages/AdminLog'))
 const AdminStatus = lazy(() => import('@/domains/admin/pages/AdminStatus'))
@@ -78,10 +83,10 @@ function Landing() {
   const feature = user?.onboardingCompleted ? rememberedFeature() : null
   useEffect(() => {
     if (!feature) return
-    const { to, state } = MEMBER_FEATURES[feature]
-    const store = feature === 'save' && rememberedStore()
+    const { to, state, store: storePath } = MEMBER_FEATURES[feature]
+    const store = storePath && rememberedStore()
     rememberFeature(null)
-    navigate(store ? `/r/${store}` : to, { replace: true, state })
+    navigate(store ? storePath + store : to, { replace: true, state })
   }, [feature, navigate])
 
   const guestMode = useRef(false)
@@ -226,6 +231,10 @@ const routes = [
   /* 신고와 문의. 권리 침해 신고는 가입하지 않아도 할 수 있어야 한다 */
   { path: '/help', element: page(Help) },
 
+  /* 동네 손맛: 인증 식당과 따로 모은 손님 추천 식당 */
+  { path: '/local', element: page(Local) },
+  { path: '/local/:id', element: page(LocalDetail) },
+
   /* ── 가입해야 쓰는 화면 (건강 정보·알림·가게 등록·관리자) ── */
   {
     element: <RequireAuth />,
@@ -254,6 +263,8 @@ const routes = [
         children: [
           { path: '/mypage', element: page(MyPage) },
           { path: '/stamps', element: page(Stamps) },
+          { path: '/local/new', element: page(LocalNew) },
+          { path: '/local/mine', element: page(LocalMine) },
 
           /*
            * [수정] /owner는 온보딩 완료 사용자 모두 접근 가능
@@ -280,6 +291,7 @@ const routes = [
                   { path: 'places', element: <AdminPlaces /> },
                   { path: 'places/:storeId', element: <AdminPlace /> },
                   { path: 'feedback', element: <AdminFeedback /> },
+                  { path: 'local', element: <AdminLocal /> },
                   { path: 'notices', element: <AdminNotices /> },
                   { path: 'log', element: <AdminLog /> },
                   { path: 'status', element: <AdminStatus /> },
