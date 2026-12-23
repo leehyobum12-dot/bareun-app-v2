@@ -31,7 +31,7 @@
   --safe-600:#1B7A43;  --safe-100:#DFF2E6;
   --warn-800:#7A5A1A;  --warn-600:#955800;  --warn-200:#F3DFA8;  --warn-100:#FCEFD3;
   --danger-800:#8C2B22; --danger-600:#BA2D20; --danger-200:#FAD2CF; --danger-100:#FBE2DE; --danger-50:#FFF7F7;
-  --info-600:#1C66A5;  --info-200:#C9E2F5;  --info-100:#E1EEF9;
+  --info-900:#123F66;  --info-600:#1C66A5;  --info-200:#C9E2F5;  --info-100:#E1EEF9;  --info-50:#F3F8FD;
 
   /* 그래프에서 항목을 구분하는 색. 색약에서도 이웃한 색이 구분되는 순서이므로 차례를 바꾸지 않는다 */
   --chart-1:#E8541F; --chart-2:#2A78D6; --chart-3:#1BAF7A; --chart-4:#EDA100;
@@ -53,6 +53,7 @@
   --shadow-2:0 6px 18px rgba(120,60,0,.16);
   --shadow-3:0 14px 36px rgba(120,60,0,.22);
   --shadow-sheet:0 -12px 40px rgba(20,12,8,.18);   /* 아래에서 올라오는 시트 */
+  --shadow-info:0 -4px 20px rgba(18,63,102,.12);  /* 동네 손맛의 아래 단추 칸 */
   --shadow-brand:0 6px 18px -6px rgba(198,61,15,.5);
   --shadow-ink:0 6px 18px -6px rgba(30,19,16,.5);
   --ring-brand:0 0 0 3px rgba(232,84,31,.14);      /* 입력창 포커스 링 */

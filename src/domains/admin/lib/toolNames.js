@@ -22,13 +22,14 @@ export function fieldText(key, value) {
 export const ACTIONS = {
   store_edit: '식당 정보 고침', store_hide: '식당 숨김', store_show: '식당 다시 보임', store_undo: '되돌림',
   review_approved: '서류 승인', review_rejected: '서류 반려', feedback_done: '신고 · 문의 처리', feedback_rejected: '신고 · 문의 반영 안 함',
-  notice_add: '공지 올림', notice_end: '공지 내림', switch_on: '기능 켬', switch_off: '기능 끔', chore: '정기 점검',
+  notice_add: '공지 올림', notice_end: '공지 내림', switch_on: '기능 켬', switch_off: '기능 끔', local_show: '추천 식당 소개', local_hide: '추천 식당 내림', local_data: '영업 자료 올림', chore: '정기 점검',
 }
 export const UNDOABLE = ['store_edit', 'store_hide', 'store_show']
 
 export const SWITCHES = [
   ['chat', 'AI 채팅', '무료 한도를 다 썼거나 답이 이상할 때 끕니다. 지도와 목록은 그대로 쓸 수 있어요.'],
   ['owner', '가게 등록 신청', '심사할 사람이 없을 때 새 신청을 잠시 막습니다. 이미 받은 신청은 그대로 남아요.'],
+  ['local', '식당 추천 받기', '광고로 의심되는 추천이 몰릴 때 잠시 막습니다. 이미 소개한 식당은 그대로 보여요.'],
   ['feedback', '신고 · 문의', '장난 신고가 몰릴 때 잠시 막습니다.'],
 ]
 

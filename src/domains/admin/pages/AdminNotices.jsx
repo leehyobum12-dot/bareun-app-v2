@@ -123,7 +123,7 @@ function Switches({ switches, onDone }) {
   return (
     <>
       <div className="tool-switches">
-        {SWITCHES.map(([key, name, desc]) => {
+        {SWITCHES.filter(([key]) => switches.some((s) => s.name === key)).map(([key, name, desc]) => {
           const { enabled, message: shown } = switches.find((s) => s.name === key)
           return (
             <button key={key} type="button" className="legal-switch" role="switch" aria-checked={enabled} disabled={busy}

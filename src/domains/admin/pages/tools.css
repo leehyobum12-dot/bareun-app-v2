@@ -77,3 +77,14 @@
   .tool-chores{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 @media(min-width:1000px){.tool-items{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* 손님 추천 */
+.tool-quotes{display:grid;gap:8px;margin:12px 0 0;padding:0;list-style:none}
+.tool-quotes li{display:flex;align-items:center;gap:10px;padding:10px 10px 10px 14px;border-radius:var(--r-sm);background:var(--info-100)}
+.tool-quotes li > span{flex:1;min-width:0;overflow-wrap:anywhere;font-size:var(--text-sm)}
+.tool-quotes small{margin-top:2px}
+.tool-quotes .btn{flex:none}
+.tool-quotes .off{background:var(--neutral-100)}
+.tool-quotes .off q{color:var(--ink-500);text-decoration:line-through}
+.tool-check{display:flex;gap:10px;margin-top:12px;font-size:var(--text-sm);font-weight:600;cursor:pointer}
+.tool-check input{flex:none;width:22px;height:22px;margin:0;accent-color:var(--brand-600)}

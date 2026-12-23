@@ -42,6 +42,7 @@ import { pickToday } from '../lib/todayPick';
 import { useFilterStore } from '../stores/filterStore';
 import Icon from '@/shared/ui/Icon';
 import './Home.css';
+import LocalEntry from '@/domains/local/components/LocalEntry';
 import ListSheet from '../components/ListSheet';
 import RestaurantCard from '../components/RestaurantCard';
 import RestaurantDetailModal from '../components/RestaurantDetailModal';
@@ -56,6 +57,7 @@ const SHORT_SCREEN = '(max-height: 500px)';
 const SPONSOR_FIRST = 4;
 const SPONSOR_EVERY = 18;
 const SPONSOR_MAX = 3;
+const LOCAL_AFTER = 2; // 동네 손맛 입구는 광고와 붙지 않게 식당 2곳 뒤에 둔다
 /** i번째 식당 뒤에 올 광고의 순서(0부터). 없으면 -1 */
 const sponsorAfter = (i) => {
   const nth = (i + 1 - SPONSOR_FIRST) / SPONSOR_EVERY;
@@ -426,6 +428,7 @@ export default function Home() {
                 showDistance={Boolean(userLoc)} healthFilterActive={Boolean(filters.avoidTags)}
                 onOpen={openDetail} onDirections={openDirections} />
               {sponsorSlot(i)}
+              {!filters.keyword && i + 1 === Math.min(LOCAL_AFTER, restaurants.length) && <LocalEntry />}
             </Fragment>
           ))
         )}
