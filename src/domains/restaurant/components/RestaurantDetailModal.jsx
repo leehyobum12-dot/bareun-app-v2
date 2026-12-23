@@ -14,6 +14,7 @@ import ShopSlot from '@/shared/ui/ShopSlot'
 import { HEALTH_INPUT_ENABLED, SPONSOR_SLOT_DETAIL } from '@/core/config/env'
 import { useModalA11y } from '@/shared/hooks/useModalA11y'
 import { useSlideSheet } from '@/shared/hooks/useSlideSheet'
+import StoreBoard from './StoreBoard'
 import StoreStamp from '@/domains/stamps/components/StoreStamp'
 import { districtOf } from '@/shared/constants/region'
 
@@ -74,6 +75,8 @@ export default function RestaurantDetailModal({ restaurant: r, onClose, onDirect
           <div className="rd-body">
             <h2 id="rd-title" className="rd-title">{r.store_name}</h2>
             <p className="rd-sub">{[r.main_menu, r.biz_type].filter(Boolean).join(' · ')}</p>
+
+            <StoreBoard storeId={r.id} onReport={() => setReporting('news')} />
 
             <ul className="rd-facts" style={{ '--facts': facts.length }}>
               {facts.map((f) => (
@@ -140,7 +143,7 @@ export default function RestaurantDetailModal({ restaurant: r, onClose, onDirect
         </div>
       </div>
       {/* 바깥을 눌러도 상세까지 닫히지 않게 한다 */}
-      {reporting && <div onClick={(e) => e.stopPropagation()}><Suspense fallback={null}><StoreReport store={r} onClose={() => setReporting(false)} /></Suspense></div>}
+      {reporting && <div onClick={(e) => e.stopPropagation()}><Suspense fallback={null}><StoreReport store={r} news={reporting === 'news'} onClose={() => setReporting(false)} /></Suspense></div>}
     </div>
   )
 }

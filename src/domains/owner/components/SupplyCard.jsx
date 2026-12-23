@@ -1,7 +1,8 @@
 // 사장님 라운지 맨 위: 오늘 발주할 날인지, 이번 달에 얼마나 썼는지
 import Button from '@/shared/ui/Button'
 import Icon from '@/shared/ui/Icon'
-import { counter, daysBetween, dayText, orderTotal, won } from '../lib/supply'
+import { daysBetween, dayText } from '@/shared/utils/day'
+import { counter, orderTotal, won } from '../lib/supply'
 
 const names = (items) => {
   const shown = items.slice(0, 4).map((i) => `${i.name} ${i.usual}${counter(i.unit)}`).join(', ')

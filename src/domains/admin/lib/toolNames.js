@@ -22,7 +22,7 @@ export function fieldText(key, value) {
 export const ACTIONS = {
   store_edit: '식당 정보 고침', store_hide: '식당 숨김', store_show: '식당 다시 보임', store_undo: '되돌림',
   review_approved: '서류 승인', review_rejected: '서류 반려', feedback_done: '신고 · 문의 처리', feedback_rejected: '신고 · 문의 반영 안 함',
-  notice_add: '공지 올림', notice_end: '공지 내림', switch_on: '기능 켬', switch_off: '기능 끔', chore: '정기 점검',
+  notice_add: '공지 올림', notice_end: '공지 내림', news_hide: '사장님 소식 숨김', news_show: '사장님 소식 다시 보임', switch_on: '기능 켬', switch_off: '기능 끔', chore: '정기 점검',
 }
 export const UNDOABLE = ['store_edit', 'store_hide', 'store_show']
 
