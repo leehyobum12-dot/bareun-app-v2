@@ -24,6 +24,7 @@ import {
 import { NavigationRoute, registerRoute } from 'workbox-routing'
 import { CacheFirst, NetworkOnly } from 'workbox-strategies'
 import { ExpirationPlugin } from 'workbox-expiration'
+import { MEMBER_COOKIE, isLoginReturn, sponsorPage, sponsorStarted } from './core/security/sponsorPage.js'
 
 /**
  * [v3.2.1] 레거시 캐시 정리 (마이그레이션)
@@ -95,11 +96,38 @@ cleanupOutdatedCaches()
 // ─────────────────────────────────────────────
 // 1. 빌드 자산 precache (App Shell)
 // ─────────────────────────────────────────────
-precacheAndRoute(self.__WB_MANIFEST)
+// 첫 화면(/)도 아래 내비게이션 규칙이 맡게 한다. 켜 두면 여기서 먼저 답해 보안 정책을 고르지 못한다
+precacheAndRoute(self.__WB_MANIFEST, { directoryIndex: null })
 
 // SPA 내비게이션 폴백
+// 비회원에게는 구글 광고용 보안 정책으로 바꿔서 준다. 회원인지 알 수 없으면 엄격한 정책을 그대로 쓴다
+const { VITE_SPONSOR_CLIENT, VITE_SPONSOR_SLOT_LIST, VITE_SPONSOR_SLOT_DETAIL, VITE_SPONSOR_START } = import.meta.env
+const SPONSOR_START = VITE_SPONSOR_CLIENT && VITE_SPONSOR_SLOT_LIST && VITE_SPONSOR_SLOT_DETAIL ? VITE_SPONSOR_START : ''
+
+async function isGuest() {
+  try {
+    return (await self.cookieStore.get(MEMBER_COOKIE)) === null
+  } catch {
+    return false // cookieStore가 없는 옛 브라우저
+  }
+}
+
+async function forGuest(res) {
+  const { html, policy } = sponsorPage(await res.text())
+  const headers = new Headers(res.headers)
+  headers.set('Content-Security-Policy', policy)
+  headers.delete('Content-Encoding') // 이미 풀린 내용이고 길이도 달라졌다
+  headers.delete('Content-Length')
+  return new Response(html, { headers })
+}
+
 try {
-  registerRoute(new NavigationRoute(createHandlerBoundToURL('index.html'), { denylist: [/^\/ads\.txt$/] }))
+  const page = createHandlerBoundToURL('index.html')
+  registerRoute(new NavigationRoute(async (options) => {
+    const res = await page(options) // options.request를 index.html로 바꾸므로 주소는 options.url로 본다
+    if (!sponsorStarted(SPONSOR_START) || isLoginReturn(options.url) || !(await isGuest())) return res
+    return forGuest(res)
+  }, { denylist: [/^\/(ads\.txt|sponsor-check)$/] }))
 } catch (e) {
   console.warn('[sw] NavigationRoute 스킵 (dev):', e.message)
 }

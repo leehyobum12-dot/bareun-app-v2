@@ -17,7 +17,15 @@ import StoreSearch from './StoreSearch'
 import StoreRegistration from './StoreRegistration'
 import MenuManager from './MenuManager'
 import StoreEdit from './StoreEdit'
+import SupplyOrder from './SupplyOrder'
+import { SupplyHistory, SupplyItem } from './SupplyHistory'
+import SupplyPrices from './SupplyPrices'
+import SupplyCard from '../components/SupplyCard'
+import { useSupply } from '../hooks/useSupply'
+import { getSupplyDraft } from '../lib/supplyDraft'
+import Icon from '@/shared/ui/Icon'
 import './owner.css'
+import './supply.css'
 
 export default function OwnerDashboard() {
   const { user, logout, refresh } = useAuth()
@@ -31,6 +39,7 @@ export default function OwnerDashboard() {
    */
   const { state: nav } = useLocation()
   const open = (view, claim = null) => navigate('/owner', { state: { view, claim } })
+  const openSupply = (view, target = null) => navigate('/owner', { state: { view, target } })
   const goBack = () => navigate(-1)
   const goHome = () => navigate('/owner', { replace: true })
 
@@ -73,6 +82,8 @@ export default function OwnerDashboard() {
 
   // 심사 상태를 아직 모를 때도 잠근다. 미승인 가게가 잠깐 수정 가능해지는 일을 막는다
   const locked = status !== 'approved'
+
+  const supply = useSupply(store?.id, Boolean(store) && !locked)
 
   // [F-7] alert → toast
   const goAction = (target) => {
@@ -162,6 +173,22 @@ export default function OwnerDashboard() {
       />
     )
 
+  // 발주 화면. 주소만 남기고 새로고침해도 기록을 다 불러온 뒤에 연다
+  if (['order', 'orders', 'item', 'prices'].includes(view) && !locked) {
+    if (supply.isLoading) return <MobileFrame><div className="ow-loading">정보를 불러오는 중…</div></MobileFrame>
+    const order = supply.orders.find((o) => o.id === nav.target)
+    const item = supply.items.find((i) => i.key === nav.target)
+    if (view === 'order' && (order || !nav.target) && !supply.isError)
+      return <SupplyOrder key={nav.target ?? 'new'} store={store} supply={supply} order={order} onBack={goBack} onDone={goBack} />
+    if (view === 'item' && item) return <SupplyItem item={item} onBack={goBack} />
+    if (view === 'prices') return <SupplyPrices supply={supply} onItem={(key) => openSupply('item', key)} onBack={goBack} />
+    return (
+      <SupplyHistory supply={supply} byItem={Boolean(nav.byItem)} onBack={goBack} onNew={() => openSupply('order')}
+        onTab={(byItem) => navigate('/owner', { state: { view: 'orders', byItem }, replace: true })}
+        onOrder={(id) => openSupply('order', id)} onItem={(key) => openSupply('item', key)} />
+    )
+  }
+
   return (
     <MobileFrame>
       <header className="ow-header">
@@ -217,11 +244,26 @@ export default function OwnerDashboard() {
       <main className="ow-main">
         <section className="reveal">
           <h2 className="ow-greet">오늘도 건강한 한 끼를<br />준비해주셔서 감사합니다, <strong>{user?.name ?? '사장'}님!</strong></h2>
-          <p className="ow-greet-sub">{store?.is_verified ? '손님들에게 우리 가게가 이렇게 보여요.' : '승인되면 손님들에게 이렇게 보여요.'}</p>
+          <p className="ow-greet-sub">{locked ? '승인되면 가게 관리와 발주 기록을 쓸 수 있어요.' : '발주와 가게 정보를 여기서 관리하세요.'}</p>
+        </section>
+
+        {store && !locked && <SupplyCard supply={supply} hasDraft={Boolean(getSupplyDraft(store.id))} onOpen={openSupply} />}
+
+        <section className="ow-actions reveal" style={{ '--d': '60ms' }} aria-label="가게 관리">
+          {[
+            ['menu', 'soup', '메뉴·영양소 관리', goAction],
+            ['edit', 'store', '가게 정보 수정', goAction],
+            ...(locked ? [] : [['orders', 'history', '발주 내역', openSupply], ['prices', 'tag', '시세와 상품', openSupply]]),
+          ].map(([target, icon, label, onClick]) => (
+            <button key={target} className={`ow-action ${locked ? 'locked' : ''}`} onClick={() => onClick(target)}>
+              {locked ? <span aria-hidden="true">🔒</span> : <Icon name={icon} size={26} />}{label}
+            </button>
+          ))}
         </section>
 
         {store && (
-          <article className="card ow-store reveal" style={{ '--d': '60ms' }}>
+          <article className="card ow-store reveal" style={{ '--d': '120ms' }}>
+            <h2 className="ow-store-caption">{store.is_verified ? '손님에게 보이는 우리 가게' : '승인되면 손님에게 이렇게 보여요'}</h2>
             <div className="ow-store-top">
               <div className="ow-store-emoji">🍲</div>
               <div className="ow-store-body">
@@ -239,15 +281,6 @@ export default function OwnerDashboard() {
             </div>
           </article>
         )}
-
-        <section className="ow-actions reveal" style={{ '--d': '120ms' }}>
-          <button className={`ow-action ${locked ? 'locked' : ''}`} onClick={() => goAction('menu')}>
-            <span>{locked ? '🔒' : '🍲'}</span>메뉴·영양소 관리
-          </button>
-          <button className={`ow-action ow-action-light ${locked ? 'locked' : ''}`} onClick={() => goAction('edit')}>
-            <span>{locked ? '🔒' : '🏪'}</span>가게 정보 수정
-          </button>
-        </section>
       </main>
     </MobileFrame>
   )
