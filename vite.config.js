@@ -31,6 +31,13 @@ function sponsorSite({ VITE_SPONSOR_CLIENT: client, VITE_SPONSOR_SLOT_LIST, VITE
   }
 }
 
+/* 식당 자료를 받을 서버와 미리 연결한다. index.html에 %VITE_SUPABASE_URL%로 쓰면 값이 없는 빌드가 실패한다 */
+const preconnectData = ({ VITE_SUPABASE_URL: href }) =>
+  href && {
+    name: 'preconnect-data',
+    transformIndexHtml: () => [{ tag: 'link', attrs: { rel: 'preconnect', href, crossorigin: true }, injectTo: 'head' }],
+  }
+
 /*
  * Vercel 무료 요금제는 상업적으로 쓸 수 없다. 같은 저장소를 Vercel과 Cloudflare가 함께 배포하므로,
  * Vercel이 빌드할 때는 광고와 쿠팡 상품을 어디에 설정했든 끈다 (환경 변수가 .env.production보다 먼저다)
@@ -56,6 +63,7 @@ export default defineConfig(({ mode }) => ({
   plugins: [
     react(),
     sponsorSite(loadEnv(mode, process.cwd(), 'VITE_')),
+    preconnectData(loadEnv(mode, process.cwd(), 'VITE_')),
     cloudflareHeaders(),
 
     /*

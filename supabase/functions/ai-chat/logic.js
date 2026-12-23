@@ -29,6 +29,8 @@ const INTENTS = [
   [/일본|일식/, ['일식', '초밥', '돈까스', '우동']],
   [/양식|서양|이탈리/, ['양식', '파스타', '피자', '스테이크']],
 ]
+/** 거의 모든 식당에 맞아 고르는 데 쓸모가 없는 말. '제주'를 '제주시'로 읽으면 서귀포 식당이 모두 빠진다 */
+const TOO_COMMON = ['제주', '식당', '맛집']
 const WANTS_LOW_SODIUM = /덜 ?짠|덜 ?짜|안 ?짠|짜지 ?않|싱거|싱겁|저염|저나트륨|나트륨|염분|혈압|콩팥|신장/
 
 /** 클라이언트가 보낸 대화를 검사한다. 잘못된 요청이면 null */
@@ -63,6 +65,7 @@ export function pickCandidates(restaurants, messages, max = MAX_CANDIDATES) {
   const score = (r) => {
     const place = `${r.region ?? ''} ${r.emd ?? ''}`
     const food = `${r.main_menu ?? ''} ${r.biz_type ?? ''}`
+    const name = r.main_menu ? '' : r.store_name ?? '' // 메뉴가 비어 있으면 '○○갈치'처럼 이름에 드러난 음식을 본다
     let total = 0
     questions.forEach((q, age) => {
       let s = 0
@@ -71,12 +74,13 @@ export function pickCandidates(restaurants, messages, max = MAX_CANDIDATES) {
         // '애월에서', '제주시로'처럼 조사가 붙어도 찾도록 앞부분을 줄여 가며 본다
         for (let n = word.length; n >= 2; n--) {
           const part = word.slice(0, n)
+          if (TOO_COMMON.includes(part)) continue
           if (place.includes(part)) { s += 6; break }
           if (r.store_name?.includes(part) && n >= 3) { s += 6; break }
-          if (food.includes(part)) { s += 4; break }
+          if (food.includes(part) || name.includes(part)) { s += 4; break }
         }
       }
-      for (const [said, menus] of INTENTS) if (said.test(q) && menus.some((m) => food.includes(m))) s += 3
+      for (const [said, menus] of INTENTS) if (said.test(q) && menus.some((m) => food.includes(m) || (m.length > 1 && name.includes(m)))) s += 3
       if (WANTS_LOW_SODIUM.test(q) && r.certs?.includes(LOW_SODIUM)) s += 5
       total += s / (age + 1) // 방금 한 질문을 가장 크게 본다
     })

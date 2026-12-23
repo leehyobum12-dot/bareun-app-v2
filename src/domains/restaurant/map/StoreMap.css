@@ -52,7 +52,7 @@
   border-radius: 8px;
   background: rgba(255, 255, 255, .8);
   color: var(--ink-700);
-  font: 500 var(--text-xs)/1.5 var(--font-body);
+  font: 500 min(var(--text-xs), 14px)/1.5 var(--font-body);
 }
 
 .me-marker {

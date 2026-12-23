@@ -1,5 +1,12 @@
 export const PAGE_SIZE = 20
 
+/** 홈의 인증 버튼. value는 DB의 certs에 적힌 이름 */
+export const CERT_FILTERS = [
+  { label: '안심식당', value: '안심식당' },
+  { label: '식품안심업소', value: '식품안심업소' },
+  { label: '나트륨 줄이기', value: '나트륨줄이기' },
+]
+
 /*
  * [보안 계약] 손님 공개 조회용 컬럼 화이트리스트
  *

@@ -44,8 +44,11 @@
   --font-body:'Pretendard Variable',Pretendard,-apple-system,sans-serif;
 
   /* 시니어 사이징 */
-  --text-xs:13px; --text-sm:15px; --text-base:17px; --text-lg:19px;
-  --text-xl:22px; --text-2xl:26px; --text-3xl:32px;
+  /* 글자 1px. 휴대폰 설정에서 글자를 키우면 rem이 커져 함께 커진다 (index.html의 text-scale이 켠다).
+     고정된 단추와 지도를 덮지 않게 1.6배까지만 키운다 */
+  --px:min(.0625rem,1.6px);
+  --text-xs:calc(13*var(--px)); --text-sm:calc(15*var(--px)); --text-base:calc(17*var(--px)); --text-lg:calc(19*var(--px));
+  --text-xl:calc(22*var(--px)); --text-2xl:calc(26*var(--px)); --text-3xl:calc(32*var(--px));
   --touch-sm:40px; --touch-md:48px; --touch-lg:56px;
 
   --r-sm:12px; --r-md:18px; --r-lg:26px; --r-xl:32px;
@@ -61,6 +64,11 @@
 
 *,*::before,*::after{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
+/* 아이폰: 시스템 본문 글꼴을 html에 주면 rem이 '설정 > 손쉬운 사용 > 더 큰 텍스트'를 따른다. 기본값이 16이 아니라 17px이다 */
+@supports (-webkit-touch-callout:none) and (font:-apple-system-body){
+  html{font:-apple-system-body}
+  :root{--px:min(calc(1rem/17),1.6px)}
+}
 body{
   margin:0; font-family:var(--font-body); font-size:var(--text-base);
   line-height:1.6; color:var(--ink-900); -webkit-font-smoothing:antialiased;
