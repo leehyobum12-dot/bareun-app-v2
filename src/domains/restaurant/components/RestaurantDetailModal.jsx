@@ -14,7 +14,9 @@ import ShopSlot from '@/shared/ui/ShopSlot'
 import { HEALTH_INPUT_ENABLED, SPONSOR_SLOT_DETAIL } from '@/core/config/env'
 import { useModalA11y } from '@/shared/hooks/useModalA11y'
 import { useSlideSheet } from '@/shared/hooks/useSlideSheet'
+import { useMediaQuery, WIDE_SCREEN } from '@/shared/hooks/useMediaQuery'
 import StoreBoard from './StoreBoard'
+import DetailHead from './mobile/DetailHead'
 import StoreStamp from '@/domains/stamps/components/StoreStamp'
 import { districtOf } from '@/shared/constants/region'
 
@@ -29,12 +31,13 @@ const toTelHref = (phone) => {
 /*
  * 가게 상세 모달
  * - 라우트 페이지 대신 모달로 상세 제공 (주소는 /r/:storeId)
- * - 휴대폰은 아래에서 올라오는 창, 넓은 화면은 목록 자리에 놓이는 옆 창 (Home.css)
+ * - 휴대폰은 아래에서 올라오는 창(Home.mobile.css), 넓은 화면은 목록 자리에 놓이는 옆 창(Home.css)
  * - 맨 위 칸(공공 지정·나트륨·내 건강 조건)은 이 식당을 골라도 되는지 판단할 근거다.
  *   앱이 안전을 보증하는 것처럼 보이지 않게, 확인된 사실과 모르는 것만 적는다.
  */
 export default function RestaurantDetailModal({ restaurant: r, onClose, onDirections, onJoin, avoidTags = null, diseases = [], sponsor = null }) {
   const [show, handleClose] = useSlideSheet(onClose)
+  const wide = useMediaQuery(WIDE_SCREEN)
 
   const cardRef = useRef(null)
   const closeRef = useRef(null)
@@ -48,6 +51,7 @@ export default function RestaurantDetailModal({ restaurant: r, onClose, onDirect
   const fit = healthFit(r, avoidTags, diseases)
   const telHref = r.phone ? toTelHref(r.phone) : null
   const hasLocation = Boolean(r.lat && r.lng)
+  const address = r.road_name || `${districtOf(r)} ${r.emd ?? ''}`.trim()
 
   const facts = [
     { icon: 'shield', title: '공공 지정', text: official.length ? `${official.length}개 확인` : '확인된 정보 없음', tone: official.length ? 'good' : 'none' },
@@ -70,11 +74,15 @@ export default function RestaurantDetailModal({ restaurant: r, onClose, onDirect
 
         {/* 키보드만 쓰는 사람도 내용을 위아래로 넘길 수 있게 초점을 받는다 */}
         <div className="rd-scroll" tabIndex={0} role="region" aria-label="가게 정보">
-          <div className="rd-hero"><Soban store={r} /></div>
+          {wide && <div className="rd-hero"><Soban store={r} /></div>}
 
           <div className="rd-body">
-            <h2 id="rd-title" className="rd-title">{r.store_name}</h2>
-            <p className="rd-sub">{[r.main_menu, r.biz_type].filter(Boolean).join(' · ')}</p>
+            {wide ? (
+              <>
+                <h2 id="rd-title" className="rd-title">{r.store_name}</h2>
+                <p className="rd-sub">{[r.main_menu, r.biz_type].filter(Boolean).join(' · ')}</p>
+              </>
+            ) : <DetailHead store={r} address={address} />}
 
             <StoreBoard storeId={r.id} onReport={() => setReporting('news')} />
 
@@ -94,10 +102,7 @@ export default function RestaurantDetailModal({ restaurant: r, onClose, onDirect
 
             {/* 상세 필드 — 방어적 렌더링 (없는 필드는 행 자체가 안 보임) */}
             <dl className="rd-list">
-              <div className="rd-row">
-                <dt>주소</dt>
-                <dd>{r.road_name || `${districtOf(r)} ${r.emd ?? ''}`.trim()}</dd>
-              </div>
+              {wide && <div className="rd-row"><dt>주소</dt><dd>{address}</dd></div>}
               {level && (
                 <div className="rd-row">
                   <dt>나트륨</dt>
