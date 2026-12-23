@@ -52,8 +52,8 @@ const PEEK = 172; // 접은 목록에서 보이는 높이: 제목 + 오늘의 �
 const PEEK_TITLE = 60;
 const SHORT_SCREEN = '(max-height: 500px)';
 
-// 광고는 식당 6곳 뒤에 처음, 그다음부터 18곳마다, 많아도 3번. 두 줄 목록에서도 빈칸이 생기지 않게 짝수로 둔다
-const SPONSOR_FIRST = 6;
+// 광고는 식당 4곳 뒤에 처음, 그다음부터 18곳마다, 많아도 3번. 두 줄 목록에서도 빈칸이 생기지 않게 짝수로 둔다
+const SPONSOR_FIRST = 4;
 const SPONSOR_EVERY = 18;
 const SPONSOR_MAX = 3;
 /** i번째 식당 뒤에 올 광고의 순서(0부터). 없으면 -1 */

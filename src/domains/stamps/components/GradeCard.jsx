@@ -1,0 +1,42 @@
+// 내 등급: 등급이 오를수록 반찬이 느는 밥상과 다음 등급까지 남은 점수
+import Dish from '@/shared/ui/Dish'
+import Icon from '@/shared/ui/Icon'
+import { GRADES } from '../lib/stamps'
+
+const SIDES = ['fish', 'salad', 'soup', 'meat', 'porridge', 'noodle', 'snack', 'sushi', 'jajang']
+
+function Table({ sides }) {
+  return (
+    <div className={`gr-table ${sides < 0 ? 'none' : ''}`} aria-hidden="true">
+      <Dish kind="rice" />
+      {SIDES.slice(0, Math.max(0, sides)).map((kind, i) => (
+        <span key={kind} style={{ '--turn': `${(360 / sides) * i}deg` }}><Dish kind={kind} /></span>
+      ))}
+    </div>
+  )
+}
+
+export default function GradeCard({ grade }) {
+  const { points, now, next, left } = grade
+  return (
+    <section className="gr-card" aria-label="내 등급">
+      <Table sides={now ? now.sides : -1} />
+      <h2><small>내 등급</small>{now ? now.name : '아직 빈 밥상이에요'}</h2>
+      {next ? (
+        <>
+          <progress className="gr-bar" max={next.min} value={points} aria-label={`${next.name}까지`} />
+          <p>{now ? <><b>{next.name}</b>까지 <b>{left}점</b> 남았어요</> : <>한 번 다녀오면 <b>{next.name}</b>부터 시작해요</>}</p>
+        </>
+      ) : <p>모든 반찬을 다 차렸어요. 지금까지 <b>{points}점</b></p>}
+
+      <ol className="gr-steps">
+        {GRADES.map((g) => (
+          <li key={g.name} className={points >= g.min ? 'on' : ''} aria-current={g === now ? 'step' : undefined}>
+            <i>{points >= g.min ? <Icon name="check" size={16} /> : null}</i>{g.name}<small>{g.min}점</small>
+          </li>
+        ))}
+      </ol>
+      <p className="gr-rule">다녀올 때마다 1점, 처음 간 식당이면 2점이에요. 오래 쉬어도 등급은 내려가지 않아요.</p>
+    </section>
+  )
+}

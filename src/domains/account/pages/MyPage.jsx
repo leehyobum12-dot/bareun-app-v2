@@ -11,6 +11,8 @@ import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { usePush } from '@/shared/hooks/usePush'
 import { supabase } from '@/core/lib/supabase'
 import Icon from '@/shared/ui/Icon'
+import { useStamps } from '@/domains/stamps/hooks/useStamps'
+import { gradeOf } from '@/domains/stamps/lib/stamps'
 import LegalModal from '@/shared/ui/LegalModal'
 import { PRIVACY_DOC, PRIVACY_NOTICE } from '@/shared/legal/termsContent'
 import { DATA_SOURCES_DOC } from '@/shared/legal/dataSources'
@@ -25,6 +27,8 @@ export default function MyPage() {
   const isOwner = user?.userType === 'owner'
   const queryClient = useQueryClient()
   const push = usePush()
+  const { data: stamps } = useStamps()
+  const grade = stamps && gradeOf(stamps)
   const [withdrawing, setWithdrawing] = useState(false)
   const [clearing, setClearing] = useState(false)
   const [openDoc, setOpenDoc] = useState(null)
@@ -216,7 +220,7 @@ export default function MyPage() {
 
       <section className="mp-menu reveal" style={{ '--d': '140ms' }}>
         <button type="button" className="mp-menu-row" onClick={() => navigate('/stamps')}>
-          <div><strong>내 밥도장</strong><small>저장한 식당과 다녀온 기록을 봅니다</small></div>
+          <div><strong>내 밥도장</strong><small>{grade?.now ? `${grade.now.name}${grade.next ? ` · ${grade.next.name}까지 ${grade.left}점` : ''}` : '저장한 식당과 다녀온 기록을 봅니다'}</small></div>
           <Icon name="chevron-right" size={22} className="mp-menu-chev" />
         </button>
         <button type="button" className="mp-menu-row" onClick={() => navigate('/help')}>
