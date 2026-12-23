@@ -14,6 +14,7 @@ import ShopSlot from '@/shared/ui/ShopSlot'
 import { HEALTH_INPUT_ENABLED, SPONSOR_SLOT_DETAIL } from '@/core/config/env'
 import { useModalA11y } from '@/shared/hooks/useModalA11y'
 import { useSlideSheet } from '@/shared/hooks/useSlideSheet'
+import StoreStamp from '@/domains/stamps/components/StoreStamp'
 import { districtOf } from '@/shared/constants/region'
 
 const StoreReport = lazy(() => import('@/domains/support/components/StoreReport'))
@@ -31,7 +32,7 @@ const toTelHref = (phone) => {
  * - 맨 위 칸(공공 지정·나트륨·내 건강 조건)은 이 식당을 골라도 되는지 판단할 근거다.
  *   앱이 안전을 보증하는 것처럼 보이지 않게, 확인된 사실과 모르는 것만 적는다.
  */
-export default function RestaurantDetailModal({ restaurant: r, onClose, onDirections, avoidTags = null, diseases = [], sponsor = null }) {
+export default function RestaurantDetailModal({ restaurant: r, onClose, onDirections, onJoin, avoidTags = null, diseases = [], sponsor = null }) {
   const [show, handleClose] = useSlideSheet(onClose)
 
   const cardRef = useRef(null)
@@ -85,6 +86,8 @@ export default function RestaurantDetailModal({ restaurant: r, onClose, onDirect
             </ul>
 
             {certs.length > 0 && <div className="rd-certs">{certs.map(c => <CertBadge key={c} cert={c} />)}</div>}
+
+            <StoreStamp storeId={r.id} onJoin={onJoin} />
 
             {/* 상세 필드 — 방어적 렌더링 (없는 필드는 행 자체가 안 보임) */}
             <dl className="rd-list">
