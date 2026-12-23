@@ -1,4 +1,4 @@
-// domains/restaurant/components/RestaurantCard.jsx — 목록의 식당 카드
+// domains/restaurant/components/RestaurantCard.jsx — PC 목록의 식당 카드 (휴대폰은 mobile/StoreRow)
 import Button from '@/shared/ui/Button';
 import CertBadge from '@/shared/ui/CertBadge';
 import Dish from '@/shared/ui/Dish';
@@ -9,6 +9,7 @@ import { parseCerts } from '@/shared/utils/certs';
 import { OFF_LABEL } from '@/shared/utils/storeToday';
 import { dishKind } from '@/shared/utils/dish';
 import { hasAvoidTagInfo } from '../lib/avoidTags';
+import { formatDistance } from '../lib/distance';
 
 // 음식 그림이 잘 보이는 바탕색. 같은 종류의 음식은 늘 같은 색이다
 const PLATE = {
@@ -16,8 +17,6 @@ const PLATE = {
   meat: 'peach', snack: 'peach', cafe: 'peach',
   porridge: 'butter', noodle: 'butter', pasta: 'butter',
 };
-
-const formatDistance = (m) => (m < 1000 ? `${Math.round(m)}m` : `${(m / 1000).toFixed(1)}km`);
 
 export default function RestaurantCard({ restaurant: r, off = null, index = 0, showDistance, healthFilterActive, onOpen, onDirections }) {
   const hasLocation = Boolean(r.lat && r.lng);
