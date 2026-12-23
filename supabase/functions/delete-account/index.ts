@@ -107,7 +107,16 @@ Deno.serve(async (req) => {
     // Step C: 비즈니스 데이터 정리 (Service Role)
     // ─────────────────────────────────────────────
 
-    // C-1: 미승인 가게 폐업 처리
+    // C-1: 직접 등록하고 승인받지 못한 가게는 지운다. 적어 낸 전화번호와 주소가 남지 않아야 한다
+    const { data: approved, error: approvedError } = await adminClient
+      .from('owner_verifications').select('restaurant_id').eq('owner_id', user.id).eq('status', 'approved')
+    stopOn(approvedError)
+    let drafts = adminClient.from('restaurants').delete().eq('owner_id', user.id).eq('is_verified', false)
+    if (approved?.length) drafts = drafts.not('id', 'in', `(${approved.map((v) => v.restaurant_id).join(',')})`)
+    const { error: draftError } = await drafts
+    stopOn(draftError)
+
+    // 승인받았지만 관리자가 숨긴 가게는 폐업 처리
     const { error: closeError } = await adminClient
       .from('restaurants')
       .update({ is_closed: true })

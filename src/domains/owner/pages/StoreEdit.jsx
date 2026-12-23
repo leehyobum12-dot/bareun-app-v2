@@ -231,6 +231,7 @@ export default function StoreEdit({ store, onBack, onChanged, onDisconnected }) 
                 <input id="close_time" className="input" type="time" {...register('close_time')} />
               </div>
             </div>
+            {errors.close_time && <p className="field-error">{errors.close_time.message}</p>}
             <div className="field">
               <label className="label" htmlFor="closed_days">휴무일 안내</label>
               <input id="closed_days" className="input" placeholder="예) 매주 월요일"
