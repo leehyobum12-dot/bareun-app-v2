@@ -31,7 +31,7 @@ export const DATA_SOURCES_DOC = {
     },
     {
       heading: '지도',
-      paragraphs: ['© OpenStreetMap 기여자'],
+      paragraphs: ['© OpenStreetMap 기여자(ODbL), Overture Maps Foundation'],
     },
     {
       heading: '알아두실 점',

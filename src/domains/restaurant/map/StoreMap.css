@@ -1,0 +1,65 @@
+/* domains/restaurant/map/StoreMap.css — 홈 지도 */
+
+.store-map,
+.store-map-canvas {
+  position: absolute !important; /* maplibre-gl.css가 relative로 바꾼다 */
+  inset: 0;
+}
+.store-map-canvas {
+  background: #B5DDF5; /* style.js의 바다색. 지도가 그려지기 전에 보인다 */
+  font-family: var(--font-body);
+}
+.store-map-canvas canvas:focus-visible {
+  outline: 3px solid var(--brand-600);
+  outline-offset: -3px;
+}
+
+.map-zoom {
+  position: absolute;
+  right: 12px;
+  bottom: calc(var(--map-bottom) + 16px);
+  z-index: 2;
+  display: grid;
+  overflow: hidden;
+  border-radius: 14px;
+  background: var(--surface);
+  box-shadow: var(--shadow-2);
+}
+.map-zoom button {
+  display: grid;
+  place-items: center;
+  width: var(--touch-md);
+  height: var(--touch-md);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ink-900);
+  cursor: pointer;
+}
+.map-zoom button + button {
+  border-top: 1px solid var(--line);
+}
+.map-zoom button:disabled {
+  color: var(--ink-100);
+  cursor: default;
+}
+
+.store-map .maplibregl-ctrl-bottom-left {
+  bottom: var(--map-bottom);
+}
+.store-map .maplibregl-ctrl-attrib {
+  margin: 0 0 8px 12px;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, .8);
+  color: var(--ink-700);
+  font: 500 var(--text-xs)/1.5 var(--font-body);
+}
+
+.me-marker {
+  width: 28px;
+  height: 28px;
+  border: 5px solid var(--surface);
+  border-radius: 50%;
+  background: var(--info-600);
+  box-shadow: 0 0 0 12px rgba(28, 102, 165, .16), var(--shadow-2);
+}

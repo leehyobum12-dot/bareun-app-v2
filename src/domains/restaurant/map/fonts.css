@@ -1,0 +1,14 @@
+/* domains/restaurant/map/fonts.css — 지도 글꼴 */
+
+/* 지도 글자는 브라우저가 한 번 그려 저장해 두므로, 글자 묶음으로 나뉜 글꼴 대신 한 파일로 된 것을 쓴다.
+   Pretendard(OFL)의 한글 2,350자판 */
+@font-face {
+  font-family: 'Map Regular';
+  font-weight: 400;
+  src: url('https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/woff2-subset/Pretendard-Medium.subset.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Map Bold';
+  font-weight: 700;
+  src: url('https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/woff2-subset/Pretendard-Bold.subset.woff2') format('woff2');
+}

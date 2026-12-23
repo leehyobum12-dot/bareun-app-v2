@@ -66,6 +66,12 @@ export const RestaurantApi = {
       .sort((a, b) => a.distance_meters - b.distance_meters);
   },
 
+  /**
+   * 필터에 맞는 식당 전체의 카드 정보. 지도에 보이는 식당은 이 기기에서 고른다.
+   * 보이는 식당 번호만 요청하면 보고 있는 동네가 서버에 드러난다 (listNearby와 같은 이유)
+   */
+  listAllCards: ({ filters }) => listAll(RESTAURANT_PUBLIC_COLUMNS, filters, '식당을 불러오지 못했습니다.'),
+
   /* [7-c-1b] 인바운드 딥링크용 단건 조회 */
   async getById(id) {
     const { data } = await run(

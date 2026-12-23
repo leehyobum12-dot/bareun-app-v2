@@ -22,7 +22,7 @@
 |---|---|
 | **이용자** | 카카오 · 구글 로그인 → 만 14세 확인과 약관 4가지 동의(서비스 이용약관 · 위치기반서비스 · 개인정보 수집 · 건강 필터링 면책) → 건강 정보 2단계(질환 4분류 10종, 고혈압 · 당뇨는 단계 선택). 건강 정보 동의는 건강 정보를 넣는 화면에서 따로 받음 |
 | | 홈: 내 질환과 건강 필터를 보여 주는 오늘의 식단 가이드, 가게 이름 · 대표 메뉴 검색, 지역(제주시 · 서귀포시) → 동네(읍면동) · 업종 필터 |
-| | 지도: 필터에 맞는 식당을 Leaflet 지도에 마커로 표시 |
+| | 지도: 필터에 맞는 식당을 지도에 핀으로 표시 |
 | | 내 위치: 반경 3km 안의 식당과 거리 표시. 위치를 쓰지 않을 때 목록은 20곳씩 무한 스크롤 |
 | | 식당 카드: 나트륨 배지(800mg 이하 안전 · 1,500mg 이하 주의 · 그 이상 위험)와 국가 인증 배지 4종(식품안심업소 · 모범음식점 · 나트륨 줄이기 실천음식점 · 안심식당) |
 | | 가게 상세(주소 `/r/:storeId`로 바로 열림), 예약하기(가게의 네이버 링크), 길찾기(카카오맵을 열어 가게 위치만 넘김) |
@@ -46,7 +46,7 @@
 
 | 영역 | 기술 |
 |---|---|
-| Frontend | React 18, Vite 5, vite-plugin-pwa, React Router 7, TanStack Query 5, Zustand 5, React Hook Form 7 + Zod 4, Leaflet 1.9 (react-leaflet · OpenStreetMap 타일) |
+| Frontend | React 18, Vite 5, vite-plugin-pwa, React Router 7, TanStack Query 5, Zustand 5, React Hook Form 7 + Zod 4, MapLibre GL 6 (홈 지도 · Overture Maps 자료), Leaflet 1.9 (사장님 위치 정하기 · OpenStreetMap 타일) |
 | Backend (BaaS) | Supabase — PostgreSQL (PostGIS), Auth, RPC, Storage, Edge Functions (Deno) |
 | 인증 | Supabase Auth OAuth (Kakao · Google) |
 | 외부 API (앱) | Kakao Local · Nominatim(주소 → 좌표, Edge Function을 거쳐 호출), Kakao 우편번호 서비스, 카카오맵 링크(길찾기) |
@@ -82,7 +82,7 @@ android/ · ios/      Capacitor 프로젝트
 - **보는 것은 누구나, 쓰는 것은 회원만**: 지도 · 목록 · 가게 상세 · 길찾기는 로그인 없이 볼 수 있습니다. AI 채팅 · 건강 정보 · 알림 · 가게 등록은 로그인 → 약관 → 건강 정보(건너뛰기 가능)를 마친 회원만 씁니다. 화면의 라우터 가드와 별개로 DB 규칙(RLS)도 비회원에게는 공개 식당의 공개 컬럼만 돌려줍니다(`supabase/sql/public_browse.sql`). 관리자 화면은 역할 계층(관리자 ⊃ 사장님 ⊃ 이용자)으로 검사하고, 로그인 방식도 허용 목록(카카오 · 구글)으로 검사합니다.
 - **이용 기록에 누구인지 남기지 않음**: 방문 기록(`src/core/lib/usage.js`)은 로그인 정보 없이 보내고 회원 번호 · 건강 정보 · 위치 · 검색어를 넣지 않습니다. 가게 조회는 방문과 이어지지 않게 하루 합계만 셉니다. 표는 아무도 직접 읽지 못하고 관리자만 집계 함수(`usage_report`)를 부를 수 있으며, 6개월 뒤 지웁니다. 개인정보처리방침 창에서 누구나 끌 수 있습니다.
 - **검색에는 나오고, 수집은 막기**: `public/robots.txt`는 검색 · 광고 심사 · 링크 미리보기 봇만 허용하고, 규칙을 무시하는 AI · 수집 봇은 `vercel.json`의 `routes`가 403으로 막습니다. `supabase/sql/anon_origin_guard.sql`을 적용하면 비회원 열쇠로 DB 주소를 직접 부르는 요청도 우리 앱 주소에서 온 것만 받습니다. 브라우저인 척 꾸민 프로그램까지 막지는 못합니다.
-- **인증 응답은 캐시하지 않음**: 서비스 워커는 Supabase API 응답을 캐시하지 않고(NetworkOnly), 지도 타일은 OSM 정책에 맞게 브라우저 기본 캐시에 맡깁니다. 인증 토큰이 담긴 응답이 기기에 남지 않게 하려고요.
+- **인증 응답은 캐시하지 않음**: 서비스 워커는 Supabase API 응답을 캐시하지 않고(NetworkOnly), 지도 자료는 브라우저 기본 캐시에 맡깁니다. 홈 지도 자료를 새 판으로 바꾸는 방법은 `tools/map/README.md`에 있습니다. 인증 토큰이 담긴 응답이 기기에 남지 않게 하려고요.
 - **허용한 곳의 코드만 실행**: `vercel.json`의 Content-Security-Policy가 앱과 우편번호 서비스 밖의 스크립트를 막습니다. 광고나 결제처럼 바깥 스크립트를 쓰는 기능을 켤 때는 여기에 주소를 먼저 추가해야 합니다.
 - **사장님 심사는 DB가 지킴**: 심사 전에는 공개된 가게를 바꾸거나 폐업 처리할 수 없고, 승인된 뒤에도 가게 이름과 인증 마크는 직접 바꿀 수 없습니다. 관리자가 본 뒤로 신청 내용이 바뀌면 승인이 막힙니다(`supabase/sql/owner_review.sql`).
 - **서류 업로드 되돌리기**: 가게 등록 중 심사 접수가 실패하면, 그때까지 올린 서류 파일을 지워 Storage에 남지 않게 합니다.
