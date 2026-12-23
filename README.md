@@ -184,7 +184,7 @@ AI 채팅을 켜는 순서: `supabase/sql/ai_chat.sql` 실행, 비밀 값 등록
 
 구글 광고는 로그인하지 않은 사람에게만 나오고, 맞춤이 아닌 광고만 요청합니다. 회원 화면, 설치한 앱, 유럽과 영국 시간대의 기기에는 광고 코드를 싣지 않습니다.
 
-사장님 발주 기록을 켜는 순서: `supabase/sql/admin_tools.sql` 다음에 `supabase/sql/owner_orders.sql`을 실행한 뒤 앱을 배포합니다. 도매 시세는 따로 켭니다. [공공데이터포털](https://www.data.go.kr/data/15156057/openapi.do)에서 활용신청을 하고, 일반 인증키(Decoding)를 Edge Function 비밀 값 `DATA_GO_KR_KEY`에 넣고, `market-prices` 함수를 배포한 다음, SQL 파일 끝의 예약 작업을 실행합니다. 시세가 없으면 화면에 '준비하고 있어요'라고 나옵니다. 사장님에게 보이는 상품은 `src/core/config/shop.js`의 `OWNER_PRODUCTS`에 넣고, 회원 상품과 같은 시작일부터 나옵니다. 규칙 시험: `node --test src/domains/owner/lib/supply.test.js supabase/functions/market-prices/logic.test.js`
+사장님 발주 기록을 켜는 순서: `supabase/sql/admin_tools.sql` 다음에 `supabase/sql/owner_orders.sql`을 실행한 뒤 앱을 배포합니다. 도매 시세는 따로 켭니다. [공공데이터포털](https://www.data.go.kr/data/15156057/openapi.do)에서 활용신청을 하고, 일반 인증키를 Edge Function 비밀 값 `DATA_GO_KR_KEY`에 넣고, `market-prices` 함수를 배포한 다음, SQL 파일 끝의 예약 작업을 실행합니다. 시세가 없으면 화면에 '준비하고 있어요'라고 나옵니다. 사장님에게 보이는 상품은 `src/core/config/shop.js`의 `OWNER_PRODUCTS`에 넣고, 회원 상품과 같은 시작일부터 나옵니다. 규칙 시험: `node --test src/domains/owner/lib/supply.test.js supabase/functions/market-prices/logic.test.js`
 
 이용 분석을 켜는 순서: `supabase/sql/usage_stats.sql`을 실행하고, `VITE_USAGE_START`를 배포일에서 7일 이상 뒤로 맞춘 뒤 배포합니다. 먼저 배포하면 방문은 기록되지 않고 관리자 화면에 오류 안내가 나옵니다. 나머지 관리자 통계는 `supabase/sql/admin_stats.sql`을 이어서 실행하고 `ai-chat` 함수를 다시 배포해야 나옵니다. 앱 밖의 숫자(문의, Meta 광고비)는 `external_daily` 표에 하루 한 줄씩 넣으면 '연결 전' 대신 나옵니다. 문의 완료 건수는 앱에서 문의를 보내면 저절로 쌓입니다.
 

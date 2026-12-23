@@ -4,14 +4,27 @@
 export const CATEGORIES = ['100', '200', '300', '400', '500', '600']
 const NEEDED = ['exmn_ymd', 'se_nm', 'item_nm', 'vrty_nm', 'exmn_dd_cnvs_prc']
 
+/** 포털은 같은 인증키를 두 모양으로 준다. Encoding 키를 그대로 보내면 두 번 바뀌어 거절되므로 되돌린다 */
+export function plainKey(key) {
+  const text = (key ?? '').trim()
+  return /%[0-9a-f]{2}/i.test(text) ? decodeURIComponent(text) : text
+}
+
+/** 거절된 까닭. 인증 오류는 본문 모양이 달라 알려진 칸만 꺼내고, 없으면 앞부분만 남긴다 */
+export function reasonOf(text) {
+  const found = ['returnReasonCode', 'returnAuthMsg', 'errMsg', 'resultMsg']
+    .map((name) => text.match(new RegExp(`${name}["'>\\s:]+([^"'<,}]+)`))?.[1]?.trim()).filter(Boolean)
+  return (found.join(' ') || text.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim()).slice(0, 200)
+}
+
 /** 답에서 줄 목록과 전체 개수를 꺼낸다. 오류 답이면 이유를 담아 멈춘다 */
 export function readPage(body) {
   const { header, body: page } = body?.response ?? {}
   if (!header || !['0', '00', '000'].includes(String(header.resultCode))) {
     throw new Error(`시세 API 오류 ${header?.resultCode ?? '형식 다름'} ${header?.resultMsg ?? ''}`.trim())
   }
-  const item = page?.items?.item ?? []
-  return { rows: Array.isArray(item) ? item : [item], total: Number(page?.totalCount) || 0 }
+  const item = page?.items?.item ?? page?.items ?? []
+  return { rows: Array.isArray(item) ? item : typeof item === 'object' && Object.keys(item).length ? [item] : [], total: Number(page?.totalCount) || 0 }
 }
 
 /** 도매의 1kg 환산가격만 모아 품목 · 품종 · 날짜별로 평균을 낸다 */
