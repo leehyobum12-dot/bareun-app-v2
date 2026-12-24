@@ -283,32 +283,6 @@
     color: var(--ink-500)
 }
 
-.ow-search {
-    display: flex;
-    gap: 8px
-}
-
-.ow-search input {
-    flex: 1;
-    min-width: 0;
-    min-height: var(--touch-md);
-    padding: 0 16px;
-    border: 1.5px solid var(--line-strong);
-    border-radius: var(--r-md);
-    background: var(--surface);
-    font-size: var(--text-base)
-}
-
-.ow-search .btn {
-    flex: none;
-    white-space: nowrap
-}
-
-.ow-search input:focus {
-    outline: none;
-    border-color: var(--brand-500)
-}
-
 .ow-section {
     font-size: var(--text-lg);
     font-weight: 800;

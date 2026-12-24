@@ -4,14 +4,15 @@ import Icon from '@/shared/ui/Icon'
 import { useChatStore } from '../stores/chatStore'
 import { MAX_QUESTION } from '../config'
 import './chat.css'
+import { tr } from '@/core/i18n'
 
 /** 로그인하지 않은 사람에게는 입력창 자리에 가입 안내를 보여 준다. 다 적은 뒤에 막히지 않게 한다 */
 export function ChatDockLocked({ onJoin }) {
   return (
     <div className="chat-dock">
       <button type="button" className="chat-field chat-join" onClick={onJoin}>
-        <span>AI에게 식당 추천받기</span>
-        <b>가입하고 쓰기</b>
+        <span>{tr('AI에게 식당 추천받기')}</span>
+        <b>{tr('가입하고 쓰기')}</b>
       </button>
     </div>
   )
@@ -20,7 +21,7 @@ export function ChatDockLocked({ onJoin }) {
 /** 관리자가 채팅을 꺼 둔 동안 */
 export const ChatDockOff = ({ message }) => (
   <div className="chat-dock">
-    <p className="chat-field chat-off">{message || 'AI 추천은 잠시 쉬고 있어요. 지도와 목록은 그대로 쓰실 수 있어요.'}</p>
+    <p className="chat-field chat-off">{message || tr('AI 추천은 잠시 쉬고 있어요. 지도와 목록은 그대로 쓰실 수 있어요.')}</p>
   </div>
 )
 
@@ -48,10 +49,10 @@ export default function ChatDock({ onOpen }) {
           maxLength={MAX_QUESTION}
           enterKeyHint="send"
           autoComplete="off"
-          placeholder={messages.length ? '이어서 물어보세요' : '무엇을 드시고 싶으세요?'}
-          aria-label="AI에게 물어보기"
+          placeholder={messages.length ? tr('이어서 물어보세요') : tr('무엇을 드시고 싶으세요?')}
+          aria-label={tr('AI에게 물어보기')}
         />
-        <button type="submit" className="chat-send" disabled={pending} aria-label="보내기">
+        <button type="submit" className="chat-send" disabled={pending} aria-label={tr('보내기')}>
           <Icon name="arrow-up" size={22} strokeWidth={2.6} />
         </button>
       </div>

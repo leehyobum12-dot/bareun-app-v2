@@ -12,6 +12,7 @@ import LegalModal from '@/shared/ui/LegalModal'
 import { getDiseaseDraft, setDiseaseDraft, clearDiseaseDraft } from '../lib/draft'
 import Icon from '@/shared/ui/Icon'
 import './onboarding.css'
+import { rich, tr } from '@/core/i18n'
 
 export default function HealthStep1() {
   const { user, refresh } = useAuth()
@@ -51,7 +52,7 @@ export default function HealthStep1() {
         await OnboardingApi.saveHealthProfile(user.id, { diseases: selected, stages: {} })
         clearDiseaseDraft()
         if (await refresh()) {
-          toast.success('건강 프로필이 저장되었습니다.')
+          toast.success(tr('건강 프로필이 저장되었습니다.'))
           navigate('/')
         }
       }
@@ -63,7 +64,7 @@ export default function HealthStep1() {
     <MobileFrame as="main">
       <div className="ob-page">
         {isEditing && (
-          <button type="button" className="ow-back ob-back" onClick={() => { clearDiseaseDraft(); navigate('/mypage') }} aria-label="뒤로">
+          <button type="button" className="ow-back ob-back" onClick={() => { clearDiseaseDraft(); navigate('/mypage') }} aria-label={tr('뒤로')}>
             <Icon name="arrow-left" size={24} />
           </button>
         )}
@@ -71,14 +72,14 @@ export default function HealthStep1() {
           <div className="ob-progress-track"><i style={{ width: '50%' }} /></div>
           <span>1 / 2</span>
         </div>
-        <h1 className="ob-title reveal">건강 상태를<br />알려주세요</h1>
-        <p className="ob-sub reveal" style={{ '--d': '40ms' }}>해당하는 질환을 모두 선택해 주세요.<br />식당을 걸러드릴 때 사용합니다.</p>
+        <h1 className="ob-title reveal">{rich('건강 상태를<br>알려주세요')}</h1>
+        <p className="ob-sub reveal" style={{ '--d': '40ms' }}>{rich('해당하는 질환을 모두 선택해 주세요.<br>식당을 걸러드릴 때 사용합니다.')}</p>
 
         {DISEASE_CATEGORIES.map((cat, ci) => (
           <section key={cat.id} className="reveal" style={{ '--d': `${80 + ci * 60}ms`, marginBottom: 24 }}>
             <h2 className="ob-cat-name">
               <span className="ob-cat-ic" style={{ background: cat.bg, color: cat.color }}>{cat.icon}</span>
-              {cat.name}
+              {tr(cat.name)}
             </h2>
             <div className="ob-disease-grid">
               {cat.diseases.map((d) => {
@@ -87,7 +88,7 @@ export default function HealthStep1() {
                   <button key={d} type="button" className={`ob-disease ${on ? 'on' : ''}`}
                     style={on ? { borderColor: cat.color, background: cat.bg, color: cat.color } : undefined}
                     aria-pressed={on} onClick={() => toggle(d)}>
-                    {on && <Icon name="check" size={18} strokeWidth={3} className="ob-disease-check" />}{d}
+                    {on && <Icon name="check" size={18} strokeWidth={3} className="ob-disease-check" />}{tr(d)}
                   </button>
                 )
               })}
@@ -97,20 +98,20 @@ export default function HealthStep1() {
 
         {selected.length > 0 && (
           <section className="card ob-consent" aria-labelledby="health-consent-title">
-            <h2 id="health-consent-title">{HEALTH_CONSENT_DOC.title}</h2>
+            <h2 id="health-consent-title">{tr(HEALTH_CONSENT_DOC.title)}</h2>
             <dl>
-              {HEALTH_CONSENT_DOC.rows.map(([name, text]) => <div key={name}><dt>{name}</dt><dd>{text}</dd></div>)}
+              {HEALTH_CONSENT_DOC.rows.map(([name, text]) => <div key={name}><dt>{tr(name)}</dt><dd>{tr(text)}</dd></div>)}
             </dl>
             <label className="consent-check">
               <input type="checkbox" checked={agreed} onChange={() => setAgreed((v) => !v)} />
-              <span>건강 정보를 모으고 쓰는 데 동의하고, 이용 안내를 확인했습니다</span>
+              <span>{tr('건강 정보를 모으고 쓰는 데 동의하고, 이용 안내를 확인했습니다')}</span>
             </label>
-            <button type="button" className="consent-link" onClick={() => setGuideOpen(true)}>{DISCLAIMER_TITLE} 보기</button>
+            <button type="button" className="consent-link" onClick={() => setGuideOpen(true)}>{tr('{title} 보기', { title: tr(DISCLAIMER_TITLE) })}</button>
           </section>
         )}
 
         <Button size="lg" block disabled={busy || (selected.length > 0 && !agreed)} onClick={handleNext} style={{ marginTop: 8 }}>
-          {busy ? '저장 중…' : selected.length ? '다음 단계' : isEditing ? '저장' : '건너뛰기'}
+          {busy ? tr('저장 중…') : selected.length ? tr('다음 단계') : isEditing ? tr('저장') : tr('건너뛰기')}
         </Button>
       </div>
       {guideOpen && <LegalModal doc={{ title: DISCLAIMER_TITLE, sections: [{ list: DISCLAIMER_CLAUSES }] }} onClose={() => setGuideOpen(false)} />}

@@ -4,6 +4,7 @@ import { useAuth } from '@/domains/auth'
 import { useToast } from '@/shared/ui/ToastProvider'
 import { StampsApi } from '../api/stamps.api'
 import { visitNews } from '../lib/stamps'
+import { tr } from '@/core/i18n'
 
 /** 내 저장과 다녀온 기록. 로그인하지 않았으면 부르지 않는다 */
 export function useStamps() {
@@ -38,12 +39,12 @@ export function useStamps() {
     busy: change.isPending,
     save: (storeId, saved) => start(
       () => StampsApi.save(storeId, saved),
-      () => toast.success(saved ? '저장했어요. 인증이나 영업시간이 바뀌면 알려 드릴게요.' : '저장을 풀었어요.'),
+      () => toast.success(saved ? tr('저장했어요. 인증이나 영업시간이 바뀌면 알려 드릴게요.') : tr('저장을 풀었어요.')),
     ),
     visit: (storeId) => {
       const before = query.data
-      start(() => StampsApi.visit(storeId), (after) => toast.success(after ? visitNews(before, after) : '다녀온 기록을 남겼어요.'))
+      start(() => StampsApi.visit(storeId), (after) => toast.success(after ? visitNews(before, after) : tr('다녀온 기록을 남겼어요.')))
     },
-    removeVisit: (id) => start(() => StampsApi.removeVisit(id), () => toast.success('기록을 지웠어요.')),
+    removeVisit: (id) => start(() => StampsApi.removeVisit(id), () => toast.success(tr('기록을 지웠어요.'))),
   }
 }

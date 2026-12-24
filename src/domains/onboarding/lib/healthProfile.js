@@ -6,6 +6,7 @@
 // 저장 자체를 시작하지 않아 부분 반영이 생기지 않는다.
 
 import { DISEASE_CATEGORIES, STAGE_QUESTIONS } from '../constants.js'
+import { tr } from '../../../core/i18n/index.js'
 
 export const ALLOWED_DISEASES = DISEASE_CATEGORIES.flatMap((c) => c.diseases)
 
@@ -30,7 +31,7 @@ export function validateHealthProfile({ diseases, stages } = {}) {
 
   const invalidDiseases = selected.filter((d) => !ALLOWED_DISEASES.includes(d))
   if (invalidDiseases.length > 0) {
-    throw new Error(`선택할 수 없는 질환이 포함되어 있습니다: ${invalidDiseases.join(', ')}`)
+    throw new Error(tr('선택할 수 없는 질환이 포함되어 있습니다: {invalidDiseases}', { invalidDiseases: invalidDiseases.join(', ') }))
   }
 
   const inputStages = stages && typeof stages === 'object' ? stages : {}
@@ -42,10 +43,10 @@ export function validateHealthProfile({ diseases, stages } = {}) {
 
     const stage = inputStages[disease]
     if (!stage) {
-      throw new Error(`${disease} 단계를 선택해 주세요.`)
+      throw new Error(tr('{disease} 단계를 선택해 주세요.', { disease: tr(disease) }))
     }
     if (!allowed.includes(stage)) {
-      throw new Error(`선택할 수 없는 ${disease} 단계입니다: ${stage}`)
+      throw new Error(tr('선택할 수 없는 {disease} 단계입니다: {stage}', { disease: tr(disease), stage }))
     }
     keptStages[disease] = stage
   }

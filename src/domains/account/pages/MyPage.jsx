@@ -13,11 +13,13 @@ import { supabase } from '@/core/lib/supabase'
 import Icon from '@/shared/ui/Icon'
 import { useStamps } from '@/domains/stamps/hooks/useStamps'
 import { gradeOf } from '@/domains/stamps/lib/stamps'
+import { LanguageRow } from '@/shared/ui/LanguageButton'
 import LegalModal from '@/shared/ui/LegalModal'
 import { PRIVACY_DOC, PRIVACY_NOTICE } from '@/shared/legal/termsContent'
 import { DATA_SOURCES_DOC } from '@/shared/legal/dataSources'
 import './account.css'
 import './account.mobile.css'
+import { locale, tr, trLegal } from '@/core/i18n'
 
 const STAGE_LABEL = { stage1: '1단계', stage2: '2단계', grade1: '1등급', grade2: '2등급' }
 
@@ -62,9 +64,9 @@ export default function MyPage() {
   }
 
   const providerBadge = (p) => {
-    if (p === 'kakao') return <span className="mp-provider mp-kakao">카카오 계정 연동</span>
-    if (p === 'google') return <span className="mp-provider mp-google">구글 계정 연동</span>
-    return <span className="mp-provider">이메일 계정</span>
+    if (p === 'kakao') return <span className="mp-provider mp-kakao">{tr('카카오 계정 연동')}</span>
+    if (p === 'google') return <span className="mp-provider mp-google">{tr('구글 계정 연동')}</span>
+    return <span className="mp-provider">{tr('이메일 계정')}</span>
   }
 
   const handleLogout = async () => {
@@ -74,22 +76,22 @@ export default function MyPage() {
 
   /* 건강 정보를 새로 받지 않는 동안에도 전에 넣은 것은 언제든 지울 수 있어야 한다 */
   const clearHealth = async () => {
-    if (!window.confirm('저장된 건강 정보를 모두 지울까요?\n지금은 다시 넣을 수 없어요.')) return
+    if (!window.confirm(tr('저장된 건강 정보를 모두 지울까요?\n지금은 다시 넣을 수 없어요.'))) return
     setClearing(true)
     try {
       await OnboardingApi.saveHealthProfile(user.id, { diseases: [], stages: {} })
-      if (await refresh()) toast.success('건강 정보를 지웠어요.')
+      if (await refresh()) toast.success(tr('건강 정보를 지웠어요.'))
     } catch (e) { toast.error(e.message) }
     finally { setClearing(false) }
   }
 
   const withdraw = async () => {
     const msg = isOwner
-      ? '정말 탈퇴하시겠습니까?\n사장님으로 등록하신 모든 서류가 파기되고 가게 소유권이 초기화됩니다.\n\n이 작업은 되돌릴 수 없습니다.'
-      : '정말 탈퇴하시겠습니까?\n저장된 정보와 프로필이 영구 삭제됩니다.\n\n이 작업은 되돌릴 수 없습니다.'
+      ? tr('정말 탈퇴하시겠습니까?\n사장님으로 등록하신 모든 서류가 파기되고 가게 소유권이 초기화됩니다.\n\n이 작업은 되돌릴 수 없습니다.')
+      : tr('정말 탈퇴하시겠습니까?\n저장된 정보와 프로필이 영구 삭제됩니다.\n\n이 작업은 되돌릴 수 없습니다.')
     if (!window.confirm(msg)) return
 
-    if (!window.confirm('마지막 확인: 정말로 탈퇴하시겠습니까?')) return
+    if (!window.confirm(tr('마지막 확인: 정말로 탈퇴하시겠습니까?'))) return
     setWithdrawing(true)
 
     try {
@@ -103,7 +105,7 @@ export default function MyPage() {
       window.location.replace('/login')
     } catch (e) {
       console.error('[MyPage] 탈퇴 실패:', e)
-      toast.error(`탈퇴하지 못했습니다. ${e.message}`)
+      toast.error(tr('탈퇴하지 못했습니다. {message}', { message: e.message }))
       setWithdrawing(false)
     }
   }
@@ -112,14 +114,14 @@ export default function MyPage() {
     <MobileFrame as="main" wide>
       <div className="mp">
       <div className="mp-topbar">
-        <button className="ow-back" onClick={() => navigate('/')} aria-label="뒤로"><Icon name="arrow-left" size={24} /></button>
-        <h1>마이페이지</h1>
+        <button className="ow-back" onClick={() => navigate('/')} aria-label={tr('뒤로')}><Icon name="arrow-left" size={24} /></button>
+        <h1>{tr('마이페이지')}</h1>
       </div>
 
       {PRIVACY_NOTICE && (
         <div className="policy-notice">
-          {PRIVACY_NOTICE}
-          <button type="button" onClick={() => setOpenDoc(PRIVACY_DOC)}>바뀌는 내용 보기</button>
+          {trLegal(PRIVACY_NOTICE)}
+          <button type="button" onClick={() => setOpenDoc(PRIVACY_DOC)}>{tr('바뀌는 내용 보기')}</button>
         </div>
       )}
 
@@ -132,9 +134,9 @@ export default function MyPage() {
             className={`mp-alarm-toggle ${push.on ? 'on' : ''}`}
             onClick={push.toggle}
             disabled={push.busy}
-            aria-label={push.on ? '알림 끄기' : '알림 켜기'}
+            aria-label={push.on ? tr('알림 끄기') : tr('알림 켜기')}
           >
-            {push.on ? '알림 켜짐' : '알림 꺼짐'}
+            {push.on ? tr('알림 켜짐') : tr('알림 꺼짐')}
           </button>
         </div>
         <div className="mp-avatar">{(user?.name ?? '?').slice(0, 1)}</div>
@@ -148,10 +150,10 @@ export default function MyPage() {
       {(HEALTH_INPUT_ENABLED || user?.healthProfile?.diseases?.length > 0) && (
       <section className="card mp-section reveal" style={{ '--d': '60ms' }}>
         <div className="mp-section-head">
-          <strong><Icon name="heart" size={20} />건강 정보</strong>
+          <strong><Icon name="heart" size={20} />{tr('건강 정보')}</strong>
           {HEALTH_INPUT_ENABLED
-            ? <button className="mp-edit" onClick={() => navigate('/health/step1')}>수정</button>
-            : <button className="mp-edit" onClick={clearHealth} disabled={clearing}>{clearing ? '지우는 중…' : '지우기'}</button>}
+            ? <button className="mp-edit" onClick={() => navigate('/health/step1')}>{tr('수정')}</button>
+            : <button className="mp-edit" onClick={clearHealth} disabled={clearing}>{clearing ? tr('지우는 중…') : tr('지우기')}</button>}
         </div>
         {user?.healthProfile?.diseases?.length > 0 ? (
           <div className="mp-diseases">
@@ -160,16 +162,16 @@ export default function MyPage() {
               const stage = user.healthProfile.stages?.[d]
               return (
                 <div key={d} className="mp-disease" style={{ background: cat.bg }}>
-                  <p style={{ color: cat.color }}>{cat.icon} {cat.name}</p>
+                  <p style={{ color: cat.color }}>{cat.icon} {tr(cat.name)}</p>
                   <span style={{ color: cat.color, borderColor: `${cat.color}55` }}>
-                    {d}{stage && stage !== 'unknown' && <small> ({STAGE_LABEL[stage] ?? stage})</small>}
+                    {tr(d)}{stage && stage !== 'unknown' && <small> ({tr(STAGE_LABEL[stage] ?? stage)})</small>}
                   </span>
                 </div>
               )
             })}
           </div>
         ) : (
-          <p className="mp-empty">등록된 건강 정보가 없어요.</p>
+          <p className="mp-empty">{tr('등록된 건강 정보가 없어요.')}</p>
         )}
       </section>
       )}
@@ -177,11 +179,11 @@ export default function MyPage() {
       <section className="mp-section mp-section-cta reveal" style={{ '--d': '100ms' }}>
         {isOwner ? (
           <button className="mp-cta mp-cta-dark" onClick={() => navigate('/owner')}>
-            <span>사장님 라운지로 돌아가기</span><Icon name="arrow-right" size={20} />
+            <span>{tr('사장님 라운지로 돌아가기')}</span><Icon name="arrow-right" size={20} />
           </button>
         ) : (
           <button className="mp-cta" onClick={() => navigate('/owner')}>
-            <span>가게 등록하고 사장님 되기</span><Icon name="arrow-right" size={20} />
+            <span>{tr('가게 등록하고 사장님 되기')}</span><Icon name="arrow-right" size={20} />
           </button>
         )}
       </section>
@@ -191,17 +193,17 @@ export default function MyPage() {
       {/* 알림 목록 */}
       <section className="card mp-section reveal" style={{ '--d': '130ms' }}>
         <div className="mp-section-head">
-          <strong>알림</strong>
+          <strong>{tr('알림')}</strong>
         </div>
         {notiError ? (
           <div className="mp-noti-error">
-            <p className="mp-empty">알림을 불러오지 못했어요.</p>
-            <button className="mp-edit" onClick={() => refetchNoti()}>다시 시도</button>
+            <p className="mp-empty">{tr('알림을 불러오지 못했어요.')}</p>
+            <button className="mp-edit" onClick={() => refetchNoti()}>{tr('다시 시도')}</button>
           </div>
         ) : notiLoading ? (
-          <p className="mp-empty">알림을 불러오는 중이에요.</p>
+          <p className="mp-empty">{tr('알림을 불러오는 중이에요.')}</p>
         ) : notifications.length === 0 ? (
-          <p className="mp-empty">도착한 알림이 없어요.</p>
+          <p className="mp-empty">{tr('도착한 알림이 없어요.')}</p>
         ) : (
           <div className="mp-notis">
             {notifications.map((n) => (
@@ -212,7 +214,7 @@ export default function MyPage() {
               >
                 <strong>{n.title}</strong>
                 <p>{n.body}</p>
-                <em>{new Date(n.created_at).toLocaleString('ko-KR')}</em>
+                <em>{new Date(n.created_at).toLocaleString(locale())}</em>
               </button>
             ))}
           </div>
@@ -221,17 +223,18 @@ export default function MyPage() {
 
       <section className="mp-menu reveal" style={{ '--d': '140ms' }}>
         <button type="button" className="mp-menu-row" onClick={() => navigate('/stamps')}>
-          <div><strong>내 밥도장</strong><small>{grade?.now ? `${grade.now.name}${grade.next ? ` · ${grade.next.name}까지 ${grade.left}점` : ''}` : '저장한 식당과 다녀온 기록을 봅니다'}</small></div>
+          <div><strong>{tr('내 밥도장')}</strong><small>{grade?.now ? `${tr(grade.now.name)}${grade.next ? tr(' · {name}까지 {left}점', { name: tr(grade.next.name), left: grade.left }) : ''}` : tr('저장한 식당과 다녀온 기록을 봅니다')}</small></div>
           <Icon name="chevron-right" size={22} className="mp-menu-chev" />
         </button>
         <button type="button" className="mp-menu-row" onClick={() => navigate('/local/mine')}>
-          <div><strong>내가 추천한 식당</strong><small>동네 손맛에 추천한 식당이 어디까지 왔는지 봅니다</small></div>
+          <div><strong>{tr('내가 추천한 식당')}</strong><small>{tr('동네 손맛에 추천한 식당이 어디까지 왔는지 봅니다')}</small></div>
           <Icon name="chevron-right" size={22} className="mp-menu-chev" />
         </button>
         <button type="button" className="mp-menu-row" onClick={() => navigate('/help')}>
-          <div><strong>신고 · 문의</strong><small>궁금한 점을 묻고 답변을 확인합니다</small></div>
+          <div><strong>{tr('신고 · 문의')}</strong><small>{tr('궁금한 점을 묻고 답변을 확인합니다')}</small></div>
           <Icon name="chevron-right" size={22} className="mp-menu-chev" />
         </button>
+        <LanguageRow />
         {/* 로그아웃 행은 기존 그대로 유지 */}
         <div
           className="mp-menu-row"
@@ -239,31 +242,31 @@ export default function MyPage() {
           onKeyDown={(e) => (e.key === 'Enter' || e.key === ' ') && handleLogout()}
           role="button"
           tabIndex={0}
-          aria-label="로그아웃"
+          aria-label={tr('로그아웃')}
         >
-                    <div><strong>로그아웃</strong><small>현재 계정에서 로그아웃합니다</small></div>
+                    <div><strong>{tr('로그아웃')}</strong><small>{tr('현재 계정에서 로그아웃합니다')}</small></div>
           <Icon name="chevron-right" size={22} className="mp-menu-chev" />
         </div>
       </section>
 
       <section className="mp-disclaimer reveal" style={{ '--d': '180ms' }}>
-        <strong>의료/건강 정보 안내</strong>
-        <p>본 서비스의 추천은 공공데이터 기반 일반 영양 정보이며 의학적 진단·처방을 대신할 수 없습니다. 취식 전 반드시 담당 의사와 상의하십시오.</p>
+        <strong>{tr('의료/건강 정보 안내')}</strong>
+        <p>{tr('본 서비스의 추천은 공공데이터 기반 일반 영양 정보이며 의학적 진단·처방을 대신할 수 없습니다. 취식 전 반드시 담당 의사와 상의하십시오.')}</p>
       </section>
 
       <div className="mp-withdraw">
-        <button onClick={withdraw} disabled={withdrawing}>{withdrawing ? '탈퇴 처리 중…' : '회원 탈퇴 및 데이터 삭제'}</button>
+        <button onClick={withdraw} disabled={withdrawing}>{withdrawing ? tr('탈퇴 처리 중…') : tr('회원 탈퇴 및 데이터 삭제')}</button>
       </div>
 
       </div>
       </div>
 
       <footer className="mp-footer">
-        <button type="button" onClick={() => setOpenDoc(PRIVACY_DOC)}>개인정보처리방침</button>
-        <button type="button" onClick={() => setOpenDoc(DATA_SOURCES_DOC)}>식당 정보 출처</button>
-        <p>바른인증식당 v2.0 · 운영 책임자 이효범</p>
-        <p>본 서비스의 식재료·영양 정보는 공공데이터 기반 추정치입니다.</p>
-        <p>© 2026 바른인증식당. All rights reserved.</p>
+        <button type="button" onClick={() => setOpenDoc(PRIVACY_DOC)}>{tr('개인정보처리방침')}</button>
+        <button type="button" onClick={() => setOpenDoc(DATA_SOURCES_DOC)}>{tr('식당 정보 출처')}</button>
+        <p>{tr('바른인증식당 v2.0 · 운영 책임자 이효범')}</p>
+        <p>{tr('본 서비스의 식재료·영양 정보는 공공데이터 기반 추정치입니다.')}</p>
+        <p>{tr('© 2026 바른인증식당. All rights reserved.')}</p>
       </footer>
       </div>
       {openDoc && <LegalModal doc={openDoc} onClose={() => setOpenDoc(null)} />}

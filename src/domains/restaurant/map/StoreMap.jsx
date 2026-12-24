@@ -9,6 +9,7 @@ import { mapStyle } from './style';
 import { addImages } from './images';
 import { addStoreLayers, CLUSTER, PIN, PIN_ON, selectStore, showAllNames, STORES, toGeoJSON } from './storeLayers';
 import './StoreMap.css';
+import { tr } from '@/core/i18n';
 
 setWorkerUrl(workerUrl);
 addProtocol('jeju', loadTile);
@@ -74,7 +75,7 @@ export default function StoreMap({ stores, selectedId, position, fit, fitKey, pa
           fadeDuration: 150,
           attributionControl: false,
           trackResize: false, // 아래에서 직접 하고, 손님이 움직인 것과 구별한다
-          locale: { 'Map.Title': '식당 지도. 화살표 키로 움직이고 더하기, 빼기 키로 확대·축소합니다.' },
+          locale: { 'Map.Title': tr('식당 지도. 화살표 키로 움직이고 더하기, 빼기 키로 확대·축소합니다.') },
         });
       } catch (e) {
         console.warn('[map] 지도를 만들지 못함:', e.message); // WebGL2가 없는 기기
@@ -139,7 +140,7 @@ export default function StoreMap({ stores, selectedId, position, fit, fitKey, pa
     const el = document.createElement('div');
     el.className = 'me-marker';
     el.setAttribute('role', 'img');
-    el.setAttribute('aria-label', '내 위치');
+    el.setAttribute('aria-label', tr('내 위치'));
     const marker = new Marker({ element: el }).setLngLat([lng, lat]).addTo(map);
     const { padding: pad } = latest.current;
     map.flyTo({
@@ -156,8 +157,8 @@ export default function StoreMap({ stores, selectedId, position, fit, fitKey, pa
     <div className="store-map" style={{ '--map-bottom': `${padding.cover ?? 0}px` }}>
       <div ref={box} className="store-map-canvas" data-ready={map ? '' : undefined} />
       <div className="map-zoom">
-        <button type="button" aria-label="확대" disabled={zoom >= MAX_ZOOM} onClick={() => step(1)}><Icon name="plus" size={22} /></button>
-        <button type="button" aria-label="축소" disabled={zoom !== null && zoom <= MIN_ZOOM} onClick={() => step(-1)}><Icon name="minus" size={22} /></button>
+        <button type="button" aria-label={tr('확대')} disabled={zoom >= MAX_ZOOM} onClick={() => step(1)}><Icon name="plus" size={22} /></button>
+        <button type="button" aria-label={tr('축소')} disabled={zoom !== null && zoom <= MIN_ZOOM} onClick={() => step(-1)}><Icon name="minus" size={22} /></button>
       </div>
     </div>
   );

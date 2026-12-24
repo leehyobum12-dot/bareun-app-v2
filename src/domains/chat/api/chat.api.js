@@ -2,6 +2,7 @@
 import { supabase } from '@/core/lib/supabase'
 import { from, run } from '@/core/lib/api'
 import { RestaurantApi } from '@/domains/restaurant/api/restaurant.api'
+import { lang, tr } from '@/core/i18n'
 
 const MAX_PICKS = 3
 const HISTORY = 6 // 앞의 대화는 이만큼만 보낸다 (비용과 개인정보를 줄이기 위해)
@@ -25,24 +26,24 @@ export const ChatConsentApi = {
   async has(userId) {
     const { data } = await run(
       from('ai_chat_consents').select('user_id').eq('user_id', userId).maybeSingle(),
-      '동의 여부를 확인하지 못했어요.'
+      tr('동의 여부를 확인하지 못했어요.')
     )
     return Boolean(data)
   },
   async agree(userId) {
     await run(
       from('ai_chat_consents').upsert([{ user_id: userId }], { onConflict: 'user_id', ignoreDuplicates: true }),
-      '동의를 저장하지 못했어요.'
+      tr('동의를 저장하지 못했어요.')
     )
   },
   async withdraw(userId) {
-    await run(from('ai_chat_consents').delete().eq('user_id', userId), '동의를 취소하지 못했어요.')
+    await run(from('ai_chat_consents').delete().eq('user_id', userId), tr('동의를 취소하지 못했어요.'))
   },
 }
 
 /**
  * [계약] ai-chat 함수
- *   요청: { messages: [{ role: 'user'|'assistant', text }] }
+ *   요청: { messages: [{ role: 'user'|'assistant', text }], lang: 'ko'|'en' }  lang은 답변할 언어
  *         건강 정보는 보내지 않는다. 서버가 로그인한 사람의 것을 직접 읽어 식당을 거르고, AI에는 넘기지 않는다.
  *   응답: { reply: string, picks: [{ id, reason }], suggestions: string[] }
  *
@@ -51,10 +52,10 @@ export const ChatConsentApi = {
  */
 export async function askChat(messages) {
   const { data, error } = await supabase.functions.invoke('ai-chat', {
-    body: { messages: recent(messages).map(({ role, text, picks }) => ({ role, text: withPicks(text, picks) })) },
+    body: { lang: lang(), messages: recent(messages).map(({ role, text, picks }) => ({ role, text: withPicks(text, picks) })) },
   })
   if (error || !isText(data?.reply)) {
-    throw new Error('답변을 받지 못했어요.')
+    throw new Error(tr('답변을 받지 못했어요.'))
   }
 
   // 번호가 숫자가 아니면 조회 전체가 실패하므로 먼저 거른다

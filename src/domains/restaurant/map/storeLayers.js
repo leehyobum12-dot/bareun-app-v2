@@ -1,6 +1,7 @@
 // domains/restaurant/map/storeLayers.js — 지도 위 식당 표시: 묶음(주황 동그라미와 수), 음식 핀, 고른 식당
 import { dishKind } from '@/shared/utils/dish';
 import { FONT_BOLD } from './style';
+import { storeName } from '@/core/i18n';
 
 export const STORES = 'stores';
 export const CLUSTER = 'store-cluster';
@@ -12,7 +13,7 @@ export const toGeoJSON = (stores) => ({
   features: stores.map((s) => ({
     type: 'Feature',
     geometry: { type: 'Point', coordinates: [s.lng, s.lat] },
-    properties: { id: String(s.id), name: s.store_name, dish: dishKind(s) },
+    properties: { id: String(s.id), name: storeName(s.store_name), dish: dishKind(s) },
   })),
 });
 

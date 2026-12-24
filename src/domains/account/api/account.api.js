@@ -2,6 +2,7 @@
 
 import { supabase } from '@/core/lib/supabase'
 import { performFullCleanup, cleanupNativeStorage } from '@/core/security/cleanup'
+import { tr } from '@/core/i18n'
 
 export const AccountApi = {
   /**
@@ -30,7 +31,7 @@ export const AccountApi = {
       } else {
         // 서버가 돌려준 한국어 안내는 응답 본문에 있다 (error.message는 영어 고정 문구)
         const body = await error.context?.json?.().catch(() => null)
-        throw new Error(body?.error || '잠시 후 다시 시도해 주세요.')
+        throw new Error(body?.error || tr('잠시 후 다시 시도해 주세요.'))
       }
     }
 

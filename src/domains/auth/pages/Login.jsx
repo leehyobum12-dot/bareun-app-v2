@@ -11,8 +11,10 @@ import { SERVICE_TERMS_DOC, PRIVACY_DOC, PRIVACY_NOTICE } from '@/shared/legal/t
 import { Soban } from '@/shared/ui/Dish'
 import Button from '@/shared/ui/Button'
 import BrandMark from '@/shared/ui/BrandMark'
+import LanguageButton from '@/shared/ui/LanguageButton'
 import LegalModal from '@/shared/ui/LegalModal'
 import './Login.css'
+import { tr, trLegal } from '@/core/i18n'
 
 // 카카오·구글 로그인 버튼에 쓰도록 각 회사가 정한 표시 (로그인 버튼 디자인 가이드)
 const KAKAO_MARK = (
@@ -47,7 +49,7 @@ export default function Login() {
   useEffect(() => {
     if (sessionStorage.getItem('withdraw_complete')) {
       sessionStorage.removeItem('withdraw_complete')
-      toast.success('회원탈퇴가 완료되었습니다. 그동안 이용해 주셔서 감사합니다.')
+      toast.success(tr('회원탈퇴가 완료되었습니다. 그동안 이용해 주셔서 감사합니다.'))
     }
   }, [toast])
 
@@ -58,7 +60,7 @@ export default function Login() {
     try {
       await AuthApi.signInWithOAuth(provider)
     } catch (e) {
-      toast.error(e.message || '로그인 중 문제가 발생했습니다.')
+      toast.error(e.message || tr('로그인 중 문제가 발생했습니다.'))
       setPending(false)
     }
   }
@@ -67,13 +69,14 @@ export default function Login() {
     <MobileFrame as="main" wide>
       <div className="login">
         <div className="login-hero">
-          <p className="login-brand"><BrandMark size={34} />바른인증식당</p>
+          <LanguageButton className="login-lang" />
+          <p className="login-brand"><BrandMark size={34} />{tr('바른인증식당')}</p>
           <Soban kind="soup" className="login-soban" />
         </div>
 
         <div className="login-panel">
-          <h1 className="login-title">{title[0]}<br />{title[1]}</h1>
-          <p className="login-sub">{sub}</p>
+          <h1 className="login-title">{tr(title[0])}<br />{tr(title[1])}</h1>
+          <p className="login-sub">{tr(sub)}</p>
 
           <div className="login-actions">
             <button
@@ -83,7 +86,7 @@ export default function Login() {
               onClick={() => handleOAuth('kakao')}
             >
               <span className="oauth-ic">{KAKAO_MARK}</span>
-              {pending ? '연결 중...' : '카카오로 시작하기'}
+              {pending ? tr('연결 중...') : tr('카카오로 시작하기')}
             </button>
             <button
               className="oauth oauth-google reveal"
@@ -92,33 +95,28 @@ export default function Login() {
               onClick={() => handleOAuth('google')}
             >
               <span className="oauth-ic">{GOOGLE_MARK}</span>
-              {pending ? '연결 중...' : '구글로 시작하기'}
+              {pending ? tr('연결 중...') : tr('구글로 시작하기')}
             </button>
             <Button variant="soft" size="lg" className="login-browse reveal" style={{ '--d': '200ms' }}
               onClick={() => navigate('/', { replace: true })}>
-              로그인 없이 식당 둘러보기
+              {tr('로그인 없이 식당 둘러보기')}
             </Button>
           </div>
 
           <p className="login-terms reveal" style={{ '--d': '200ms' }}>
-            처음 가입하시면 다음 화면에서 동의를 받아요.
+            {tr('처음 가입하시면 다음 화면에서 동의를 받아요.')}
             <br />
-            <button type="button" className="login-terms-link" onClick={() => setOpenDoc(SERVICE_TERMS_DOC)}>
-              이용약관
-            </button>{' '}
-            및{' '}
-            <button type="button" className="login-terms-link" onClick={() => setOpenDoc(PRIVACY_DOC)}>
-              개인정보처리방침
-            </button>
-            {' '}미리 보기
+            <button type="button" className="login-terms-link" onClick={() => setOpenDoc(SERVICE_TERMS_DOC)}>{tr('이용약관')}</button>
+            {' · '}
+            <button type="button" className="login-terms-link" onClick={() => setOpenDoc(PRIVACY_DOC)}>{tr('개인정보처리방침')}</button>
           </p>
 
-          {PRIVACY_NOTICE && <p className="policy-notice">{PRIVACY_NOTICE}</p>}
+          {PRIVACY_NOTICE && <p className="policy-notice">{trLegal(PRIVACY_NOTICE)}</p>}
 
           {openDoc && <LegalModal doc={openDoc} onClose={() => setOpenDoc(null)} />}
 
           <div className="login-trust reveal" style={{ '--d': '260ms' }}>
-            공공데이터 기반 영양 정보이며 의료 진단을 대신하지 않습니다
+            {tr('공공데이터 기반 영양 정보이며 의료 진단을 대신하지 않습니다')}
           </div>
         </div>
       </div>

@@ -17,6 +17,7 @@ import { reportCrash } from '@/core/lib/health'
 import { recordReason, startUsage } from '@/core/lib/usage'
 import { HEALTH_INPUT_ENABLED } from '@/core/config/env'
 import { startFirstLoad } from '@/domains/restaurant/lib/storeQueries'
+import { showLanguage, useLanguage } from '@/core/i18n'
 import { queryClient } from '@/app/providers/QueryProvider'
 import { getOnboardingResumePath } from '@/domains/onboarding/lib/resume'
 
@@ -315,6 +316,7 @@ const routes = [
 const router = createBrowserRouter([{ errorElement: <RouteError />, children: routes }])
 
 export default function AppRouter() {
+  const language = useLanguage()
   // 이용 기록. 관리자를 빼려면 누구인지 알아야 하므로 회원 정보를 확인한 뒤에 시작한다
   const { user, loading } = useAuth()
   const who = useRef({})
@@ -333,5 +335,8 @@ export default function AppRouter() {
   }, [user])
   useEffect(() => (loading ? undefined : startUsage({ router, who: who.current })), [loading])
 
-  return <RouterProvider router={router} />
+  useEffect(() => router.subscribe(showLanguage), []) // 사장님·관리자 화면은 늘 한국어다
+
+  // 언어를 바꾸면 모든 글자를 새로 그린다. 받아 둔 식당 자료는 그대로 쓴다
+  return <RouterProvider key={language === 'en' ? 'en' : 'ko'} router={router} />
 }

@@ -150,6 +150,8 @@ export default function OwnerDashboard() {
   if (view === 'search')
     return (
       <StoreSearch
+        found={nav?.found}
+        onFound={(found) => navigate('/owner', { state: { view: 'search', found }, replace: true })}
         onBack={() => navigate('/mypage', { replace: true })}
         rejected={rejected}
         onClaim={(s) => open('registration', s)}

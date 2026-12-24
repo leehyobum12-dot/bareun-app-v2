@@ -1,6 +1,7 @@
 // domains/restaurant/components/ListSheet.jsx — 지도 위로 끌어올리는 식당 목록 (휴대폰·세로 태블릿)
 import { useRef } from 'react';
 import Icon from '@/shared/ui/Icon';
+import { tr } from '@/core/i18n';
 
 const DRAG_START = 6;    // 이만큼 움직이기 전까지는 누르기로 본다 (px)
 const FLICK = 0.4;       // 이보다 빠르게 튕기면 거리와 상관없이 그 방향으로 (px/ms)
@@ -52,7 +53,7 @@ export default function ListSheet({ open, onChange, peek, title, preview, scroll
     <section
       ref={sheetRef}
       className={`list-sheet ${open ? 'open' : ''}`}
-      aria-label="식당 목록"
+      aria-label={tr('식당 목록')}
       onPointerDown={onPointerDown}
       onPointerMove={onPointerMove}
       onPointerUp={finish}
@@ -67,7 +68,7 @@ export default function ListSheet({ open, onChange, peek, title, preview, scroll
       <h2 className="sheet-head">
         <button type="button" className="sheet-toggle" aria-expanded={open} aria-controls="sheet-list" onClick={() => onChange(!open)}>
           <span>{title}</span>
-          <small><Icon name={open ? 'map' : 'list'} size={18} />{open ? '지도 보기' : '목록 보기'}</small>
+          <small><Icon name={open ? 'map' : 'list'} size={18} />{open ? tr('지도 보기') : tr('목록 보기')}</small>
         </button>
       </h2>
       <div className="sheet-scroll" ref={scrollRef}>

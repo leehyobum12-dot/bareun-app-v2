@@ -19,6 +19,7 @@ import StoreBoard from './StoreBoard'
 import DetailHead from './mobile/DetailHead'
 import StoreStamp from '@/domains/stamps/components/StoreStamp'
 import { districtOf } from '@/shared/constants/region'
+import { bizName, isEnglish, locale, menuName, originalName, placeName, storeName, tr } from '@/core/i18n'
 
 const StoreReport = lazy(() => import('@/domains/support/components/StoreReport'))
 
@@ -47,16 +48,18 @@ export default function RestaurantDetailModal({ restaurant: r, onClose, onDirect
   const certs = parseCerts(r.certs)
   const official = officialCerts(r.certs)
   const level = sodiumLevel(r.est_sodium_mg)
-  const sodiumText = level && `${r.is_measurable ? '' : '추정 '}${Number(r.est_sodium_mg).toLocaleString('ko-KR')}mg`
+  const sodiumText = level && `${r.is_measurable ? '' : tr('추정 ')}${Number(r.est_sodium_mg).toLocaleString(locale())}mg`
   const fit = healthFit(r, avoidTags, diseases)
   const telHref = r.phone ? toTelHref(r.phone) : null
   const hasLocation = Boolean(r.lat && r.lng)
-  const address = r.road_name || `${districtOf(r)} ${r.emd ?? ''}`.trim()
+  const place = placeName(districtOf(r), r.emd)
+  // 도로명 주소는 택시와 지도 앱에 그대로 보여 줄 수 있게 한국어로 둔다
+  const address = isEnglish() && r.road_name ? <>{place}<span className="name-ko" lang="ko">{r.road_name}</span></> : r.road_name || place
 
   const facts = [
-    { icon: 'shield', title: '공공 지정', text: official.length ? `${official.length}개 확인` : '확인된 정보 없음', tone: official.length ? 'good' : 'none' },
-    { icon: 'drop', title: level ? `나트륨 ${level.label}` : '나트륨', text: sodiumText ?? '정보 없음', tone: { 'na-safe': 'good', 'na-danger': 'warn' }[level?.cls] ?? 'none' },
-    ...(HEALTH_INPUT_ENABLED || diseases?.length ? [{ icon: 'heart', title: '내 건강 조건', text: fit.text, tone: fit.tone }] : []),
+    { icon: 'shield', title: tr('공공 지정'), text: official.length ? tr('{official}개 확인', { official: official.length }) : tr('확인된 정보 없음'), tone: official.length ? 'good' : 'none' },
+    { icon: 'drop', title: level ? tr('나트륨 {label}', { label: tr(level.label) }) : tr('나트륨'), text: sodiumText ?? tr('정보 없음'), tone: { 'na-safe': 'good', 'na-danger': 'warn' }[level?.cls] ?? 'none' },
+    ...(HEALTH_INPUT_ENABLED || diseases?.length ? [{ icon: 'heart', title: tr('내 건강 조건'), text: fit.text, tone: fit.tone }] : []),
   ]
 
   return (
@@ -70,17 +73,19 @@ export default function RestaurantDetailModal({ restaurant: r, onClose, onDirect
         tabIndex={-1}
         onClick={(e) => e.stopPropagation()}
       >
-        <button type="button" ref={closeRef} className="dir-close rd-close" onClick={handleClose} aria-label={`${r.store_name} 상세 닫기`}><Icon name="close" size={22} /></button>
+        <button type="button" ref={closeRef} className="dir-close rd-close" onClick={handleClose} aria-label={tr('{store_name} 상세 닫기', { store_name: storeName(r.store_name) })}><Icon name="close" size={22} /></button>
 
         {/* 키보드만 쓰는 사람도 내용을 위아래로 넘길 수 있게 초점을 받는다 */}
-        <div className="rd-scroll" tabIndex={0} role="region" aria-label="가게 정보">
+        <div className="rd-scroll" tabIndex={0} role="region" aria-label={tr('가게 정보')}>
           {wide && <div className="rd-hero"><Soban store={r} /></div>}
 
           <div className="rd-body">
             {wide ? (
               <>
-                <h2 id="rd-title" className="rd-title">{r.store_name}</h2>
-                <p className="rd-sub">{[r.main_menu, r.biz_type].filter(Boolean).join(' · ')}</p>
+                <h2 id="rd-title" className="rd-title">{storeName(r.store_name)}</h2>
+                {originalName(r.store_name) && <p className="name-ko" lang="ko">{r.store_name}</p>}
+                <p className="rd-sub">{[menuName(r.main_menu), bizName(r.biz_type)].filter(Boolean).join(' · ')}</p>
+                {isEnglish() && r.main_menu && <p className="name-ko" lang="ko">{r.main_menu}</p>}
               </>
             ) : <DetailHead store={r} address={address} />}
 
@@ -102,33 +107,33 @@ export default function RestaurantDetailModal({ restaurant: r, onClose, onDirect
 
             {/* 상세 필드 — 방어적 렌더링 (없는 필드는 행 자체가 안 보임) */}
             <dl className="rd-list">
-              {wide && <div className="rd-row"><dt>주소</dt><dd>{address}</dd></div>}
+              {wide && <div className="rd-row"><dt>{tr('주소')}</dt><dd>{address}</dd></div>}
               {level && (
                 <div className="rd-row">
-                  <dt>나트륨</dt>
-                  <dd>{`${sodiumText} · 하루 권고량의 약 ${sodiumDailyPercent(r.est_sodium_mg)}%${r.is_measurable ? ' (실측)' : ' (공공데이터 추정치로 실제와 다를 수 있어요)'}`}</dd>
+                  <dt>{tr('나트륨')}</dt>
+                  <dd>{`${sodiumText} · ${tr('하루 권고량의 약 {percent}%', { percent: sodiumDailyPercent(r.est_sodium_mg) })}${r.is_measurable ? tr(' (실측)') : tr(' (공공데이터 추정치로 실제와 다를 수 있어요)')}`}</dd>
                 </div>
               )}
               {r.phone && (
                 <div className="rd-row">
-                  <dt>연락처</dt>
+                  <dt>{tr('연락처')}</dt>
                   <dd>
                     {telHref
-                      ? <a className="rd-tel" href={telHref} onClick={() => recordAction('call')} aria-label={`${r.store_name}에 전화 걸기 ${r.phone}`}>{r.phone}</a>
+                      ? <a className="rd-tel" href={telHref} onClick={() => recordAction('call')} aria-label={tr('{store_name}에 전화 걸기 {phone}', { store_name: storeName(r.store_name), phone: r.phone })}>{r.phone}</a>
                       : r.phone}
                   </dd>
                 </div>
               )}
               {r.open_time && (
-                <div className="rd-row"><dt>영업시간</dt><dd>{r.open_time.slice(0, 5)} ~ {r.close_time?.slice(0, 5)}</dd></div>
+                <div className="rd-row"><dt>{tr('영업시간')}</dt><dd>{r.open_time.slice(0, 5)} ~ {r.close_time?.slice(0, 5)}</dd></div>
               )}
               {r.closed_days && (
-                <div className="rd-row"><dt>휴무</dt><dd>{r.closed_days}</dd></div>
+                <div className="rd-row"><dt>{tr('휴무')}</dt><dd>{tr(r.closed_days)}</dd></div>
               )}
             </dl>
 
-            <button type="button" className="rd-report" onClick={() => setReporting(true)}><Icon name="flag" size={18} />정보가 달라요</button>
-            <p className="rd-note">음식 그림은 메뉴에 맞춰 고른 그림이에요. 의학적 조언이 아니니 식단은 의료진과 상의해 주세요.</p>
+            <button type="button" className="rd-report" onClick={() => setReporting(true)}><Icon name="flag" size={18} />{tr('정보가 달라요')}</button>
+            <p className="rd-note">{tr('음식 그림은 메뉴에 맞춰 고른 그림이에요. 의학적 조언이 아니니 식단은 의료진과 상의해 주세요.')}</p>
             {/* 식당 정보를 다 본 뒤에만 나온다. 아래 버튼을 누르려다 광고를 누르지 않게 간격을 둔다 */}
             {sponsor === 'google' && <SponsorSlot slot={SPONSOR_SLOT_DETAIL} className="rd-sponsor" />}
             {sponsor === 'shop' && <ShopSlot count={3} className="rd-sponsor" />}
@@ -137,13 +142,13 @@ export default function RestaurantDetailModal({ restaurant: r, onClose, onDirect
 
         <div className="rd-actions">
           {isSafeUrl(r.naver_url) ? (
-            <Button variant="soft" size="lg" onClick={() => { recordAction('reserve'); openExternalLink(r.naver_url) }}><Icon name="calendar" size={20} />예약하기</Button>
+            <Button variant="soft" size="lg" onClick={() => { recordAction('reserve'); openExternalLink(r.naver_url) }}><Icon name="calendar" size={20} />{tr('예약하기')}</Button>
           ) : (
             // 예약 주소가 없는 가게는 전화번호·영업시간을 찾아볼 수 있게 지도 검색으로 잇는다
-            <Button variant="soft" size="lg" onClick={() => { recordAction('kakaomap'); openPlaceSearch(`${districtOf(r)} ${r.store_name}`.trim()) }}><Icon name="search" size={20} />카카오맵</Button>
+            <Button variant="soft" size="lg" onClick={() => { recordAction('kakaomap'); openPlaceSearch(`${districtOf(r)} ${r.store_name}`.trim()) }}><Icon name="search" size={20} />{tr('카카오맵')}</Button>
           )}
           <Button size="lg" disabled={!hasLocation} onClick={() => hasLocation && onDirections(r)}>
-            <Icon name="navigation" size={20} />길찾기
+            <Icon name="navigation" size={20} />{tr('길찾기')}
           </Button>
         </div>
       </div>
