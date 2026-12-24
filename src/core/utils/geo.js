@@ -1,6 +1,6 @@
 // src/core/utils/geo.js
 //
-// 현재 위치는 서버로 보내지 않고 기기 안에서만 쓴다. 거리도 여기서 잰다.
+// 현재 위치는 서버로 보내지 않고 기기 안에서만 쓴다. 거리는 distance.js가 잰다.
 
 import { AppError } from '@/core/lib/api';
 import { tr } from '@/core/i18n';

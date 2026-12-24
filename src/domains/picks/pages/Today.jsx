@@ -13,13 +13,13 @@ import { useStamps } from '@/domains/stamps/hooks/useStamps'
 import { getCurrentPosition, distanceMeters } from '@/core/utils/geo'
 import { RestaurantApi } from '@/domains/restaurant/api/restaurant.api'
 import { buildAvoidTags } from '@/domains/restaurant/lib/avoidTags'
-import { NO_FILTERS } from '@/domains/restaurant/lib/storeQueries'
 import { districtOf } from '@/shared/constants/region'
 import PickFrame from '../components/PickFrame'
 import PickStore from '../components/PickStore'
 import { PicksApi } from '../api/picks.api'
 import { ballotPath, myBallots, voterOf } from '../lib/ballot'
 import { DRAW_SIZE, isDrawable } from '../lib/draw'
+import { poolQuery } from '../lib/pool'
 import { AREAS, useDrawStore } from '../stores/drawStore'
 import { placeName, storeName, tr } from '@/core/i18n'
 
@@ -37,9 +37,8 @@ export default function Today() {
   const { data: stamps } = useStamps()
   const savedIds = useMemo(() => new Set(stamps?.saved.filter((s) => s.shown).map((s) => s.id)), [stamps])
 
-  // 전체를 받아 이 기기에서 고른다. 고른 지역이나 위치는 요청에 넣지 않는다 (restaurant.api.js의 listAllCards)
-  const filters = useMemo(() => ({ ...NO_FILTERS, avoidTags: buildAvoidTags(user?.healthProfile) }), [user?.healthProfile])
-  const { data: cards, isError, refetch } = useQuery({ queryKey: ['restaurants', 'cards', filters], queryFn: () => RestaurantApi.listAllCards({ filters }) })
+  const avoidTags = useMemo(() => buildAvoidTags(user?.healthProfile), [user?.healthProfile])
+  const { data: cards, isError, refetch } = useQuery(poolQuery(avoidTags))
   const { data: offToday, isPending: offPending } = useQuery({ queryKey: ['store-board', 'today'], queryFn: RestaurantApi.listOffToday })
 
   const pool = useMemo(() => cards?.filter((s) => {

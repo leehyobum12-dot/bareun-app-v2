@@ -7,12 +7,11 @@ import EmptyState from '@/shared/ui/EmptyState'
 import Icon from '@/shared/ui/Icon'
 import { SkeletonCard } from '@/shared/ui/Skeleton'
 import { useToast } from '@/shared/ui/ToastProvider'
-import { RestaurantApi } from '@/domains/restaurant/api/restaurant.api'
-import { NO_FILTERS } from '@/domains/restaurant/lib/storeQueries'
 import PickFrame from '../components/PickFrame'
 import PickStore from '../components/PickStore'
 import { PicksApi } from '../api/picks.api'
 import { ballotPath, countVotes, forgetBallots, isPickId, readStoreIds, voterOf } from '../lib/ballot'
+import { poolQuery } from '../lib/pool'
 import { publicUrl, shareLink } from '../lib/share'
 import { storeName, tr } from '@/core/i18n'
 
@@ -50,7 +49,7 @@ function Ballot({ id, storeIds, made, onDraw }) {
     refetchInterval: (query) => (query.state.data === null ? false : REFRESH_MS),
   })
   // 고른 식당만 요청하면 어느 식당인지 서버가 알게 되므로 전체에서 찾는다
-  const { data: cards, isError: cardsFailed, refetch: refetchCards } = useQuery({ queryKey: ['restaurants', 'cards', NO_FILTERS], queryFn: () => RestaurantApi.listAllCards({ filters: NO_FILTERS }) })
+  const { data: cards, isError: cardsFailed, refetch: refetchCards } = useQuery(poolQuery())
   const options = useMemo(() => cards && storeIds.map((storeId) => cards.find((s) => s.id === storeId) ?? null), [cards, storeIds])
 
   const mine = ballot?.votes.find((v) => v.mine)

@@ -268,6 +268,10 @@
 .locate svg {
   color: var(--brand-600);
 }
+.locate-more {
+  margin-inline: -2px -4px;
+  transform: rotate(90deg);
+}
 .locate.on {
   background: var(--ink-900);
   color: var(--on-color);
@@ -275,8 +279,8 @@
 .locate.on svg {
   color: var(--sun-400);
 }
-.locate:disabled {
-  opacity: .6;
+.locate.on .locate-more {
+  color: inherit;
 }
 .chips-row {
   display: flex;
@@ -539,6 +543,31 @@ html:has(.home) {
 .feed-whole b {
   flex: none;
   color: var(--brand-700);
+}
+
+/* 옮긴 자리의 식당 찾기 */
+.search-here {
+  position: absolute;
+  top: calc(var(--controls-h) + 8px);
+  left: 50%;
+  z-index: 550;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 48px;
+  padding: 0 20px;
+  transform: translateX(-50%);
+  border: 0;
+  border-radius: 999px;
+  background: var(--brand-600);
+  box-shadow: var(--shadow-2);
+  color: var(--on-color);
+  font-size: var(--text-sm);
+  font-weight: 700;
+  white-space: nowrap;
+}
+.home--split .search-here {
+  top: 20px;
 }
 
 /* AI 추천만 표시 중 */

@@ -76,7 +76,7 @@ android/ · ios/      Capacitor 프로젝트
 
 ## 🔐 설계에서 신경 쓴 점
 
-- **현재 위치는 기기 안에서만**: 근처 식당(기본 3,000m)과 거리는 기기에서 계산하고, 좌표를 우리 서버나 길찾기 서비스로 보내지 않습니다. 가까운 식당의 번호만 골라 요청하는 것처럼 위치에 따라 달라지는 요청도 보내지 않습니다. 위치를 받던 서버 함수(`get_nearby_restaurants`, `directions-proxy`)는 지웠습니다(`supabase/sql/remove_location_api.sql`). 좌표를 서버로 보내는 기능을 다시 넣으려면 위치기반서비스 신고와 약관부터 확인해야 합니다.
+- **현재 위치는 기기 안에서만**: 근처 식당(기본 3,000m)과 거리는 기기에서 계산하고, 좌표를 우리 서버나 길찾기 서비스로 보내지 않습니다. 식당은 시·군·구 단위로만 요청합니다. 지금 있는 시·군·구를 기기에서 알아내 그곳과 이웃을 통째로 받고, 가까운 식당의 번호처럼 시·군·구보다 자세한 것은 요청에 넣지 않습니다(`src/domains/restaurant/lib/regions.js`). 위치를 받던 서버 함수(`get_nearby_restaurants`, `directions-proxy`)는 지웠습니다(`supabase/sql/remove_location_api.sql`). 좌표를 서버로 보내는 기능을 다시 넣으려면 위치기반서비스 신고와 약관부터 확인해야 합니다.
 - **가게 좌표는 사장님이 직접**: 주소를 고르면 앱에 있는 같은 길이나 같은 동네의 식당 근처에서 지도를 열고(`src/domains/owner/lib/startPoint.js`), 사장님이 지도에서 핀을 맞춘 위치만 저장합니다. 카카오·네이버·구글의 좌표는 약관상 저장할 수 없어 쓰지 않습니다.
 - **손님에게 보여 줄 컬럼만 조회**: 손님용 조회는 공개 컬럼 목록(`RESTAURANT_PUBLIC_COLUMNS`)만 가져오고, `owner_id` · `is_verified` · `is_closed` 같은 내부 컬럼은 넣지 않습니다.
 - **보는 것은 누구나, 쓰는 것은 회원만**: 지도 · 목록 · 가게 상세 · 길찾기는 로그인 없이 볼 수 있습니다. AI 채팅 · 건강 정보 · 알림 · 가게 등록은 로그인 → 약관 → 건강 정보(건너뛰기 가능)를 마친 회원만 씁니다. 화면의 라우터 가드와 별개로 DB 규칙(RLS)도 비회원에게는 공개 식당의 공개 컬럼만 돌려줍니다(`supabase/sql/public_browse.sql`). 관리자 화면은 역할 계층(관리자 ⊃ 사장님 ⊃ 이용자)으로 검사하고, 로그인 방식도 허용 목록(카카오 · 구글)으로 검사합니다.
@@ -197,6 +197,8 @@ Vercel과 다른 점: `assets` 파일은 무료 요청 횟수를 아끼려고 Wo
 사장님 발주 기록을 켜는 순서: `supabase/sql/admin_tools.sql` 다음에 `supabase/sql/owner_orders.sql`을 실행한 뒤 앱을 배포합니다. 도매 시세는 따로 켭니다. [공공데이터포털](https://www.data.go.kr/data/15156057/openapi.do)에서 활용신청을 하고, 일반 인증키를 Edge Function 비밀 값 `DATA_GO_KR_KEY`에 넣고, `market-prices` 함수를 배포한 다음, SQL 파일 끝의 예약 작업을 실행합니다. 시세가 없으면 화면에 '준비하고 있어요'라고 나옵니다. 사장님에게 보이는 상품은 `src/core/config/shop.js`의 `OWNER_PRODUCTS`에 넣고, 회원 상품과 같은 시작일부터 나옵니다. 규칙 시험: `node --test src/domains/owner/lib/supply.test.js supabase/functions/market-prices/logic.test.js`
 
 사장님 라운지의 오늘 영업 · 소식 · 챙길 날짜 · 메뉴 노트를 켜는 순서: `supabase/sql/owner_orders.sql` 다음에 `supabase/sql/owner_desk.sql`을 실행한 뒤 앱을 배포합니다. 챙길 날짜는 DB의 예약 작업이 매일 오전 9시 10분에 확인해 앱 안 알림으로 보냅니다. 규칙 시험: `node --test src/domains/owner/lib/desk.test.js`
+
+지역별 보기를 켜는 순서: `supabase/sql/concurrent_actions.sql` 다음에 `supabase/sql/store_regions.sql`을 실행한 뒤 앱을 배포합니다. 새 식당을 넣을 때는 `province`와 `sigungu`를 정식 이름으로 채웁니다(비우면 주소에서 구하고, 구하지 못하면 앱에 나오지 않습니다). 규칙 시험: `node --test src/domains/restaurant/lib/regions.test.js`. 홈 지도의 길과 건물은 아직 제주만 있으므로, 다른 지역의 식당을 넣기 전에 `tools/map/README.md`대로 그 지역의 지도 자료부터 더합니다.
 
 이용 분석을 켜는 순서: `supabase/sql/usage_stats.sql`을 실행하고, `VITE_USAGE_START`를 배포일에서 7일 이상 뒤로 맞춘 뒤 배포합니다. 먼저 배포하면 방문은 기록되지 않고 관리자 화면에 오류 안내가 나옵니다. 나머지 관리자 통계는 `supabase/sql/admin_stats.sql`을 이어서 실행하고 `ai-chat` 함수를 다시 배포해야 나옵니다. 앱 밖의 숫자(문의, Meta 광고비)는 `external_daily` 표에 하루 한 줄씩 넣으면 '연결 전' 대신 나옵니다. 문의 완료 건수는 앱에서 문의를 보내면 저절로 쌓입니다.
 

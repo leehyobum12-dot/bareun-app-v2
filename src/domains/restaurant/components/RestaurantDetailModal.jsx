@@ -18,8 +18,8 @@ import { useMediaQuery, WIDE_SCREEN } from '@/shared/hooks/useMediaQuery'
 import StoreBoard from './StoreBoard'
 import DetailHead from './mobile/DetailHead'
 import StoreStamp from '@/domains/stamps/components/StoreStamp'
+import { areaParts } from '../lib/regions'
 import PickAdd from '@/domains/picks/components/PickAdd'
-import { districtOf } from '@/shared/constants/region'
 import { bizName, isEnglish, locale, menuName, originalName, placeName, storeName, tr } from '@/core/i18n'
 
 const StoreReport = lazy(() => import('@/domains/support/components/StoreReport'))
@@ -53,7 +53,7 @@ export default function RestaurantDetailModal({ restaurant: r, onClose, onDirect
   const fit = healthFit(r, avoidTags, diseases)
   const telHref = r.phone ? toTelHref(r.phone) : null
   const hasLocation = Boolean(r.lat && r.lng)
-  const place = placeName(districtOf(r), r.emd)
+  const place = placeName(...areaParts(r), r.emd)
   // 도로명 주소는 택시와 지도 앱에 그대로 보여 줄 수 있게 한국어로 둔다
   const address = isEnglish() && r.road_name ? <>{place}<span className="name-ko" lang="ko">{r.road_name}</span></> : r.road_name || place
 
@@ -147,7 +147,7 @@ export default function RestaurantDetailModal({ restaurant: r, onClose, onDirect
             <Button variant="soft" size="lg" onClick={() => { recordAction('reserve'); openExternalLink(r.naver_url) }}><Icon name="calendar" size={20} />{tr('예약하기')}</Button>
           ) : (
             // 예약 주소가 없는 가게는 전화번호·영업시간을 찾아볼 수 있게 지도 검색으로 잇는다
-            <Button variant="soft" size="lg" onClick={() => { recordAction('kakaomap'); openPlaceSearch(`${districtOf(r)} ${r.store_name}`.trim()) }}><Icon name="search" size={20} />{tr('카카오맵')}</Button>
+            <Button variant="soft" size="lg" onClick={() => { recordAction('kakaomap'); openPlaceSearch(`${areaParts(r).join(' ')} ${r.store_name}`.trim()) }}><Icon name="search" size={20} />{tr('카카오맵')}</Button>
           )}
           <Button size="lg" disabled={!hasLocation} onClick={() => hasLocation && onDirections(r)}>
             <Icon name="navigation" size={20} />{tr('길찾기')}

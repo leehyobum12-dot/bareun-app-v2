@@ -2,7 +2,7 @@
 import Dish from '@/shared/ui/Dish';
 import Icon from '@/shared/ui/Icon';
 import SodiumBadge from '@/shared/ui/SodiumBadge';
-import { districtOf } from '@/shared/constants/region';
+import { areaParts } from '../../lib/regions';
 import { parseCerts } from '@/shared/utils/certs';
 import { OFF_LABEL } from '@/shared/utils/storeToday';
 import { hasAvoidTagInfo } from '../../lib/avoidTags';
@@ -11,7 +11,7 @@ import { menuName, originalName, placeName, storeName, tr } from '@/core/i18n';
 
 export default function StoreRow({ restaurant: r, off = null, showDistance, healthFilterActive, onOpen, onDirections }) {
   const hasLocation = Boolean(r.lat && r.lng);
-  const place = r.emd ? placeName(districtOf(r), r.emd) : (r.road_name || placeName(r.si));
+  const place = r.emd ? placeName(...areaParts(r), r.emd) : (r.road_name || placeName(r.si));
   const certs = parseCerts(r.certs);
   return (
     <article className="m-row">

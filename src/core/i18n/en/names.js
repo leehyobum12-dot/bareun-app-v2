@@ -14,15 +14,15 @@ const memo = (fn) => {
 
 /* ── 동네 ── */
 
-const UNITS = { 시: 'si', 읍: 'eup', 면: 'myeon', 동: 'dong', 리: 'ri' }
-const AREAS = { '전체 지역': 'All areas', '전체 동네': 'All neighborhoods', 연동: 'Yeon-dong' }
+const UNITS = { 시: 'si', 군: 'gun', 구: 'gu', 읍: 'eup', 면: 'myeon', 동: 'dong', 리: 'ri' }
+const AREAS = { '전체 지역': 'All areas', '전체 동네': 'All neighborhoods', 연동: 'Yeon-dong', 전남광주: 'Jeonnam-Gwangju', 세종특별자치시: 'Sejong' }
 
 /** 애월읍 Aewol-eup, 하귀2리 Hagwi 2-ri */
 export const placeName = memo((name) => {
   if (!name) return ''
   if (AREAS[name]) return AREAS[name]
   if (/\s/.test(name)) return words(name).map(placeName).join(' ')
-  const [, base, no, unit] = name.match(/^([가-힣]+?)(\d*)([시읍면동리])$/) ?? []
+  const [, base, no, unit] = name.match(/^([가-힣]+?)(\d*)([시군구읍면동리])$/) ?? []
   return base ? `${capital(romanize(base))}${no && ` ${no}`}-${UNITS[unit]}` : capital(romanize(name))
 })
 

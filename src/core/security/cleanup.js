@@ -31,6 +31,7 @@ export function forgetPerson() {
   menuDraft.clear()
   // 이전 사람이 쓰던 검색어·지역이 다음 로그인에 남지 않게 한다
   useFilterStore.setState(useFilterStore.getInitialState())
+  useFilterStore.getState().forgetScope()
   useDrawStore.setState(useDrawStore.getInitialState()) // 내 위치가 있을 수 있다
   forgetBallots()
   useChatStore.setState(useChatStore.getInitialState()) // 대화에 건강 이야기가 있을 수 있다

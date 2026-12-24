@@ -63,3 +63,50 @@
   background: var(--info-600);
   box-shadow: 0 0 0 12px rgba(28, 102, 165, .16), var(--shadow-2);
 }
+
+/* 확대·축소 단추 위 */
+.map-locate {
+  position: absolute;
+  right: 12px;
+  bottom: calc(var(--map-bottom) + 16px + 2 * var(--touch-md) + 14px);
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  width: var(--touch-md);
+  height: var(--touch-md);
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--surface);
+  box-shadow: var(--shadow-2);
+  color: var(--brand-600);
+}
+.map-locate:disabled {
+  opacity: .6;
+}
+
+/* 전국 화면의 시·도 이름표 */
+.place-marker {
+  display: grid;
+  justify-items: center;
+  min-width: 56px;
+  min-height: 44px;
+  padding: 4px 10px;
+  border: 0;
+  border-radius: 14px;
+  background: var(--surface);
+  box-shadow: var(--shadow-2);
+  color: var(--ink-900);
+  font: 600 min(var(--text-xs), 15px)/1.35 var(--font-body);
+  white-space: nowrap;
+}
+.place-marker b {
+  color: var(--brand-700);
+  font-size: min(var(--text-sm), 17px);
+  font-weight: 800;
+}
+@media (hover: hover) {
+  .place-marker:hover {
+    background: var(--brand-50);
+  }
+}

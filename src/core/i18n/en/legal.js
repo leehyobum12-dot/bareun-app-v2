@@ -40,12 +40,12 @@ export const legal = {
     'These terms set out the rights, duties and responsibilities of the Company and the person whose location information is used (the "User") regarding the location-based service provided by the Company.',
   '제2조 (위치정보의 수집 방법 및 이용)':
     'Article 2 (How location information is collected and used)',
-  "1. 사용자가 '내 위치'를 누르고 기기의 위치 권한을 허용하면, 앱이 기기에서 현재 위치를 한 번 읽습니다.":
-    "1. When the User taps 'My location' and allows location access on the device, the app reads the current location from the device once.",
-  '2. 현재 위치는 반경 3km 안의 식당을 찾고 거리를 계산하는 데만 쓰며, 이 계산은 사용자의 기기 안에서 합니다.':
-    "2. The current location is used only to find restaurants within 3 km and to calculate distances, and this is done on the User's device.",
-  "3. 회사는 현재 위치 좌표를 회사의 서버로 보내거나 저장하지 않으며, 제3자에게 제공하지 않습니다. '내 위치'를 끄거나 앱을 닫으면 사라집니다.":
-    "3. The Company does not send the coordinates of the current location to its servers, store them, or provide them to third parties. They are gone when 'My location' is turned off or the app is closed.",
+  "1. 사용자가 '내 주변에서 찾기'나 '내 주변 식당 보기'를 누르고 기기의 위치 권한을 허용하면, 앱이 기기에서 현재 위치를 한 번 읽습니다. 마지막으로 내 주변을 본 기기에서는 다음에 앱을 열 때도 한 번 읽으며, 지역을 고르거나 위치 권한을 끄면 읽지 않습니다.":
+    "1. When the User taps 'Search near me' or 'See restaurants near me' and allows location access on the device, the app reads the current location from the device once. If the User last viewed restaurants nearby, the app also reads it once the next time it is opened on that device. It is not read after the User chooses an area or turns off location access.",
+  "2. 현재 위치는 반경 3km(사용자가 넓히면 최대 10km) 안의 식당을 찾고 거리를 계산하는 데만 쓰며, 이 계산은 사용자의 기기 안에서 합니다. 식당 정보는 시·군·구 단위로 묶어 받으므로, 서버는 어느 시·군·구의 식당을 요청했는지만 알 수 있습니다.":
+    "2. The current location is used only to find restaurants within 3 km (up to 10 km if the User widens the search) and to calculate distances, and this is done on the User's device. Restaurant information is received in groups by city, county or district, so the server can only know which city, county or district was requested.",
+  "3. 회사는 현재 위치 좌표를 회사의 서버로 보내거나 저장하지 않으며, 제3자에게 제공하지 않습니다. 지역을 고르거나 앱을 닫으면 사라집니다.":
+    "3. The Company does not send the coordinates of the current location to its servers, store them, or provide them to third parties. They are gone when the User chooses an area or closes the app.",
   '4. 홈 지도는 앱과 같은 서버에서 받습니다. 내 위치로 지도를 옮기면 그 주변(가로세로 약 8km) 지도 파일을 요청하지만, 현재 위치 좌표는 보내지 않습니다. 사장님이 가게 위치를 정하는 지도는 OpenStreetMap에서 받으며, 이때 IP 주소와 화면에 보이는 지도 범위가 OpenStreetMap에 전달됩니다.':
     "4. The home map is served from the same server as the app. When the map moves to your location, the app requests the map file of the surrounding area (about 8 km by 8 km) but does not send the coordinates of your current location. The map owners use to set their restaurant's location comes from OpenStreetMap, which then receives the IP address and the map area on the screen.",
   "5. '길찾기'를 누르면 카카오맵이 열리고 가게의 이름과 위치만 넘깁니다. 카카오맵에서 현재 위치를 쓰는 것은 카카오의 약관을 따릅니다.":

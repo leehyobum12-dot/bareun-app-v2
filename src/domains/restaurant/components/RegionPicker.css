@@ -1,0 +1,377 @@
+/* domains/restaurant/components/RegionPicker.css — 지역 고르는 창, 처음 묻는 칸, 거리 넓히기 */
+
+.rp-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1500; /* 알림(2000)보다 아래 */
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  background: var(--overlay);
+}
+.rp {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: 640px;
+  height: calc(100dvh - 48px - env(safe-area-inset-top));
+  overflow: hidden;
+  border-radius: 24px 24px 0 0;
+  background: var(--surface);
+  animation: rise .28s cubic-bezier(.22, .8, .36, 1) both;
+}
+.rp:focus {
+  outline: 0;
+}
+.rp-head {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 16px 16px 10px 20px;
+}
+.rp-head h2 {
+  margin: 0;
+  font-size: var(--text-xl);
+  font-weight: 800;
+  letter-spacing: -.02em;
+}
+.rp-close {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--sun-100);
+  color: var(--ink-900);
+}
+.rp-top {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  flex: none;
+  gap: 10px;
+  padding: 0 20px 14px;
+  border-bottom: 1px solid var(--line);
+}
+.rp-near {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 56px;
+  padding: 0 18px;
+  border: 0;
+  border-radius: 16px;
+  background: var(--ink-900);
+  color: var(--on-color);
+  font-weight: 700;
+  text-align: left;
+}
+.rp-near span {
+  flex: 1;
+}
+.rp-near .icon:first-child,
+.rp-near svg:first-child {
+  color: var(--sun-400);
+}
+.rp-near:disabled {
+  opacity: .7;
+}
+.rp-search {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 52px;
+  padding: 0 16px;
+  border: 1.5px solid var(--line-strong);
+  border-radius: 16px;
+  color: var(--brand-600);
+}
+.rp-search:focus-within {
+  border-color: var(--brand-500);
+  box-shadow: var(--ring-brand);
+}
+.rp-search input {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  border: 0;
+  outline: 0;
+  background: none;
+  color: var(--ink-900);
+}
+.rp-search input::placeholder {
+  color: var(--ink-500);
+}
+.rp-recent {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.rp-recent span {
+  color: var(--ink-500);
+  font-size: var(--text-sm);
+}
+.rp-recent button {
+  min-height: 44px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--sun-100);
+  color: var(--ink-900);
+  font-size: var(--text-sm);
+  font-weight: 600;
+}
+
+.rp-columns {
+  display: grid;
+  flex: 1;
+  grid-template-columns: minmax(112px, 34%) minmax(0, 1fr);
+  min-height: 0;
+}
+.rp-columns > *,
+.rp-results {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding-bottom: calc(16px + env(safe-area-inset-bottom));
+}
+.rp-results {
+  flex: 1;
+  min-height: 0;
+}
+.rp ul {
+  margin: 0;
+  padding-left: 0;
+  list-style: none;
+}
+.rp-provinces {
+  background: var(--sun-50);
+}
+.rp-provinces button,
+.rp-row {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  min-height: 52px;
+  padding: 8px 20px;
+  border: 0;
+  background: none;
+  color: var(--ink-900);
+  text-align: left;
+}
+.rp-provinces button {
+  font-weight: 600;
+}
+.rp-provinces button[aria-pressed='true'] {
+  background: var(--surface);
+  color: var(--brand-700);
+  font-weight: 800;
+}
+.rp-row {
+  justify-content: space-between;
+  gap: 12px;
+  border-bottom: 1px solid var(--line);
+}
+.rp-row.on {
+  color: var(--brand-700);
+  font-weight: 700;
+}
+.rp-row small {
+  flex: none;
+  color: var(--ink-500);
+  font-size: var(--text-sm);
+  font-weight: 400;
+}
+.rp-provinces button:focus-visible,
+.rp-row:focus-visible {
+  outline-offset: -3px;
+}
+@media (hover: hover) {
+  .rp-provinces button:hover,
+  .rp-row:hover {
+    background: var(--brand-50);
+  }
+}
+.rp-empty {
+  margin: 0;
+  padding: 32px 20px;
+  color: var(--ink-700);
+  text-align: center;
+}
+
+/* PC·가로 태블릿: 지도를 가리지 않게 목록 자리에 연다 */
+@media (min-width: 1024px) {
+  .rp-overlay {
+    align-items: stretch;
+    justify-content: flex-start;
+    background: rgba(20, 12, 8, .28);
+  }
+  .rp {
+    width: clamp(440px, 40vw, 520px);
+    max-width: none;
+    height: auto;
+    border-radius: 0 var(--r-xl) var(--r-xl) 0;
+    animation: none;
+  }
+}
+
+/* 가로로 든 휴대폰: 위 칸까지 함께 스크롤한다 */
+@media (max-height: 500px) and (max-width: 1023px) {
+  .rp {
+    height: 100dvh;
+    overflow-y: auto;
+    border-radius: 0;
+  }
+  .rp-columns,
+  .rp-results {
+    flex: none;
+  }
+  .rp-columns > * {
+    overflow: visible;
+  }
+}
+
+/* ── 처음 온 손님에게 어디에서 찾을지 묻는 칸 ── */
+.where h2 {
+  margin: 0;
+  font-size: var(--text-2xl);
+  font-weight: 800;
+  letter-spacing: -.03em;
+  line-height: 1.35;
+}
+.where > p {
+  margin: 6px 0 18px;
+  color: var(--ink-700);
+}
+.where-buttons {
+  display: grid;
+  gap: 10px;
+}
+.where-note {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin-top: 16px;
+  color: var(--ink-700);
+  font-size: var(--text-sm);
+  line-height: 1.5;
+}
+.where-note svg {
+  flex: none;
+  margin-top: 2px;
+  color: var(--safe-600);
+}
+.map-stage > .where {
+  position: absolute;
+  inset: auto 0 0;
+  z-index: 1100;
+  max-height: 100%;
+  overflow-y: auto;
+  padding: 24px 24px 22px;
+  border-radius: 24px 24px 0 0;
+  background: var(--surface);
+  box-shadow: var(--shadow-sheet);
+}
+.feed > .where {
+  grid-column: 1 / -1;
+  padding: 24px;
+  border-radius: var(--r-lg);
+  background: var(--surface);
+  box-shadow: var(--shadow-1);
+}
+@media (max-height: 500px) and (max-width: 1023px) {
+  .map-stage > .where {
+    padding-block: 14px;
+  }
+  .where h2 br {
+    display: none;
+  }
+  .where-buttons {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+/* ── 전국: 시·도별 식당 수 ── */
+.region-rows {
+  display: grid;
+  grid-column: 1 / -1;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.region-rows button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 56px;
+  padding: 0 14px 0 20px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--surface);
+  color: var(--ink-900);
+  font-weight: 700;
+  text-align: left;
+}
+.region-rows span {
+  flex: 1;
+}
+.region-rows small {
+  color: var(--ink-700);
+  font-size: var(--text-sm);
+  font-weight: 500;
+}
+.region-rows svg {
+  color: var(--brand-600);
+}
+
+/* ── 가까운 식당이 적을 때 거리 넓히기 ── */
+.widen {
+  grid-column: 1 / -1;
+  margin: 8px 0;
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  background: var(--surface);
+}
+.widen h3 {
+  margin: 0 0 12px;
+  font-size: var(--text-base);
+  font-weight: 700;
+}
+.widen > div {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+.widen button {
+  display: grid;
+  min-height: 60px;
+  padding: 8px 4px;
+  place-content: center;
+  border: 1.5px solid var(--line-strong);
+  border-radius: 14px;
+  background: var(--surface);
+  color: var(--ink-900);
+  font-weight: 700;
+  line-height: 1.35;
+  text-align: center;
+}
+.widen button small {
+  font-size: var(--text-sm);
+  font-weight: 500;
+}
+.widen button[aria-pressed='true'] {
+  border-color: var(--ink-900);
+  background: var(--ink-900);
+  color: var(--on-color);
+}
+/* 묻는 동안에는 같은 일을 하는 단추와 확대 단추를 감춘다. 좁은 화면에서 머리말과 겹친다 */
+.map-stage:has(> .where) :is(.map-locate, .map-zoom) {
+  display: none;
+}
