@@ -7,6 +7,7 @@
 .support-reasons .chip{border:1px solid var(--line-strong)}
 .support-reasons .chip.on{border-color:var(--brand-600)}
 .support-privacy{margin:0;padding:12px 14px;border-radius:var(--r-sm);background:var(--surface-warm);font-size:var(--text-xs);line-height:1.6;color:var(--ink-700);word-break:keep-all}
+.support-hint{margin:0;font-size:var(--text-sm);line-height:1.6;color:var(--ink-700);word-break:keep-all}
 .support-link{align-self:flex-start;min-height:var(--touch-sm);padding:0;border:0;background:none;color:var(--ink-700);font-size:var(--text-sm);font-weight:700;text-align:left;text-decoration:underline;text-underline-offset:3px}
 
 .support{max-width:640px;margin:0 auto;padding-bottom:calc(40px + env(safe-area-inset-bottom))}
