@@ -1,0 +1,186 @@
+/* 핸드폰의 우리 가게 찾기. PC(desktop/search.desktop.css)와 이름과 규칙을 함께 쓰지 않는다 */
+@media (max-width: 1023px) {
+  .mfind {
+    display: flex;
+    flex-direction: column;
+    min-height: 100dvh;
+    background: var(--surface);
+  }
+  .mfind-head {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    min-height: 52px;
+    padding: 0 16px 0 6px;
+  }
+  .mfind-head h1 {
+    margin: 0;
+    font-size: var(--text-lg);
+    font-weight: 700;
+  }
+  .mfind-back {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border: 0;
+    background: none;
+    color: var(--ink-700);
+  }
+  .mfind .ow-banner {
+    margin: 4px 16px 12px;
+  }
+
+  .mfind-form {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    display: flex;
+    padding: 4px 16px 10px;
+    background: var(--surface);
+  }
+  .mfind-form input {
+    flex: 1;
+    min-width: 0;
+    min-height: var(--touch-md);
+    padding: 0 56px 0 16px;
+    border: 1.5px solid var(--line-strong);
+    border-radius: 14px;
+    background: var(--sun-50);
+    appearance: none;
+  }
+  .mfind-form input::-webkit-search-cancel-button {
+    display: none;
+  }
+  .mfind-form input:focus {
+    border-color: var(--brand-500);
+    outline: none;
+    box-shadow: var(--ring-brand);
+  }
+  .mfind-form button {
+    display: grid;
+    place-items: center;
+    width: 48px;
+    margin-left: -50px;
+    border: 0;
+    background: none;
+    color: var(--brand-600);
+  }
+
+  .mfind-main {
+    flex: 1;
+    padding: 0 16px calc(32px + env(safe-area-inset-bottom));
+  }
+  .mfind-count {
+    margin: 0;
+    padding: 4px 0 8px;
+    color: var(--ink-500);
+    font-size: var(--text-sm);
+    line-height: 1.5;
+    word-break: keep-all;
+  }
+  .mfind-count:empty {
+    display: none;
+  }
+  .mfind-count b {
+    color: var(--ink-900);
+  }
+
+  .mfind-list {
+    margin: 0 -16px;
+    padding: 0;
+    list-style: none;
+  }
+  .mfind-list button {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+    min-height: 64px;
+    padding: 10px 16px;
+    border: 0;
+    border-top: 1px solid var(--line);
+    background: none;
+    color: var(--ink-300);
+    text-align: left;
+  }
+  .mfind-list button[aria-pressed='true'] {
+    background: var(--brand-50);
+    color: var(--brand-600);
+  }
+  .mfind-list button:focus-visible {
+    outline-offset: -3px;
+  }
+  .mfind-list .icon {
+    flex: none;
+  }
+  .mfind-text {
+    display: grid;
+    flex: 1;
+    min-width: 0;
+    line-height: 1.4;
+    word-break: keep-all;
+    overflow-wrap: anywhere;
+  }
+  .mfind-text b {
+    color: var(--ink-900);
+    font-weight: 700;
+    word-break: normal; /* '(주)' 뒤에서만 줄이 바뀌지 않게 */
+  }
+  .mfind-text span {
+    color: var(--ink-500);
+    font-size: var(--text-sm);
+  }
+
+  .mfind-note {
+    padding: 28px 0 12px;
+    text-align: center;
+    word-break: keep-all;
+  }
+  .mfind-note p {
+    margin: 6px 0 16px;
+    color: var(--ink-500);
+    font-size: var(--text-sm);
+  }
+  .mfind-new {
+    margin: 16px 0 0;
+    color: var(--ink-500);
+    font-size: var(--text-sm);
+    text-align: center;
+  }
+  .mfind-new button {
+    min-height: 44px;
+    border: 0;
+    background: none;
+    color: var(--brand-600);
+    font-weight: 700;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  .mfind-bar {
+    position: sticky;
+    bottom: 0;
+    z-index: 2;
+    padding: 12px 16px calc(12px + env(safe-area-inset-bottom));
+    background: var(--surface);
+    box-shadow: var(--shadow-sheet);
+  }
+  .mfind-bar p {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+    margin: 0 0 8px;
+  }
+  .mfind-bar b {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .mfind-bar span {
+    flex: none;
+    color: var(--ink-500);
+    font-size: var(--text-xs);
+  }
+}

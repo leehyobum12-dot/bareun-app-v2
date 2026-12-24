@@ -3,7 +3,6 @@
 import { from, rpc, run, toAppError } from '@/core/lib/api'
 import { supabase } from '@/core/lib/supabase'
 import { CERT_NAME_TO_KEY } from '@/shared/constants/cert'
-import { containsPattern } from '@/shared/utils/postgrestSearch'
 
 const generateUuid = () => {
   if (typeof crypto?.randomUUID === 'function') return crypto.randomUUID();
@@ -18,6 +17,9 @@ const CLAIM_COLUMNS = [
   'road_name', 'lot_num', 'region', 'si', 'emd', 'lat', 'lng',
   'certs', 'business_days', 'open_time', 'close_time', 'closed_days', 'is_verified',
 ].join(', ')
+
+/** Supabase가 한 번에 주는 최대 행 수 */
+const MAX_ROWS = 1000
 
 /** 심사 기록에 적힌 서류 파일을 지운다. 실패해도 하던 일은 계속한다 */
 async function removeDocs(verification) {
@@ -64,13 +66,22 @@ export const OwnerApi = {
     return { store: row.restaurants, reject_reason: row.reject_reason }
   },
 
-  async searchPublicStores(keyword) {
-    const { data } = await run(
-      from('restaurants').select(CLAIM_COLUMNS)
-        .ilike('store_name', containsPattern(keyword)).is('owner_id', null).eq('is_closed', false).eq('is_verified', true).limit(20),
-      '가게 검색에 실패했습니다.'
-    )
-    return data ?? []
+  /**
+   * 연동할 수 있는 가게 전체 (주인이 없고 공개된 가게).
+   * 띄어쓰기를 무시하고 비슷한 이름도 찾으려고 모두 받아 화면에서 찾는다 (lib/storeSearch.js).
+   */
+  async listClaimable() {
+    const all = []
+    for (let page = 0; ; page += 1) {
+      const { data } = await run(
+        from('restaurants').select(CLAIM_COLUMNS)
+          .is('owner_id', null).eq('is_closed', false).eq('is_verified', true)
+          .order('id').range(page * MAX_ROWS, (page + 1) * MAX_ROWS - 1),
+        '가게 목록을 불러오지 못했습니다.'
+      )
+      all.push(...(data ?? []))
+      if ((data?.length ?? 0) < MAX_ROWS) return all
+    }
   },
 
   async claimStore(restaurantId) {
