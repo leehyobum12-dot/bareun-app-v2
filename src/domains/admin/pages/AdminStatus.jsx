@@ -104,7 +104,7 @@ function Alerts({ devices, onChanged }) {
     }
   }
   return (
-    <Card title="문제가 생기면 알림" sub="서비스가 멈추거나 앱 오류가 갑자기 늘면 바로 알려드려요">
+    <Card title="문제가 생기면 알림" sub="서비스가 멈추거나 앱 오류가 갑자기 늘면 휴대폰을 울려요">
       <p className="status-line">
         {devices > 0 ? <Tone tone="good">관리자 기기 {devices}대가 알림을 받아요</Tone> : <Tone tone="warn">알림을 받는 기기가 없어요</Tone>}
       </p>
@@ -114,7 +114,7 @@ function Alerts({ devices, onChanged }) {
         </Button>
         <Button variant="soft" onClick={test} disabled={sending}>{sending ? '보내는 중…' : '시험 알림 보내기'}</Button>
       </div>
-      <p className="usage-help">아이폰은 앱을 홈 화면에 추가한 뒤 그 앱에서 켜야 알림이 옵니다. 슬랙을 연결했다면 시험 알림이 슬랙으로도 갑니다.</p>
+      <p className="usage-help">아이폰은 앱을 홈 화면에 추가한 뒤 그 앱에서 켜야 알림이 옵니다. 슬랙을 연결했다면 시험 알림과 아침 요약 예시가 슬랙으로도 갑니다. AI 채팅이나 저장 공간처럼 급하지 않은 문제는 울리지 않고 알림 목록과 슬랙에 글만 남깁니다.</p>
     </Card>
   )
 }

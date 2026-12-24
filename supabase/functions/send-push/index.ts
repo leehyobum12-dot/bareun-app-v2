@@ -1,10 +1,21 @@
 import { createClient } from '@supabase/supabase-js'
 import webpush from 'web-push'
 import { readStatus, testText } from '../_shared/alerts.js'
+import { dailyText } from '../_shared/daily.js'
 import { sendSlack } from '../_shared/slack.ts'
 
 const VAPID_PUBLIC = Deno.env.get('VAPID_PUBLIC_KEY')
 const VAPID_PRIVATE = Deno.env.get('VAPID_PRIVATE_KEY')
+
+/** 급한 알림과 아침 요약을 하나씩 보내 두 채널의 연결을 함께 확인한다 */
+async function testSlack(admin: any) {
+  const [status, { data }] = await Promise.all([readStatus(admin), admin.rpc('daily_summary')])
+  const results = await Promise.all([
+    sendSlack(testText(status), { ring: true }),
+    data ? sendSlack(`🔔 *[시험] 아침 요약은 이렇게 와요*\n\n${dailyText(data).text}`, { daily: true }) : 'off',
+  ])
+  return ['failed', 'ok'].find((r) => results.includes(r)) ?? 'off'
+}
 
 /* [CORS] 다른 함수와 동일 */
 const corsHeaders = {
@@ -51,7 +62,7 @@ Deno.serve(async (req) => {
   const { userIds, title, body, deeplink, test } = await req.json()
   console.log('[send-push] 수신자:', userIds, '제목:', title)
 
-  const slack = test === true ? await sendSlack(testText(await readStatus(admin))) : 'off'
+  const slack = test === true ? await testSlack(admin) : 'off'
 
   const { error: notiErr } = await admin.from('notifications').insert(
     userIds.map((uid:string) => ({ user_id: uid, title, body, deeplink, is_read: false }))
