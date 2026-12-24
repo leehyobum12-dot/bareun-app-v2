@@ -64,13 +64,13 @@ export default function SupplyPrices({ supply, onItem, onBack }) {
                           const trend = trendOf(market)
                           return (
                             <li key={key}>
-                              <span><strong>{name}</strong><small>전국 평균, 1kg</small></span>
+                              <span><strong>{name}</strong><small>{market.variety !== name && `${market.variety}, `}1kg</small></span>
                               <span><b>{won(market.price)}</b>{trend && <em className={`sup-tag ${trend.tone}`}>{trend.text}</em>}</span>
                             </li>
                           )
                         })}
                       </ul>
-                      <p className="field-hint">참고용이에요. 품종과 등급에 따라 실제 가격은 달라요.<br />출처: 한국농수산식품유통공사</p>
+                      <p className="field-hint">서울 가락시장에서 거래한 평균 가격이에요. 품종과 등급, 배송비에 따라 실제 가격은 달라요.<br />출처: 한국농수산식품유통공사</p>
                     </>
                   )}
         </section>
