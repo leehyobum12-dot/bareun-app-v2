@@ -9,6 +9,7 @@ import { OWNER_SHOP_PRODUCTS } from '@/core/config/shop'
 import { useMarketPrices } from '../hooks/useSupply'
 import { dayText } from '@/shared/utils/day'
 import { counter, findMarket, trendOf, won } from '../lib/supply'
+import { comparePlaces } from '../lib/places'
 import './owner.css'
 import './supply.css'
 
@@ -19,6 +20,9 @@ export default function SupplyPrices({ supply, onItem, onBack }) {
   const matched = [...new Map(mine.filter((i) => i.market).map((i) => [i.market.item + i.market.variety, i])).values()]
   const day = matched.map((i) => i.market.day).sort().at(-1)
   const bought = mine.filter((i) => i.last && i.history.filter((h) => h.price).length > 1)
+  // 단위만 다른 같은 품목은 비교 결과가 같으니 한 번만 보여 준다
+  const cheaper = [...new Map(supply.items.map((item) => ({ item, ...comparePlaces(item, supply.orders, supply.today) }))
+    .filter((c) => c.best).map((c) => [`${c.item.name}|${c.per}|${c.best.place}`, c])).values()]
   const showShop = OWNER_SHOP_PRODUCTS.length > 0 && sponsorFor(user) === 'shop'
 
   return (
@@ -28,6 +32,25 @@ export default function SupplyPrices({ supply, onItem, onBack }) {
         <h1>시세와 상품</h1>
       </header>
       <main className="ow-main">
+        <section className="card sup-card">
+          <h2>어디가 더 쌌을까요?</h2>
+          {cheaper.length > 0 ? (
+            <>
+              <ul className="sup-market">
+                {cheaper.slice(0, 20).map(({ item, best, per, saving }) => (
+                  <li key={item.key}>
+                    <button onClick={() => onItem(item.key)}>
+                      <span><strong>{item.name}</strong><small>{best.place}, {dayText(best.day)}</small></span>
+                      <span><b>{per} {won(best.price)}</b><small>{won(saving)} 더 쌌어요</small></span>
+                    </button>
+                  </li>
+                ))}
+              </ul>
+              <p className="field-hint">내가 최근에 산 곳끼리만 비교했어요. 지금 가격은 다를 수 있어요.</p>
+            </>
+          ) : <p className="field-hint">발주할 때 산 곳을 적어 보세요. 같은 품목을 두 곳 이상에서 사면 어디가 더 쌌는지 알려 드려요.</p>}
+        </section>
+
         <section className="card sup-card">
           <div className="sup-card-head"><h2>내 품목 도매 시세</h2>{day && <small>{dayText(day)} 기준</small>}</div>
           {isLoading ? <p className="field-hint" role="status">시세를 불러오는 중이에요.</p>

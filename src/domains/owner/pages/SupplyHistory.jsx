@@ -6,6 +6,7 @@ import Icon from '@/shared/ui/Icon'
 import { useMarketPrices } from '../hooks/useSupply'
 import { dayText } from '@/shared/utils/day'
 import { counter, findMarket, orderTotal, weightOf, won } from '../lib/supply'
+import { comparePlaces } from '../lib/places'
 import './owner.css'
 import './supply.css'
 
@@ -62,7 +63,8 @@ export function SupplyHistory({ supply, byItem, onTab, onOrder, onItem, onNew, o
   )
 }
 
-export function SupplyItem({ item, onBack }) {
+export function SupplyItem({ item, supply, onBack }) {
+  const { offers, per, within, compared, best, saving } = comparePlaces(item, supply.orders, supply.today)
   const { data: prices = [] } = useMarketPrices()
   const word = counter(item.unit)
   const bars = item.history.slice(0, 6).reverse()
@@ -82,6 +84,24 @@ export function SupplyItem({ item, onBack }) {
           ))}
         </ol>
         <p className="field-hint">{item.enough ? `최근 ${Math.min(5, item.history.length)}번을 평균한 수량이에요.` : '세 번 적으면 평소 수량을 알려 드려요.'}</p>
+      </section>
+      <section className="card sup-card">
+        <h2>{best ? `${best.place}에서 ${per}에 ${won(saving)} 더 싸게 샀어요` : '산 곳 비교'}</h2>
+        {offers.length > 0 && (
+          <ul className="sup-market">
+            {offers.map((o) => (
+              <li key={o.place}>
+                <span><strong>{o.place}</strong><small>{dayText(o.day)}, {o.unit}</small></span>
+                <span><b>{per} {won(o.price)}</b>{o === best ? <em className="sup-tag down">더 쌌던 곳</em> : o.old && <em className="sup-tag calm">오래된 가격</em>}</span>
+              </li>
+            ))}
+          </ul>
+        )}
+        <p className="field-hint">
+          {!offers.length ? '발주할 때 산 곳과 가격을 적으면 어디가 더 쌌는지 비교해 드려요.'
+            : compared > 1 ? `최근 ${within}일 안에 산 ${compared}곳을 비교했어요. 지금 가격은 다를 수 있으니 사기 전에 확인하세요.`
+              : `최근 ${within}일 안에 두 곳 이상에서 사면 비교해 드려요. 가격이 자주 바뀌어 오래된 가격은 빼요.`}
+        </p>
       </section>
       <section className="card sup-card">
         <h2>내가 산 가격</h2>

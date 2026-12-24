@@ -9,6 +9,7 @@ import { useToast } from '@/shared/ui/ToastProvider'
 import { SupplyApi } from '../api/supply.api'
 import { addDays, dayText } from '@/shared/utils/day'
 import { counter, itemKey, orderTotal, won } from '../lib/supply'
+import { cheaperThan, knownPlaces, lastPriceAt } from '../lib/places'
 import { supplyDraft } from '../lib/drafts'
 import './owner.css'
 import './supply.css'
@@ -16,10 +17,17 @@ import './supply.css'
 const MAX_QTY = 9999
 const toQty = (text) => Math.min(MAX_QTY, Math.round((Number(text) || 0) * 10) / 10)
 const digits = (text) => text.replace(/\D/g, '').slice(0, 8)
-const lineOf = ({ name, unit, usual, last }) => ({ name, unit, qty: String(usual), price: last ? String(last.price) : '' })
+const lineOf = ({ name, unit, usual, last }) => ({ name, unit, qty: String(usual), price: last ? String(last.price) : '', place: last?.place ?? '' })
+/** 산 곳을 바꾸면 미리 채운 가격도 그곳에서 산 가격으로 바꾼다. 다른 곳의 가격이 이곳 가격으로 저장되면 비교가 틀린다 */
+const moveTo = (line, place, known, orders) => {
+  if (line.typed || !known?.last) return { ...line, place }
+  const price = place ? lastPriceAt(line, place, orders) ?? (known.last.place ? null : known.last.price) : known.last.price
+  return { ...line, place, price: price ? String(price) : '' }
+}
 
-function Line({ line, known, onChange }) {
-  const { name, unit, qty, price } = line
+function Line({ line, known, orders, today, onChange, onPlace }) {
+  const { name, unit, qty, price, place } = line
+  const cheaper = cheaperThan({ name, unit, place, price: Number(price) }, orders, today)
   const unitWord = counter(unit)
   const amount = toQty(qty)
   const step = (by) => onChange({ ...line, qty: String(Math.max(0, toQty(amount + by))) })
@@ -39,12 +47,19 @@ function Line({ line, known, onChange }) {
         </div>
       </div>
       {amount ? (
-        <label className="sup-price">
-          <span>1{unitWord} 가격</span>
-          <input value={price && Number(price).toLocaleString('ko-KR')} inputMode="numeric" placeholder="몰라도 돼요"
-            onChange={(e) => onChange({ ...line, price: digits(e.target.value) })} />
-          <span>원</span>
-        </label>
+        <>
+          <label className="sup-price">
+            <span>1{unitWord} 가격</span>
+            <input value={price && Number(price).toLocaleString('ko-KR')} inputMode="numeric" placeholder="몰라도 돼요"
+              onChange={(e) => onChange({ ...line, price: digits(e.target.value), typed: true })} />
+            <span>원</span>
+          </label>
+          <label className="sup-price">
+            <span>산 곳</span>
+            <input value={place} maxLength={20} list="sup-places" placeholder="몰라도 돼요" autoComplete="off" aria-label={`${name} 산 곳`} onChange={(e) => onPlace(e.target.value)} />
+          </label>
+          {cheaper && <p className="sup-cheaper">{dayText(cheaper.day)}에 {cheaper.place}에서는 {cheaper.per}에 {won(cheaper.saving)} 싸게 샀어요.</p>}
+        </>
       ) : <p className="sup-off">이번에는 안 사요. 저장하면 빠져요.</p>}
     </li>
   )
@@ -100,11 +115,12 @@ function AddItem({ choices, taken, onAdd }) {
 export default function SupplyOrder({ store, supply, order, onBack, onDone }) {
   const toast = useToast()
   const queryClient = useQueryClient()
-  const { items: known, suggested, today, rhythm } = supply
+  const { items: known, orders, suggested, today, rhythm } = supply
+  const places = knownPlaces(orders)
   const [busy, setBusy] = useState(false)
   const [form, setForm] = useState(() => {
     if (order) {
-      return { id: order.id, day: order.day, lines: order.items.map((i) => ({ ...i, qty: String(i.qty), price: i.price ? String(i.price) : '' })) }
+      return { id: order.id, day: order.day, lines: order.items.map((i) => ({ ...i, qty: String(i.qty), price: i.price ? String(i.price) : '', place: i.place ?? '', typed: true })) }
     }
     const draft = supplyDraft.get(store.id)
     if (draft) return draft.form
@@ -118,8 +134,11 @@ export default function SupplyOrder({ store, supply, order, onBack, onDone }) {
   }, [changed, form, order, store.id])
 
   const change = (patch) => { setChanged(true); setForm((f) => ({ ...f, ...patch(f) })) }
-  const filled = form.lines.map((l) => ({ name: l.name, unit: l.unit, qty: toQty(l.qty), price: Number(l.price) || null })).filter((l) => l.qty > 0)
+  const filled = form.lines.map((l) => ({ name: l.name, unit: l.unit, qty: toQty(l.qty), price: Number(l.price) || null, place: l.place?.trim() || null })).filter((l) => l.qty > 0)
   const taken = new Set(form.lines.map(itemKey))
+  const knownOf = (line) => known.find((k) => k.key === itemKey(line))
+  const samePlace = form.lines.length > 0 && form.lines.every((l) => l.place === form.lines[0].place) ? form.lines[0].place : ''
+  const allFrom = (place) => change((f) => ({ lines: f.lines.map((l) => moveTo(l, place, knownOf(l), orders)) }))
   const noPrice = filled.filter((l) => !l.price).length
 
   const finish = async (message) => {
@@ -166,15 +185,33 @@ export default function SupplyOrder({ store, supply, order, onBack, onDone }) {
             onChange={(e) => change(() => ({ day: e.target.value }))} />
         </div>
         {!order && form.lines.length > 0 && !changed && <p className="field-hint">평소 수량을 미리 채워 뒀어요. 다른 것만 고치세요.</p>}
+        {form.lines.length > 1 && (
+          <section className="card sup-place">
+            <label><span className="label">모두 한 곳에서 샀다면</span>
+              <input className="input" value={samePlace} maxLength={20} list="sup-places" autoComplete="off" placeholder="예) 한라상회, 동문시장, 쿠팡" onChange={(e) => allFrom(e.target.value)} /></label>
+            {places.length > 0 && (
+              <div className="ow-tag-grid" role="group" aria-label="전에 산 곳">
+                {places.slice(0, 6).map((p) => (
+                  <button key={p} type="button" className={`chip ${samePlace === p ? 'on' : 'sup-chip'}`} aria-pressed={samePlace === p} onClick={() => allFrom(p)}>{p}</button>
+                ))}
+              </div>
+            )}
+            <p className="field-hint">적어 두면 어디가 더 쌌는지 비교해 드려요. 사람 이름 말고 가게 이름을 적어 주세요.</p>
+          </section>
+        )}
+        <datalist id="sup-places">{places.map((p) => <option key={p} value={p} />)}</datalist>
         <ul className="sup-lines">
-          {form.lines.map((line, i) => (
-            <Line key={itemKey(line)} line={line} known={known.find((k) => k.key === itemKey(line))}
-              onChange={(next) => change((f) => ({ lines: f.lines.map((l, j) => (j === i ? next : l)) }))} />
-          ))}
+          {form.lines.map((line, i) => {
+            const put = (next) => change((f) => ({ lines: f.lines.map((l, j) => (j === i ? next : l)) }))
+            return (
+              <Line key={itemKey(line)} line={line} known={knownOf(line)} orders={orders} today={today}
+                onChange={put} onPlace={(place) => put(moveTo(line, place, knownOf(line), orders))} />
+            )
+          })}
         </ul>
         {form.lines.length < 60 && (
           <AddItem choices={known.filter((k) => !taken.has(k.key))} taken={taken}
-            onAdd={(item) => change((f) => ({ lines: [...f.lines, lineOf(item)] }))} />
+            onAdd={(item) => change((f) => ({ lines: [...f.lines, samePlace ? moveTo(lineOf(item), samePlace, item, orders) : lineOf(item)] }))} />
         )}
         {order && <Button variant="danger-ghost" block onClick={remove} disabled={busy}><Icon name="trash" />이 기록 지우기</Button>}
         {!order && changed && <Button variant="ghost" block onClick={discard} disabled={busy}>처음부터 다시 적기</Button>}
