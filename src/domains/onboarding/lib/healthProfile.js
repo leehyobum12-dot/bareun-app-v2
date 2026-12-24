@@ -2,7 +2,7 @@
 //
 // 건강정보 저장 전 검증.
 // 화면에서 고를 수 있는 값만 저장되도록 질환·단계 허용목록을 강제한다.
-// DB 체크 제약이 생기기 전까지의 프론트 방어선이며, 검증 실패 시
+// 같은 목록이 DB(supabase/sql/abuse_limits.sql)에도 있다. 검증 실패 시
 // 저장 자체를 시작하지 않아 부분 반영이 생기지 않는다.
 
 import { DISEASE_CATEGORIES, STAGE_QUESTIONS } from '../constants.js'

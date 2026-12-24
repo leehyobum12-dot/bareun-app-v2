@@ -3,7 +3,9 @@ import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useInfiniteQuery, useQueryClient } from '@tanstack/react-query'
 import { supabase } from '@/core/lib/supabase'
-import { KIND_NAMES, reasonName, STATUS_NAMES } from '@/domains/support/lib/feedback'
+import { isPhone } from '@/core/security/validators'
+import { formatPhoneNumber } from '@/core/utils/formatters'
+import { isPhoneReport, KIND_NAMES, newPhoneIn, reasonName, STATUS_NAMES } from '@/domains/support/lib/feedback'
 import Button from '@/shared/ui/Button'
 import EmptyState from '@/shared/ui/EmptyState'
 import { useToast } from '@/shared/ui/ToastProvider'
@@ -20,6 +22,36 @@ const HINTS = {
   rights: '먼저 문제가 된 사진이나 글을 내리고, 적어 준 연락처로 직접 답하세요. 여기에 적은 글은 보내지지 않고 기록으로만 남아요.',
 }
 
+/** 전화번호 신고: 가려 둔 번호를 되돌리거나, 비워 두거나, 새 번호로 고친다 */
+function PhoneChoice({ item: f, busy, onSettle }) {
+  const old = f.hidden_phone ?? f.store_phone
+  const [phone, setPhone] = useState(() => (f.reason === 'phone_off' ? '' : newPhoneIn(f.body, old)))
+  const usable = Boolean(phone) && isPhone(phone) && phone !== old
+  return (
+    <div className="tool-phone">
+      <p>
+        {f.hidden_phone ? <>신고를 받고 <b>{f.hidden_phone}</b> 번호를 가려 두었어요.</>
+          : f.store_phone ? <>지금 <b>{f.store_phone}</b> 번호가 손님에게 보여요.</> : '이 식당은 지금 번호가 비어 있어요.'}
+        {f.hidden_phone && f.store_phone && <> 그 뒤에 <b>{f.store_phone}</b> 번호가 새로 들어갔어요.</>}
+      </p>
+      <p className="tool-hint">
+        {f.reason === 'phone_off' ? '사장님이 맞는지 전화로 확인하세요. 사장님의 부탁이면 번호를 비워 두세요.' : '가게에 전화해 확인하세요. 맞는 번호를 모르면 비워 두는 편이 안전해요.'}
+      </p>
+      <div className="admin-actions">
+        {old && <Button variant="ghost" block disabled={busy} onClick={() => onSettle(old)}>{f.hidden_phone ? '번호 되돌리기' : '지금 번호가 맞아요'}</Button>}
+        <Button variant={usable ? 'ghost' : 'primary'} block disabled={busy} onClick={() => onSettle(null)}>번호 비워 두기</Button>
+      </div>
+      <label className="label" htmlFor={`phone-${f.id}`}>새 번호</label>
+      <div className="tool-phone-new">
+        <input id={`phone-${f.id}`} className="input" type="tel" inputMode="tel" autoComplete="off" maxLength={14} placeholder="064-123-4567"
+          value={phone} onChange={(e) => setPhone(formatPhoneNumber(e.target.value))} />
+        <Button disabled={busy || !usable} onClick={() => onSettle(phone)}>이 번호로 고치기</Button>
+      </div>
+      {phone.startsWith('010') && <p className="tool-hint">개인 휴대폰 번호는 사장님이 직접 부탁했을 때만 넣으세요.</p>}
+    </div>
+  )
+}
+
 function Item({ item: f, onDone }) {
   const toast = useToast()
   const [reply, setReply] = useState('')
@@ -27,10 +59,10 @@ function Item({ item: f, onDone }) {
   const inquiry = f.kind === 'inquiry'
   const open = f.status === 'open'
 
-  const close = async (status) => {
+  const close = async (send) => {
     setBusy(true)
     try {
-      await AdminApi.closeFeedback(f.id, status, reply)
+      await send()
       // 답변은 손님이 앱에서 본다. 알림에는 내용을 싣지 않는다
       if (f.user_id && (inquiry || reply.trim())) {
         await supabase.functions.invoke('send-push', {
@@ -45,6 +77,9 @@ function Item({ item: f, onDone }) {
       onDone() // 다른 관리자가 먼저 처리했을 수 있다
     }
   }
+
+  const closeAs = (status) => close(() => AdminApi.closeFeedback(f.id, status, reply))
+  const settlePhone = (phone) => close(() => AdminApi.settlePhone(f.id, f.store_phone, phone, reply))
 
   return (
     <article className="usage-card tool-item">
@@ -61,11 +96,15 @@ function Item({ item: f, onDone }) {
         <>
           <label className="label" htmlFor={`reply-${f.id}`}>{inquiry ? '답변' : f.kind === 'rights' ? '처리한 내용 (관리자만 봐요)' : f.user_id ? '손님에게 남길 말 (선택)' : '처리한 내용 (선택)'}</label>
           <textarea id={`reply-${f.id}`} className="textarea" rows={3} maxLength={2000} value={reply} onChange={(e) => setReply(e.target.value)} />
-          {HINTS[f.kind] && <p className="tool-hint">{HINTS[f.kind]}</p>}
-          <div className="admin-actions">
-            {!inquiry && <Button variant="ghost" block disabled={busy} onClick={() => close('rejected')}>반영하지 않음</Button>}
-            <Button block disabled={busy || (inquiry && !reply.trim())} onClick={() => close('done')}>{busy ? '처리 중…' : inquiry ? '답변 보내기' : '처리 완료'}</Button>
-          </div>
+          {isPhoneReport(f) ? <PhoneChoice item={f} busy={busy} onSettle={settlePhone} /> : (
+            <>
+              {HINTS[f.kind] && <p className="tool-hint">{HINTS[f.kind]}</p>}
+              <div className="admin-actions">
+                {!inquiry && <Button variant="ghost" block disabled={busy} onClick={() => closeAs('rejected')}>반영하지 않음</Button>}
+                <Button block disabled={busy || (inquiry && !reply.trim())} onClick={() => closeAs('done')}>{busy ? '처리 중…' : inquiry ? '답변 보내기' : '처리 완료'}</Button>
+              </div>
+            </>
+          )}
         </>
       )}
     </article>

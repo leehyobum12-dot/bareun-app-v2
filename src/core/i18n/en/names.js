@@ -1,5 +1,6 @@
 // 식당, 메뉴, 동네, 지도 이름을 영어로 바꾼다.
-// 식당 이름은 간판과 짝을 맞출 수 있게 뜻을 옮기지 않고 소리 나는 대로 적는다. 체인점은 그 회사가 쓰는 영어 이름으로 적는다.
+// 식당 이름은 고유한 말은 소리 나는 대로, 음식과 가게 종류는 뜻으로 옮긴다: 순희네흑돼지 Sunhuine Black Pork
+// 간판과 짝을 맞출 수 있게 화면에는 한국어 이름을 함께 보여 준다. 체인점은 그 회사가 쓰는 영어 이름으로 적는다.
 import { capital, romanize } from './romanize.js'
 
 const words = (text) => text.trim().split(/\s+/)
@@ -41,14 +42,35 @@ const BRANDS = Object.entries({
 }).sort(([a], [b]) => b.length - a.length)
 
 // 이름을 띄어 적을 자리를 찾는 낱말. 값이 있으면 그 말로, 없으면 소리 나는 대로 적는다
-const PLACE_WORDS = '제주 제주도 서귀포 서귀 중문 성산 성산포 성산일출봉 애월 한림 함덕 협재 모슬포 대정 표선 남원 세화 월정리 곽지 금능 김녕 하귀 외도 노형 연동 아라 오라 삼화 삼양 화북 이도 일도 삼도 용담 도두 건입 강정 동홍 서홍 신서귀포 신제주 사계 산방산 한라산 한라 탐라 영어교육도시 혁신도시 신시가지 쇠소깍 색달 대포 봉개 이호 이호테우 저지 화순 신화월드 우도 추자 추자도 동문 서사라 연북로 법환 토평 도남 광양 탑동 구좌 조천 성읍 가시리 송악산 섭지 효돈 월평 도련 인제 이도이동'.split(' ')
+const PLACE_WORDS = '제주 제주도 서귀포 서귀 중문 성산 성산포 성산일출봉 애월 한림 함덕 협재 모슬포 대정 표선 남원 세화 월정리 곽지 금능 김녕 하귀 외도 노형 연동 아라 오라 삼화 삼양 화북 이도 일도 삼도 용담 도두 건입 강정 동홍 서홍 신서귀포 신제주 사계 산방산 한라산 한라 탐라 영어교육도시 혁신도시 신시가지 쇠소깍 색달 대포 봉개 이호 이호테우 저지 화순 신화월드 우도 추자 추자도 동문 서사라 신연동 구제주 이도 연북로 법환 토평 도남 광양 탑동 구좌 조천 성읍 가시리 송악산 섭지 효돈 월평 도련 인제 이도이동'.split(' ')
 const NAME_WORDS = {
-  ...Object.fromEntries(`식당 횟집 가든 회관 밥상 밥집 고깃집 국수 해장국 흑돼지 설렁탕 국밥 순대국 순대국밥 칼국수 갈비 숯불갈비 돼지갈비 족발 보쌈 찜닭 닭갈비 닭강정 치킨 통닭 아구찜 아귀찜 갈치 갈치조림 전복 보말 보말칼국수 고기국수 몸국 냉면 밀면 막국수 짬뽕 짜장 반점 쌈밥 돌솥밥 뚝배기 해물뚝배기 해물탕 감자탕 뼈다귀탕 뼈다귀 삼계탕 오리 장어 민물장어 곱창 막창 구이 숯불 숯불구이 화로구이 두루치기 물회 초밥 스시 돈까스 우동 샤브 샤브샤브 순두부 콩나물국밥 김치찌개 추어탕 동태탕 코다리 낙지 쭈꾸미 떡볶이 김밥 라멘 마라탕 뷔페 포차 주막 부엌 식탁 마을 농원 목장 바다 해녀 어부 어촌 할망 하르방 돌하르방 고집 명가 본가 원조 토종닭 정육식당 식육식당 회센타 수산 한우 말고기 김명자 은희네 순희네 삼춘네 미향 미풍 모이세 명륜진사 산방식당 흑돈 돈가 돔베 고기 돼지 고등어회 고등어쌈밥 통갈치 직화 전문점 음식점 토속 향토 굴국밥 곰탕 나주곰탕 족탕 순대 백반 정식`.split(' ').map((w) => [w, null])),
-  카페: 'Cafe', 커피: 'Coffee', 호텔: 'Hotel', 리조트: 'Resort', 라운지: 'Lounge', 레스토랑: 'Restaurant', 다이닝: 'Dining', 피자: 'Pizza', 파스타: 'Pasta', 버거: 'Burger', 스테이크하우스: 'Steakhouse', 스테이크: 'Steak', 키친: 'Kitchen', 테이블: 'Table', 하우스: 'House', 타운: 'Town', 차이나타운: 'Chinatown', 그릴: 'Grill', 클럽하우스: 'Clubhouse', 테라스: 'Terrace', 스카이힐: 'Skyhill', 롯데: 'Lotte',
-  앤: '&', 시청: 'City Hall', 도청: 'Provincial Hall', 공항: 'Airport', 국제공항: 'International Airport', 해안도로: 'Coastal Road', 해수욕장: 'Beach', 드림타워: 'Dream Tower', 월드컵: 'World Cup', 광장: 'Plaza', 중앙: 'Jungang', 소노캄: 'Sono Calm', 소노벨: 'Sono Belle', 신화월드: 'Shinhwa World', 하젠: 'Hazen', 라면: 'Ramyeon', 라이브러리: 'Library',
-  본점: 'Main Branch', 오리엔탈: 'Oriental', 그랜드조선: 'Grand Josun', 이태리: 'Italy', 아일랜드: 'Island', 미스터: 'Mr.', 디티: 'DT', 한라대: 'Halla Univ.', 신화테마파크: 'Shinhwa Theme Park', 경기장: 'Stadium', 운동장: 'Stadium', 아이스크림: 'Ice Cream', 샤브올데이: 'Shabu All Day', 트럭: 'Truck', 블루: 'Blue', 카우보이: 'Cowboy', 클라우드: 'Cloud', 차이나: 'China', 메디: 'Medi', 스토리: 'Story', 크랩: 'Crab', 라멘앤이자카야: 'Ramen & Izakaya', 이자카야: 'Izakaya', 비스트로: 'Bistro',
+  ...Object.fromEntries(BRANDS.filter(([ko]) => /^[가-힣]{3,}$/.test(ko))),
+  ...Object.fromEntries(`명가 본가 원조 할망 할매 하르방 돌하르방 삼춘 삼춘네 어멍 모이세 미향 미풍 산방 김명자 은희네 순희네 토속 고집 돈가 흑섬 가마골 밥상 주막 포차 회관 한상 보쌈 쌈 수산 장터 옹기 한끼 일품 별미 만찬 갯바위 갯물 퐁낭 올레 숨비 바당 마당 소반 식육 정육 도새기 도야지 대박 착한 두마리 우리네 시원한 꽃돼지 꿈에그린 이대 동문시장 가야 남도 전주 부산 서울 나주 통영 강남 광동 노포 대가 장수 황금 숙성 통큰 큰맘 우리 이천 얼큰 시원 얼큰이 꺼멍 까망 연탄 가락 정직한 뚱뚱이네 추자 본섬 한솥 상회 나라 마니아 마라홍탕 조마루 가람 진미 만복 삼다 탐나 엉또 상희네 장가네 남가네 윤가네 한가네 백가네 정가네 양씨네 김씨네 윤씨네 현가네 오가네 삼미 삼대 신미 순풍 미친 온담 동춘 태선 태하 영복 칠돈가 월드컵점 와랑와랑 도민 모살 신창 사계절 바로 다금바리 돔베 뒷고기 소드래 궁한스 서진향 신우성 좋아좋아 꾸브라꼬 스시무사 우쿠야 노형 허디거디 돈삼겹 돈블랙 광장`.split(/\s+/).map((w) => [w, null])),
+  // 가게 종류
+  식당: 'Restaurant', 음식점: 'Restaurant', 한식당: 'Korean Restaurant', 중식당: 'Chinese Restaurant', 양식당: 'Western Restaurant', 정육식당: 'Butcher Restaurant', 식육식당: 'Butcher Restaurant', 전문점: 'Specialty Restaurant', 횟집: 'Raw Fish House', 회센타: 'Raw Fish Center', 회센터: 'Raw Fish Center', 고깃집: 'Meat House', 고기집: 'Meat House', 밥집: 'Bapjip', 초밥집: 'Sushi House', 우동집: 'Udon House', 가든: 'Garden', 농원: 'Farm', 목장: 'Ranch', 마을: 'Village', 부엌: 'Kitchen', 식탁: 'Table', 뷔페: 'Buffet', 부페: 'Buffet', 마트: 'Mart', 시장: 'Market', 분식: 'Snacks', 반점: 'Chinese Restaurant', 별관: 'Annex', 국수회관: 'Noodle House', 해장국집: 'Hangover Soup House', 손두부집: 'Handmade Tofu House', 뽈살집: 'Pork Cheek House',
+  // 음식. 이름이 너무 길어지지 않게 메뉴보다 짧게 적는다
+  국수: 'Noodles', 국수마당: 'Noodle Madang', 국수나라: 'Noodle Nara', 국수바다: 'Noodle Bada', 국수대표: 'Noodle Daepyo', 고기국수: 'Pork Noodles', 칼국수: 'Knife-Cut Noodles', 손칼국수: 'Handmade Knife-Cut Noodles', 장칼국수: 'Spicy Knife-Cut Noodles', 보말칼국수: 'Sea Snail Noodles', 보말: 'Sea Snail', 냉면: 'Cold Noodles', 랭면: 'Cold Noodles', 밀면: 'Cold Wheat Noodles', 막국수: 'Buckwheat Noodles', 소바: 'Soba', 우동: 'Udon', 라면: 'Ramyeon', 라멘: 'Ramen', 짜장: 'Black Bean Noodles', 짬뽕: 'Spicy Seafood Noodles', 해물짬뽕: 'Spicy Seafood Noodles', 짬뽕라면: 'Spicy Ramyeon', 순두부짬뽕: 'Soft Tofu Spicy Noodles', 마라탕: 'Malatang', 교자: 'Gyoza',
+  해장국: 'Hangover Soup', 뼈해장국: 'Pork Bone Hangover Soup', 국밥: 'Rice Soup', 돼지국밥: 'Pork Rice Soup', 굴국밥: 'Oyster Rice Soup', 콩나물국밥: 'Bean Sprout Rice Soup', 순대: 'Korean Sausage', 순대국: 'Korean Sausage Soup', 순댓국: 'Korean Sausage Soup', 순대국밥: 'Korean Sausage Soup', 설렁탕: 'Ox Bone Soup', 곰탕: 'Beef Soup', 나주곰탕: 'Naju Beef Soup', 닭곰탕: 'Chicken Soup', 갈비탕: 'Short Rib Soup', 족탕: 'Ox Foot Soup', 뼈다귀탕: 'Pork Bone Soup', 뼈다귀: 'Pork Bone Soup', 감자탕: 'Pork Bone Stew', 뼈감자탕: 'Pork Bone Stew', 삼계탕: 'Ginseng Chicken Soup', 초계탕: 'Chilled Chicken Soup', 추어탕: 'Loach Soup', 동태탕: 'Pollock Stew', 해물탕: 'Seafood Stew', 몸국: 'Seaweed & Pork Soup', 육개장: 'Spicy Beef Soup', 김치찌개: 'Kimchi Stew', 부대찌개: 'Army Stew', 순두부: 'Soft Tofu Stew', 손두부: 'Handmade Tofu', 뚝배기: 'Hot Pot', 해물뚝배기: 'Seafood Hot Pot', 전골: 'Hot Pot', 샤브: 'Shabu', 샤브샤브: 'Shabu-Shabu',
+  흑돼지: 'Black Pork', 흑돈: 'Black Pork', 돼지: 'Pork', 고기: 'Meat', 생고기: 'Fresh Meat', 말고기: 'Horse Meat', 한우: 'Hanwoo Beef', 한우촌: 'Hanwoo Beef Village', 흑염소: 'Black Goat', 오리: 'Duck', 닭: 'Chicken', 토종닭: 'Free-Range Chicken', 갈비: 'Ribs', 숯불갈비: 'Charcoal Ribs', 돼지갈비: 'Pork Ribs', 닭갈비: 'Spicy Chicken', 삼겹살: 'Pork Belly', 대패삼겹살: 'Thin Pork Belly', 갈매기: 'Pork Skirt', 뽈살: 'Pork Cheek', 족발: "Pig's Feet", 두루치기: 'Spicy Pork', 흑돼지두루치기: 'Spicy Black Pork', 주물럭: 'Marinated Pork', 돼지주물럭: 'Marinated Pork', 두마리치킨: 'Two Chickens', 족발왕: "Pig's Feet King", 고기왕: 'Meat King', 갈치왕: 'Cutlassfish King', 삼합: 'Trio', 해장국의: 'Hangover Soup', 흑돼지가: 'Black Pork', 빵과: 'Bread &', 한우와: 'Hanwoo Beef &', 셰프와: 'Chef &', 김치와: 'Kimchi &', 곱창: 'Gopchang', 막창: 'Makchang', 불막창: 'Spicy Makchang', 불닭발: 'Spicy Chicken Feet', 닭발: 'Chicken Feet', 치킨: 'Chicken', 통닭: 'Fried Chicken', 닭강정: 'Sweet Crispy Chicken', 찜닭: 'Braised Chicken', 돈까스: 'Pork Cutlet', 수육: 'Boiled Pork',
+  구이: 'Grill', 숯불구이: 'Charcoal Grill', 화로구이: 'Charcoal Grill', 연탄구이: 'Briquette Grill', 돌판: 'Stone Plate', 화로: 'Hwaro', 화덕: 'Oven', 숯불: 'Charcoal Grill', 참숯: 'Charcoal', 조림: 'Braised Fish', 무한리필: 'All You Can Eat', 솥뚜껑: 'Iron Lid', 직화: 'Direct Fire',
+  회: 'Raw Fish', 물회: 'Cold Raw Fish Soup', 고등어회: 'Raw Mackerel', 고등어쌈밥: 'Mackerel & Leafy Wraps', 고등어: 'Mackerel', 갈치: 'Cutlassfish', 갈치조림: 'Braised Cutlassfish', 통갈치: 'Whole Cutlassfish', 갈칫집: 'Cutlassfish House', 칼치집: 'Cutlassfish House', 자리돔: 'Damselfish', 명태: 'Pollock', 코다리: 'Half-Dried Pollock', 코다리찜: 'Braised Pollock', 아구찜: 'Braised Monkfish', 아귀찜: 'Braised Monkfish', 복집: 'Pufferfish House', 참치: 'Tuna', 연어: 'Salmon', 옥돔: 'Tilefish', 멸치: 'Anchovy', 광어: 'Flounder', 장어: 'Eel', 바다장어: 'Sea Eel', 민물장어: 'Freshwater Eel', 장어집: 'Eel House', 무태장어: 'Marbled Eel', 명태조림: 'Braised Pollock', 말가든: 'Horse Meat Garden', 스시앤: 'Sushi Aen', 낙지: 'Octopus', 쭈꾸미: 'Baby Octopus', 전복: 'Abalone', 산호전복: 'Coral Abalone', 해물: 'Seafood', 해산물: 'Seafood', 바지락: 'Clam', 조개: 'Clam', 소라: 'Conch', 성게: 'Sea Urchin', 대게: 'Snow Crab', 간장게장: 'Soy-Marinated Crab', 게장: 'Marinated Crab', 다슬기: 'Freshwater Snail', 초밥: 'Sushi', 스시: 'Sushi',
+  쌈밥: 'Rice with Leafy Wraps', 돌솥밥: 'Stone Pot Rice', 비빔밥: 'Bibimbap', 보리밥: 'Barley Rice', 쌀밥: 'Rice', 집밥: 'Home-Style Meal', 갈비밥: 'Rib Rice', 해물밥: 'Seafood Rice', 한그릇: 'Bowl', 김치찜: 'Braised Kimchi', 덮밥: 'Rice Bowl', 김밥: 'Gimbap', 떡볶이: 'Tteokbokki', 정식: 'Set Meal', 한정식: 'Korean Full-Course Meal', 백반: 'Set Meal', 한식: 'Korean Food', 중식: 'Chinese Food', 일식: 'Japanese Food', 경양식: 'Western Food', 한식뷔페: 'Korean Buffet', 중화요리: 'Chinese Food', 요리: 'Food', 갈치요리: 'Cutlassfish', 버섯: 'Mushroom', 메밀: 'Buckwheat', 누룽지: 'Scorched Rice', 핫도그: 'Hot Dog', 간식: 'Snacks', 탕수육: 'Sweet & Sour Pork', 빵: 'Bread', 맥주: 'Beer', 바베큐: 'Barbecue', 보리: 'Bori', 김치: 'Kimchi', 와사비: 'Wasabi', 미나리: 'Minari',
+  바다: 'Bada', 해녀: 'Haenyeo', 어부: 'Fisherman', 어촌: 'Fishing Village', 등대: 'Lighthouse',
+  // 외래어는 본디 영어로
+  카페: 'Cafe', 까페: 'Cafe', 카페테리아: 'Cafeteria', 커피: 'Coffee', 호텔: 'Hotel', 리조트: 'Resort', 라운지: 'Lounge', 레스토랑: 'Restaurant', 다이닝: 'Dining', 다이닝룸: 'Dining Room', 피자: 'Pizza', 피자몰: 'Pizza Mall', 핏제리아: 'Pizzeria', 파스타: 'Pasta', 버거: 'Burger', 스테이크하우스: 'Steakhouse', 스테이크: 'Steak', 키친: 'Kitchen', 셰프스키친: "Chef's Kitchen", 셰프: 'Chef', 테이블: 'Table', 하우스: 'House', 타운: 'Town', 차이나타운: 'Chinatown', 그릴: 'Grill', 클럽: 'Club', 클럽하우스: 'Clubhouse', 스타트하우스: 'Starthouse', 테라스: 'Terrace', 스카이힐: 'Skyhill', 롯데: 'Lotte', 롯데스카이힐: 'Lotte Skyhill', 델리: 'Deli', 핫델리: 'Hot Deli',
+  앤: '&', 앤드: '&', 더: 'The', 더플레이스: 'The Place', 플레이스: 'Place', 시청: 'City Hall', 도청: 'Provincial Hall', 법원: 'Courthouse', 공항: 'Airport', 제주공항: 'Jeju Airport', 제주국제공항: 'Jeju International Airport', 제주국제공항점: 'Jeju International Airport Branch', 서귀포시: 'Seogwipo', 합동청사: 'Government Complex', 국제공항: 'International Airport', 국제선: 'International Terminal', 제주항: 'Jeju Port', 해안도로: 'Coastal Road', 해변: 'Beach', 해수욕장: 'Beach', 드림타워: 'Dream Tower', 월드컵: 'World Cup', 스타디움: 'Stadium', 서귀포광장: 'Seogwipo Plaza', 중앙: 'Jungang', 소노캄: 'Sono Calm', 소노벨: 'Sono Belle', 신화월드: 'Shinhwa World', 하젠: 'Hazen', 라이브러리: 'Library', 영어교육도시: 'English Education City', 영어마을: 'English Village', 혁신도시: 'Innovation City', 에듀시티: 'Edu City', 올레시장: 'Olle Market', 동문시장: 'Dongmun Market', 여고: "Girls' High School",
+  본점: 'Main Branch', 오리엔탈: 'Oriental', 그랜드조선: 'Grand Josun', 이태리: 'Italy', 아일랜드: 'Island', 미스터: 'Mr.', 디티: 'DT', 한라대: 'Halla Univ.', 신화테마파크: 'Shinhwa Theme Park', 경기장: 'Stadium', 운동장: 'Stadium', 종합경기장: 'Stadium', 종합운동장: 'Stadium', 아이스크림: 'Ice Cream', 샤브올데이: 'Shabu All Day', 트럭: 'Truck', 트레인: 'Train', 블루: 'Blue', 블랙: 'Black', 레드: 'Red', 그린: 'Green', 카우보이: 'Cowboy', 클라우드: 'Cloud', 차이나: 'China', 코리아: 'Korea', 메디: 'Medi', 스토리: 'Story', 크랩: 'Crab', 이자카야: 'Izakaya', 비스트로: 'Bistro', 플러스: 'Plus', 파크: 'Park', 베이: 'Bay', 고릴라: 'Gorilla', 헬스케어: 'Healthcare', 프라자: 'Plaza', 패밀리: 'Family', 스텔라: 'Stella', 사이공: 'Saigon', 콜로세움: 'Colosseum', 이마트: 'E-mart', 밀라네사: 'Milanesa', 홋카이도: 'Hokkaido', 베이징덕: 'Peking Duck', 북경오리: 'Peking Duck', 플레이사계: 'Play Sagye', 씨지브이: 'CGV',
+  // 이름 하나가 통째로 영어인 곳
+  에스에스클럽: 'SS Club', 보일링크랩: 'Boiling Crab', 아이갓에브리씽: 'I got everything', 콘페티: 'Confetti', 루브리카: 'Rubrica', 밀리우: 'Milieu', 아주르블루: 'Azure Blue', 엠제이벤처: 'MJ Venture', 홀리데이홀릭: 'Holiday Holic', 브라운워크룸: 'Brown Workroom', 켄싱턴오하스: 'Kensington Ohas', 레드페퍼: 'Red Pepper', 스카이파크: 'Skypark', 에프엔브이: 'FNV', 지앤엘: 'G&L', 아워홈: 'Ourhome', 푸드엠파이어: 'Food Empire', 카프리: 'Capri', 이클립스: 'Eclipse', 크랩잭: 'Crab Jack', 버거트레인: 'Burger Train', 한스에프엔씨: 'Hans F&C', 한스패밀리: 'Hans Family', 그랑제이: 'Grand J', 카페이피엘: 'Cafe IPL', 엔폴리우드: 'Enpoliwood', 루스트: 'Roost', 아시안쿡: 'Asian Cook', 비욘드: 'Beyond', 언더라운지: 'Under Lounge', 워터에이징: 'Water Aging', 윤스쿡: "Yun's Cook", 에스바: 'S Bar', 폰드메르바: 'Pondeumereu Bar', 이지파스타: 'Easy Pasta', 돈셰프: 'Don Chef', 셰프신: 'Chef Sin', 에코: 'Eco', 엘리시안: 'Elysian', 모던: 'Modern',
+  한라대점교촌치킨: 'Kyochon Chicken Halla Univ. Branch', 한림협재점교촌치킨: 'Kyochon Chicken Hallim Hyeopjae Branch',
 }
-const COST = new Map([...Object.keys(NAME_WORDS).map((w) => [w, w.length > 2 ? 0.1 : 0.4]), ...PLACE_WORDS.map((w) => [w, 0.1])])
+// 여러 말을 붙여 써서 낱말만으로는 나누기 어려운 이름. 띄어 쓸 자리만 적는다
+const SPACED = `미풍정 식당/아구 듬뿍 알곤 마니/도르도르 라멘 앤 이자카야/담다 말/일품 순부두/명호 마농/탕화 쿵푸/명륜 진사/성산 일출봉/영 중화요리/범 식당/슌 식당/섬 돈까스/꾼 짬뽕/원 쭈꾸미/혼 참치/원 스시/미스터 봉 국밥/할래/티라한 식당/신 국수/동이 트는 집/밥이 보약/사랑 담은/예산 가마솥 장수촌/천둥 소리/민박사 봉평/조리제안/서귀 행복/강정 지구/제주돈 삼겹/풍천 연가/풍천 장어/화끈한 갈매기/서귀포 토속촌/오븐에 빠진 닭/매일 올레돈/서귀포시 축협/청정 제주촌/청솔 나무집/만조 이천 쌀밥/제주 고가네/전망 좋은 집/굽는/바다 풍경/풍경/꽃 가람/성산 해마루/옛날 옛적/일산 바지락/성산촌/미소 복집/을본/동쪽 고기/오조 해녀의 집/맛집/괸당네/부두회/동해 미락/천지 한우촌/걸메 도야지 통뼈/우리집/줍써/수연 흥부네/장수 버섯/꽃돼지촌/임숙현/삼형제/당케 올레/나그네 쉼터 어시장 수산/목장원 식당 바스메/오라방 식당/왕일번지/돌집 식당/육값하네 식육/통돌이 돈통가/광어다/제주 대광어 요리/백사장/구이 집/하영/목포 고을/황토 기와집/송도/큰 갯물/동산/동산 횟집/중문 예지원/최남단/요망진/이비가/셰프와/믿음 직화/신 옛촌/팔도 강산/복지 타운/용궁에 빠진 닭/장원 식당/삼다정/오동도/집 나간 왕새우 바람난 조개/정의골 도감소/작은 정원/낭만시대/멸치의 꿈/용왕 난드르/덕수 아이/삼거리/그때 그 집/고기 정류장/뻘떡 낙지/퍼주는 집/돈가/숲속의 컨벤션/병천 한가네/대패 고기집/탐모라/노인과 바다 참치/탐관오리/밥의 정석/천짓골/아랑 회/상희네 돈/백년 가야/짱 아저씨/허브 동산/이매화 지혜/대동강/농협/제주 수련원/골목집/위미 장가네/축산물/해물 라면/오빠네 본가/모모 언니/바다 간식/동해물/로드 삼점칠/육짜장/남국 풍미/고기에 오르다/야시장/학개론/횟집 학개론/이다/백년집/제주 대정/서작가/서귀포 호/야미/다정한 식탁/돌담 흑돼지/은 식당/알동네집/고향/전철우/물고기/전원일기/낭쿰낭쿰/해물 갈비/석이네 회/오일육/참더덕과/혁이네/우리 동네 윤성이네/어머니와 장독대/빨간 맛집/솔동산/새연교/최고의 밥상/큰 퐁낭/화고 보리 볏짚 초벌 구이/신시가지/내돈 니돈/맛깔 참죽/카부두인/죽 이야기/족발 왕/하효 어촌계/중화요리 양프로/홍쓰 덮밥/비석거리/족황상제/착한 마녀/쏭스 핫도그/뱃도새기/우야지/자연 샤브/명호 돗갈비/정가네/돌곱창/호주에서 온 스시/삿뽀로 우동집/명품/숙자네 숟가락 젓가락/누구나 홀딱 반한 닭/흑돼지가 있는 풍경/신라원/엉덩물/도남 오거리/날래 모슬포/낭뜰에 쉼팡/베라체/말이랑 흑도새기랑/명인 장원/바다 어사또/바다 잔치/바르다 김선생/장수촌/삼춘 이야기/서오릉/싱겟물 바당/호텔 구내/신도시/정순화 손두부/정우 말가든/말가든/축산 농협/일도 지구/쨍하고 회뜰날/천지연 무태장어/태백산/푸른 밤의 해안 속초 식당/남사골/홍대 개미/앞바다/살아 있는/어마장장/바우네/곱들락 탁희/숨어 있는 집/종달 수다뜰/달이 뜨는 식탁/마마무 말가든/은어의 집/누름돌/와흘 길따라/숲 소리/등대와 바당/더 전복/모두락/하도댁/팔오 냉삼집/몰래물/탕 앤 돈/한상/그린포크/남또리/웃뜨르 항아리/피슈/남가네 설악/고랫 물집/백제 옻녹두/한치비/우도 동굴/수다뜰/더 바삭/꽁양꽁양/산천단/오월 수산 장어집/동귀리/김사장네/소림각/물꼬 해녀의 집/그 초록/평대 성게/탐나는/종로/베이 통갈치/아라 지구/송당퐁닭 송당퐁당/온솥/신 춘하추동/착한집/밤은 짧고요 순살은 맛있고 맥주는 차가워요/내 손에 쏙/면 주막/영희네/서바다 한우/바다의 향기/곤밥 보리밥/깐숙이네/나고야 일식/도도름 한우와 흑돈/공작 흑돼지/옹포 별장/저지 포차/콩마루/해물 나무/옛날 깡통/가시버시 정육/숲속의 도토리/바다 속/청담/대왕 해물/숙희네/엔 폴리우드/오리 한마당/고우니/제주를 담다/세자매/조수리 순이네 집밥/제주 인생 곱창/아라 주는 전집/족발 신선생/황금 닭갈비/고향 숯불/육가 대표/황금 손가락/비바리/제철 별미/제주 여행 가야/삼성혈/메밀의 고향/풍화로/유메이/금악 퐁낭/파란 와사비/토끼와 거북이/돈 앤 삼겹/보배쌤 보리 김치와 게장/심야 식당/한라당 몰국수/부가네/검정 보리마씸/화로위/보리 짚불 구이/정도 솔잎 훈연/뱃머리/유수암/참조은/왓더 버거/섬바다/협재 섬바다/육계절/성심 조림/청년회/요미우돈 교자/부타소노/암행어사/선장네/채선당 한가득/사계절 닭 샤브/갈매기촌/합동청사/국민 낙곱새/탕화쿵푸/연동 객잔/꿈의 요리/족발 귀신/어곰탕/남경 어곰탕/불아더/용용 불닭발/치킨 피자/소 플러스/으랏차차 우동부/풀잎채 진고복/제주리 식탁/온담 국수/오늘은 국수/오늘은 감자탕/논짓물/오늘도 빵과 커피/동백집 우렁/근처/연북로 해물탕/주식회사/열정 국밥/또래오래/목우촌/열평 집밥/형제들/제주 도깨비 무한리필/기영이/이편한세상/왕표 고기/콩시루/뉴 청석골 칡냉면 전문/산난보왕/예원 동문시장/두그릇/까사디/제주 복진/가볼만한 곳/제주 족욕/과물 해변/계마신 오돌집/아름다운 동행 마실/치킨 앤 맥주/신라스테이 플러스/제주담 식당/태산봉/연화/이도 시청/첨단/한화/김용복 참치/독도 참치/나우 카페/룡천왕 갈비탕/오름 해산물/셰프와 흑돼지/큰맘 할매/흑도새기랑/갈매기살/두마리 찜닭/두찜/밥보 장터/서귀돈/오돈가/선장과 해녀/정가네 연탄 구이`.split('/')
+const PHRASES = new Map(SPACED.map((name) => [name.replace(/ /g, ''), name.split(' ')]))
+const COST = new Map([
+  ...Object.keys(NAME_WORDS).map((w) => [w, { 1: 1.5, 2: 0.4 }[w.length] ?? 0.1]),
+  ...[...PHRASES.keys(), ...PLACE_WORDS].map((w) => [w, 0.1]),
+])
 const LONGEST = Math.max(...[...COST.keys()].map((w) => w.length))
 
 /** 붙여 쓴 한글 이름을 낱말로 나눈다. 모르는 말은 잘게 쪼개지 않는다 */
@@ -61,15 +83,15 @@ function split(text) {
       if (!best[end] || cost < best[end].cost) best[end] = { cost, parts: [...best[start].parts, word] }
     }
   }
-  return best[text.length].parts
+  return best[text.length].parts.flatMap((word) => PHRASES.get(word) ?? [word])
 }
 const say = (word) => NAME_WORDS[word] ?? capital(romanize(word))
 
 /** 이름의 한 덩이를 [한국어, 영어] 짝으로. 숫자와 영문은 그대로 둔다 */
 function pairs(chunk) {
-  return (chunk.match(/\d+(?:시간|시|분|호|가(?=[^가-힣]|감|$))|[가-힣]+|[^가-힣]+?(?=\d+[시분호가]|[가-힣]|$)/g) ?? []).flatMap((run) => {
+  return (chunk.match(/\d+(?:시간|시|분|호|층|가(?=[^가-힣]|감|$))|[가-힣]+|[^가-힣]+?(?=\d+[시분호층가]|[가-힣]|$)/g) ?? []).flatMap((run) => {
     const [, no, unit] = run.match(/^(\d+)([가-힣]+)$/) ?? []
-    if (unit) return [[run, unit === '호' ? `No. ${no}` : run === '24시' ? '24-Hour' : `${no}-${romanize(unit)}`]]
+    if (unit) return [[run, unit === '층' ? `${no}F` : unit === '호' ? `No. ${no}` : run === '24시' ? '24-Hour' : `${no}-${romanize(unit)}`]]
     return /[가-힣]/.test(run) ? split(run).map((w) => [w, say(w)]) : [[run, run]]
   })
 }
@@ -78,6 +100,8 @@ const BRANCH = /^(.*?)(본점|직영점|점)$/
 const NOT_BRANCH = /(음식점|전문점|백화점|편의점|반점|합점)$/
 /** '중문점'은 Jungmun Branch */
 function branch(chunk) {
+  const [, before, inside] = chunk.match(/^([^(]*)\(([가-힣\d]+)\)$/) ?? [] // 두마리치킨(대정서광점)
+  if (inside) return [...(before ? branch(before) : []), ...branch(inside)]
   const [, where, kind] = (!NOT_BRANCH.test(chunk) && chunk.match(BRANCH)) || []
   if (where === undefined || (kind === '점' && where.length < 2)) return pairs(chunk)
   return [...pairs(where), [kind, kind === '본점' ? 'Main Branch' : 'Branch']]
@@ -85,7 +109,7 @@ function branch(chunk) {
 
 /** 식당 이름을 낱말마다 [한국어, 영어]로. 검색할 때도 쓴다 */
 const storeWords = memo((name) => {
-  let rest = name.replace(/^(\(주\)|㈜|주식회사)\s*/, '')
+  let rest = name.replace(/^(\(주\)|㈜|주식회사)\s*|\s*주식회사$/g, '')
   const brand = BRANDS.find(([ko]) => rest.startsWith(ko))
   if (brand) rest = rest.slice(brand[0].length)
   return [...(brand ? [brand] : []), ...words(rest).filter(Boolean).flatMap(branch)]
@@ -96,7 +120,9 @@ export const storeName = memo((name) => {
   if (!/[가-힣]/.test(name)) return name
   const [, own] = name.match(/^[가-힣\s]+\(\s*([A-Za-z][^()가-힣]{3,})\)$/) ?? [] // 랜딩 다이닝(Landing Dining)
   if (own && !BRANDS.some(([ko]) => name.startsWith(ko))) return own.trim()
-  return storeWords(name).map(([, en]) => en).join(' ').replace(/\s+/g, ' ').replace(/\( /g, '(').replace(/ ([),.!?])/g, '$1').trim()
+  return storeWords(name).map(([, en]) => en).join(' ')
+    .replace(/([A-Za-z][A-Za-z ]*?) \(\s*([A-Za-z ]+?)\s*\)/g, (all, said, own) => (plain(said).endsWith(plain(own)) ? said : all)) // 카페(CAFE)는 한 번만
+    .replace(/\s+/g, ' ').replace(/\( /g, '(').replace(/ ([),.!?])/g, '$1').trim()
 })
 
 /* ── 메뉴와 업종 ── */
@@ -226,11 +252,12 @@ function fromStores(phrase, stores) {
   let start = null
   for (const { store_name: name } of stores) {
     if (!name) continue
-    if (loose(storeName(name)) === text) return name
+    if (loose(storeName(name)) === text || loose(storeWords(name).map(([ko]) => romanize(ko)).join('')) === text) return name
     for (const [ko, en] of storeWords(name)) {
-      const word = loose(en)
-      if (word === text) return ko
-      if (!start && text.length > 2 && word.startsWith(text)) start = ko
+      // 뜻으로 옮긴 말은 간판을 읽은 소리로도 찾는다: Black Pork, Heukdwaeji
+      const heard = [loose(en), loose(romanize(ko))]
+      if (heard.includes(text)) return ko
+      if (!start && text.length > 2 && heard.some((word) => word.startsWith(text))) start = ko
     }
   }
   return start

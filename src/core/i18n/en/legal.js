@@ -318,6 +318,12 @@ export const legal = {
     'Reduced-Sodium Restaurant',
   '식품의약품안전처, 나트륨 줄이기 실천음식점 지정업체 대장':
     'Ministry of Food and Drug Safety: register of Reduced-Sodium Restaurants',
+  '전화번호':
+    'Phone numbers',
+  '농림축산식품부 안심식당 정보, 행정안전부 일반음식점 인허가 정보, 한국관광공사 국문 관광정보에서 두 곳 이상 번호가 같은 것만 보여드립니다. 사장님이나 관리자가 직접 확인해 적은 번호는 그대로 보여드립니다.':
+    'We show a number only when at least two of these sources agree: Safe Restaurant data (Ministry of Agriculture, Food and Rural Affairs), restaurant licence data (Ministry of the Interior and Safety), and Korea Tourism Organization data. Numbers entered by the owner or checked by an administrator are shown as they are.',
+  '번호를 고치거나 지우고 싶은 사장님은 식당 화면의 \'정보가 달라요\'로 알려 주세요. 로그인하지 않아도 보낼 수 있습니다.':
+    "Owners who want a number corrected or removed can tell us with 'Report wrong info' on the restaurant screen. You don't need to log in.",
   '동네 손맛(손님 추천 식당)':
     'Local Flavors (guest picks)',
   '행정안전부, 일반음식점 인허가 정보(영업 여부, 영업 신고한 해, 주소)':
