@@ -208,7 +208,7 @@ export default function OwnerDashboard() {
     const item = supply.items.find((i) => i.key === nav.target)
     if (view === 'order' && (order || !nav.target) && !supply.isError)
       return <SupplyOrder key={nav.target ?? 'new'} store={store} supply={supply} order={order} onBack={goBack} onDone={goBack} />
-    if (view === 'item' && item) return <SupplyItem item={item} onBack={goBack} />
+    if (view === 'item' && item) return <SupplyItem item={item} supply={supply} onBack={goBack} />
     if (view === 'prices') return <SupplyPrices supply={supply} onItem={(key) => openSupply('item', key)} onBack={goBack} />
     return (
       <SupplyHistory supply={supply} byItem={Boolean(nav.byItem)} onBack={goBack} onNew={() => openSupply('order')}

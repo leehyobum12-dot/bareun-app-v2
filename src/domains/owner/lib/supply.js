@@ -1,5 +1,5 @@
 // 발주 기록으로 평소 수량, 발주 주기, 산 가격을 셈한다. 화면이 없는 순수 함수만 둔다.
-// 발주: { id, day: '2026-12-16', items: [{ name, unit, qty, price }] }  price는 한 단위 가격, 모르면 null
+// 발주: { id, day: '2026-12-16', items: [{ name, unit, qty, price, place }] }  price는 한 단위 가격, place는 산 곳. 모르면 null
 
 import { addDays, daysBetween } from '../../../shared/utils/day.js'
 
@@ -8,7 +8,7 @@ export const ENOUGH = 3    // 이만큼은 쌓여야 '평소'라고 말한다. �
 
 export const won = (n) => `${Math.round(n).toLocaleString('ko-KR')}원`
 
-const squash = (s) => String(s ?? '').replace(/\s+/g, '').toLowerCase()
+export const squash = (s) => String(s ?? '').replace(/\s+/g, '').toLowerCase()
 /** 띄어쓰기와 대소문자가 달라도 같은 품목으로 본다. 단위가 다르면 다른 품목이다 */
 export const itemKey = ({ name, unit }) => `${squash(name)}|${squash(unit)}`
 /** '15kg 망'의 세는 말은 '망', '1kg'처럼 무게뿐이면 '개' */
@@ -21,7 +21,7 @@ const median = (list) => {
   return sorted.length % 2 ? sorted[mid] : (sorted[mid - 1] + sorted[mid]) / 2
 }
 /** 날짜 목록(최신 먼저)의 보통 간격. 세 번은 쌓여야 말한다 */
-const usualGap = (days) => {
+export const usualGap = (days) => {
   const recent = days.slice(0, RECENT + 1)
   if (recent.length < ENOUGH) return null
   return Math.max(1, Math.round(median(recent.slice(1).map((day, i) => daysBetween(day, recent[i])))))
@@ -36,11 +36,12 @@ export function summarizeItems(orders) {
       if (!map.has(key)) map.set(key, { key, name: item.name, unit: item.unit, history: [] })
       const { history } = map.get(key)
       const same = history.find((h) => h.day === order.day)
-      // 하루에 나눠 산 것은 합쳐야 평균이 맞다. 가격은 싼 쪽을 남긴다
+      const bought = { price: item.price ?? null, place: item.place ?? null }
+      // 하루에 나눠 산 것은 합쳐야 평균이 맞다. 가격과 산 곳은 싼 쪽을 남긴다
       if (same) {
         same.qty += item.qty
-        same.price = same.price && item.price ? Math.min(same.price, item.price) : same.price ?? item.price ?? null
-      } else history.push({ day: order.day, qty: item.qty, price: item.price ?? null })
+        if (bought.price && (!same.price || bought.price < same.price)) Object.assign(same, bought)
+      } else history.push({ day: order.day, qty: item.qty, ...bought })
     }
   }
   return [...map.values()].map((item) => {

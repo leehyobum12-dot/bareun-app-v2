@@ -72,8 +72,8 @@ export const legal = {
     'We are not collecting sensitive information (health info) at this time. Conditions and stages entered earlier are kept until you delete them on My page or delete your account, and nobody else can see them.',
   '사장님(가게 등록) 이용 시: 사업자등록번호, 사업자등록증 사진, 공공 인증 증명서 사진(관리자 심사에만 쓰고 비공개 저장소에 보관하며, 사진은 심사가 끝나면 삭제), 가게 이름 · 연락처 · 주소 · 운영 시간(앱에 공개)':
     "For owners (registering a restaurant): business registration number, photo of the business registration certificate, photo of the public certification (used only for review by the administrator, kept in private storage, and deleted when the review is finished), and the restaurant's name, phone number, address and hours (shown in the app)",
-  '사장님 발주 기록 이용 시(선택): 직접 적은 발주 날짜, 품목, 단위, 수량, 가격. 다른 사장님이나 손님에게 보이지 않습니다.':
-    "For owners' order records (optional): the order dates, items, units, quantities and prices they write. Other owners and guests cannot see them.",
+  '사장님 발주 기록 이용 시(선택): 직접 적은 발주 날짜, 품목, 단위, 수량, 가격, 산 곳. 다른 사장님이나 손님에게 보이지 않습니다.':
+    "For owners' order records (optional): the order dates, items, units, quantities, prices and places of purchase they write. Other owners and guests cannot see them.",
   '사장님 라운지 이용 시(선택): 직접 적은 메뉴 노트(메뉴 이름, 재료, 가격, 메모)와 챙길 날짜(이름과 날짜). 다른 사장님이나 손님에게 보이지 않습니다. 오늘 영업 안내와 가게 소식은 손님에게 공개됩니다.':
     "For the owner lounge (optional): the menu notes (dish name, ingredients, price, memo) and dates to remember (name and date) they write. Other owners and guests cannot see them. Today's opening notice and restaurant news are shown to guests.",
   '알림을 켤 때(선택): 이 기기로 알림을 보내는 데 필요한 주소와 암호 키':
