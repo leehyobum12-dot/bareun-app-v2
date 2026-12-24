@@ -21,6 +21,13 @@ function recent(messages) {
 const withPicks = (text, picks) =>
   picks?.length ? `${text}\n(추천한 식당: ${picks.map((p) => p.restaurant.store_name).join(', ')})` : text
 
+/**
+ * AI가 식당을 찾을 지역. 손님이 직접 고른 시·군·구는 그대로 쓰고, 내 주변이나 지도에서 찾은 곳은 시·도만 쓴다.
+ * AI에는 위치를 보내지 않기로 했으므로, 받는 식당으로도 시·도보다 자세한 위치가 드러나지 않게 한다.
+ */
+export const chatRegions = (scope, regions) => (scope?.kind === 'region' ? regions ?? []
+  : [...new Set((regions ?? []).map((r) => r.province))].map((province) => ({ province, sigungu: null })))
+
 /** AI 이용 동의. 동의하면 ai_chat_consents에 한 줄이 남고, 취소하면 지운다. 서버도 이 기록을 확인한다 */
 export const ChatConsentApi = {
   async has(userId) {
@@ -43,16 +50,17 @@ export const ChatConsentApi = {
 
 /**
  * [계약] ai-chat 함수
- *   요청: { messages: [{ role: 'user'|'assistant', text }], lang: 'ko'|'en' }  lang은 답변할 언어
+ *   요청: { messages: [{ role: 'user'|'assistant', text }], lang: 'ko'|'en', regions: [{ province, sigungu|null }] }
+ *         lang은 답변할 언어, regions는 손님이 보고 있는 지역(chatRegions). 비어 있으면 질문에서 찾고, 거기에도 없으면 되묻는다
  *         건강 정보는 보내지 않는다. 서버가 로그인한 사람의 것을 직접 읽어 식당을 거르고, AI에는 넘기지 않는다.
  *   응답: { reply: string, picks: [{ id, reason }], suggestions: string[] }
  *
  * AI는 식당의 번호와 고른 이유만 준다. 이름, 인증, 나트륨은 여기서 우리 DB를 다시 읽어 채우므로
  * 없는 식당이나 폐업한 식당, 지어낸 수치가 화면에 나올 수 없다.
  */
-export async function askChat(messages) {
+export async function askChat(messages, regions) {
   const { data, error } = await supabase.functions.invoke('ai-chat', {
-    body: { lang: lang(), messages: recent(messages).map(({ role, text, picks }) => ({ role, text: withPicks(text, picks) })) },
+    body: { lang: lang(), regions, messages: recent(messages).map(({ role, text, picks }) => ({ role, text: withPicks(text, picks) })) },
   })
   if (error || !isText(data?.reply)) {
     throw new Error(tr('답변을 받지 못했어요.'))

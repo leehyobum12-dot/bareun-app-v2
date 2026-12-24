@@ -81,6 +81,8 @@ test('동네, 식당, 메뉴, 업종, 지도 이름', () => {
   assert.equal(menuName('흑돼지오겹살,갈치조림'), 'Skin-On Black Pork Belly, Braised Cutlassfish')
   assert.equal(mapName('일주서로'), 'Iljuseo-ro')
   assert.equal(mapName('협재 해수욕장'), 'Hyeopjae Beach')
+  assert.equal(mapName('해운대구'), 'Haeundae-gu')
+  assert.equal(mapName('부산광역시'), 'Busan')
   for (const empty of [null, undefined, '']) for (const fn of [placeName, storeName, menuName, bizName]) assert.equal(fn(empty), '')
   for (const name of [...DISTRICTS, ...Object.values(EMD_BY_DISTRICT).flat()]) assert.ok(!HANGUL.test(placeName(name)), name)
   for (const biz of BIZ_TYPE) assert.ok(!HANGUL.test(bizName(biz)), biz)

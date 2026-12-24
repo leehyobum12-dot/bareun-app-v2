@@ -1,7 +1,8 @@
 // 실행: deno test supabase/functions/ai-chat/  (네트워크와 키가 필요 없다)
 import assert from 'node:assert/strict'
 import { buildAvoidTags } from '../../../src/domains/restaurant/lib/avoidTags.js'
-import { buildPrompt, DISEASE_TO_AVOID, pickCandidates, readAnswer, readLang, readMessages, withoutAvoided } from './logic.js'
+import { PROVINCES as APP_PROVINCES } from '../../../src/domains/restaurant/lib/regions.js'
+import { askRegion, buildPrompt, DISEASE_TO_AVOID, pickCandidates, planRegions, PROVINCES, readAnswer, readLang, readMessages, readRegions, withoutAvoided } from './logic.js'
 
 const store = (id, over = {}) => ({
   id, store_name: `가게${id}`, biz_type: '한식', region: '서귀포시 중문동', emd: '중문동', main_menu: '흑돼지구이',
@@ -81,7 +82,7 @@ Deno.test('영어로 물으면 한국어 자료에서 찾고 영어로 답하게
     { id: 2, store_name: '나', region: '서귀포시 성산읍', main_menu: '갈치조림', biz_type: '한식' },
     { id: 3, store_name: '다', region: '제주시 노형동', main_menu: '파스타', biz_type: '서양식', certs: '나트륨줄이기' },
   ]
-  const first = (content) => pickCandidates(list, [{ role: 'user', content }], 1)[0].id
+  const first = (content) => pickCandidates(list, [{ role: 'user', content }], { max: 1 })[0].id
   assert.equal(first('black pork in Aewol'), 1)
   assert.equal(first('Where can I eat hairtail in Seongsan?'), 2)
   assert.equal(first("Soups that aren't too salty"), 3)
@@ -93,4 +94,59 @@ Deno.test('영어로 물으면 한국어 자료에서 찾고 영어로 답하게
   const answer = readAnswer(raw, list, 'en')
   assert.deepEqual([answer.reply.length, answer.picks[0].reason.length, answer.suggestions[0].length], [400, 100, 50])
   assert.equal(readAnswer(raw, list).reply.length, 300)
+})
+
+const INDEX = [
+  ['제주특별자치도', '제주시', 930], ['제주특별자치도', '서귀포시', 433],
+  ['부산광역시', '해운대구', 324], ['부산광역시', '수영구', 251], ['부산광역시', '중구', 217], ['부산광역시', '부산진구', 324], ['부산광역시', '사상구', 175],
+  ['서울특별시', '중구', 2500], ['서울특별시', '강남구', 2500], ['경기도', '수원시 장안구', 900], ['경기도', '수원시 팔달구', 900], ['경기도', '용인시 처인구', 3000],
+].map(([province, sigungu, count]) => ({ province, sigungu, count }))
+const at = (province, sigungu = null) => ({ province, sigungu })
+const JEJU = at('제주특별자치도')
+const BUSAN = at('부산광역시')
+const HAEUNDAE = at('부산광역시', '해운대구')
+const plan = (chosen, ...texts) => planRegions(INDEX, chosen, ask(...texts))
+
+Deno.test('시·도 이름이 앱과 같다', () => {
+  assert.deepEqual(PROVINCES, Object.fromEntries(Object.entries(APP_PROVINCES).map(([p, { short }]) => [p, short])))
+})
+
+Deno.test('지역: 말한 곳이 먼저, 없으면 보고 있는 곳에서 찾는다', () => {
+  assert.deepEqual(plan([JEJU], '국밥 먹고 싶어'), { read: [JEJU], home: [] })
+  assert.deepEqual(plan([HAEUNDAE], '국밥 먹고 싶어'), { read: [BUSAN], home: [HAEUNDAE] })
+  assert.deepEqual(plan([JEJU], '해운대에서 회'), { read: [BUSAN], home: [HAEUNDAE] })
+  assert.deepEqual(plan([JEJU], 'seafood in Haeundae'), { read: [BUSAN], home: [HAEUNDAE] })
+  assert.deepEqual(plan([HAEUNDAE], '제주시 갈치조림').home, [at('제주특별자치도', '제주시')])
+  assert.deepEqual(plan([JEJU], '부산 맛집'), { read: [BUSAN], home: [] })
+  assert.deepEqual(plan([HAEUNDAE], '중구 냉면').home, [at('부산광역시', '중구')])
+  assert.deepEqual(plan([HAEUNDAE], '수영구 냉면', '덜 짠 곳은?').home, [at('부산광역시', '수영구')]) // 앞에서 말한 곳을 이어 간다
+  for (const q of ['수영하고 먹을 곳', '사상 최고의 국밥', '부산밀면 좋아해']) assert.deepEqual(plan([JEJU], q).read, [JEJU], q)
+})
+
+Deno.test('지역: 식당이 너무 많으면 시·군·구만 읽고, 모르면 되묻는다', () => {
+  const gangnam = at('서울특별시', '강남구')
+  assert.deepEqual(plan([gangnam], '국밥'), { read: [gangnam], home: [gangnam] })
+  assert.equal(plan([], '수원에서 갈비').read.length, 2)
+  for (const [chosen, q] of [[[at('서울특별시')], '국밥'], [[], '국밥'], [[JEJU], '서울 냉면'], [[JEJU], '강남구랑 용인 처인구']]) assert.deepEqual(plan(chosen, q).read, [], q)
+  assert.deepEqual(askRegion(INDEX, [], 'ko').suggestions, ['경기 용인시 처인구', '서울 중구', '서울 강남구'])
+  assert.deepEqual(askRegion(INDEX, [BUSAN], 'ko').suggestions.length, 3)
+  assert.equal(planRegions(INDEX.slice(0, 2), [], ask('국밥')).read.length, 1) // 지역을 보내지 않는 옛 앱
+})
+
+Deno.test('지역: 요청에 적힌 값은 DB에 있는 이름만 쓴다', () => {
+  assert.deepEqual(readRegions({ regions: [BUSAN, { province: '아무 도' }, { province: '부산광역시', sigungu: 3 }, null] }), [BUSAN])
+  assert.deepEqual(readRegions({ regions: '부산' }), [])
+  assert.deepEqual(plan([at('부산광역시', '",id.gt.0')], '국밥').read, [])
+})
+
+Deno.test('보고 있는 지역의 식당을 앞에 두고, 다른 동네를 말하면 그곳이 앞선다', () => {
+  const inBusan = (id, sigungu, emd) => store(id, { province: '부산광역시', sigungu, emd, region: null, main_menu: id % 2 ? '돼지국밥' : '초밥' })
+  const list = [...Array.from({ length: 200 }, (_, i) => inBusan(i + 1, '수영구', '광안동')), ...Array.from({ length: 100 }, (_, i) => inBusan(i + 201, '해운대구', '중동'))]
+  const first = (n, ...texts) => pickCandidates(list, ask(...texts), { home: [HAEUNDAE] }).slice(0, n)
+  assert.ok(first(50, '국밥').every((r) => r.sigungu === '해운대구' && r.main_menu === '돼지국밥'))
+  assert.ok(first(80, '아무거나').every((r) => r.sigungu === '해운대구'))
+  assert.ok(first(50, '광안동 국밥').every((r) => r.sigungu === '수영구'))
+  const prompt = buildPrompt(list.slice(0, 1), 'ko', [HAEUNDAE])
+  assert.match(prompt, /\[찾는 지역\] 부산 해운대구\./)
+  assert.match(prompt, /수영구 광안동/)
 })

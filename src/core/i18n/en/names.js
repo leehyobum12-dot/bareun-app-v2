@@ -15,7 +15,7 @@ const memo = (fn) => {
 /* ── 동네 ── */
 
 const UNITS = { 시: 'si', 군: 'gun', 구: 'gu', 읍: 'eup', 면: 'myeon', 동: 'dong', 리: 'ri' }
-const AREAS = { '전체 지역': 'All areas', '전체 동네': 'All neighborhoods', 연동: 'Yeon-dong', 전남광주: 'Jeonnam-Gwangju', 세종특별자치시: 'Sejong' }
+const AREAS = { '전체 지역': 'All areas', '전체 동네': 'All neighborhoods', 연동: 'Yeon-dong', 전남광주: 'Jeonnam-Gwangju', 세종특별자치시: 'Sejong', 부산광역시: 'Busan' }
 
 /** 애월읍 Aewol-eup, 하귀2리 Hagwi 2-ri */
 export const placeName = memo((name) => {
@@ -198,12 +198,13 @@ export const bizName = (biz) => (biz ? BIZ[biz] ?? dish(biz) : '')
 /* ── 지도 글자 ── */
 
 const LANDMARKS = {
+  김해국제공항: 'Gimhae International Airport', 부산대학교: 'Pusan National University', 태종대: 'Taejongdae', 오륙도: 'Oryukdo',
   제주국제공항: 'Jeju International Airport', 한라산: 'Hallasan', 성산일출봉: 'Seongsan Ilchulbong', 만장굴: 'Manjanggul Cave', 비자림: 'Bijarim Forest', 우도: 'Udo', 천지연폭포: 'Cheonjiyeon Falls', 천제연폭포: 'Cheonjeyeon Falls', 정방폭포: 'Jeongbang Falls', 주상절리: 'Jusangjeolli Cliff', '용머리 해안': 'Yongmeori Coast', 용두암: 'Yongduam Rock', 섭지코지: 'Seopjikoji', 섬도코지: 'Seopjikoji', 신제주: 'Sinjeju', 신서귀포: 'Sin-Seogwipo', '산굼부리 분화구': 'Sangumburi Crater',
 }
 // 뒤에 붙는 말. 긴 말부터 찾는다
 const PLACES = Object.entries({
   해수욕장: ' Beach', ' 해수욕장': ' Beach', 해변: ' Beach', ' 해변': ' Beach', 해안도로: ' Coastal Road', 폭포: ' Falls', 오름: ' Oreum', 봉: '-bong', 포구: ' Harbor', 항: ' Port', 선착장: ' Pier', 전망대: ' Lookout', 공원: ' Park', 박물관: ' Museum', 미술관: ' Art Museum', 도서관: ' Library', 수목원: ' Arboretum', 휴양림: ' Recreation Forest', 테마파크: ' Theme Park', 컨트리클럽: ' Country Club', 골프장: ' Golf Course', 골프클럽: ' Golf Club',
-  어린이집: ' Daycare', 유치원: ' Kindergarten', 초등학교: ' Elementary School', 중학교: ' Middle School', 고등학교: ' High School', 대학교: ' University', 병원: ' Hospital', 의원: ' Clinic', 치과의원: ' Dental Clinic', 치과: ' Dental Clinic', 한의원: ' Korean Medicine Clinic', 약국: ' Pharmacy', 보건소: ' Health Center', 보건지소: ' Health Center', 우체국: ' Post Office', 경찰서: ' Police Station', 파출소: ' Police Box', 소방서: ' Fire Station', 주민센터: ' Community Center', 읍사무소: '-eup Office', 면사무소: '-myeon Office', 마을회관: ' Village Hall', 시청: ' City Hall', 시장: ' Market', 터미널: ' Terminal', 체육관: ' Gym', 운동장: ' Stadium', 교회: ' Church', 성당: ' Catholic Church',
+  어린이집: ' Daycare', 유치원: ' Kindergarten', 초등학교: ' Elementary School', 중학교: ' Middle School', 고등학교: ' High School', 대학교: ' University', 병원: ' Hospital', 의원: ' Clinic', 치과의원: ' Dental Clinic', 치과: ' Dental Clinic', 한의원: ' Korean Medicine Clinic', 약국: ' Pharmacy', 보건소: ' Health Center', 보건지소: ' Health Center', 우체국: ' Post Office', 경찰서: ' Police Station', 파출소: ' Police Box', 소방서: ' Fire Station', 주민센터: ' Community Center', 읍사무소: '-eup Office', 면사무소: '-myeon Office', 마을회관: ' Village Hall', 행정복지센터: ' Community Center', 여객선터미널: ' Ferry Terminal', 골프연습장: ' Driving Range', 구청: '-gu Office', 군청: '-gun Office', 시청: ' City Hall', 시장: ' Market', 터미널: ' Terminal', 체육관: ' Gym', 운동장: ' Stadium', 교회: ' Church', 성당: ' Catholic Church',
   아파트: ' Apartments', 빌라: ' Villa', 호텔: ' Hotel', 리조트: ' Resort', 펜션: ' Pension', 게스트하우스: ' Guesthouse', 주유소: ' Gas Station', 주차장: ' Parking', 마을: ' Village', 입구: ' Entrance', 삼거리: ' Junction', 사거리: ' Intersection', 오거리: ' Intersection', 로터리: ' Rotary', 교차로: ' Intersection', 대로: '-daero', 로: '-ro', 길: '-gil',
 }).sort(([a], [b]) => b.length - a.length)
 
@@ -215,7 +216,7 @@ export const mapName = memo((name) => {
   if (numbered) return `${mapName(numbered[1])} ${numbered[2]}${numbered[3] && 'beon'}-gil`
   const [ko, en] = PLACES.find(([ko]) => name.endsWith(ko) && name.length > ko.length) ?? []
   if (ko) return mapName(name.slice(0, -ko.length).trimEnd()) + en
-  if (/^[가-힣]{2,}\d*[시읍면동리]$/.test(name)) return placeName(name)
+  if (/^([가-힣]{2,}\d*[시읍면동리]|[가-힣]{1,3}[구군])$/.test(name)) return placeName(name)
   return words(name).flatMap((w) => pairs(w).map(([, x]) => x)).join(' ')
 })
 

@@ -1,7 +1,7 @@
 // domains/restaurant/hooks/useHomeScope.js — 홈에서 어디의 식당을 볼지, 그래서 어느 시·군·구를 받을지
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { getCurrentPosition } from '@/core/utils/geo';
+import { alreadyAllowed, getCurrentPosition } from '@/core/utils/geo';
 import { useToast } from '@/shared/ui/ToastProvider';
 import { regionsAround } from '../lib/regions';
 import { regionsQuery } from '../lib/storeQueries';
@@ -12,15 +12,6 @@ export const NEAR_STEPS = [3000, 5000, 10000];
 const [NEAREST] = NEAR_STEPS;
 const FARTHEST = NEAR_STEPS.at(-1);
 const NO_REGIONS = [];
-
-/** 위치 권한을 이미 허용했는지. 알 수 없는 브라우저면 다시 묻게 false */
-const alreadyAllowed = async () => {
-  try {
-    return (await navigator.permissions.query({ name: 'geolocation' })).state === 'granted';
-  } catch {
-    return false;
-  }
-};
 
 export function useHomeScope() {
   const { scope, setScope, askScope } = useFilterStore();

@@ -1,18 +1,19 @@
 // supabase/functions/ai-chat/index.ts — AI 채팅 (계약은 src/domains/chat/api/chat.api.js)
 //
 // 1. 구글·카카오 로그인과 AI 이용 동의를 확인한다
-// 2. 오늘 쓴 질문 수를 센다 (한 사람 한도, 전체 한도)
-// 3. 우리 DB에서 후보를 고르고, 내 질환에서 피할 항목과 겹치는 식당은 뺀다
-// 4. AI에는 대화와 식당 후보만 보낸다. 건강 설정, 이름, 이메일, 위치는 보내지 않는다
+// 2. 어느 지역에서 찾을지 정한다. 모르면 AI를 부르지 않고 되묻는다
+// 3. 오늘 쓴 질문 수를 센다 (한 사람 한도, 전체 한도)
+// 4. 그 지역의 식당에서 후보를 고르고, 내 질환에서 피할 항목과 겹치는 식당은 뺀다
+// 5. AI에는 대화와 식당 후보만 보낸다. 건강 설정, 이름, 이메일, 위치는 보내지 않는다
 //
 // 질문 내용은 저장하지도 로그에 남기지도 않는다.
 import { createClient, type SupabaseClient } from '@supabase/supabase-js'
 import { askAi, FreeLimitError } from './ai.ts'
-import { buildPrompt, pickCandidates, readAnswer, readLang, readMessages, withoutAvoided } from './logic.js'
+import { askRegion, buildPrompt, pickCandidates, planRegions, readAnswer, readLang, readMessages, readRegions, withoutAvoided } from './logic.js'
 
 const PROVIDERS = ['google', 'kakao']
 const PAGE = 1000
-const COLUMNS = 'id, store_name, biz_type, region, emd, main_menu, low_sodium_menu, certs, avoid_tags'
+const COLUMNS = 'id, store_name, biz_type, region, province, sigungu, emd, main_menu, low_sodium_menu, certs, avoid_tags'
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -39,11 +40,15 @@ const limit = (name: string, fallback: number) => {
   return Number.isInteger(n) && n > 0 ? n : fallback
 }
 
-async function publicRestaurants(client: SupabaseClient) {
+type Region = { province: string; sigungu: string | null }
+
+async function publicRestaurants(client: SupabaseClient, regions: Region[]) {
+  // 값은 store_regions가 준 이름이다. '중구'는 여러 도시에 있어 시·도와 함께 비교한다
+  const inRegions = regions.map((r) => (r.sigungu ? `and(province.eq."${r.province}",sigungu.eq."${r.sigungu}")` : `province.eq."${r.province}"`)).join(',')
   const all: Record<string, unknown>[] = []
   for (let start = 0; ; start += PAGE) {
     const { data, error } = await client.from('restaurants').select(COLUMNS)
-      .eq('is_verified', true).eq('is_closed', false).order('id').range(start, start + PAGE - 1)
+      .eq('is_verified', true).eq('is_closed', false).or(inRegions).order('id').range(start, start + PAGE - 1)
     if (error) throw error
     all.push(...data)
     if (data.length < PAGE) return all
@@ -78,6 +83,12 @@ Deno.serve(async (req) => {
     if (consentError) throw consentError
     if (!consent) return json({ error: 'consent_required' }, 403)
 
+    const { data: index, error: indexError } = await client.rpc('store_regions')
+    if (indexError) throw indexError
+    const chosen = readRegions(body)
+    const { read, home } = planRegions(index, chosen, messages)
+    if (!read.length) return json(askRegion(index, chosen, lang))
+
     const admin = createClient(url, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!, { auth })
     const { data: quota, error: quotaError } = await admin.rpc('use_ai_chat_quota', {
       p_user_id: user.id,
@@ -92,13 +103,13 @@ Deno.serve(async (req) => {
     }
 
     const [restaurants, health] = await Promise.all([
-      publicRestaurants(client),
+      publicRestaurants(client, read),
       client.from('user_health').select('diseases').eq('id', user.id).maybeSingle(),
     ])
     if (health.error) throw health.error
-    const candidates = pickCandidates(withoutAvoided(restaurants, health.data?.diseases), messages)
+    const candidates = pickCandidates(withoutAvoided(restaurants, health.data?.diseases), messages, { home })
 
-    const answer = readAnswer(await askAi(buildPrompt(candidates, lang), messages), candidates, lang)
+    const answer = readAnswer(await askAi(buildPrompt(candidates, lang, home), messages), candidates, lang)
     if (answer) return json(answer)
     await countFailure()
     return json({ error: 'bad_answer' }, 502)

@@ -8,6 +8,7 @@
 .pk-lead{margin:0;color:var(--ink-700);line-height:1.5}
 .pk-areas{margin-inline:-20px;padding-inline:20px}
 .pk-areas .chip{display:inline-flex;align-items:center;gap:6px;min-height:44px}
+.pk-more{rotate:90deg}
 .pk-hint{margin:0;font-size:var(--text-sm);line-height:1.55;color:var(--ink-500)}
 
 .pk-list{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;margin:0;padding:0;list-style:none}

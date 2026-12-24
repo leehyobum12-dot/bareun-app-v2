@@ -7,6 +7,15 @@ import { tr } from '@/core/i18n';
 
 export { distanceMeters } from './distance';
 
+/** 위치 권한을 이미 허용했는지. 알 수 없는 브라우저면 다시 묻게 false */
+export const alreadyAllowed = async () => {
+  try {
+    return (await navigator.permissions.query({ name: 'geolocation' })).state === 'granted';
+  } catch {
+    return false;
+  }
+};
+
 /**
  * 현재 위치 가져오기
  *

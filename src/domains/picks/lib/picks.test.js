@@ -1,7 +1,8 @@
 // 실행: node --test src/domains/picks/lib/picks.test.js
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { ballotPath, countVotes, isPickId, readStoreIds } from './ballot.js'
+import { ballotPath, ballotRegions, countVotes, isPickId, readBallotHash, regionCode, regionCodes } from './ballot.js'
+import { PROVINCES } from '../../restaurant/lib/regions.js'
 import { draw, isDrawable } from './draw.js'
 
 const store = (id, lat = 33.5, kind = 'rice') => ({ id, lat, lng: 126.5, kind })
@@ -31,11 +32,24 @@ test('인증이 없거나 나트륨이 높거나 오늘 쉬는 곳은 뽑지 않
   assert.ok(!isDrawable({ ...good, certs: ['tourist_info'] }) && !isDrawable({ ...good, est_sodium_mg: 1800 }) && !isDrawable(good, 'closed') && !isDrawable(good, 'sold_out'))
 })
 
-test('링크에서 식당 번호를 읽고, 잘린 링크는 거른다', () => {
+test('링크에서 식당 번호와 지역을 읽고, 잘린 링크는 거른다', () => {
   const id = '3f2504e0-4f89-41d3-9a0c-0305e82c3301'
-  assert.deepEqual(readStoreIds(new URL(ballotPath(id, [12, 55]), 'https://a.b').hash), [12, 55])
-  for (const hash of ['', '#', '#12', '#12.', '#12.12', '#1.2.3.4.5.6', '#1.a', '#0.1']) assert.equal(readStoreIds(hash), null, hash)
+  const read = (path) => readBallotHash(new URL(path, 'https://a.b').hash)
+  assert.deepEqual(read(ballotPath(id, [12, 55])), { storeIds: [12, 55], codes: [] })
+  assert.deepEqual(read(ballotPath(id, [12, 55], ['0ab1c', 'zzzzz'])), { storeIds: [12, 55], codes: ['0ab1c', 'zzzzz'] })
+  for (const hash of ['', '#', '#12', '#12.', '#12.12', '#1.2.3.4.5.6', '#1.a', '#0.1', '#1.2~', '#1.2~abc', '#1.2~0ab1c.', '#1.2~0ab1c~0ab1c']) assert.equal(readBallotHash(hash), null, hash)
   assert.ok(isPickId(id) && !isPickId(id.slice(1)) && !isPickId(undefined))
+})
+
+test('고른 식당이 있는 시·군·구만 받고, 옛 링크는 제주에서 찾는다', () => {
+  const index = [['부산광역시', '중구'], ['부산광역시', '해운대구'], ['서울특별시', '중구'], ['제주특별자치도', '제주시']].map(([province, sigungu]) => ({ province, sigungu, count: 1 }))
+  const codes = regionCodes([index[1], index[0], index[1], { id: 1 }])
+  assert.equal(codes.length, 2)
+  assert.deepEqual(ballotRegions(codes, index), [{ province: '부산광역시', sigungu: '중구' }, { province: '부산광역시', sigungu: '해운대구' }])
+  assert.deepEqual(ballotRegions([], undefined), [{ province: '제주특별자치도', sigungu: null }])
+  // 시·도마다 있는 흔한 이름끼리 값이 겹치지 않는다
+  const all = Object.keys(PROVINCES).flatMap((province) => ['중구', '동구', '서구', '남구', '북구', '강서구', '고성군', '해운대구', '수원시 장안구', '제주시'].map((sigungu) => regionCode({ province, sigungu })))
+  assert.equal(new Set(all).size, all.length)
 })
 
 test('표를 세고, 혼자 가장 많을 때만 앞선 곳을 알린다', () => {

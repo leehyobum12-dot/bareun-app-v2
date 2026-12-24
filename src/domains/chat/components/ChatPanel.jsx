@@ -5,7 +5,7 @@ import Dish from '@/shared/ui/Dish'
 import Icon from '@/shared/ui/Icon'
 import SodiumBadge from '@/shared/ui/SodiumBadge'
 import CertBadge from '@/shared/ui/CertBadge'
-import { districtOf } from '@/shared/constants/region'
+import { areaParts } from '@/domains/restaurant/lib/regions'
 import { officialCerts } from '@/shared/utils/certs'
 import { menuList } from '@/shared/utils/menu'
 import { useAuth } from '@/domains/auth/providers/AuthProvider'
@@ -33,7 +33,7 @@ function PickMenus({ menus, reason }) {
 }
 
 function PickCard({ restaurant: r, reason, order, fit, onOpen }) {
-  const place = placeName(districtOf(r), r.emd)
+  const place = placeName(...areaParts(r), r.emd)
   return (
     <button type="button" className="chat-pick" onClick={() => onOpen(r.id)}>
       <span className="chat-pick-top">

@@ -29,8 +29,17 @@ const INTENTS = [
   [/일본|일식/, ['일식', '초밥', '돈까스', '우동']],
   [/양식|서양|이탈리/, ['양식', '파스타', '피자', '스테이크']],
 ]
+/** 시·도의 줄인 이름. src/domains/restaurant/lib/regions.js의 PROVINCES와 같아야 한다 (logic.test.js가 확인) */
+export const PROVINCES = {
+  서울특별시: '서울', 부산광역시: '부산', 대구광역시: '대구', 인천광역시: '인천', 대전광역시: '대전', 울산광역시: '울산',
+  세종특별자치시: '세종', 경기도: '경기', 강원특별자치도: '강원', 충청북도: '충북', 충청남도: '충남', 전북특별자치도: '전북',
+  전남광주통합특별시: '전남광주', 경상북도: '경북', 경상남도: '경남', 제주특별자치도: '제주',
+}
+/** 질문 하나에 읽는 식당 수의 한도. 시·도의 식당이 이보다 많으면 시·군·구를 알아야 찾는다 */
+export const MAX_READ = 4000
+
 /** 거의 모든 식당에 맞아 고르는 데 쓸모가 없는 말. '제주'를 '제주시'로 읽으면 서귀포 식당이 모두 빠진다 */
-const TOO_COMMON = ['제주', '식당', '맛집']
+const TOO_COMMON = [...Object.values(PROVINCES), '식당', '맛집']
 const WANTS_LOW_SODIUM = /덜 ?짠|덜 ?짜|안 ?짠|짜지 ?않|싱거|싱겁|저염|저나트륨|나트륨|염분|혈압|콩팥|신장/
 
 /** 영어 질문에 나온 말 → 식당 자료에 있는 한국어. 질문 뒤에 붙여 후보를 고를 때만 쓴다 */
@@ -45,9 +54,71 @@ const ENGLISH = [
   [/\bjeju[- ]?(city|si)\b/i, '제주시'],
   ...Object.entries({
     seogwipo: '서귀포', aewol: '애월', hallim: '한림', hyeopjae: '한림', gujwa: '구좌', jocheon: '조천', hamdeok: '조천', hangyeong: '한경', chuja: '추자', udo: '우도', jungmun: '중문', seongsan: '성산', daejeong: '대정', moseulpo: '대정', namwon: '남원', andeok: '안덕', pyoseon: '표선', nohyeong: '노형', yeondong: '연동', donghong: '동홍', seohong: '서홍',
+    busan: '부산', haeundae: '해운대', gwangalli: '광안', suyeong: '수영구', gijang: '기장군', dongnae: '동래구', seomyeon: '부전', nampo: '남포', yeongdo: '영도구', songjeong: '송정',
+    jeju: '제주',
   }).map(([en, ko]) => [new RegExp(`\\b${en}`, 'i'), ko]),
 ]
 const withKorean = (q) => [q, ...ENGLISH.filter(([said]) => said.test(q)).map(([, ko]) => ko)].join(' ')
+
+/* ── 어느 지역의 식당을 읽을지 ── */
+
+const isRegion = (r) => Boolean(PROVINCES[r?.province]) && (r.sigungu == null || (typeof r.sigungu === 'string' && r.sigungu.length <= 20))
+/** 손님이 앱에서 보고 있는 지역 [{ province, sigungu | null }]. 모르는 값은 버린다 */
+export const readRegions = (body) => (Array.isArray(body?.regions) ? body.regions : []).filter(isRegion).slice(0, 5)
+  .map(({ province, sigungu }) => ({ province, sigungu: sigungu ?? null }))
+
+// '수영하고'를 수영구로, '사상 최고'를 사상구로 읽지 않게, 이름 뒤에 올 수 있는 말을 정해 둔다
+const said = (question, name) => new RegExp(`(^|[^가-힣])${name}(?=$|[^가-힣]|에서|에|쪽|의|근처|역|바닷가|으?로|은|는|이|가|도|랑|말고|맛집)`).test(question)
+/** 지역 이름이지만 다른 뜻으로도 자주 쓰는 말. 뒤에 '에서'처럼 자리를 뜻하는 말이 있을 때만 지역으로 본다 */
+const EVERYDAY = ['사상', '수영', '장수', '공주', '보은', '정선', '진도', '동해', '서해', '남해']
+const OTHER_NAMES = { 전남광주통합특별시: ['광주', '전남'] }
+const same = (a, b) => a.province === b.province && a.sigungu === b.sigungu
+
+/** 질문에서 말한 지역. '해운대', '해운대구', '부산', '부산 중구'를 알아듣는다 */
+function namedRegions(question, index, chosen) {
+  const provinces = Object.keys(PROVINCES).filter((p) => index.some((r) => r.province === p)
+    && [p, PROVINCES[p], ...(OTHER_NAMES[p] ?? [])].some((name) => said(question, name) || said(question, `${name}시`)))
+  const near = provinces.length ? provinces : chosen.map((r) => r.province)
+  const hits = index.filter((r) => {
+    // '수원시 장안구'는 수원으로도 장안구로도 찾는다. '제주'는 제주시가 아니라 섬 전체다
+    return r.sigungu.split(' ').some((name) => {
+      const base = name.slice(0, -1)
+      return said(question, name) || (base.length > 1 && !TOO_COMMON.includes(base) && (EVERYDAY.includes(base) ? new RegExp(`${base}(에서|쪽|근처|역)`).test(question) : said(question, base)))
+    })
+  })
+  // '중구'처럼 여러 도시에 있는 이름은 말했거나 보고 있는 시·도에서 먼저 찾고, 거기 없으면 이름이 하나뿐인 곳만 본다
+  const here = hits.filter((r) => near.includes(r.province))
+  if (here.length) return here
+  if (provinces.length) return provinces.map((province) => ({ province, sigungu: null }))
+  return hits.filter((r) => !hits.some((h) => h.sigungu === r.sigungu && h.province !== r.province))
+}
+
+/**
+ * 읽을 지역을 정한다. index는 DB의 store_regions(시·군·구마다 식당 수).
+ * @returns {{ read: { province: string, sigungu: string | null }[], home: { province: string, sigungu: string | null }[] }} read의 식당을 읽고 home에 있는 곳을 먼저 고른다. read가 비면 지역을 물어야 한다
+ */
+export function planRegions(index, picked, messages) {
+  const chosen = picked.filter((c) => index.some((r) => r.province === c.province && (!c.sigungu || c.sigungu === r.sigungu))) // 손님이 보낸 값은 DB에 있는 이름만 쓴다
+  const questions = messages.filter((m) => m.role === 'user').map((m) => withKorean(m.content)).reverse()
+  const named = questions.map((q) => namedRegions(q, index, chosen)).find((r) => r.length) ?? []
+  const wanted = (named.length ? named : chosen).map(({ province, sigungu }) => ({ province, sigungu }))
+  const count = (list) => index.filter((r) => list.some((w) => w.province === r.province && (!w.sigungu || w.sigungu === r.sigungu))).reduce((sum, r) => sum + r.count, 0)
+  const home = wanted.filter((r) => r.sigungu)
+  const all = [...new Set(index.map((r) => r.province))].map((province) => ({ province, sigungu: null }))
+  const whole = wanted.length ? all.filter((r) => wanted.some((w) => w.province === r.province)) : all
+  if (whole.length && count(whole) <= MAX_READ) return { read: whole, home }
+  if (home.length && home.length === wanted.length && count(home) <= MAX_READ) return { read: home, home }
+  return { read: [], home: [] }
+}
+
+/** 지역을 몰라 식당을 찾을 수 없을 때의 답. 식당이 많은 곳을 예로 든다 */
+export function askRegion(index, chosen, lang) {
+  const inside = index.filter((r) => chosen.some((c) => c.province === r.province))
+  const examples = [...(inside.length ? inside : index)].sort((a, b) => b.count - a.count).slice(0, 3)
+  return lang === 'en'
+    ? { reply: 'Which area are you looking in? Tell me the city or district, or choose an area on the map.', picks: [], suggestions: [] }
+    : { reply: '어느 지역에서 찾으세요? 시·군·구 이름을 알려 주시거나, 지도에서 지역을 골라 주세요.', picks: [], suggestions: examples.map((r) => `${PROVINCES[r.province]} ${r.sigungu}`.slice(0, 30)) }
+}
 
 /** 답변할 언어. 모르는 값이면 한국어 */
 export const readLang = (body) => (body?.lang === 'en' ? 'en' : 'ko')
@@ -78,11 +149,11 @@ export function withoutAvoided(restaurants, diseases) {
 const clean = (v, max = 60) => String(v ?? '').replace(/[\s|<>{}[\]"]+/g, ' ').trim().slice(0, max)
 const lowSodiumMenu = (r) => (clean(r.low_sodium_menu) === '-' ? '' : clean(r.low_sodium_menu))
 
-/** 질문과 관계있는 식당을 앞에 두고 후보를 고른다. 관계있는 곳이 적으면 나머지에서 고르게 채운다 */
-export function pickCandidates(restaurants, messages, max = MAX_CANDIDATES) {
+/** 질문과 관계있는 식당을 앞에 두고 후보를 고른다. 관계있는 곳이 적으면 나머지에서 고르게 채운다. home은 먼저 고를 시·군·구 */
+export function pickCandidates(restaurants, messages, { home = /** @type {{ province: string, sigungu: string | null }[]} */ ([]), max = MAX_CANDIDATES } = {}) {
   const questions = messages.filter((m) => m.role === 'user').map((m) => withKorean(m.content)).reverse()
   const score = (r) => {
-    const place = `${r.region ?? ''} ${r.emd ?? ''}`
+    const place = `${r.sigungu ?? ''} ${r.region ?? ''} ${r.emd ?? ''}`
     const food = `${r.main_menu ?? ''} ${r.biz_type ?? ''}`
     const name = r.main_menu ? '' : r.store_name ?? '' // 메뉴가 비어 있으면 '○○갈치'처럼 이름에 드러난 음식을 본다
     let total = 0
@@ -105,11 +176,17 @@ export function pickCandidates(restaurants, messages, max = MAX_CANDIDATES) {
     })
     return total
   }
-  const ranked = restaurants.map((r) => ({ r, s: score(r) }))
+  const inHome = (r) => home.some((h) => same(h, r))
+  // 보고 있는 지역을 앞에 두되, 다른 동네를 말했으면 그 동네(6점)가 앞선다
+  const ranked = restaurants.map((r) => ({ r, s: score(r) })).map((x) => (x.s > 0 && inHome(x.r) ? { r: x.r, s: x.s + 5 } : x))
   const hits = ranked.filter((x) => x.s > 0).sort((a, b) => b.s - a.s || a.r.id - b.r.id).slice(0, max).map((x) => x.r)
-  const rest = ranked.filter((x) => x.s === 0).map((x) => x.r)
-  const need = Math.min(max - hits.length, rest.length)
-  return [...hits, ...Array.from({ length: need }, (_, i) => rest[Math.floor((i * rest.length) / need)])]
+  const others = ranked.filter((x) => x.s === 0).map((x) => x.r)
+  const spread = (list, room) => {
+    const need = Math.min(room, list.length)
+    return Array.from({ length: need }, (_, i) => list[Math.floor((i * list.length) / need)])
+  }
+  const near = spread(others.filter(inHome), max - hits.length)
+  return [...hits, ...near, ...spread(others.filter((r) => !inHome(r)), max - hits.length - near.length)]
 }
 
 const RULES = `너는 '바른인증식당' 앱의 식당 안내 도우미다. 아래 [식당 목록]에서만 골라 한국어 존댓말로 답한다.
@@ -157,12 +234,14 @@ export const ANSWER_SCHEMA = {
   required: ['reply', 'picks', 'suggestions'],
 }
 
-export function buildPrompt(candidates, lang = 'ko') {
+/** @param {{ province: string, sigungu: string | null }[]} [home] */
+export function buildPrompt(candidates, lang = 'ko', home = []) {
   const lines = candidates.map((r) => [
-    r.id, clean(r.store_name, 30), clean(r.biz_type, 12), clean(r.region || r.emd, 20), clean(r.main_menu),
+    r.id, clean(r.store_name, 30), clean(r.biz_type, 12), clean(r.region || [r.sigungu, r.emd].filter(Boolean).join(' '), 20), clean(r.main_menu),
     clean(r.certs, 30), lowSodiumMenu(r) && `덜짠메뉴: ${lowSodiumMenu(r)}`,
   ].filter(Boolean).join('|'))
-  return `${RULES}${lang === 'en' ? IN_ENGLISH : ''}\n\n[식당 목록] 번호|이름|업종|지역|대표 메뉴|인증\n${lines.join('\n')}`
+  const area = home.length ? `\n\n[찾는 지역] ${home.map((r) => `${PROVINCES[r.province]} ${r.sigungu}`).join(', ')}. 손님이 다른 곳을 말하지 않으면 이 지역에서 고른다.` : ''
+  return `${RULES}${lang === 'en' ? IN_ENGLISH : ''}${area}\n\n[식당 목록] 번호|이름|업종|지역|대표 메뉴|인증\n${lines.join('\n')}`
 }
 
 /** AI가 준 값을 검사한다. 쓸 수 없으면 null */
