@@ -1,6 +1,6 @@
 // src/domains/owner/api/owner.api.js
 
-import { from, rpc, run, toAppError } from '@/core/lib/api'
+import { from, isNetworkError, rpc, run, toAppError } from '@/core/lib/api'
 import { supabase } from '@/core/lib/supabase'
 import { CERT_NAME_TO_KEY } from '@/shared/constants/cert'
 import { pickStart } from '../lib/startPoint'
@@ -11,6 +11,12 @@ const generateUuid = () => {
     (c ^ crypto.getRandomValues(new Uint8Array(1))[0] & 15 >> (c / 4)).toString(16)
   ));
 };
+
+/** 이 사업자등록증으로 심사가 접수됐는지. 확인하지 못하면 접수된 것으로 본다 */
+const maybeSubmitted = async (bizPath) => {
+  const { data, error } = await from('owner_verifications').select('id').eq('biz_reg_url', bizPath).limit(1)
+  return Boolean(error) || data.length > 0
+}
 
 // 검색 결과 표시와 연동 시 등록 폼 초기값에 쓰는 컬럼만 조회한다.
 const CLAIM_COLUMNS = [
@@ -179,7 +185,8 @@ export const OwnerApi = {
 
       return storeId
     } catch (e) {
-      if (uploaded.length) {
+      // 답만 못 받았고 심사는 접수됐을 수 있다. 그때 지우면 접수된 서류가 사라진다
+      if (uploaded.length && !(isNetworkError(e) && await maybeSubmitted(uploaded[0]))) {
         const { error: removeErr } = await supabase.storage.from('business_docs').remove(uploaded)
         if (removeErr) console.error('[OwnerApi] Storage 파일 정리 실패:', removeErr)
       }
