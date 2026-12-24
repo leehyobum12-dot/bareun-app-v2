@@ -1,6 +1,8 @@
 // domains/restaurant/map/tiles.js — 우리 사이트에 올려 둔 지도 자료 읽기
 // 파일을 만드는 방법과 모양은 tools/map/README.md, tools/map/build.py
 import { gunzipSync } from 'fflate';
+import { mapNamer } from '@/core/i18n';
+import { renameTile } from './rename';
 
 const MAP_DATA = '/assets/map/jeju-20261216';
 const BUNDLE_ZOOM = 12; // 이보다 먼 단계는 모두 base 파일에 들어 있다
@@ -55,5 +57,7 @@ export async function loadTile({ url }) {
   const { buffer, index, start } = await bundle(name);
   const found = index[key];
   if (!found) return { data: EMPTY };
-  return { data: gunzipSync(new Uint8Array(buffer, start + found[0], found[1])).buffer };
+  const tile = gunzipSync(new Uint8Array(buffer, start + found[0], found[1]));
+  const rename = mapNamer();
+  return { data: (rename ? renameTile(tile, rename) : tile).buffer };
 }

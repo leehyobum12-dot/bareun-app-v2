@@ -33,6 +33,25 @@ const INTENTS = [
 const TOO_COMMON = ['제주', '식당', '맛집']
 const WANTS_LOW_SODIUM = /덜 ?짠|덜 ?짜|안 ?짠|짜지 ?않|싱거|싱겁|저염|저나트륨|나트륨|염분|혈압|콩팥|신장/
 
+/** 영어 질문에 나온 말 → 식당 자료에 있는 한국어. 질문 뒤에 붙여 후보를 고를 때만 쓴다 */
+const ENGLISH = [
+  [/\bblack (pork|pig)|heukdwaeji/i, '흑돼지'], [/\bpork|samgyeopsal/i, '돼지 삼겹'], [/\bbeef|hanwoo|steak/i, '소고기 한우 스테이크'], [/\bchicken/i, '치킨 삼계탕'],
+  [/\b(meat|bbq|barbecue|grill)/i, '고기 구이'], [/\bribs?\b|galbi/i, '갈비'],
+  [/\b(soup|broth|stew|warm|hangover)/i, '국물'], [/\bnoodles?|ramen|udon/i, '국수 냉면'], [/\b(fish|seafood|sashimi|sushi)/i, '해산물'],
+  [/\b(cutlass ?fish|hairtail|galchi)/i, '갈치'], [/\bmackerel/i, '고등어'], [/\babalone/i, '전복'], [/\bcrab/i, '게장'],
+  [/\b(light|gentle|porridge)\b|stomach|digest/i, '소화'], [/\b(parents?|family|elderly|group)/i, '부모님'], [/\b(kids?|child|children|toddler)/i, '아이'],
+  [/\b(vegetables?|vegetarian|vegan|veggie|salad|bibimbap)/i, '채소'], [/\bkorean\b/i, '한식'], [/\bjapanese\b/i, '일식'], [/\bchinese\b/i, '중식'], [/\b(western|italian|pizza|pasta)\b/i, '양식'], [/\bbuffet/i, '뷔페'],
+  [/\b(low|less|reduced?|not?) ?-?(too )?(sodium|salt|salty)|sodium|blood pressure|kidney|aren'?t too salty/i, '저염'],
+  [/\bjeju[- ]?(city|si)\b/i, '제주시'],
+  ...Object.entries({
+    seogwipo: '서귀포', aewol: '애월', hallim: '한림', hyeopjae: '한림', gujwa: '구좌', jocheon: '조천', hamdeok: '조천', hangyeong: '한경', chuja: '추자', udo: '우도', jungmun: '중문', seongsan: '성산', daejeong: '대정', moseulpo: '대정', namwon: '남원', andeok: '안덕', pyoseon: '표선', nohyeong: '노형', yeondong: '연동', donghong: '동홍', seohong: '서홍',
+  }).map(([en, ko]) => [new RegExp(`\\b${en}`, 'i'), ko]),
+]
+const withKorean = (q) => [q, ...ENGLISH.filter(([said]) => said.test(q)).map(([, ko]) => ko)].join(' ')
+
+/** 답변할 언어. 모르는 값이면 한국어 */
+export const readLang = (body) => (body?.lang === 'en' ? 'en' : 'ko')
+
 /** 클라이언트가 보낸 대화를 검사한다. 잘못된 요청이면 null */
 export function readMessages(body) {
   const list = body?.messages
@@ -61,7 +80,7 @@ const lowSodiumMenu = (r) => (clean(r.low_sodium_menu) === '-' ? '' : clean(r.lo
 
 /** 질문과 관계있는 식당을 앞에 두고 후보를 고른다. 관계있는 곳이 적으면 나머지에서 고르게 채운다 */
 export function pickCandidates(restaurants, messages, max = MAX_CANDIDATES) {
-  const questions = messages.filter((m) => m.role === 'user').map((m) => m.content).reverse()
+  const questions = messages.filter((m) => m.role === 'user').map((m) => withKorean(m.content)).reverse()
   const score = (r) => {
     const place = `${r.region ?? ''} ${r.emd ?? ''}`
     const food = `${r.main_menu ?? ''} ${r.biz_type ?? ''}`
@@ -111,6 +130,16 @@ const RULES = `너는 '바른인증식당' 앱의 식당 안내 도우미다. �
 반드시 이 모양의 JSON만 출력한다.
 {"reply":"...","picks":[{"id":1,"reason":"..."}],"suggestions":["..."]}`
 
+const IN_ENGLISH = `
+
+[답하는 언어]
+손님이 영어로 앱을 쓴다. reply, reason, suggestions를 모두 쉽고 자연스러운 영어로 쓰고 한국어를 섞지 않는다. 음식 이름도 영어로 풀어 쓴다.
+길이는 위의 숫자 대신 reply 240자, reason 70자, suggestions 각 35자 이내로 한다.
+인증 이름은 이렇게 쓴다: 안심식당 Safe Restaurant, 식품안심업소 Hygiene Certified, 나트륨줄이기 Reduced-Sodium Restaurant, 모범음식점 Model Restaurant.`
+
+// 영어는 같은 뜻을 적는 데 글자가 두세 배 든다
+const LENGTHS = { ko: { reply: 300, reason: 60, suggestion: 30 }, en: { reply: 600, reason: 140, suggestion: 60 } }
+
 export const ANSWER_SCHEMA = {
   type: 'object',
   properties: {
@@ -128,16 +157,17 @@ export const ANSWER_SCHEMA = {
   required: ['reply', 'picks', 'suggestions'],
 }
 
-export function buildPrompt(candidates) {
+export function buildPrompt(candidates, lang = 'ko') {
   const lines = candidates.map((r) => [
     r.id, clean(r.store_name, 30), clean(r.biz_type, 12), clean(r.region || r.emd, 20), clean(r.main_menu),
     clean(r.certs, 30), lowSodiumMenu(r) && `덜짠메뉴: ${lowSodiumMenu(r)}`,
   ].filter(Boolean).join('|'))
-  return `${RULES}\n\n[식당 목록] 번호|이름|업종|지역|대표 메뉴|인증\n${lines.join('\n')}`
+  return `${RULES}${lang === 'en' ? IN_ENGLISH : ''}\n\n[식당 목록] 번호|이름|업종|지역|대표 메뉴|인증\n${lines.join('\n')}`
 }
 
 /** AI가 준 값을 검사한다. 쓸 수 없으면 null */
-export function readAnswer(raw, candidates) {
+export function readAnswer(raw, candidates, lang = 'ko') {
+  const max = LENGTHS[lang]
   let data = raw
   if (typeof raw === 'string') {
     try {
@@ -146,18 +176,18 @@ export function readAnswer(raw, candidates) {
       return null
     }
   }
-  const text = (v, max) => (typeof v === 'string' ? v.trim().slice(0, max) : '')
-  const reply = text(data?.reply, 300)
+  const text = (v, length) => (typeof v === 'string' ? v.trim().slice(0, length) : '')
+  const reply = text(data?.reply, max.reply)
   if (!reply) return null
   const known = new Set(candidates.map((r) => Number(r.id)))
   const picks = []
   for (const p of Array.isArray(data.picks) ? data.picks : []) {
     const id = Number(p?.id)
     if (!known.has(id) || picks.some((x) => x.id === id)) continue
-    picks.push({ id, reason: text(p.reason, 60) })
+    picks.push({ id, reason: text(p.reason, max.reason) })
     if (picks.length === MAX_PICKS) break
   }
   const suggestions = (Array.isArray(data.suggestions) ? data.suggestions : [])
-    .map((s) => text(s, 30)).filter(Boolean).slice(0, 3)
+    .map((s) => text(s, max.suggestion)).filter(Boolean).slice(0, 3)
   return { reply, picks, suggestions }
 }

@@ -43,6 +43,13 @@ const PATHS = {
     </>
   ),
   'chevron-right': <path d="m9 18 6-6-6-6" />,
+  globe: (
+    <>
+      <circle cx="12" cy="12" r="10" />
+      <path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20" />
+      <path d="M2 12h20" />
+    </>
+  ),
   check: <path d="M20 6 9 17l-5-5" />,
   map: (
     <>

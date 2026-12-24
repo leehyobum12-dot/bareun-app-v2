@@ -8,7 +8,7 @@
 // 질문 내용은 저장하지도 로그에 남기지도 않는다.
 import { createClient, type SupabaseClient } from '@supabase/supabase-js'
 import { askAi, FreeLimitError } from './ai.ts'
-import { buildPrompt, pickCandidates, readAnswer, readMessages, withoutAvoided } from './logic.js'
+import { buildPrompt, pickCandidates, readAnswer, readLang, readMessages, withoutAvoided } from './logic.js'
 
 const PROVIDERS = ['google', 'kakao']
 const PAGE = 1000
@@ -24,8 +24,14 @@ const json = (body: unknown, status = 200) =>
 const say = (reply: string) => json({ reply, picks: [], suggestions: [] })
 
 const LIMIT_REPLY = {
-  user: '오늘 물어보실 수 있는 횟수를 모두 쓰셨어요. 내일 오전 9시부터 다시 물어보실 수 있어요. 지도와 목록은 그대로 쓰실 수 있어요.',
-  total: '오늘은 질문이 많아 AI 답변을 잠시 쉬어요. 내일 오전 9시부터 다시 물어보실 수 있어요. 지도와 목록은 그대로 쓰실 수 있어요.',
+  ko: {
+    user: '오늘 물어보실 수 있는 횟수를 모두 쓰셨어요. 내일 오전 9시부터 다시 물어보실 수 있어요. 지도와 목록은 그대로 쓰실 수 있어요.',
+    total: '오늘은 질문이 많아 AI 답변을 잠시 쉬어요. 내일 오전 9시부터 다시 물어보실 수 있어요. 지도와 목록은 그대로 쓰실 수 있어요.',
+  },
+  en: {
+    user: 'You have used all your questions for today. You can ask again from 9 a.m. tomorrow (Korea time). The map and list still work.',
+    total: 'AI is resting because there were many questions today. You can ask again from 9 a.m. tomorrow (Korea time). The map and list still work.',
+  },
 }
 
 const limit = (name: string, fallback: number) => {
@@ -50,6 +56,7 @@ Deno.serve(async (req) => {
 
   // 한도를 하나 쓴 뒤 답하지 못한 횟수. 관리자 화면의 실패율에 쓰며, 세지 못해도 응답은 그대로 보낸다
   let countFailure = async () => {}
+  let lang: 'ko' | 'en' = 'ko'
 
   try {
     const url = Deno.env.get('SUPABASE_URL')!
@@ -61,7 +68,9 @@ Deno.serve(async (req) => {
     const { data: { user } } = await client.auth.getUser()
     if (!user || !PROVIDERS.includes(user.app_metadata?.provider ?? '')) return json({ error: 'unauthorized' }, 401)
 
-    const messages = readMessages(await req.json().catch(() => null))
+    const body = await req.json().catch(() => null)
+    lang = readLang(body)
+    const messages = readMessages(body)
     if (!messages) return json({ error: 'bad_request' }, 400)
 
     const { data: consent, error: consentError } = await client
@@ -76,7 +85,7 @@ Deno.serve(async (req) => {
       p_total_limit: limit('AI_CHAT_TOTAL_DAILY_LIMIT', 150),
     })
     if (quotaError) throw quotaError
-    if (quota !== 'ok') return say(quota === 'user' ? LIMIT_REPLY.user : LIMIT_REPLY.total)
+    if (quota !== 'ok') return say(quota === 'user' ? LIMIT_REPLY[lang].user : LIMIT_REPLY[lang].total)
 
     countFailure = async () => {
       try { await admin.rpc('count_ai_chat_failure') } catch { /* 통계만 빠진다 */ }
@@ -89,13 +98,13 @@ Deno.serve(async (req) => {
     if (health.error) throw health.error
     const candidates = pickCandidates(withoutAvoided(restaurants, health.data?.diseases), messages)
 
-    const answer = readAnswer(await askAi(buildPrompt(candidates), messages), candidates)
+    const answer = readAnswer(await askAi(buildPrompt(candidates, lang), messages), candidates, lang)
     if (answer) return json(answer)
     await countFailure()
     return json({ error: 'bad_answer' }, 502)
   } catch (error) {
     await countFailure()
-    if (error instanceof FreeLimitError) return say(LIMIT_REPLY.total)
+    if (error instanceof FreeLimitError) return say(LIMIT_REPLY[lang].total)
     console.error('[ai-chat]', error instanceof Error ? error.message : (error as { code?: string })?.code)
     return json({ error: 'failed' }, 500)
   }

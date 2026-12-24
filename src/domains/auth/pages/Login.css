@@ -2,6 +2,8 @@
 .login{min-height:100dvh;display:flex;flex-direction:column;background:var(--sun-400)}
 .login-hero{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px;
   padding:calc(24px + env(safe-area-inset-top)) 28px 28px}
+.login-hero{position:relative}
+.login-lang{position:absolute;top:calc(14px + env(safe-area-inset-top));right:16px}
 .login-brand{display:flex;align-items:center;gap:10px;margin:0;font-size:var(--text-xl);font-weight:800;letter-spacing:-.02em}
 .login-soban{width:min(260px,32dvh);animation:pop .6s cubic-bezier(.22,.8,.36,1) both}
 .login-panel{padding:32px 24px calc(24px + env(safe-area-inset-bottom));background:var(--bg);border-radius:var(--r-xl) var(--r-xl) 0 0}

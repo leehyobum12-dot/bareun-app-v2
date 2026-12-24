@@ -7,30 +7,32 @@ import { parseCerts } from '@/shared/utils/certs';
 import { OFF_LABEL } from '@/shared/utils/storeToday';
 import { hasAvoidTagInfo } from '../../lib/avoidTags';
 import { formatDistance } from '../../lib/distance';
+import { menuName, originalName, placeName, storeName, tr } from '@/core/i18n';
 
 export default function StoreRow({ restaurant: r, off = null, showDistance, healthFilterActive, onOpen, onDirections }) {
   const hasLocation = Boolean(r.lat && r.lng);
-  const place = r.emd ? `${districtOf(r)} ${r.emd}`.trim() : (r.road_name || r.si);
+  const place = r.emd ? placeName(districtOf(r), r.emd) : (r.road_name || placeName(r.si));
   const certs = parseCerts(r.certs);
   return (
     <article className="m-row">
       <span className="m-row-dish"><Dish store={r} /></span>
       <div className="m-row-body">
         {/* 이름 버튼이 줄 전체를 덮어 어디를 눌러도 상세가 열린다 */}
-        <h3><button type="button" className="m-row-link" onClick={() => onOpen(r.id)}>{r.store_name}</button></h3>
-        {r.main_menu && <p className="m-row-menu">{r.main_menu}</p>}
+        <h3><button type="button" className="m-row-link" onClick={() => onOpen(r.id)}>{storeName(r.store_name)}</button></h3>
+        {originalName(r.store_name) && <p className="name-ko" lang="ko">{r.store_name}</p>}
+        {r.main_menu && <p className="m-row-menu">{menuName(r.main_menu)}</p>}
         <p className="m-row-place">
           {showDistance && r.distance_meters != null && <b>{formatDistance(r.distance_meters)} · </b>}{place}
         </p>
         <div className="m-row-tags">
-          {OFF_LABEL[off] && <span className={`na-badge ${off === 'hours' ? 'na-warn' : 'r-card-off'}`}>{OFF_LABEL[off]}</span>}
+          {OFF_LABEL[off] && <span className={`na-badge ${off === 'hours' ? 'na-warn' : 'r-card-off'}`}>{tr(OFF_LABEL[off])}</span>}
           {r.est_sodium_mg != null && <SodiumBadge sodium={r.est_sodium_mg} isMeasurable={r.is_measurable} compact />}
-          {healthFilterActive && !hasAvoidTagInfo(r) && <span className="na-badge na-unknown">건강 정보 확인 중</span>}
-          {certs.length > 0 && <span className="m-row-cert"><Icon name="shield" size={14} />{certs.join(' · ')}</span>}
+          {healthFilterActive && !hasAvoidTagInfo(r) && <span className="na-badge na-unknown">{tr('건강 정보 확인 중')}</span>}
+          {certs.length > 0 && <span className="m-row-cert"><Icon name="shield" size={14} />{certs.map((c) => tr(c)).join(' · ')}</span>}
         </div>
       </div>
-      <button type="button" className="m-row-go" disabled={!hasLocation} onClick={() => onDirections(r)} aria-label={`${r.store_name} 길찾기`}>
-        <Icon name="navigation" size={20} />길찾기
+      <button type="button" className="m-row-go" disabled={!hasLocation} onClick={() => onDirections(r)} aria-label={`${storeName(r.store_name)} ${tr('길찾기')}`}>
+        <Icon name="navigation" size={20} />{tr('길찾기')}
       </button>
     </article>
   );

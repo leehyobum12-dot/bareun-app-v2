@@ -3,6 +3,7 @@
 import { supabase } from '@/core/lib/supabase'
 import { toAppError } from '@/core/lib/api'
 import { OAUTH_REDIRECT_URL } from '@/core/config/env'
+import { tr } from '@/core/i18n'
 
 /**
  * [L-6 수정] provider 화이트리스트
@@ -33,7 +34,7 @@ export const AuthApi = {
     if (!ALLOWED_PROVIDERS.includes(provider)) {
       throw toAppError(
         new Error(`Unsupported provider: ${provider}`),
-        '지원하지 않는 로그인 방식입니다.'
+        tr('지원하지 않는 로그인 방식입니다.')
       )
     }
 
@@ -48,7 +49,7 @@ export const AuthApi = {
     })
 
     if (error) {
-      throw toAppError(error, '로그인 중 문제가 발생했습니다. 잠시 후 다시 시도해 주세요.')
+      throw toAppError(error, tr('로그인 중 문제가 발생했습니다. 잠시 후 다시 시도해 주세요.'))
     }
   },
 }

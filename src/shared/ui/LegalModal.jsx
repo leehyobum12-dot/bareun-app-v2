@@ -3,6 +3,7 @@ import { useModalA11y } from '@/shared/hooks/useModalA11y'
 import { isUsageOff, setUsageOff } from '@/core/lib/usage'
 import Button from './Button'
 import Icon from '@/shared/ui/Icon'
+import { isEnglish, tr, trLegal } from '@/core/i18n'
 
 function UsageSwitch() {
   const [on, setOn] = useState(() => !isUsageOff())
@@ -12,10 +13,16 @@ function UsageSwitch() {
   }
   return (
     <button type="button" className="legal-switch" role="switch" aria-checked={on} onClick={toggle}>
-      <span>이용 기록 남기기<small>{on ? '서비스를 고치는 데 도움이 돼요' : '이 기기의 이용을 기록하지 않아요'}</small></span>
+      <span>{tr('이용 기록 남기기')}<small>{on ? tr('서비스를 고치는 데 도움이 돼요') : tr('이 기기의 이용을 기록하지 않아요')}</small></span>
       <i aria-hidden="true" />
     </button>
   )
+}
+
+// '3. 개인정보의 …'처럼 켜 둔 기능에 따라 바뀌는 번호는 떼고 번역을 찾는다
+const heading = (text) => {
+  const [, no = '', name] = text.match(/^(\d+\. )?(.*)$/)
+  return no + tr(name)
 }
 
 // 약관·면책 전문을 보여주는 공용 모달.
@@ -39,32 +46,33 @@ export default function LegalModal({ doc, onClose }) {
         onClick={(e) => e.stopPropagation()}
       >
         <div className="legal-head">
-          <h2 id="legal-title">{doc.title}</h2>
+          <h2 id="legal-title">{tr(doc.title)}</h2>
           <button
             type="button"
             ref={closeRef}
             className="legal-close"
-            aria-label={`${doc.title} 닫기`}
+            aria-label={tr('{title} 닫기', { title: tr(doc.title) })}
             onClick={onClose}
           >
             <Icon name="close" size={22} />
           </button>
         </div>
         <div className="legal-body">
+          {isEnglish() && <p className="legal-translated">{tr('영어 번역은 참고용이며, 한국어 원문이 우선합니다.')}</p>}
           {doc.sections.map((section, i) => (
             <section key={section.heading || i} className="legal-section">
-              {section.heading && <h3>{section.heading}</h3>}
-              {section.paragraphs?.map((p) => <p key={p}>{p}</p>)}
+              {section.heading && <h3>{heading(section.heading)}</h3>}
+              {section.paragraphs?.map((p) => <p key={p}>{trLegal(p)}</p>)}
               {section.list && (
                 <ol className="legal-list">
-                  {section.list.map((item) => <li key={item}>{item}</li>)}
+                  {section.list.map((item) => <li key={item}>{tr(item)}</li>)}
                 </ol>
               )}
             </section>
           ))}
         </div>
         {doc.usageSwitch && <UsageSwitch />}
-        <Button size="lg" block onClick={onClose}>확인</Button>
+        <Button size="lg" block onClick={onClose}>{tr('확인')}</Button>
       </div>
     </div>
   )

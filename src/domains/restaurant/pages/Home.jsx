@@ -11,6 +11,7 @@ import Button from '@/shared/ui/Button';
 import { useToast } from '@/shared/ui/ToastProvider';
 import { useAuth } from '@/domains/auth';
 import { useAppState } from '@/shared/hooks/useAppState';
+import LanguageButton from '@/shared/ui/LanguageButton';
 import NoticeBar from '@/shared/ui/NoticeBar';
 import { CHAT_ENABLED, ChatDock, ChatDockLocked, ChatDockOff, ChatPanel, useChatStore } from '@/domains/chat';
 import { recordAction } from '@/core/lib/usage';
@@ -43,6 +44,7 @@ import ListSheet from '../components/ListSheet';
 import RestaurantCard from '../components/RestaurantCard';
 import StoreRow from '../components/mobile/StoreRow';
 import RestaurantDetailModal from '../components/RestaurantDetailModal';
+import { bizName, isEnglish, locale, menuName, placeName, rich, searchKeyword, storeName, tr } from '@/core/i18n';
 
 const loadStoreMap = () => import('../map/StoreMap');
 const StoreMap = lazy(loadStoreMap);
@@ -98,14 +100,17 @@ export default function Home() {
   const sentinelRef = useRef(null);
   const [openDoc, setOpenDoc] = useState(null); // 처리방침이나 자료 출처 창
 
+  const queryClient = useQueryClient();
+  const typed = debounced.trim();
   const filters = useMemo(() => ({
     district: district !== '전체 지역' ? district : null,
     emd: district !== '전체 지역' && emd !== '전체 동네' ? emd : null,
     bizType: bizType !== '전체' ? bizType : null,
     cert,
     avoidTags: buildAvoidTags(user?.healthProfile),
-    keyword: debounced.trim() || null,
-  }), [district, emd, bizType, cert, debounced, user?.healthProfile]);
+    // 영어로 적은 음식·동네·식당 이름은 한국어로 바꿔 찾는다
+    keyword: searchKeyword(typed, queryClient.getQueryData(markersQuery(NO_FILTERS).queryKey)) || null,
+  }), [district, emd, bizType, cert, typed, queryClient, user?.healthProfile]);
 
   /*
    * [TanStack Query] 식당 목록 — 무한 스크롤
@@ -181,9 +186,8 @@ export default function Home() {
   const markersFailed = markersError && !markersReady;
 
   // 검색 결과가 없으면 비슷한 메뉴나 동네를 권한다
-  const queryClient = useQueryClient();
   const suggestion = useMemo(() => {
-    if (!filters.keyword || !markersReady || markers.length) return null;
+    if (!filters.keyword || isEnglish() || !markersReady || markers.length) return null; // 권하는 말이 한국어라 영어 화면에는 맞지 않는다
     return suggestKeyword(filters.keyword, queryClient.getQueryData(markersQuery(NO_FILTERS).queryKey) ?? [], PLACES);
   }, [filters.keyword, markersReady, markers, queryClient]);
 
@@ -207,7 +211,7 @@ export default function Home() {
 
   // 에러 토스트
   useEffect(() => {
-    if (isError) toast.error(error?.message || '식당을 불러오지 못했습니다.');
+    if (isError) toast.error(error?.message || tr('식당을 불러오지 못했습니다.'));
   }, [isError, error, toast]);
 
   // 스크롤 감지 (헤더 그림자)
@@ -233,7 +237,7 @@ export default function Home() {
   const detailMissing = Boolean(storeId) && (!validStoreId || detail === null);
   useEffect(() => {
     if (!detailMissing && !(storeId && detailFailed)) return;
-    toast.error(detailMissing ? '식당을 찾을 수 없습니다.' : '식당을 불러오지 못했습니다.');
+    toast.error(detailMissing ? tr('식당을 찾을 수 없습니다.') : tr('식당을 불러오지 못했습니다.'));
     navigate('/', { replace: true });
   }, [detailMissing, detailFailed, storeId, navigate, toast]);
 
@@ -257,14 +261,14 @@ export default function Home() {
   const toggleLocation = async () => {
     if (userLoc) {
       setUserLoc(null);
-      toast.success('내 위치를 껐어요. 전체 목록을 보여드려요.');
+      toast.success(tr('내 위치를 껐어요. 전체 목록을 보여드려요.'));
       return;
     }
     setLocating(true);
     try {
       const loc = await getCurrentPosition();
       setUserLoc(loc);
-      toast.success('내 위치 기준으로 가까운 식당을 보여드려요.');
+      toast.success(tr('내 위치 기준으로 가까운 식당을 보여드려요.'));
     } catch (e) { toast.error(e.message); }
     finally { setLocating(false); }
   };
@@ -295,18 +299,18 @@ export default function Home() {
   // 목록 제목의 식당 수: 내 위치가 꺼져 있으면 지도 마커 수(전체), 켜져 있으면 근처 목록 수
   const countReady = userLoc ? !isLoading && !isError : markersReady;
   const count = userLoc ? restaurants.length : shownArea ? shownArea.ids.length : markers.length;
-  const totalCount = count.toLocaleString('ko-KR');
-  const listName = userLoc ? '내 주변 식당'
-    : shownArea ? (shownArea.spot ? '이 자리에' : '이 지도에')
-    : filters.avoidTags ? '건강 필터 식당' : '인증 식당';
+  const totalCount = count.toLocaleString(locale());
+  const listName = userLoc ? tr('내 주변 식당')
+    : shownArea ? (shownArea.spot ? tr('이 자리에') : tr('이 지도에'))
+    : filters.avoidTags ? tr('건강 필터 식당') : tr('인증 식당');
 
   // 검색·지역·업종 — 휴대폰에서는 지도 위에 떠 있고, 넓은 화면에서는 목록 위에 놓인다
   const controls = (
     <div className="home-controls">
       <div className="search">
         <Icon name="search" size={22} className="search-ico" />
-        <input value={search} onChange={e => setSearch(e.target.value)} enterKeyHint="search" maxLength={50} placeholder="식당, 메뉴, 지역 검색" aria-label="식당 검색" />
-        {search && <button className="search-clear" onClick={() => setSearch('')} aria-label="지우기"><Icon name="close" size={14} strokeWidth={2.6} /></button>}
+        <input value={search} onChange={e => setSearch(e.target.value)} enterKeyHint="search" maxLength={50} placeholder={tr('식당, 메뉴, 지역 검색')} aria-label={tr('식당 검색')} />
+        {search && <button className="search-clear" onClick={() => setSearch('')} aria-label={tr('지우기')}><Icon name="close" size={14} strokeWidth={2.6} /></button>}
       </div>
 
       <div className="scroll-x filterbar">
@@ -316,28 +320,28 @@ export default function Home() {
           onClick={toggleLocation}
           disabled={locating}
           aria-pressed={Boolean(userLoc)}
-          aria-label={userLoc ? '내 위치 끄기' : '내 위치 켜기'}
+          aria-label={userLoc ? tr('내 위치 끄기') : tr('내 위치 켜기')}
         >
           <Icon name="locate" size={18} />
-          <span className="locate-label">{locating ? '찾는 중' : userLoc ? '내 위치 켬' : '내 위치'}</span>
+          <span className="locate-label">{locating ? tr('찾는 중') : userLoc ? tr('내 위치 켬') : tr('내 위치')}</span>
         </button>
-        <select value={district} onChange={e => setDistrict(e.target.value)} aria-label="지역">
-          {DISTRICTS.map(d => <option key={d} value={d}>{d}</option>)}
+        <select value={district} onChange={e => setDistrict(e.target.value)} aria-label={tr('지역')}>
+          {DISTRICTS.map(d => <option key={d} value={d}>{placeName(d)}</option>)}
         </select>
         {district !== '전체 지역' && (
-          <select value={emd} onChange={e => setEmd(e.target.value)} aria-label="동네">
-            {EMD_BY_DISTRICT[district]?.map(e => <option key={e} value={e}>{e}</option>)}
+          <select value={emd} onChange={e => setEmd(e.target.value)} aria-label={tr('동네')}>
+            {EMD_BY_DISTRICT[district]?.map(e => <option key={e} value={e}>{placeName(e)}</option>)}
           </select>
         )}
-        <nav className="chips-row" aria-label="인증">
+        <nav className="chips-row" aria-label={tr('인증')}>
           {CERT_FILTERS.map(({ label, value }) => (
             <button key={value} className={`chip chip-cert ${cert === value ? 'on' : ''}`} aria-pressed={cert === value}
-              onClick={() => setCert(cert === value ? null : value)}><Icon name="shield" size={16} />{label}</button>
+              onClick={() => setCert(cert === value ? null : value)}><Icon name="shield" size={16} />{tr(label)}</button>
           ))}
         </nav>
-        <nav className="chips-row" aria-label="업종">
+        <nav className="chips-row" aria-label={tr('업종')}>
           {BIZ_TYPE.map(t => (
-            <button key={t} className={`chip ${bizType === t ? 'on' : ''}`} aria-pressed={bizType === t} onClick={() => setBizType(t)}>{t === '전체' ? '모든 업종' : t}</button>
+            <button key={t} className={`chip ${bizType === t ? 'on' : ''}`} aria-pressed={bizType === t} onClick={() => setBizType(t)}>{t === '전체' ? tr('모든 업종') : bizName(t)}</button>
           ))}
         </nav>
       </div>
@@ -356,25 +360,25 @@ export default function Home() {
     <section className="guide">
       <h2 className="guide-title">
         {diseases.length > 0
-          ? <>{user?.name}님께 맞는 <br />밥상을 골라 보세요</>
-          : <>오늘은 어떤 <br />밥상이 좋으세요?</>}
+          ? rich('{name}님께 맞는 <br>밥상을 골라 보세요', { name: user?.name })
+          : rich('오늘은 어떤 <br>밥상이 좋으세요?')}
       </h2>
       {diseases.length > 0 && (
         <div className="guide-tags">
-          <span className="guide-tags-label">나의 건강 필터</span>
-          {diseases.map(d => <span key={d} className="guide-tag">{d}</span>)}
+          <span className="guide-tags-label">{tr('나의 건강 필터')}</span>
+          {diseases.map(d => <span key={d} className="guide-tag">{tr(d)}</span>)}
         </div>
       )}
       <p className="guide-note">
-        {sponsor && <button type="button" className="guide-policy" onClick={() => setOpenDoc(PRIVACY_DOC)}>개인정보 처리방침</button>}
+        {sponsor && <button type="button" className="guide-policy" onClick={() => setOpenDoc(PRIVACY_DOC)}>{tr('개인정보 처리방침')}</button>}
         {diseases.length > 0
-          ? '피할 음식으로 확인된 식당은 빼고 보여드려요. 정보가 없는 식당은 거르지 못하니 가게에 확인해 주세요.'
-          : '정부·지자체가 지정한 식당을 보여드려요. 나트륨 수치는 추정값이에요.'}
-        {unmapped.length > 0 && ` ${unmapped.join('·')}은(는) 아직 기준이 없어 필터에 반영되지 않아요.`}
+          ? tr('피할 음식으로 확인된 식당은 빼고 보여드려요. 정보가 없는 식당은 거르지 못하니 가게에 확인해 주세요.')
+          : tr('정부·지자체가 지정한 식당을 보여드려요. 나트륨 수치는 추정값이에요.')}
+        {unmapped.length > 0 && tr(' {unmapped}은(는) 아직 기준이 없어 필터에 반영되지 않아요.', { unmapped: unmapped.map((d) => tr(d)).join('·') })}
       </p>
       {HEALTH_INPUT_ENABLED && !user && (
         <button type="button" className="guide-join" onClick={() => join('health')}>
-          <Icon name="heart" size={18} />내 건강에 맞게 보기<Icon name="chevron-right" size={18} />
+          <Icon name="heart" size={18} />{tr('내 건강에 맞게 보기')}<Icon name="chevron-right" size={18} />
         </button>
       )}
     </section>
@@ -384,37 +388,37 @@ export default function Home() {
     <>
       <div className="feed" ref={feedRef}>
         {wide && <div className="feed-head">
-          <h2>{shownArea ? `${listName} 있는 식당` : listName}</h2>
+          <h2>{shownArea ? tr('{listName} 있는 식당', { listName }) : listName}</h2>
           {/* 총 개수: 근처 모드는 3km 안 전체를 한 번에 받고, 그 외에는 지도 마커 쿼리가 필터에 맞는 전체 목록이다 */}
           {!isLoading && (userLoc || markersReady) && (
-            <span>{userLoc ? `내 주변 3km · 총 ${totalCount}곳` : shownArea ? `${totalCount}곳` : `총 ${totalCount}곳`}</span>
+            <span>{userLoc ? tr('내 주변 3km · 총 {totalCount}곳', { totalCount }) : shownArea ? tr('{totalCount}곳', { totalCount }) : tr('총 {totalCount}곳', { totalCount })}</span>
           )}
         </div>}
         {shownArea && count > 0 && (
           <button type="button" className="feed-whole" onClick={showWhole}>
-            {shownArea.spot ? '같은 자리에 있는 식당이에요' : '지도를 움직이면 목록도 바뀌어요'}<b>전체 보기</b>
+            {shownArea.spot ? tr('같은 자리에 있는 식당이에요') : tr('지도를 움직이면 목록도 바뀌어요')}<b>{tr('전체 보기')}</b>
           </button>
         )}
 
         {shownArea && count === 0 ? (
-          <EmptyState title="이 지도 안에는 맞는 식당이 없어요" description="지도를 옮기거나 축소해 보세요."
-            actionLabel="전체 식당 보기" onAction={showWhole} />
+          <EmptyState title={tr('이 지도 안에는 맞는 식당이 없어요')} description={tr('지도를 옮기거나 축소해 보세요.')}
+            actionLabel={tr('전체 식당 보기')} onAction={showWhole} />
         ) : list.loading ? (
           <>{[0, 1, 2].map(i => <SkeletonCard key={i} />)}</>
         ) : list.failed && list.cards.length === 0 ? (
-          <EmptyState title="식당을 불러오지 못했어요" description="인터넷 연결을 확인한 뒤 다시 시도해 주세요."
-            actionLabel="다시 시도" onAction={() => list.retry()} />
+          <EmptyState title={tr('식당을 불러오지 못했어요')} description={tr('인터넷 연결을 확인한 뒤 다시 시도해 주세요.')}
+            actionLabel={tr('다시 시도')} onAction={() => list.retry()} />
         ) : list.cards.length === 0 ? (
           userLoc
-            ? <EmptyState title="내 주변 3km 안에 맞는 식당이 없어요" description="내 위치를 끄면 전체 식당을 볼 수 있어요."
-              actionLabel="내 위치 끄기" onAction={toggleLocation} />
+            ? <EmptyState title={tr('내 주변 3km 안에 맞는 식당이 없어요')} description={tr('내 위치를 끄면 전체 식당을 볼 수 있어요.')}
+              actionLabel={tr('내 위치 끄기')} onAction={toggleLocation} />
             : filters.keyword
-            ? <EmptyState title={`'${filters.keyword}' 검색 결과가 없어요`}
-              description={suggestion ? '혹시 이 말을 찾으셨나요?' : '낱말을 줄이거나 다른 말로 검색해 보세요.'}
-              actionLabel={suggestion ? `'${suggestion}' 검색하기` : '전체 식당 보기'}
+            ? <EmptyState title={tr('\'{keyword}\' 검색 결과가 없어요', { keyword: typed })}
+              description={suggestion ? tr('혹시 이 말을 찾으셨나요?') : tr('낱말을 줄이거나 다른 말로 검색해 보세요.')}
+              actionLabel={suggestion ? tr('\'{suggestion}\' 검색하기', { suggestion }) : tr('전체 식당 보기')}
               onAction={() => (suggestion ? setSearch(suggestion) : reset())} />
-            : <EmptyState title="조건에 맞는 식당이 없어요" description="동네를 바꾸거나 건강 필터를 확인해 보세요."
-              actionLabel="전체 지역으로" onAction={() => reset()} />
+            : <EmptyState title={tr('조건에 맞는 식당이 없어요')} description={tr('동네를 바꾸거나 건강 필터를 확인해 보세요.')}
+              actionLabel={tr('전체 지역으로')} onAction={() => reset()} />
         ) : (
           list.cards.map((r, i) => (
             <Fragment key={r.id}>
@@ -429,17 +433,17 @@ export default function Home() {
 
         {!shownArea && isFetchingNextPage && <SkeletonCard />}
         {list.hasMore && !list.loading && <div ref={sentinelRef} style={{ height: 10 }} />}
-        {!list.hasMore && !list.loading && list.cards.length > 0 && <p className="feed-end">마지막 식당이에요</p>}
+        {!list.hasMore && !list.loading && list.cards.length > 0 && <p className="feed-end">{tr('마지막 식당이에요')}</p>}
       </div>
 
       <p className="disclaimer">
-        본 서비스는 공공데이터 기반 필터링 정보이며, 의학적 진단·처방을 대신할 수 없습니다. 취식 전 담당 의사와 상의하십시오.
-        <button type="button" onClick={() => setOpenDoc(DATA_SOURCES_DOC)}>식당 정보 출처</button>
-        <button type="button" onClick={() => navigate('/help')}>신고 · 문의</button>
+        {tr('본 서비스는 공공데이터 기반 필터링 정보이며, 의학적 진단·처방을 대신할 수 없습니다. 취식 전 담당 의사와 상의하십시오.')}
+        <button type="button" onClick={() => setOpenDoc(DATA_SOURCES_DOC)}>{tr('식당 정보 출처')}</button>
+        <button type="button" onClick={() => navigate('/help')}>{tr('신고 · 문의')}</button>
       </p>
       {!user && (
         <button type="button" className="owner-join" onClick={() => join('owner')}>
-          사장님이신가요?<b>가게 등록하기</b>
+          {tr('사장님이신가요?')}<b>{tr('가게 등록하기')}</b>
         </button>
       )}
     </>
@@ -467,14 +471,14 @@ export default function Home() {
     if (!wide) setViewMode('list');
   };
 
-  const listTitle = `${listName}${countReady ? ` ${totalCount}곳` : ''}`;
+  const listTitle = countReady ? tr('{listName} {totalCount}곳', { listName, totalCount }) : listName;
   const todayCard = showToday && (
     <button type="button" className="today" onClick={() => openDetail(today.id)}>
       <span className="today-dish"><Dish store={today} /></span>
       <span className="today-text">
-        <em>오늘의 인증 밥상</em>
-        <strong>{today.store_name}</strong>
-        <small>{[today.main_menu, today.emd && `${districtOf(today)} ${today.emd}`.trim()].filter(Boolean).join(' · ')}</small>
+        <em>{tr('오늘의 인증 밥상')}</em>
+        <strong>{storeName(today.store_name)}</strong>
+        <small>{[menuName(today.main_menu), today.emd && placeName(districtOf(today), today.emd)].filter(Boolean).join(' · ')}</small>
       </span>
       <Icon name="chevron-right" size={22} />
     </button>
@@ -486,11 +490,13 @@ export default function Home() {
         <header className={`home-header ${scrolled ? 'scrolled' : ''}`}>
           <div className="brand">
             <BrandMark size={38} />
-            <div><h1>바른인증식당</h1><em>어디서 드시든, 안심되는 밥상</em></div>
+            <div><h1>{tr('바른인증식당')}</h1><em>{tr('어디서 드시든, 안심되는 밥상')}</em></div>
           </div>
+          {/* 로그인한 손님은 자리가 좁아 마이페이지에서 바꾼다 */}
+          {!user && <LanguageButton />}
           {user
-            ? <button className="home-mypage" onClick={() => navigate('/mypage')}><Icon name="user" size={18} />마이페이지</button>
-            : <button className="home-mypage" onClick={() => join()}><Icon name="user" size={18} />로그인</button>}
+            ? <button className="home-mypage" onClick={() => navigate('/mypage')}><Icon name="user" size={18} />{tr('마이페이지')}</button>
+            : <button className="home-mypage" onClick={() => join()}><Icon name="user" size={18} />{tr('로그인')}</button>}
         </header>
         <NoticeBar />
 
@@ -515,25 +521,25 @@ export default function Home() {
           )}
           {noMap ? (
             <div className="map-notice" role="status">
-              <p>이 기기에서는 지도를 보여드릴 수 없어요. 식당은 목록에서 찾아 주세요.</p>
-              {!wide && <Button size="sm" onClick={() => setViewMode('list')}>목록 보기</Button>}
+              <p>{tr('이 기기에서는 지도를 보여드릴 수 없어요. 식당은 목록에서 찾아 주세요.')}</p>
+              {!wide && <Button size="sm" onClick={() => setViewMode('list')}>{tr('목록 보기')}</Button>}
             </div>
           ) : markersFailed ? (
             <div className="map-notice" role="alert">
-              <p>식당 위치를 불러오지 못했어요.</p>
-              <Button size="sm" onClick={() => refetchMarkers()}>다시 시도</Button>
+              <p>{tr('식당 위치를 불러오지 못했어요.')}</p>
+              <Button size="sm" onClick={() => refetchMarkers()}>{tr('다시 시도')}</Button>
             </div>
           ) : markersReady && markers.length === 0 && !mapPicks && (
             <div className="map-notice" role="status">
-              <p>{filters.keyword ? `'${filters.keyword}' 검색 결과가 없어요.` : '조건에 맞는 식당이 없어요.'}</p>
-              {suggestion && <Button size="sm" onClick={() => setSearch(suggestion)}>{`'${suggestion}' 검색하기`}</Button>}
-              <Button size="sm" variant="ghost" onClick={() => reset()}>전체 식당 보기</Button>
+              <p>{filters.keyword ? tr('\'{keyword}\' 검색 결과가 없어요.', { keyword: typed }) : tr('조건에 맞는 식당이 없어요.')}</p>
+              {suggestion && <Button size="sm" onClick={() => setSearch(suggestion)}>{tr('\'{suggestion}\' 검색하기', { suggestion })}</Button>}
+              <Button size="sm" variant="ghost" onClick={() => reset()}>{tr('전체 식당 보기')}</Button>
             </div>
           )}
           {/* AI가 추천한 식당만 지도에 남아 있을 때, 전체로 돌아가는 길을 늘 보여 준다 */}
           {mapPicks && (
             <button type="button" className="picks-pill" onClick={clearMapPicks}>
-              AI 추천 {mapPicks.length}곳만 표시 중<b>전체 보기</b>
+              {tr('AI 추천 {picks}곳만 표시 중', { picks: mapPicks.length })}<b>{tr('전체 보기')}</b>
             </button>
           )}
           {!wide && (

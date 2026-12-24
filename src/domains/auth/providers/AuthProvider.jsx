@@ -29,6 +29,7 @@ import { disablePush } from '@/core/lib/push'
 import { markMember } from '@/core/lib/sponsor'
 import { forgetPerson, performFullCleanup } from '@/core/security/cleanup'
 import { isAllowedProvider } from '../api/auth.api'
+import { tr } from '@/core/i18n'
 
 const AuthContext = createContext(null)
 
@@ -77,14 +78,14 @@ export function AuthProvider({ children }) {
     const provider = authUser.app_metadata?.provider
     if (!isAllowedProvider(provider)) {
       await supabase.auth.signOut()
-      throw new SignedOutError('지원하지 않는 로그인 방식입니다. 구글 또는 카카오로 로그인해 주세요.')
+      throw new SignedOutError(tr('지원하지 않는 로그인 방식입니다. 구글 또는 카카오로 로그인해 주세요.'))
     }
 
     // 건강 정보는 프로필과 함께 요청해 첫 화면까지의 왕복을 한 번 줄인다.
     // run이 오류를 던질 수 있어, 프로필 단계에서 먼저 끝나도 처리되지 않은 오류가 남지 않게 한다.
     const healthRequest = run(
       supabase.from('user_health').select(HEALTH_COLUMNS).eq('id', authUser.id).maybeSingle(),
-      '건강 정보를 불러오지 못했습니다.'
+      tr('건강 정보를 불러오지 못했습니다.')
     )
     healthRequest.catch(() => {})
 
@@ -94,7 +95,7 @@ export function AuthProvider({ children }) {
     for (let i = 0; i < 2; i++) {
       const { data } = await run(
         supabase.from('profiles').select(PROFILE_COLUMNS).eq('id', authUser.id).maybeSingle(),
-        '프로필 데이터를 불러오지 못했습니다.'
+        tr('프로필 데이터를 불러오지 못했습니다.')
       )
       if (data) {
         profile = data
@@ -136,9 +137,9 @@ export function AuthProvider({ children }) {
         // FK constraint error = auth.users에 사용자가 없음
         if (/foreign key constraint/i.test(insertError.message)) {
           await supabase.auth.signOut()
-          throw new SignedOutError('로그인 세션이 유효하지 않습니다. 다시 로그인해 주세요.')
+          throw new SignedOutError(tr('로그인 세션이 유효하지 않습니다. 다시 로그인해 주세요.'))
         }
-        throw new Error('프로필 생성에 실패했습니다. 잠시 후 다시 시도해 주세요.')
+        throw new Error(tr('프로필 생성에 실패했습니다. 잠시 후 다시 시도해 주세요.'))
       }
 
       profile = newProfile
@@ -147,12 +148,12 @@ export function AuthProvider({ children }) {
         // upsert가 ignoreDuplicates로 무시되었을 때 재조회
         const { data: retryProfile } = await run(
           supabase.from('profiles').select(PROFILE_COLUMNS).eq('id', authUser.id).maybeSingle(),
-          '프로필 데이터를 불러오지 못했습니다.'
+          tr('프로필 데이터를 불러오지 못했습니다.')
         )
         profile = retryProfile
 
         if (!profile) {
-          throw new Error('프로필 생성에 실패했습니다. 네트워크 상태를 확인하고 다시 로그인해 주세요.')
+          throw new Error(tr('프로필 생성에 실패했습니다. 네트워크 상태를 확인하고 다시 로그인해 주세요.'))
         }
       }
     }
@@ -170,7 +171,7 @@ export function AuthProvider({ children }) {
 
     return {
       id: authUser.id,
-      name: profile.nickname || authUser.user_metadata?.name || '사용자',
+      name: profile.nickname || authUser.user_metadata?.name || tr('사용자'),
       email: profile.email || authUser.email,
       avatar,
       provider: authUser.app_metadata?.provider || 'email',
@@ -199,7 +200,7 @@ export function AuthProvider({ children }) {
       await performFullCleanup({ hard: false })
       setUser(null)
       setLoading(false)
-      toast.error('로그인이 만료되었습니다. 다시 로그인해 주세요.')
+      toast.error(tr('로그인이 만료되었습니다. 다시 로그인해 주세요.'))
     })
 
     const sync = async (session, { initial = false } = {}) => {
@@ -281,7 +282,7 @@ export function AuthProvider({ children }) {
           setLoading(false)
           // 인터넷이 끊겨 로그인 연장을 못 한 경우에는 세션이 남아 있으므로 다시 시도하게 한다
           if (error?.name === 'AuthRetryableFetchError') setLoadError(true)
-          else toast.error('로그인 상태를 확인하지 못했습니다. 다시 로그인해 주세요.')
+          else toast.error(tr('로그인 상태를 확인하지 못했습니다. 다시 로그인해 주세요.'))
         })
 
     startRef.current = start
@@ -341,7 +342,7 @@ export function AuthProvider({ children }) {
       if (error) throw error
       if (!data?.session) {
         setUser(null)
-        toast.error('로그인 세션이 만료되었습니다. 다시 로그인해 주세요.')
+        toast.error(tr('로그인 세션이 만료되었습니다. 다시 로그인해 주세요.'))
         return false
       }
       const next = await buildUser(data.session.user)
@@ -350,7 +351,7 @@ export function AuthProvider({ children }) {
     } catch (error) {
       console.error('[AuthProvider] refresh failed', error)
       toast.error(
-        error.message || '정보를 새로고침하지 못했습니다. 잠시 후 다시 시도해 주세요.'
+        error.message || tr('정보를 새로고침하지 못했습니다. 잠시 후 다시 시도해 주세요.')
       )
       return false
     }

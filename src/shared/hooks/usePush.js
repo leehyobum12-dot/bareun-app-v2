@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { disablePush, getPushState, requestPushPermission } from '@/core/lib/push'
 import { useToast } from '@/shared/ui/ToastProvider'
+import { tr } from '@/core/i18n'
 
 const PUSH_ERROR = {
   unsupported: '이 기기나 브라우저에서는 알림을 지원하지 않습니다.',
@@ -25,15 +26,15 @@ export function usePush() {
       if (on) {
         await disablePush()
         setOn(false)
-        toast.success('알림을 껐습니다.')
+        toast.success(tr('알림을 껐습니다.'))
       } else {
         const r = await requestPushPermission()
-        if (r.ok) { setOn(true); toast.success('알림을 켰습니다.') }
-        else toast.error(PUSH_ERROR[r.reason] ?? '알림을 켜지 못했습니다. 잠시 후 다시 시도해 주세요.')
+        if (r.ok) { setOn(true); toast.success(tr('알림을 켰습니다.')) }
+        else toast.error(tr(PUSH_ERROR[r.reason] ?? '알림을 켜지 못했습니다. 잠시 후 다시 시도해 주세요.'))
       }
     } catch (e) {
       console.error('[usePush] 알림 설정 실패:', e)
-      toast.error('알림 설정을 바꾸지 못했습니다. 잠시 후 다시 시도해 주세요.')
+      toast.error(tr('알림 설정을 바꾸지 못했습니다. 잠시 후 다시 시도해 주세요.'))
     } finally {
       setBusy(false)
     }

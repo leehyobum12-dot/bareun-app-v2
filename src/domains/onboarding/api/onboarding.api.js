@@ -3,6 +3,7 @@
 import { from, run } from '@/core/lib/api'
 import { HEALTH_INPUT_ENABLED } from '@/core/config/env'
 import { validateHealthProfile } from '../lib/healthProfile'
+import { tr } from '@/core/i18n'
 
 export const OnboardingApi = {
   /**
@@ -30,13 +31,13 @@ export const OnboardingApi = {
         .eq('id', userId)
         .select('id')
         .maybeSingle(),
-      '약관 동의 저장에 실패했습니다.'
+      tr('약관 동의 저장에 실패했습니다.')
     )
 
     // .maybeSingle() → 결과 없으면 { data: null, error: null }
     // 트리거가 프로필을 생성하지 못한 예외 상황 방어
     if (!data && !error) {
-      throw new Error('프로필이 존재하지 않습니다. 다시 로그인해 주세요.')
+      throw new Error(tr('프로필이 존재하지 않습니다. 다시 로그인해 주세요.'))
     }
   },
 
@@ -63,7 +64,7 @@ export const OnboardingApi = {
         from('user_health')
           .update({ diseases: [], stages: {}, health_data_agreed: false }) // 모두 지우면 동의도 거둔 것으로 본다
           .eq('id', userId),
-        '건강 정보 삭제에 실패했습니다.'
+        tr('건강 정보 삭제에 실패했습니다.')
       )
     } else {
       const payload = {
@@ -75,7 +76,7 @@ export const OnboardingApi = {
 
       await run(
         from('user_health').upsert([payload], { onConflict: 'id' }),
-        '건강 정보 저장에 실패했습니다.'
+        tr('건강 정보 저장에 실패했습니다.')
       )
     }
 
@@ -93,12 +94,12 @@ export const OnboardingApi = {
             updated_at: new Date().toISOString(),
           })
           .eq('id', userId),
-        '온보딩 완료 처리에 실패했습니다.'
+        tr('온보딩 완료 처리에 실패했습니다.')
       )
     } catch (error) {
       console.error('[OnboardingApi] onboarding completion failed', error)
       throw new Error(
-        '건강 정보는 저장됐지만 완료 처리에 실패했습니다. 다시 시도해 주세요.'
+        tr('건강 정보는 저장됐지만 완료 처리에 실패했습니다. 다시 시도해 주세요.')
       )
     }
   },

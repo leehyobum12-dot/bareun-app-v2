@@ -3,6 +3,7 @@ import { AuthProvider } from '@/domains/auth'
 import { ToastProvider } from '@/shared/ui/ToastProvider'
 import QueryProvider from '@/app/providers/QueryProvider'
 import ErrorBoundary from '@/shared/ui/ErrorBoundary'
+import LanguageGate from '@/shared/ui/LanguageGate'
 import AppRouter from './router'
 import '@/shared/ui/tokens.css'
 import '@/shared/ui/components.css'
@@ -13,9 +14,11 @@ export default function App() {
     <ErrorBoundary>
       <QueryProvider>
         <ToastProvider>
-          <AuthProvider>
-            <AppRouter />
-          </AuthProvider>
+          <LanguageGate>
+            <AuthProvider>
+              <AppRouter />
+            </AuthProvider>
+          </LanguageGate>
         </ToastProvider>
         {import.meta.env.DEV && <ReactQueryDevtools initialIsOpen={false} />}
       </QueryProvider>

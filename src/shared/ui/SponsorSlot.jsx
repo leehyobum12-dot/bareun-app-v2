@@ -2,6 +2,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { loadSponsor } from '@/core/lib/sponsor'
 import { SPONSOR_CLIENT, SPONSOR_PREVIEW } from '@/core/config/env'
+import { tr } from '@/core/i18n'
 
 const GIVE_UP = 8000 // 광고 차단기가 빈 코드로 바꿔치기하면 아무 응답이 없다 (ms)
 
@@ -54,10 +55,10 @@ export default function SponsorSlot({ slot, className = '' }) {
   if (state === 'empty') return null
 
   return (
-    <aside ref={boxRef} className={`sponsor-slot ${className}`} aria-label="광고">
-      <span className="sponsor-slot-label">광고</span>
+    <aside ref={boxRef} className={`sponsor-slot ${className}`} aria-label={tr('광고')}>
+      <span className="sponsor-slot-label">{tr('광고')}</span>
       {SPONSOR_PREVIEW ? (
-        <div className="sponsor-slot-preview">광고가 들어갈 자리예요</div>
+        <div className="sponsor-slot-preview">{tr('광고가 들어갈 자리예요')}</div>
       ) : state === 'idle' ? (
         <div className="sponsor-slot-wait" />
       ) : (
