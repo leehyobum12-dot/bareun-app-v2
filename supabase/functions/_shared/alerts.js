@@ -2,7 +2,7 @@
 //
 // 무엇이, 언제부터, 손님에게 어떤 일이고, 무엇을 하면 되는지를 적는다.
 // 슬랙은 바깥 서비스이므로 횟수와 화면 이름만 쓰고, 오류 문구나 회원 정보는 넣지 않는다.
-const SITE = 'https://bareun-restaurant.shop'
+export const SITE = 'https://bareun-restaurant.shop'
 const MB = 1024 * 1024
 const DB_LIMIT = 500 * MB // Supabase 무료 요금제
 const FILE_LIMIT = 1024 * MB
@@ -49,16 +49,18 @@ export const KINDS = {
     effect: '아직 문제는 없어요. 가득 차면 가입이나 사진 올리기가 안 될 수 있어요.', todo: '급하지 않아요. 이 메시지를 Claude에게 보여 주고 정리할 것을 찾아 달라고 하세요.',
   },
 }
-const NOTICE_ONLY = ['chat_limit', 'storage']
+const URGENT = ['site', 'data', 'login', 'errors'] // 지금 움직여야 하는 문제
+/** 휴대폰을 울릴 알림인가. 나머지는 소리 없이 글만 남긴다 */
+export const isUrgent = (kind, state) => state === 'started' && URGENT.includes(kind)
 const TARGETS = { site: '사이트', data: '식당 정보', login: '로그인', chat: 'AI 채팅' }
 const SCREENS = { home: '홈', detail: '가게 상세', login: '로그인', signup: '가입', mypage: '마이페이지', owner: '사장님', admin: '관리자', etc: '기타' }
 
 const time = (at) => new Intl.DateTimeFormat('ko-KR', { timeZone: 'Asia/Seoul', month: 'long', day: 'numeric', hour: 'numeric', minute: '2-digit' }).format(new Date(at))
-const count = (n) => Number(n).toLocaleString('ko-KR')
+export const count = (n) => Number(n).toLocaleString('ko-KR')
 const percent = (used, limit) => Math.round((used / limit) * 100)
 const seconds = (ms) => `${(ms / 1000).toFixed(1)}초`
-function lasted(from, to) {
-  const minutes = Math.max(1, Math.round((Date.parse(to) - Date.parse(from)) / 60_000))
+export function lasted(from, to) {
+  const minutes = Math.max(1, Math.round((new Date(to) - new Date(from)) / 60_000))
   return minutes < 60 ? `${minutes}분` : `${Math.floor(minutes / 60)}시간${minutes % 60 ? ` ${minutes % 60}분` : ''}`
 }
 const lines = (rows) => rows.filter(([, text]) => text).map(([name, text]) => `• *${name}*: ${text}`).join('\n')
@@ -95,8 +97,7 @@ export function alertText(kind, state, facts = {}) {
       ['할 일', '없어요. 저절로 돌아왔어요.'],
     ])}\n${link}`
   }
-  const notice = NOTICE_ONLY.includes(kind)
-  return `${notice ? '🟡' : '🔴'} *[${notice ? '확인' : '문제'}] ${k.started}*\n${lines([
+  return `${isUrgent(kind, state) ? '🔴 *[지금]' : '🟡 *[확인]'} ${k.started}*\n${lines([
     ['알아챈 때', incident && time(incident.started_at)],
     ['근거', evidence(kind, facts)],
     ['손님에게', k.effect],
