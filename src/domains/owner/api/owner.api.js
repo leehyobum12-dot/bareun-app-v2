@@ -111,7 +111,7 @@ export const OwnerApi = {
   async submitRegistration({ userId, storePayload, bizRegFile, certFiles, initialStoreId, onStoreCreated }) {
     const uploaded = []
     try {
-      const { biz_reg_number, ...restaurantPayload } = storePayload
+      const { biz_reg_number, owner_name, opened_on, ...restaurantPayload } = storePayload
 
       if (initialStoreId) {
         await rpc('claim_restaurant', { p_restaurant_id: initialStoreId }, '가게 연동에 실패했습니다.')
@@ -172,6 +172,8 @@ export const OwnerApi = {
         p_biz_reg_url: bizPath,
         p_cert_paths: certPaths,
         p_info: restaurantPayload,
+        p_owner_name: owner_name,
+        p_opened_on: opened_on,
       }, '심사 접수에 실패했습니다. 잠시 후 다시 시도해 주세요.')
       await removeDocs(previous) // 다시 제출하면 예전 서류는 남기지 않는다
 

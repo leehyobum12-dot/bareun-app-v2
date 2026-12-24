@@ -70,7 +70,7 @@ src/
 │  ├─ owner/         사장님 (가게 찾기 · 등록 · 수정, 메뉴 관리)
 │  └─ admin/         관리자 (통계, 인증 심사, 식당 관리, 신고 · 문의, 모니터링)
 └─ sw.js           서비스 워커
-supabase/functions/  Edge Functions: delete-account, send-push, ai-chat, monitor
+supabase/functions/  Edge Functions: delete-account, send-push, ai-chat, monitor, market-prices, check-business
 android/ · ios/      Capacitor 프로젝트
 ```
 
@@ -85,6 +85,7 @@ android/ · ios/      Capacitor 프로젝트
 - **인증 응답은 캐시하지 않음**: 서비스 워커는 Supabase API 응답을 캐시하지 않고(NetworkOnly), 지도 자료는 브라우저 기본 캐시에 맡깁니다. 홈 지도 자료를 새 판으로 바꾸는 방법은 `tools/map/README.md`에 있습니다. 인증 토큰이 담긴 응답이 기기에 남지 않게 하려고요.
 - **허용한 곳의 코드만 실행**: `vercel.json`의 Content-Security-Policy가 앱과 우편번호 서비스 밖의 스크립트를 막습니다. 광고나 결제처럼 바깥 스크립트를 쓰는 기능을 켤 때는 여기에 주소를 먼저 추가해야 합니다.
 - **사장님 심사는 DB가 지킴**: 심사 전에는 공개된 가게를 바꾸거나 폐업 처리할 수 없고, 승인된 뒤에도 가게 이름과 인증 마크는 직접 바꿀 수 없습니다. 관리자가 본 뒤로 신청 내용이 바뀌면 승인이 막힙니다(`supabase/sql/owner_review.sql`).
+- **사장님 신청은 세 가지로 진위 확인**: 국세청 조회(Edge Function `check-business`), 공공데이터에 있던 번호로 전화, 정부 인증 명단 대조를 모두 마쳐야 `approve_restaurant`가 승인합니다. 신청서에 적힌 전화번호는 믿지 않습니다. 다시 신청하면 확인한 것이 지워지고, 대표자 이름과 개업일은 심사가 끝나면 지웁니다(`supabase/sql/owner_identity_checks.sql`). 비밀 값 `DATA_GO_KR_KEY`의 계정으로 공공데이터포털 15081808의 활용신청이 필요합니다.
 - **서류 업로드 되돌리기**: 가게 등록 중 심사 접수가 실패하면, 그때까지 올린 서류 파일을 지워 Storage에 남지 않게 합니다.
 - **탈퇴는 한 번에 정리**: 회원 탈퇴는 Edge Function(`delete-account`)이 서류 폴더 전체, 인증 심사 기록, 가게 연결을 정리한 뒤 계정을 지웁니다.
 

@@ -4,6 +4,14 @@ import { from, rpc, run } from '@/core/lib/api'
 import { supabase } from '@/core/lib/supabase'
 import { CERT_KEY_TO_NAME } from '@/shared/constants/cert'
 
+const NTS_ERRORS = {
+  not_ready: '국세청 조회를 쓸 수 없습니다. 공공데이터포털에서 활용신청과 인증키를 확인해 주세요.',
+  nts_failed: '국세청이 답하지 않습니다. 잠시 후 다시 시도해 주세요.',
+  nothing_to_check: '대표자 이름과 개업일이 없는 신청입니다. 반려하고 다시 신청해 달라고 해 주세요.',
+  changed: '그사이 신청 내용이 바뀌었습니다. 새로고침하고 다시 확인해 주세요.',
+  forbidden: '관리자 확인이 끝났습니다. 인증 번호를 다시 넣어 주세요.',
+}
+
 export const AdminApi = {
   async getPendingVerifications() {
     const { data } = await run(
@@ -48,6 +56,26 @@ export const AdminApi = {
     }
 
     return result
+  },
+
+  /** 국세청 · 전화 · 인증 명단 확인의 상태. missing이 비어야 승인된다 */
+  async getReviewChecks(id) {
+    return rpc('admin_review_checks', { p_verification_id: id }, '확인 상태를 불러오지 못했습니다.')
+  },
+
+  /** 국세청에 사업자 정보를 묻고 답을 신청에 남긴다 */
+  async checkBusiness(id) {
+    const { error } = await supabase.functions.invoke('check-business', { body: { id } })
+    if (!error) return
+    const body = await error.context?.json?.().catch(() => null)
+    throw new Error(NTS_ERRORS[body?.error] ?? NTS_ERRORS.nts_failed)
+  },
+
+  /** 관리자가 직접 확인한 것을 남긴다. kind: phone, cert */
+  async confirmReview(item, { kind, from, phone }) {
+    return rpc('admin_confirm_review', {
+      p_verification_id: item.id, p_seen_at: item.updated_at, p_kind: kind, p_from: from, p_phone: phone,
+    }, '확인한 것을 저장하지 못했습니다.')
   },
 
   async approve(item) {
@@ -193,6 +221,12 @@ export const AdminApi = {
     )
   },
 }
+
+export const reviewChecksQuery = (item) => ({
+  queryKey: ['admin', 'review-checks', item.id, item.updated_at],
+  queryFn: () => AdminApi.getReviewChecks(item.id),
+  staleTime: 0,
+})
 
 /** 대기 중인 심사. 심사 화면과 메뉴의 숫자가 같은 목록을 쓴다 */
 export const pendingQuery = {

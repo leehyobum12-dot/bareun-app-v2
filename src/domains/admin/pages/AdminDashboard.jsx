@@ -7,6 +7,7 @@ import EmptyState from '@/shared/ui/EmptyState'
 import { useToast } from '@/shared/ui/ToastProvider'
 import { AdminApi, pendingQuery } from '../api/admin.api'
 import ReviewSummary from '../components/ReviewSummary'
+import ReviewChecks from '../components/ReviewChecks'
 import AdminModal from '../components/AdminModal'
 import AdminPageHead from '../components/AdminPageHead'
 import { CERT_KEY_TO_NAME, CERT_NAME_TO_KEY } from '@/shared/constants/cert'
@@ -32,6 +33,8 @@ export default function AdminDashboard() {
 
   const [preview, setPreview] = useState(null)
   const [busyId, setBusyId] = useState(null)
+  const [readyIds, setReadyIds] = useState({}) // 세 가지 확인을 마친 신청
+  const setReady = useCallback((id, ready) => setReadyIds((prev) => (prev[id] === ready ? prev : { ...prev, [id]: ready })), [])
   const [rejectModal, setRejectModal] = useState(null)  // ← 반려 사유 모달 상태
   const [rejectReason, setRejectReason] = useState('')  // ← 반려 사유 입력
 
@@ -174,7 +177,7 @@ export default function AdminDashboard() {
               </div>
               <h2 className="admin-store">{item.restaurants?.store_name}</h2>
               <p className="admin-addr">📍 {item.restaurants?.road_name}</p>
-              <p className="admin-addr">🍽️ {item.restaurants?.biz_type || '업종 없음'}{item.restaurants?.phone && ` · 📞 ${item.restaurants.phone}`}</p>
+              <p className="admin-addr">🍽️ {item.restaurants?.biz_type || '업종 없음'}{item.restaurants?.phone && ` · 📞 신청서 번호 ${item.restaurants.phone}`}</p>
               {item.restaurants && (item.restaurants.lat == null || item.restaurants.lng == null) && (
                 <p className="admin-missing">⚠️ 지도 위치가 없어 승인해도 지도에 나오지 않습니다</p>
               )}
@@ -192,6 +195,7 @@ export default function AdminDashboard() {
               )}
 
               {renderCerts(item)}
+              {item.biz_reg_url && <ReviewChecks item={item} onReady={setReady} />}
 
               <div className="admin-actions">
                 <Button
@@ -204,7 +208,7 @@ export default function AdminDashboard() {
                 </Button>
                 <Button
                   style={{ flex: 1 }}
-                  disabled={busyId === item.id || !item.biz_reg_url || lacksCert(item)}
+                  disabled={busyId === item.id || !item.biz_reg_url || lacksCert(item) || !readyIds[item.id]}
                   onClick={() => handleApprove(item)}
                 >
                   승인하기
@@ -212,6 +216,7 @@ export default function AdminDashboard() {
               </div>
               {!item.biz_reg_url && <p className="admin-hint">사업자등록증이 제출되면 승인할 수 있습니다.</p>}
               {lacksCert(item) && <p className="admin-hint">인증 증명서가 없어 승인할 수 없습니다. 반려하고 증명서를 요청해 주세요.</p>}
+              {item.biz_reg_url && !lacksCert(item) && !readyIds[item.id] && <p className="admin-hint">세 가지 확인을 모두 마치면 승인할 수 있습니다.</p>}
             </article>
           ))
         )}
