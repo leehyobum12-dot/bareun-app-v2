@@ -210,8 +210,9 @@ Vercel과 다른 점: `assets` 파일은 무료 요청 횟수를 아끼려고 Wo
 
 같은 순간에 누른 승인, 반려, 신청 취소가 어긋나지 않게 하려면 `supabase/sql/owner_input_checks.sql` 다음에 `supabase/sql/concurrent_actions.sql`을 실행합니다. 앱 배포와 순서는 상관없습니다. 가게 신청을 다루는 함수를 새로 만들 때는 `restaurants` 행을 먼저 잠그고 `owner_verifications`를 봅니다.
 
-전화번호 신고를 저절로 처리하려면 `supabase/sql/concurrent_actions.sql` 다음에 `supabase/sql/phone_reports.sql`을 실행한 뒤 앱을 배포합니다. '전화번호가 달라요'나 '전화번호를 지워 주세요' 신고가 오면 번호를 바로 가리고, 관리자가 신고 · 문의에서 한 번 눌러 고치거나 되돌립니다. 사장님이 연결된 가게와 관리자가 확인한 번호는 가리지 않으며, 저절로 가리는 것은 하루 10곳까지입니다. 규칙 시험: `node --test src/domains/support/lib/feedback.test.js`
 앱을 거치지 않고 서버를 괴롭히는 요청을 막으려면 이어서 `supabase/sql/abuse_limits.sql`을 실행합니다. 앱 배포와 순서는 상관없습니다. DB 주소로는 `public`에 우리가 만든 함수만 부를 수 있고, 건강 정보는 화면에서 고를 수 있는 질환과 단계만 저장됩니다. 질환을 더하면 DB의 `user_health_diseases_check`도 함께 바꿉니다. 시험: `node --test src/domains/onboarding/lib/healthProfile.test.js`
+
+전화번호 신고를 저절로 처리하려면 `supabase/sql/concurrent_actions.sql` 다음에 `supabase/sql/phone_reports.sql`을 실행한 뒤 앱을 배포합니다. '전화번호가 달라요'나 '전화번호를 지워 주세요' 신고가 오면 번호를 바로 가리고, 관리자가 신고 · 문의에서 한 번 눌러 고치거나 되돌립니다. 사장님이 연결된 가게와 관리자가 확인한 번호는 가리지 않으며, 저절로 가리는 것은 하루 10곳까지입니다. 규칙 시험: `node --test src/domains/support/lib/feedback.test.js`
 
 관리자 도구를 켜는 순서: `supabase/sql/monitoring.sql` 다음에 `supabase/sql/admin_tools.sql`을 실행한 뒤 앱을 배포합니다. 먼저 배포하면 홈은 그대로 나오지만 신고와 관리자 도구가 오류 안내를 냅니다. 기능을 끄는 스위치는 화면뿐 아니라 DB 함수도 막습니다.
 
