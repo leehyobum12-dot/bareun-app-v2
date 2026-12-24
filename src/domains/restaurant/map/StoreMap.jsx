@@ -15,8 +15,8 @@ setWorkerUrl(workerUrl);
 addProtocol('jeju', loadTile);
 
 const KOREA = [[125.75, 33.1], [129.75, 38.3]];
-const PAN_LIMIT = [[119, 29.5], [137, 42]];
-const MIN_ZOOM = 5;
+const PAN_LIMIT = [[119, 22], [137, 42]]; // 남쪽은 휴대폰 아래 칸이 지도를 반쯤 가려도 제주가 그 위로 올라올 만큼 둔다
+const MIN_ZOOM = 4.8;
 const MAX_ZOOM = 18.5;
 const TAP_SLOP = 8;       // 손가락이 핀에서 조금 벗어나도 누른 것으로 본다 (px)
 const SAME_SPOT = 4e-5;   // 약 4m. 더 확대해도 따로 누를 수 없는 거리
