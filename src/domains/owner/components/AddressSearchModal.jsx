@@ -2,7 +2,7 @@
 import { useRef, useState, useEffect } from 'react'
 import Button from '@/shared/ui/Button'
 import { useModalA11y } from '@/shared/hooks/useModalA11y'
-import { findStartPoint } from '@/core/lib/geocode'
+import { OwnerApi } from '../api/owner.api'
 import Icon from '@/shared/ui/Icon'
 import PinPicker from './PinPicker'
 
@@ -48,8 +48,7 @@ export default function AddressSearchModal({ onClose, onComplete }) {
                 si: data.sigungu || data.sido || '',
                 emd: data.bname1 || data.bname || '',
             }
-            const area = [data.sido, data.sigungu, address.emd].filter(Boolean).join(' ')
-            const start = await findStartPoint(address.road_name, area).catch(() => null)
+            const start = await OwnerApi.findStartPoint({ address: address.road_name, city: data.sigungu, emd: address.emd }).catch(() => null)
 
             if (!active) return // 위치를 찾는 사이 창을 닫았으면 반영하지 않는다
             setPicked({ address, start })
