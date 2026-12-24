@@ -17,3 +17,9 @@ enabled = true
 verify_jwt = false
 import_map = "./functions/market-prices/deno.json"
 entrypoint = "./functions/market-prices/index.ts"
+
+[functions.check-business]
+enabled = true
+verify_jwt = true
+import_map = "./functions/check-business/deno.json"
+entrypoint = "./functions/check-business/index.ts"
