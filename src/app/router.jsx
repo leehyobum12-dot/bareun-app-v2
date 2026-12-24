@@ -44,6 +44,7 @@ const GroupPick = lazy(() => import('@/domains/picks/pages/GroupPick'))
 const MyPage = lazy(() => import('@/domains/account/pages/MyPage'))
 const OwnerDashboard = lazy(() => import('@/domains/owner/pages/OwnerDashboard'))
 const AdminDashboard = lazy(() => import('@/domains/admin/pages/AdminDashboard'))
+const AdminGate = lazy(() => import('@/domains/admin/components/AdminGate'))
 const AdminLayout = lazy(() => import('@/domains/admin/components/AdminLayout'))
 const AdminOverview = lazy(() => import('@/domains/admin/pages/AdminOverview'))
 const AdminGrowth = lazy(() => import('@/domains/admin/pages/AdminGrowth'))
@@ -55,6 +56,7 @@ const AdminPlace = lazy(() => import('@/domains/admin/pages/AdminPlace'))
 const AdminFeedback = lazy(() => import('@/domains/admin/pages/AdminFeedback'))
 const AdminLocal = lazy(() => import('@/domains/admin/pages/AdminLocal'))
 const AdminNotices = lazy(() => import('@/domains/admin/pages/AdminNotices'))
+const AdminSecurity = lazy(() => import('@/domains/admin/pages/AdminSecurity'))
 const AdminLog = lazy(() => import('@/domains/admin/pages/AdminLog'))
 const AdminStatus = lazy(() => import('@/domains/admin/pages/AdminStatus'))
 const AdminUsage = lazy(() => import('@/domains/admin/pages/AdminUsage'))
@@ -290,7 +292,7 @@ const routes = [
             children: [
               {
                 path: '/admin',
-                element: page(AdminLayout),
+                element: <Suspense fallback={<Loader />}><AdminGate><AdminLayout /></AdminGate></Suspense>,
                 children: [
                   { index: true, element: <AdminOverview /> },
                   { path: 'usage', element: <AdminUsage /> },
@@ -304,6 +306,7 @@ const routes = [
                   { path: 'local', element: <AdminLocal /> },
                   { path: 'notices', element: <AdminNotices /> },
                   { path: 'log', element: <AdminLog /> },
+                  { path: 'security', element: <AdminSecurity /> },
                   { path: 'status', element: <AdminStatus /> },
                   { path: 'reviews', element: <AdminDashboard /> },
                 ],
