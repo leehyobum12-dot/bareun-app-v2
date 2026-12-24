@@ -7,7 +7,7 @@ import Icon from '@/shared/ui/Icon'
 import { TILE_URL, TILE_ATTRIBUTION } from '@/shared/constants/map'
 
 const KOREA = { lat: 36.2, lng: 127.8 }
-const START_ZOOM = { address: 18, road: 16, area: 14 }
+const START_ZOOM = { road: 17, area: 14, city: 11 }
 const KOREA_ZOOM = 7
 // 이보다 멀리서 보면 핀을 건물에 맞출 수 없다
 const MIN_ZOOM = 16
@@ -45,12 +45,10 @@ export default function PinPicker({ address, start, onConfirm, onBack }) {
     const [view, setView] = useState(null)
 
     const close = (view?.zoom ?? 0) >= MIN_ZOOM
-    const placed = start?.precision === 'address' || view?.moved
-    const guide = !start || start.precision === 'area'
-        ? '지도를 움직이고 확대해서 가게 위에 핀을 맞춰 주세요.'
-        : start.precision === 'road'
-            ? '도로까지만 찾았어요. 지도를 움직여 가게 위에 핀을 맞춰 주세요.'
-            : '핀이 가게 위에 있는지 확인해 주세요. 다르면 지도를 움직여 맞춰 주세요.'
+    const placed = view?.moved
+    const guide = start?.precision === 'road'
+        ? '같은 길까지 찾았어요. 지도를 움직여 가게 위에 핀을 맞춰 주세요.'
+        : '지도를 움직이고 확대해서 가게 위에 핀을 맞춰 주세요.'
 
     return (
         <div className="ow-pin">
