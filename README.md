@@ -210,6 +210,8 @@ Vercel과 다른 점: `assets` 파일은 무료 요청 횟수를 아끼려고 Wo
 
 같은 순간에 누른 승인, 반려, 신청 취소가 어긋나지 않게 하려면 `supabase/sql/owner_input_checks.sql` 다음에 `supabase/sql/concurrent_actions.sql`을 실행합니다. 앱 배포와 순서는 상관없습니다. 가게 신청을 다루는 함수를 새로 만들 때는 `restaurants` 행을 먼저 잠그고 `owner_verifications`를 봅니다.
 
+오늘 여기 어때요(`/today`)와 같이 고르기(`/pick/:id`)를 켜는 순서: `supabase/sql/concurrent_actions.sql` 다음에 `supabase/sql/group_picks.sql`을 실행한 뒤 앱을 배포합니다. 먼저 배포하면 식당 뽑기는 되고 투표 만들기만 오류 안내를 냅니다. 어느 식당인지는 링크의 `#` 뒤에만 있고 서버로 보내지 않습니다. '내 주변'에서 고른 식당 번호로 위치가 드러나지 않게 하는 규칙이니, 번호를 DB나 요청에 넣지 마세요. 규칙 시험: `node --test src/domains/picks/lib/picks.test.js`
+
 관리자 도구를 켜는 순서: `supabase/sql/monitoring.sql` 다음에 `supabase/sql/admin_tools.sql`을 실행한 뒤 앱을 배포합니다. 먼저 배포하면 홈은 그대로 나오지만 신고와 관리자 도구가 오류 안내를 냅니다. 기능을 끄는 스위치는 화면뿐 아니라 DB 함수도 막습니다.
 
 ## 🌐 언어

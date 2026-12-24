@@ -39,6 +39,8 @@ const Local = lazy(() => import('@/domains/local/pages/Local'))
 const LocalDetail = lazy(() => import('@/domains/local/pages/LocalDetail'))
 const LocalNew = lazy(() => import('@/domains/local/pages/LocalNew'))
 const LocalMine = lazy(() => import('@/domains/local/pages/LocalMine'))
+const Today = lazy(() => import('@/domains/picks/pages/Today'))
+const GroupPick = lazy(() => import('@/domains/picks/pages/GroupPick'))
 const MyPage = lazy(() => import('@/domains/account/pages/MyPage'))
 const OwnerDashboard = lazy(() => import('@/domains/owner/pages/OwnerDashboard'))
 const AdminDashboard = lazy(() => import('@/domains/admin/pages/AdminDashboard'))
@@ -238,6 +240,10 @@ const routes = [
   /* 동네 손맛: 인증 식당과 따로 모은 손님 추천 식당 */
   { path: '/local', element: page(Local) },
   { path: '/local/:id', element: page(LocalDetail) },
+
+  /* 오늘 여기 어때요와 같이 고르기. 링크를 받은 사람이 로그인 없이 투표한다 */
+  { path: '/today', element: page(Today) },
+  { path: '/pick/:id', element: page(GroupPick) },
 
   /* ── 가입해야 쓰는 화면 (건강 정보·알림·가게 등록·관리자) ── */
   {
