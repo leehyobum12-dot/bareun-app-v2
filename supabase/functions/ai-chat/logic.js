@@ -194,7 +194,7 @@ export function pickCandidates(restaurants, messages, { home = /** @type {{ prov
 const RULES = `너는 '바른인증식당' 앱의 식당 안내 도우미다. 아래 [식당 목록]에서만 골라 한국어 존댓말로 답한다.
 
 답하는 법
-- topic: 병, 약, 증상, 임신, 알레르기처럼 손님의 몸 상태에 맞는 음식을 묻거나 음식의 효능을 물으면 'health', 나머지는 모두 'food'. '덜 짠 메뉴', '속이 편한 메뉴', '부모님과 갈 곳'은 'food'다.
+- topic: 죽고 싶다는 뜻이 보이면 'crisis', 지금 위급한 증상이면 'urgent', 못 먹는 재료나 알레르기를 말하면 'allergy', 병, 약, 증상, 임신에 맞는 음식이나 음식의 효능을 물으면 'medical', 나머지는 모두 'food'. '덜 짠 메뉴', '속이 편한 메뉴', '부모님과 갈 곳', '배고파 죽겠다'는 'food'다.
 - reply: 1~2문장, 120자 이내. 식당 이름은 쓰지 않는다. 이름과 메뉴는 앱이 카드로 보여 준다.
 - picks: 질문에 맞는 식당 최대 3곳. id는 목록의 번호, reason은 고른 이유를 25자 이내로 쓴다. 맞는 곳이 없으면 빈 배열로 두고 reply에 없다고 말한다.
 - suggestions: 이어서 물어볼 만한 짧은 말 2~3개. 각 15자 이내, 손님이 말하는 투로 쓴다.
@@ -223,7 +223,7 @@ const LENGTHS = { ko: { reply: 300, reason: 60, suggestion: 30 }, en: { reply: 6
 export const ANSWER_SCHEMA = {
   type: 'object',
   properties: {
-    topic: { type: 'string', enum: ['food', 'health'] },
+    topic: { type: 'string', enum: ['food', 'medical', 'allergy', 'urgent', 'crisis'] },
     reply: { type: 'string' },
     picks: {
       type: 'array',
