@@ -212,6 +212,8 @@ Vercel과 다른 점: `assets` 파일은 무료 요청 횟수를 아끼려고 Wo
 
 앱을 거치지 않고 서버를 괴롭히는 요청을 막으려면 이어서 `supabase/sql/abuse_limits.sql`을 실행합니다. 앱 배포와 순서는 상관없습니다. DB 주소로는 `public`에 우리가 만든 함수만 부를 수 있고, 건강 정보는 화면에서 고를 수 있는 질환과 단계만 저장됩니다. 질환을 더하면 DB의 `user_health_diseases_check`도 함께 바꿉니다. 시험: `node --test src/domains/onboarding/lib/healthProfile.test.js`
 
+관리자 2단계 인증과 오래된 로그인 정리를 켜려면 이어서 `supabase/sql/admin_two_step.sql`을 실행하고, 앱과 `send-push` 함수를 배포합니다. 그 뒤 관리자가 `/admin`을 열면 인증 앱을 등록합니다. 관리자는 30분을 쉬거나 8시간이 지나면 번호를 다시 넣고, 사장님은 30일, 회원은 90일 동안 앱을 열지 않으면 로그아웃됩니다(매일 오전 4시 40분). 인증 앱을 모두 잃어버렸을 때 푸는 방법은 SQL 파일 맨 위에 있습니다.
+
 관리자 도구를 켜는 순서: `supabase/sql/monitoring.sql` 다음에 `supabase/sql/admin_tools.sql`을 실행한 뒤 앱을 배포합니다. 먼저 배포하면 홈은 그대로 나오지만 신고와 관리자 도구가 오류 안내를 냅니다. 기능을 끄는 스위치는 화면뿐 아니라 DB 함수도 막습니다.
 
 ## 🌐 언어
