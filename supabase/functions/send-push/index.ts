@@ -41,19 +41,16 @@ Deno.serve(async (req) => {
 
   /* ── [보안] 호출자 검증: admin 만 발송 가능 ── */
   const authHeader = req.headers.get('Authorization') ?? ''
-  const { data: { user } } = await createClient(
-    url, Deno.env.get('SUPABASE_ANON_KEY')!,
-    { global: { headers: { Authorization: authHeader } } }
-  ).auth.getUser()
+  const caller = createClient(url, Deno.env.get('SUPABASE_ANON_KEY')!, { global: { headers: { Authorization: authHeader } } })
+  const { data: { user } } = await caller.auth.getUser()
   console.log('[send-push] 호출자:', user?.id)
 
   if (!user) {
     return new Response(JSON.stringify({ error: 'unauthorized' }), { status: 401, headers: corsHeaders })
   }
-  const { data: profile } = await admin
-    .from('profiles').select('user_type').eq('id', user.id).single()
-  console.log('[send-push] user_type:', profile?.user_type)
-  if (profile?.user_type !== 'admin') {
+  // 2단계 인증까지 마친 관리자인지 DB가 판단한다
+  const { data: isAdmin } = await caller.rpc('is_admin')
+  if (isAdmin !== true) {
     return new Response(JSON.stringify({ error: 'forbidden' }), { status: 403, headers: corsHeaders })
   }
 
