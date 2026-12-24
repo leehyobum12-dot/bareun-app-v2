@@ -1,18 +1,9 @@
 // src/core/utils/geo.js
 //
-// 현재 위치는 서버로 보내지 않고 기기 안에서만 쓴다. 거리도 여기서 잰다.
+// 현재 위치는 서버로 보내지 않고 기기 안에서만 쓴다. 거리는 distance.js가 잰다.
 
 import { AppError } from '@/core/lib/api';
 import { tr } from '@/core/i18n';
-
-const rad = (deg) => (deg * Math.PI) / 180;
-
-/** 두 좌표 [위도, 경도] 사이의 직선 거리(m) */
-export function distanceMeters([lat1, lng1], [lat2, lng2]) {
-  const h = Math.sin(rad(lat2 - lat1) / 2) ** 2
-    + Math.cos(rad(lat1)) * Math.cos(rad(lat2)) * Math.sin(rad(lng2 - lng1) / 2) ** 2;
-  return 2 * 6371008.8 * Math.asin(Math.sqrt(h));
-}
 
 /**
  * 현재 위치 가져오기

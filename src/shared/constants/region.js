@@ -10,10 +10,11 @@ export const EMD_BY_DISTRICT = {
 }
 
 /*
- * 가게의 시(제주시·서귀포시)를 알아낸다.
- * 공공데이터 식당은 si가 비어 있고 주소에만 시 이름이 있다.
+ * 가게의 시·군·구를 알아낸다. 식당을 받을 때는 sigungu가 함께 온다.
+ * 다녀온 기록처럼 sigungu 없이 온 제주 식당은 주소에서 찾는다.
  */
 export function districtOf(store) {
+  if (store?.sigungu) return store.sigungu
   const text = [store?.si, store?.region, store?.road_name, store?.lot_num].filter(Boolean).join(' ')
   return DISTRICTS.slice(1).find((d) => text.includes(d)) ?? ''
 }

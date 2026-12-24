@@ -4,7 +4,7 @@ import CertBadge from '@/shared/ui/CertBadge';
 import Dish from '@/shared/ui/Dish';
 import Icon from '@/shared/ui/Icon';
 import SodiumBadge from '@/shared/ui/SodiumBadge';
-import { districtOf } from '@/shared/constants/region';
+import { areaParts } from '../lib/regions';
 import { parseCerts } from '@/shared/utils/certs';
 import { OFF_LABEL } from '@/shared/utils/storeToday';
 import { dishKind } from '@/shared/utils/dish';
@@ -36,7 +36,7 @@ export default function RestaurantCard({ restaurant: r, off = null, index = 0, s
         </h3>
         {r.main_menu && <p className="r-card-menu">{menuName(r.main_menu)}</p>}
         <p className="r-card-addr">
-          {r.emd ? placeName(districtOf(r), r.emd) : (r.road_name || placeName(r.si))}
+          {r.emd ? placeName(...areaParts(r), r.emd) : (r.road_name || placeName(r.si))}
           {/* 거리는 내 위치를 켰을 때만 안다 */}
           {showDistance && r.distance_meters != null && <b className="r-card-dist"> · {formatDistance(r.distance_meters)}</b>}
         </p>

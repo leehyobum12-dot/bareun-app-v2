@@ -14,3 +14,5 @@ python3 tools/map/build.py /tmp/map public/assets/map/jeju-20261216
 3. 지도 출처 표시(OpenStreetMap, Overture Maps Foundation)는 지우지 않습니다.
 
 지역을 넓힐 때는 `download.py`의 범위와 `style.js`의 `bounds`를 함께 바꿉니다.
+
+전국 화면의 시·도 그림(`korea-1.json`)은 [Natural Earth](https://www.naturalearthdata.com)(퍼블릭 도메인)를 줄인 것이고 `korea.py`로 만듭니다. 바꿀 때는 파일 이름의 번호를 올리고 `style.js`의 주소도 바꿉니다.

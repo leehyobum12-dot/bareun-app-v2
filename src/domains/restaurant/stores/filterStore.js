@@ -1,28 +1,48 @@
 // src/domains/restaurant/stores/filterStore.js
 
 import { create } from 'zustand'
+import { addRecent, forgetScope, readScope, saveScope } from '../lib/savedScope'
 
 /*
- * [Zustand] 식당 검색 필터 상태
+ * [Zustand] 보는 범위와 식당 검색 필터 상태
+ *
+ * scope: 어디의 식당을 볼지
+ *   null                                  아직 고르지 않음 (어디에서 찾을지 묻는다)
+ *   { kind: 'near', radius }              내 주변
+ *   { kind: 'region', province, sigungu } 고른 지역. sigungu가 null이면 시·도 전체
+ *   { kind: 'spot', regions }             지도를 옮겨 '이 지역에서 찾기'를 누른 곳
+ *   { kind: 'all' }                       전국 (검색하기 전에는 지역별 식당 수만 보여 준다)
  *
  * - 컴포넌트 언마운트 후에도 상태 유지 (페이지 이동 후 돌아와도 필터 보존)
- * - setDistrict 시 emd 자동 리셋 (지역 변경 → 동네 초기화)
- * - reset: 전체 필터 초기화 (EmptyState "전체 지역으로" 버튼)
+ * - 범위를 바꾸면 동네는 초기화
+ * - reset: 검색과 필터만 초기화하고 범위는 지킨다
  */
-export const useFilterStore = create((set) => ({
+export const useFilterStore = create((set, get) => ({
+  ...readScope(), // scope, recent
   search: '',
-  district: '전체 지역',
   emd: '전체 동네',
   bizType: '전체',
   cert: null, // 고른 인증 (CERT_FILTERS의 value). 없으면 모든 인증
   // 홈 화면 보기 방식: 'map'(지도, 기본) | 'list'(목록). 상세 갔다 와도 유지
   viewMode: 'map',
 
+  /** 손님이 직접 고른 범위(내 주변, 지역)만 다음에도 기억한다 */
+  setScope: (scope) => {
+    const recent = scope.kind === 'region' ? addRecent(get().recent, scope) : get().recent
+    if (scope.kind === 'near' || scope.kind === 'region') saveScope(scope, recent)
+    set({ scope, recent, emd: '전체 동네' })
+  },
+  /** 위치를 알 수 없을 때처럼 다시 물어야 할 때 */
+  askScope: () => set({ scope: null, emd: '전체 동네' }),
+  forgetScope: () => {
+    forgetScope()
+    set({ scope: null, recent: [] })
+  },
+
   setViewMode: (v) => set({ viewMode: v }),
   setSearch: (v) => set({ search: v }),
-  setDistrict: (v) => set({ district: v, emd: '전체 동네' }),
   setEmd: (v) => set({ emd: v }),
   setBizType: (v) => set({ bizType: v }),
   setCert: (v) => set({ cert: v }),
-  reset: () => set({ search: '', district: '전체 지역', emd: '전체 동네', bizType: '전체', cert: null }),
+  reset: () => set({ search: '', emd: '전체 동네', bizType: '전체', cert: null }),
 }))

@@ -17,7 +17,7 @@ export const CERT_FILTERS = [
  */
 export const RESTAURANT_PUBLIC_COLUMNS = [
   'id', 'store_name', 'biz_type', 'phone',
-  'road_name', 'lot_num', 'si', 'emd', 'lat', 'lng',
+  'road_name', 'lot_num', 'province', 'sigungu', 'si', 'emd', 'lat', 'lng',
   'main_menu', 'est_sodium_mg', 'is_measurable', 'certs', 'avoid_tags', 'naver_url',
   'business_days', 'open_time', 'close_time', 'closed_days',
 ].join(', ');

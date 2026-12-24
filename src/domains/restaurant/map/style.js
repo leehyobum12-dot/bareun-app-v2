@@ -70,6 +70,8 @@ export function mapStyle() {
   return {
     version: 8,
     sources: {
+      // 제주 밖의 땅. 전국이 보일 때 쓰는 간단한 그림이다 (tools/map/korea.py)
+      korea: { type: 'geojson', data: `${window.location.origin}/assets/map/korea-1.json` },
       base: {
         type: 'vector', tiles: ['jeju://{z}/{x}/{y}'], minzoom: 7, maxzoom: 14,
         bounds: [126.08, 33.08, 127, 34.02], attribution: ATTRIBUTION,
@@ -77,6 +79,9 @@ export function mapStyle() {
     },
     layers: [
       { id: 'sea', type: 'background', paint: { 'background-color': COLOR.sea } },
+      { id: 'korea', type: 'fill', source: 'korea', filter: ['!', ['get', 'jeju']], paint: { 'fill-color': COLOR.land } },
+      { id: 'korea-jeju', type: 'fill', source: 'korea', filter: ['get', 'jeju'], maxzoom: 7, paint: { 'fill-color': COLOR.land } }, // 여기부터는 자세한 지도가 있다
+      { id: 'korea-edge', type: 'line', source: 'korea', maxzoom: 9, paint: { 'line-color': COLOR.roadEdge, 'line-width': 1 } },
       layer('shore', 'line', 'land', {
         maxzoom: 13,
         paint: { 'line-color': '#fff', 'line-opacity': .45, 'line-width': byZoom(7, 3, 12, 14), 'line-blur': byZoom(7, 3, 12, 12) },

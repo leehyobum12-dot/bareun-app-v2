@@ -7,16 +7,16 @@ import { fontsReady, workerUrl } from './preload';
 import { loadTile } from './tiles';
 import { mapStyle } from './style';
 import { addImages } from './images';
-import { addStoreLayers, CLUSTER, PIN, PIN_ON, selectStore, showAllNames, STORES, toGeoJSON } from './storeLayers';
+import { addStoreLayers, CLUSTER, PIN, PIN_ON, selectStore, showAllNames, showCircle, STORES, toGeoJSON } from './storeLayers';
 import './StoreMap.css';
 import { tr } from '@/core/i18n';
 
 setWorkerUrl(workerUrl);
 addProtocol('jeju', loadTile);
 
-const JEJU = [[126.14, 33.19], [126.98, 33.57]];
-const PAN_LIMIT = [[125.4, 32.6], [127.7, 34.4]];
-const MIN_ZOOM = 7;
+const KOREA = [[125.75, 33.1], [129.75, 38.3]];
+const PAN_LIMIT = [[119, 29.5], [137, 42]];
+const MIN_ZOOM = 5;
 const MAX_ZOOM = 18.5;
 const TAP_SLOP = 8;       // 손가락이 핀에서 조금 벗어나도 누른 것으로 본다 (px)
 const SAME_SPOT = 4e-5;   // 약 4m. 더 확대해도 따로 누를 수 없는 거리
@@ -33,14 +33,25 @@ function boundsOf(stores) {
   return new LngLatBounds([west, south], [east, north]);
 }
 
+/** 지도 위 [위도, 경도]에서 반경(m)만큼의 범위 */
+function boxAround([lat, lng], radius) {
+  const dLat = radius / 111195;
+  const dLng = dLat / Math.cos((lat * Math.PI) / 180);
+  return [[lng - dLng, lat - dLat], [lng + dLng, lat + dLat]];
+}
+
 /**
  * stores: 표시할 식당 [{ id, lat, lng, store_name, … }]
  * fit: 식당이 바뀌면 모두 보이게 맞춘다. fitKey가 그대로면 손님이 움직인 지도는 건드리지 않는다
+ * start: 식당을 받기 전에 보여 줄 범위 [[서, 남], [동, 북]]. 없으면 전국
+ * position, radius: 내 위치와 찾는 거리(m). 그 원이 보이게 맞춘다
+ * places: 전국을 볼 때 식당 대신 놓는 시·도 이름표 [{ key, name, count, at }]
  * padding: 지도를 가린 검색창과 목록의 크기 { top, right, bottom, left }
- * onView(ids): 지도를 움직여 보이는 식당이 바뀜(가운데에서 가까운 순). 전체에 맞춘 상태면 null
+ * onView(ids, view): 지도를 움직여 보이는 식당이 바뀜(가운데에서 가까운 순). 전체에 맞춘 상태면 null
+ *   view는 보고 있는 곳 { center: [위도, 경도], radius(m), zoom }
  * onSpot(ids): 같은 자리에 겹친 식당들을 누름
  */
-export default function StoreMap({ stores, selectedId, position, fit, fitKey, padding, allNames, onOpen, onView, onSpot, onUnavailable }) {
+export default function StoreMap({ stores, start, places, selectedId, position, radius, fit, fitKey, padding, allNames, locating, onLocate, onOpen, onPlace, onView, onSpot, onUnavailable }) {
   const box = useRef(null);
   const [map, setMap] = useState(null); // 식당 층까지 준비된 지도
   const [zoom, setZoom] = useState(null);
@@ -48,8 +59,8 @@ export default function StoreMap({ stores, selectedId, position, fit, fitKey, pa
   const fitted = useRef(null); // 마지막으로 맞춘 fitKey
   const latest = useRef({});
   latest.current = {
-    stores, padding, onOpen, onSpot, onUnavailable,
-    onView: (ids) => { moved.current = ids !== null; onView(ids); },
+    stores, padding, onOpen, onPlace, onSpot, onUnavailable,
+    onView: (ids, view) => { moved.current = ids !== null; onView(ids, view); },
   };
 
   useEffect(() => {
@@ -64,7 +75,7 @@ export default function StoreMap({ stores, selectedId, position, fit, fitKey, pa
         made = new MapLibre({
           container: box.current,
           style: mapStyle(),
-          bounds: JEJU,
+          bounds: start ?? KOREA,
           fitBoundsOptions: { padding: latest.current.padding },
           minZoom: MIN_ZOOM,
           maxZoom: MAX_ZOOM,
@@ -105,7 +116,7 @@ export default function StoreMap({ stores, selectedId, position, fit, fitKey, pa
       resize?.disconnect();
       made?.remove();
     };
-  }, []);
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   // 연결이 돌아오면 못 받은 지도를 다시 받는다
   useEffect(() => {
@@ -129,6 +140,8 @@ export default function StoreMap({ stores, selectedId, position, fit, fitKey, pa
     // 지난 목록을 새 목록으로 바꿨을 뿐이면 보던 자리를 지킨다
     if (map && fit && stores.length && !(moved.current && fitted.current === fitKey)) fitAll();
   }, [map, stores, fit, fitKey]); // eslint-disable-line react-hooks/exhaustive-deps
+  // 보던 자리를 지키는 동안 식당을 새로 받으면, 그 자리에 보이는 식당을 다시 알린다
+  useEffect(() => { if (map && !fit && moved.current) tellView(map, latest); }, [map, stores, fit]);
   // 가려진 크기만 바뀌었을 때는 손님이 보던 자리나 내 위치를 지킨다
   useEffect(() => {
     if (map && fit && !position && stores.length && !moved.current) fitAll();
@@ -142,20 +155,37 @@ export default function StoreMap({ stores, selectedId, position, fit, fitKey, pa
     el.setAttribute('role', 'img');
     el.setAttribute('aria-label', tr('내 위치'));
     const marker = new Marker({ element: el }).setLngLat([lng, lat]).addTo(map);
-    const { padding: pad } = latest.current;
-    map.flyTo({
-      center: [lng, lat],
-      zoom: Math.max(map.getZoom(), 14),
-      offset: [(pad.left - pad.right) / 2, (pad.top - pad.bottom) / 2],
-      duration: 900,
-    });
     return () => { marker.remove(); };
   }, [map, position]);
+  useEffect(() => {
+    if (!map) return;
+    showCircle(map, position, radius);
+    if (!position || fit) return;
+    const { top, right, bottom, left } = latest.current.padding;
+    map.fitBounds(boxAround(position, radius), { padding: { top, right, bottom, left }, duration: 900 });
+  }, [map, position, radius, fit]);
+
+  // 전국: 시·도 이름표
+  useEffect(() => {
+    if (!map || !places) return;
+    const { top, right, bottom, left } = latest.current.padding;
+    map.fitBounds(KOREA, { padding: { top, right, bottom, left }, animate: false }, { fitted: true });
+    const markers = places.map(({ key, name, count, at: [lat, lng] }) => {
+      const el = document.createElement('button');
+      el.type = 'button';
+      el.className = 'place-marker';
+      el.append(name, Object.assign(document.createElement('b'), { textContent: count }));
+      el.addEventListener('click', () => latest.current.onPlace(key));
+      return new Marker({ element: el }).setLngLat([lng, lat]).addTo(map);
+    });
+    return () => markers.forEach((m) => m.remove());
+  }, [map, places]);
 
   const step = (delta) => map?.easeTo({ zoom: Math.round(map.getZoom() + delta), duration: 250 });
   return (
     <div className="store-map" style={{ '--map-bottom': `${padding.cover ?? 0}px` }}>
       <div ref={box} className="store-map-canvas" data-ready={map ? '' : undefined} />
+      <button type="button" className="map-locate" aria-label={tr('내 주변 식당 보기')} disabled={locating} onClick={onLocate}><Icon name="locate" size={24} /></button>
       <div className="map-zoom">
         <button type="button" aria-label={tr('확대')} disabled={zoom >= MAX_ZOOM} onClick={() => step(1)}><Icon name="plus" size={22} /></button>
         <button type="button" aria-label={tr('축소')} disabled={zoom !== null && zoom <= MIN_ZOOM} onClick={() => step(-1)}><Icon name="minus" size={22} /></button>
@@ -189,17 +219,26 @@ function listen(map, latest) {
   map.on('moveend', (e) => {
     if (e.fitted) return latest.current.onView(null);
     if (e.resized) return;
-    const { stores, padding } = latest.current;
-    const { clientWidth, clientHeight } = map.getContainer();
-    const cover = padding.cover ?? 0;
-    // 검색창과 접힌 목록에 가려진 곳은 보이지 않는 것으로 본다
-    const inView = new LngLatBounds(
-      map.unproject([0, clientHeight - cover]),
-      map.unproject([clientWidth, padding.coverTop ?? 0]),
-    );
-    const center = inView.getCenter();
-    const narrow = Math.cos((center.lat * Math.PI) / 180);
-    const far = (s) => ((s.lng - center.lng) * narrow) ** 2 + (s.lat - center.lat) ** 2;
-    latest.current.onView(stores.filter((s) => inView.contains([s.lng, s.lat])).sort((a, b) => far(a) - far(b)).map((s) => s.id));
+    tellView(map, latest);
+  });
+}
+
+/** 지금 보이는 곳과 그 안의 식당을 알린다 */
+function tellView(map, latest) {
+  const { stores, padding } = latest.current;
+  const { clientWidth, clientHeight } = map.getContainer();
+  const cover = padding.cover ?? 0;
+  // 검색창과 접힌 목록에 가려진 곳은 보이지 않는 것으로 본다
+  const inView = new LngLatBounds(
+    map.unproject([0, clientHeight - cover]),
+    map.unproject([clientWidth, padding.coverTop ?? 0]),
+  );
+  const center = inView.getCenter();
+  const narrow = Math.cos((center.lat * Math.PI) / 180);
+  const far = (s) => ((s.lng - center.lng) * narrow) ** 2 + (s.lat - center.lat) ** 2;
+  latest.current.onView(stores.filter((s) => inView.contains([s.lng, s.lat])).sort((a, b) => far(a) - far(b)).map((s) => s.id), {
+    center: [center.lat, center.lng],
+    radius: center.distanceTo(inView.getNorthEast()),
+    zoom: map.getZoom(),
   });
 }

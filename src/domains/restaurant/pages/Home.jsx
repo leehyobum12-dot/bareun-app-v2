@@ -17,11 +17,10 @@ import { CHAT_ENABLED, ChatDock, ChatDockLocked, ChatDockOff, ChatPanel, useChat
 import { recordAction } from '@/core/lib/usage';
 import { useDebounce } from '@/shared/hooks/useDebounce';
 import { useMediaQuery, WIDE_SCREEN } from '@/shared/hooks/useMediaQuery';
-import { DISTRICTS, EMD_BY_DISTRICT, districtOf } from '@/shared/constants/region';
 import { BIZ_TYPE } from '@/shared/constants/tag';
-import { RestaurantApi } from '../api/restaurant.api';
+import { MAX_ROWS, RestaurantApi } from '../api/restaurant.api';
 import { buildAvoidTags, unmappedDiseases, sortKnownAvoidTagsFirst } from '../lib/avoidTags';
-import { getCurrentPosition } from '@/core/utils/geo';
+import { distanceMeters } from '@/core/utils/distance';
 import { sponsorFor } from '@/core/lib/sponsor';
 import { HEALTH_INPUT_ENABLED, SPONSOR_SLOT_LIST } from '@/core/config/env';
 import SponsorSlot from '@/shared/ui/SponsorSlot';
@@ -32,7 +31,11 @@ import { DATA_SOURCES_DOC } from '@/shared/legal/dataSources';
 import { openDriveNavigation } from '@/core/utils/openLink';
 import { CERT_FILTERS } from '../constants';
 import { suggestKeyword } from '../lib/search';
-import { markersQuery, NO_FILTERS, storesQuery } from '../lib/storeQueries';
+import { formatDistance } from '../lib/distance';
+import { areaParts, covers, groupByProvince, PROVINCE_AT_ONCE, PROVINCES, regionAt, regionsAround, shortProvince } from '../lib/regions';
+import { regionName } from '../lib/regionName';
+import { cardsQuery, markersQuery, NO_FILTERS, storesQuery } from '../lib/storeQueries';
+import { NEAR_STEPS, useHomeScope } from '../hooks/useHomeScope';
 import { pickToday } from '../lib/todayPick';
 import { useFilterStore } from '../stores/filterStore';
 import Icon from '@/shared/ui/Icon';
@@ -41,6 +44,8 @@ import './Home.mobile.css';
 import '../map/preload';
 import LocalEntry from '@/domains/local/components/LocalEntry';
 import ListSheet from '../components/ListSheet';
+import RegionPicker from '../components/RegionPicker';
+import { ProvinceRows, WhereToEat, WidenNear } from '../components/ScopeCards';
 import RestaurantCard from '../components/RestaurantCard';
 import StoreRow from '../components/mobile/StoreRow';
 import RestaurantDetailModal from '../components/RestaurantDetailModal';
@@ -50,9 +55,9 @@ const loadStoreMap = () => import('../map/StoreMap');
 const StoreMap = lazy(loadStoreMap);
 loadStoreMap().catch(() => {}); // 식당을 받는 동안 함께 받는다. 실패하면 그릴 때 다시 시도한다
 
-const PLACES = Object.values(EMD_BY_DISTRICT).flat();
 const NO_MARKERS = []; // 매번 새 배열을 만들면 지도 마커를 처음부터 다시 그린다
 const PEEK_TITLE = 52;
+const ASK_HEIGHT = 356; // 어디에서 찾을지 묻는 칸의 대략의 높이. 지도를 그 위에 맞춘다
 // 접은 목록에서 보이는 높이: 제목 + 오늘의 인증 밥상. 휴대폰 글자를 키우면 밥상 칸도 높아진다 (Home.mobile.css의 .today)
 const textScale = () => parseFloat(getComputedStyle(document.body).fontSize) / 17;
 const todayHeight = () => Math.max(76, 16 + 60 * textScale());
@@ -69,7 +74,16 @@ const sponsorAfter = (i) => {
   return Number.isInteger(nth) && nth >= 0 && nth < SPONSOR_MAX ? nth : -1;
 };
 
-const CARDS_STEP = 20; // 지도에 보이는 식당 목록을 한 번에 더 보여 주는 수
+const CARDS_STEP = 20; // 기기에서 고른 식당 목록을 한 번에 더 보여 주는 수
+const FEW = 5; // 내 주변 식당이 이보다 적으면 더 넓게 볼지 묻는다
+const SPOT_STEPS = [3000, 5000, 10000, 20000]; // '이 지역에서 찾기'가 한 번에 찾는 거리(m)
+const SPOT_ZOOM = 8.5; // 이보다 멀리서는 여러 시·도가 보여 '이 지역'이 어디인지 알 수 없다
+
+/** 이 지역에서 조건 없이 받아 둔 식당. 검색어를 고치거나 영어 이름을 찾을 때 쓴다 */
+const knownStores = (queryClient, regions) => {
+  const filters = { ...NO_FILTERS, regions: regions ?? null };
+  return queryClient.getQueryData(markersQuery(filters).queryKey) ?? queryClient.getQueryData(cardsQuery(filters).queryKey);
+};
 
 export default function Home() {
   const { user } = useAuth();
@@ -79,7 +93,7 @@ export default function Home() {
   const toast = useToast();
 
   // [Zustand] 필터 상태 — 컴포넌트 내부에서 호출
-  const { search, district, emd, bizType, cert, viewMode, setSearch, setDistrict, setEmd, setBizType, setCert, setViewMode, reset } = useFilterStore();
+  const { search, emd, bizType, cert, viewMode, recent, setSearch, setEmd, setBizType, setCert, setViewMode, reset } = useFilterStore();
   const debounced = useDebounce(search, 500);
 
   // 넓은 화면(PC·가로 태블릿)은 목록과 지도를 나란히, 좁은 화면은 지도 위로 목록을 끌어올린다
@@ -91,8 +105,8 @@ export default function Home() {
   const { mapPicks, clearMapPicks } = useChatStore();
 
   // [useState] 필터 외 UI 상태
-  const [userLoc, setUserLoc] = useState(null);
   const [area, setArea] = useState(null); // 손님이 지도를 움직인 뒤 보이는 식당 { ids, spot }. 전체를 보는 중이면 null
+  const [view, setView] = useState(null); // 손님이 지도를 움직여 보고 있는 곳 { center, radius, zoom }
   const [cardLimit, setCardLimit] = useState(CARDS_STEP);
   const [fitKey, setFitKey] = useState(0);
   const [noMap, setNoMap] = useState(false); // 지도를 그릴 수 없는 기기
@@ -101,20 +115,25 @@ export default function Home() {
   const [openDoc, setOpenDoc] = useState(null); // 처리방침이나 자료 출처 창
 
   const queryClient = useQueryClient();
+  const { scope, setScope, index, indexFailed, retryIndex, near, goNear, locating, regions, widerRegions } = useHomeScope();
   const typed = debounced.trim();
+  // 전국은 식당이 너무 많아, 검색하기 전에는 지역별 식당 수만 보여 준다
+  const nationwide = scope?.kind === 'all';
+  const national = !scope || (nationwide && !typed);
+  const ready = regions !== undefined && !national; // 식당을 받을 수 있는지
   const filters = useMemo(() => ({
-    district: district !== '전체 지역' ? district : null,
-    emd: district !== '전체 지역' && emd !== '전체 동네' ? emd : null,
+    regions: regions ?? null,
+    emd: emd !== '전체 동네' ? emd : null,
     bizType: bizType !== '전체' ? bizType : null,
     cert,
     avoidTags: buildAvoidTags(user?.healthProfile),
     // 영어로 적은 음식·동네·식당 이름은 한국어로 바꿔 찾는다
-    keyword: searchKeyword(typed, queryClient.getQueryData(markersQuery(NO_FILTERS).queryKey)) || null,
-  }), [district, emd, bizType, cert, typed, queryClient, user?.healthProfile]);
+    keyword: searchKeyword(typed, knownStores(queryClient, regions)) || null,
+  }), [regions, emd, bizType, cert, typed, queryClient, user?.healthProfile]);
 
   /*
    * [TanStack Query] 식당 목록 — 무한 스크롤
-   * - queryKey에 filters/userLoc 포함 → 필터 변경 시 자동 리페치
+   * - queryKey에 filters 포함 → 필터 변경 시 자동 리페치
    * - 5분 캐시 (staleTime), 2회 재시도 (retry)
    */
   const {
@@ -126,7 +145,7 @@ export default function Home() {
     isError,
     refetch,
     error,
-  } = useInfiniteQuery(storesQuery(filters, userLoc));
+  } = useInfiniteQuery({ ...storesQuery(filters), enabled: ready && !near });
 
   const rawRestaurants = useMemo(() => data?.pages.flat() ?? [], [data]);
   // 건강 필터 적용 시 정보 확인된 식당 먼저, 정보 없는 식당은 뒤로 (제외하지 않음)
@@ -135,61 +154,100 @@ export default function Home() {
     [rawRestaurants, filters.avoidTags],
   );
   // 지도를 움직이면 목록도 지도에 보이는 식당으로 바뀐다. 내 위치나 AI 추천을 보는 동안은 그 목록이 먼저다
-  const shownArea = !userLoc && !mapPicks ? area : null;
-  const { data: allCards, isError: areaFailed, refetch: refetchArea } = useQuery({
-    queryKey: ['restaurants', 'cards', filters],
-    queryFn: () => RestaurantApi.listAllCards({ filters }),
-    enabled: Boolean(shownArea) && (wide || listOpen),
+  const spot = scope?.kind === 'spot';
+  const shownArea = !near && !mapPicks && !national ? area : null;
+  const { data: allCards, isError: cardsFailed, refetch: refetchCards } = useQuery({
+    ...cardsQuery(filters),
+    enabled: ready && (Boolean(near) || (Boolean(shownArea) && (wide || listOpen))),
   });
+  // 내 주변: 받은 시·군·구의 식당에서 거리를 재어 고른다. 이 기기 안에서만 한다
+  const nearAt = near?.at;
+  const nearRadius = near?.radius;
+  const byDistance = useCallback((cards) => cards
+    .filter((r) => r.lat && r.lng)
+    .map((r) => ({ ...r, distance_meters: distanceMeters(nearAt, [r.lat, r.lng]) }))
+    .sort((a, b) => a.distance_meters - b.distance_meters), [nearAt]);
+  const nearCards = useMemo(() => {
+    if (!nearAt || !allCards) return null;
+    const cards = byDistance(allCards).filter((r) => r.distance_meters <= nearRadius);
+    return filters.avoidTags ? sortKnownAvoidTagsFirst(cards) : cards;
+  }, [nearAt, nearRadius, allCards, byDistance, filters.avoidTags]);
+  // 가까운 식당이 적으면 더 넓게 볼 때 몇 곳인지 알려 준다
+  const [nearest] = NEAR_STEPS;
+  const few = nearCards !== null && (nearRadius > nearest || nearCards.length < FEW);
+  const { data: widerCards } = useQuery({ ...cardsQuery({ ...filters, regions: widerRegions }), enabled: few });
+  const widen = useMemo(() => {
+    if (!few || !widerCards) return null;
+    const found = byDistance(widerCards);
+    const options = NEAR_STEPS.map((radius) => ({ radius, count: found.filter((r) => r.distance_meters <= radius).length }));
+    return options.at(-1).count > options[0].count ? options : null;
+  }, [few, widerCards, byDistance]);
   const areaCards = useMemo(() => {
     if (!shownArea || !allCards) return null;
     const byId = new Map(allCards.map((r) => [r.id, r]));
     const cards = shownArea.ids.map((id) => byId.get(id)).filter(Boolean);
     return filters.avoidTags ? sortKnownAvoidTagsFirst(cards) : cards;
   }, [shownArea, allCards, filters.avoidTags]);
+  // 옮긴 자리에서 찾는 중: 식당이 도착해야 이 자리에 보이는 식당을 안다
+  const waitingSpot = spot && !area && !mapPicks;
+  // 기기에서 고른 식당. 지난번에 이어 내 주변을 찾는 동안에도 받는 중으로 본다
+  const picked = near ? nearCards : areaCards;
+  const pickedHere = scope?.kind === 'near' || Boolean(shownArea);
   const list = useMemo(() => {
-    if (!shownArea) {
-      return { cards: restaurants, loading: isLoading, failed: isError, retry: refetch, hasMore: Boolean(hasNextPage) && !userLoc, more: fetchNextPage };
+    if (!pickedHere) {
+      return { cards: restaurants, loading: isLoading || waitingSpot, failed: isError, retry: refetch, hasMore: Boolean(hasNextPage), more: fetchNextPage };
     }
+    const failed = !picked && (cardsFailed || indexFailed);
     return {
-      cards: areaCards?.slice(0, cardLimit) ?? [],
-      loading: !areaCards && !areaFailed,
-      failed: areaFailed && !areaCards,
-      retry: refetchArea,
-      hasMore: (areaCards?.length ?? 0) > cardLimit,
+      cards: picked?.slice(0, cardLimit) ?? [],
+      loading: !picked && !failed,
+      failed,
+      retry: indexFailed ? retryIndex : refetchCards,
+      hasMore: (picked?.length ?? 0) > cardLimit,
       more: () => setCardLimit((n) => n + CARDS_STEP),
     };
-  }, [shownArea, areaCards, areaFailed, refetchArea, cardLimit, restaurants, isLoading, isError, refetch, hasNextPage, fetchNextPage, userLoc]);
+  }, [pickedHere, picked, cardsFailed, indexFailed, retryIndex, refetchCards, cardLimit, restaurants, isLoading, waitingSpot, isError, refetch, hasNextPage, fetchNextPage]);
 
-  const showArea = useCallback((ids, spot = false) => {
-    setArea(ids && { ids, spot });
+  const showArea = useCallback((ids, sameSpot = false) => {
+    setArea(ids && { ids, spot: sameSpot });
     setCardLimit(CARDS_STEP);
   }, []);
+  const onMapMove = useCallback((ids, moved) => {
+    showArea(ids);
+    setView(moved ?? null);
+  }, [showArea]);
   const showWhole = () => { showArea(null); setFitKey((n) => n + 1); };
   const unmapped = unmappedDiseases(user?.healthProfile);
   // 첫 쪽에서만 고른다. 받은 목록 전체에서 고르면 스크롤할 때마다 추천이 바뀐다
   const firstPage = data?.pages[0];
-  const today = useMemo(() => pickToday(firstPage ?? []), [firstPage]);
+  const closest = near ? nearCards?.[0] : null;
+  const pickedToday = useMemo(() => pickToday(firstPage ?? []), [firstPage]);
+  const today = near ? closest : pickedToday;
 
   /*
    * [TanStack Query] 지도 마커 — 별도 쿼리
-   * - filters만 의존 (userLoc 무관)
    * - 식당 목록과 독립적으로 캐싱
+   * - 내 주변에서는 거리로 고른 식당을 그대로 지도에 놓으므로 받지 않는다
    */
   const {
-    data: markers = NO_MARKERS,
+    data: loadedMarkers = NO_MARKERS,
     isError: markersError,
     refetch: refetchMarkers,
-  } = useQuery(markersQuery(filters));
+  } = useQuery({ ...markersQuery(filters), enabled: ready && !near });
+  const markers = near ? nearCards ?? NO_MARKERS : national ? NO_MARKERS : loadedMarkers;
   // 새로 받지 못해도 지난 목록이 있으면 그대로 보여 준다
   const markersReady = markers !== NO_MARKERS;
-  const markersFailed = markersError && !markersReady;
+  const markersFailed = !national && !markersReady && (near ? list.failed : markersError);
+  // 고른 시·군·구의 동네 이름. 조건 없이 받은 식당에서 모은다
+  const oneRegion = scope?.kind === 'region' && Boolean(scope.sigungu);
+  const { data: regionStores } = useQuery({ ...markersQuery({ ...NO_FILTERS, regions }), enabled: oneRegion });
+  const emds = useMemo(() => [...new Set(oneRegion ? regionStores?.map((s) => s.emd).filter(Boolean) : [])].sort((a, b) => a.localeCompare(b, 'ko')), [oneRegion, regionStores]);
 
   // 검색 결과가 없으면 비슷한 메뉴나 동네를 권한다
   const suggestion = useMemo(() => {
     if (!filters.keyword || isEnglish() || !markersReady || markers.length) return null; // 권하는 말이 한국어라 영어 화면에는 맞지 않는다
-    return suggestKeyword(filters.keyword, queryClient.getQueryData(markersQuery(NO_FILTERS).queryKey) ?? [], PLACES);
-  }, [filters.keyword, markersReady, markers, queryClient]);
+    return suggestKeyword(filters.keyword, knownStores(queryClient, regions) ?? [], emds);
+  }, [filters.keyword, markersReady, markers, queryClient, regions, emds]);
 
   // 오늘 쉬는 가게. 못 불러와도 목록은 그대로 쓴다
   const { data: offToday } = useQuery({ queryKey: ['store-board', 'today'], queryFn: RestaurantApi.listOffToday });
@@ -200,14 +258,15 @@ export default function Home() {
     if (lastFilters.current === filters) return;
     lastFilters.current = filters;
     clearMapPicks();
+    if (spot) return; // 보던 자리를 지키고, 새 식당이 오면 지도가 다시 알린다
     showArea(null);
-  }, [filters, clearMapPicks, showArea]);
+  }, [filters, spot, clearMapPicks, showArea]);
 
   // 내려 본 채로 검색이나 필터를 바꾸면 새 결과의 맨 위부터 보여 준다 (휴대폰은 펼친 목록, 넓은 화면은 페이지가 스크롤된다)
   useEffect(() => {
     if (listScrollRef.current) listScrollRef.current.scrollTop = 0;
     else if (feedRef.current?.getBoundingClientRect().top < 0) feedRef.current.scrollIntoView();
-  }, [filters, userLoc, area]);
+  }, [filters, nearAt, area]);
 
   // 에러 토스트
   useEffect(() => {
@@ -244,7 +303,7 @@ export default function Home() {
   /*
    * [TanStack Query] IntersectionObserver → fetchNextPage
    * - hasNextPage / isFetchingNextPage 자동 관리
-   * - userLoc 모드에서는 무한 스크롤 비활성, 지도에 보이는 식당은 받아 둔 카드를 조금씩 더 그린다
+   * - 내 주변과 지도에 보이는 식당은 받아 둔 카드를 조금씩 더 그린다
    */
   useEffect(() => {
     if (!sentinelRef.current || !list.hasMore || isFetchingNextPage || list.loading) return;
@@ -256,21 +315,28 @@ export default function Home() {
     return () => obs.disconnect();
   }, [list, isFetchingNextPage, wide]);
 
-  // 내 위치 켜기/끄기 — 켜면 가까운 순, 끄면 원래 필터 목록으로
-  const [locating, setLocating] = useState(false);
-  const toggleLocation = async () => {
-    if (userLoc) {
-      setUserLoc(null);
-      toast.success(tr('내 위치를 껐어요. 전체 목록을 보여드려요.'));
-      return;
-    }
-    setLocating(true);
-    try {
-      const loc = await getCurrentPosition();
-      setUserLoc(loc);
-      toast.success(tr('내 위치 기준으로 가까운 식당을 보여드려요.'));
-    } catch (e) { toast.error(e.message); }
-    finally { setLocating(false); }
+  /* 보는 범위 바꾸기. 범위를 바꾸면 움직여 둔 지도와 AI 추천은 잊는다 */
+  const changeScope = (next) => {
+    clearMapPicks();
+    onMapMove(null);
+    setScope(next);
+  };
+  const findNear = async () => {
+    if (!(await goNear())) return false;
+    clearMapPicks();
+    onMapMove(null);
+    return true;
+  };
+
+  // 옮긴 자리의 식당을 아직 받지 않았으면 '이 지역에서 찾기'를 보여 준다
+  const viewRegion = view && view.zoom >= SPOT_ZOOM ? regionAt(index, view.center, NEAR_STEPS[0]) : null;
+  const canSearchHere = Boolean(viewRegion) && !mapPicks
+    && (near ? distanceMeters(near.at, view.center) > near.radius / 2 : !(regions && covers(regions, viewRegion)));
+  const searchHere = () => {
+    const radius = SPOT_STEPS.find((step) => step >= view.radius) ?? SPOT_STEPS.at(-1);
+    clearMapPicks();
+    showArea(null);
+    setScope({ kind: 'spot', regions: regionsAround(index, view.center, radius) });
   };
 
   /*
@@ -279,6 +345,9 @@ export default function Home() {
    */
   const fromApp = Boolean(location.state?.fromApp);
   // chat: AI 대화도 한 칸으로 쌓는다. 대화에서 연 상세를 닫으면 대화로 돌아온다
+  // 지역 고르는 창도 한 칸으로 쌓아, 휴대폰 뒤로가기로 창만 닫히게 한다
+  const picking = Boolean(location.state?.pick) && !storeId;
+  const openPicker = (province) => { if (!picking) navigate('/', { state: { pick: true, province, fromApp: true } }); };
   const chatOff = useAppState().off.chat; // 관리자가 채팅을 꺼 두면 안내 글이 들어 있다
   const chatOpen = CHAT_ENABLED && chatOff === undefined && Boolean(user) && Boolean(location.state?.chat);
   const openChat = () => { if (!chatOpen) navigate('/', { state: { chat: true, fromApp: true } }); };
@@ -296,13 +365,33 @@ export default function Home() {
     openDriveNavigation({ name: r.store_name, lat: r.lat, lng: r.lng });
   };
 
-  // 목록 제목의 식당 수: 내 위치가 꺼져 있으면 지도 마커 수(전체), 켜져 있으면 근처 목록 수
-  const countReady = userLoc ? !isLoading && !isError : markersReady;
-  const count = userLoc ? restaurants.length : shownArea ? shownArea.ids.length : markers.length;
+  const groups = useMemo(() => groupByProvince(index), [index]);
+  const pickProvince = (group) => {
+    const [only] = group.sigungu;
+    if (group.sigungu.length === 1) changeScope({ kind: 'region', province: only.province, sigungu: only.sigungu });
+    else if (group.count <= PROVINCE_AT_ONCE) changeScope({ kind: 'region', province: group.province, sigungu: null });
+    else openPicker(group.province);
+  };
+
+  // 옮긴 자리의 이름: 가운데에서 가장 가까운 식당의 동네
+  const spotEmd = useMemo(() => (spot && area ? markers.find((m) => m.id === area.ids[0])?.emd : null), [spot, area, markers]);
+  const spotName = spotEmd ? tr('{place} 주변', { place: placeName(spotEmd) }) : tr('지도에서 고른 곳');
+  const scopeName = !scope ? tr('지역 고르기')
+    : scope.kind === 'near' ? (near ? tr('내 주변 {distance}', { distance: `${near.radius / 1000}km` }) : tr('찾는 중'))
+    : nationwide ? tr('전국')
+    : spot ? spotName
+    : regionName(scope);
+
+  // 목록 제목의 식당 수: 보이는 자리의 식당을 고르는 중이면 그 수, 아니면 지도에 놓은 식당 수(전체)
+  const countReady = markersReady && !waitingSpot;
+  const count = shownArea ? shownArea.ids.length : markers.length;
+  const capped = nationwide && !shownArea && count >= MAX_ROWS; // 전국 검색은 첫 1,000곳만 받는다
   const totalCount = count.toLocaleString(locale());
-  const listName = userLoc ? tr('내 주변 식당')
-    : shownArea ? (shownArea.spot ? tr('이 자리에') : tr('이 지도에'))
-    : filters.avoidTags ? tr('건강 필터 식당') : tr('인증 식당');
+  const listName = near ? tr('내 주변 식당')
+    : shownArea?.spot ? tr('이 자리에')
+    : spot ? tr('{place} 식당', { place: spotName })
+    : shownArea ? tr('이 지도에')
+    : filters.avoidTags ? tr('건강 필터 식당') : tr('{place} 식당', { place: scopeName });
 
   // 검색·지역·업종 — 휴대폰에서는 지도 위에 떠 있고, 넓은 화면에서는 목록 위에 놓인다
   const controls = (
@@ -314,25 +403,17 @@ export default function Home() {
       </div>
 
       <div className="scroll-x filterbar">
-        <button
-          type="button"
-          className={`locate ${userLoc ? 'on' : ''}`}
-          onClick={toggleLocation}
-          disabled={locating}
-          aria-pressed={Boolean(userLoc)}
-          aria-label={userLoc ? tr('내 위치 끄기') : tr('내 위치 켜기')}
-        >
-          <Icon name="locate" size={18} />
-          <span className="locate-label">{locating ? tr('찾는 중') : userLoc ? tr('내 위치 켬') : tr('내 위치')}</span>
+        <button type="button" className="locate on" aria-haspopup="dialog" aria-label={tr('보는 지역: {place}. 바꾸기', { place: scopeName })} onClick={() => openPicker()}>
+          <Icon name={scope?.kind === 'near' ? 'locate' : nationwide || spot ? 'map' : 'map-pin'} size={18} />
+          <span className="locate-label">{scopeName}</span>
+          <Icon name="chevron-right" size={16} className="locate-more" />
         </button>
-        <select value={district} onChange={e => setDistrict(e.target.value)} aria-label={tr('지역')}>
-          {DISTRICTS.map(d => <option key={d} value={d}>{placeName(d)}</option>)}
-        </select>
-        {district !== '전체 지역' && (
+        {oneRegion && emds.length > 1 && (
           <select value={emd} onChange={e => setEmd(e.target.value)} aria-label={tr('동네')}>
-            {EMD_BY_DISTRICT[district]?.map(e => <option key={e} value={e}>{placeName(e)}</option>)}
+            {['전체 동네', ...emds].map(e => <option key={e} value={e}>{placeName(e)}</option>)}
           </select>
         )}
+        {!national && <>
         <nav className="chips-row" aria-label={tr('인증')}>
           {CERT_FILTERS.map(({ label, value }) => (
             <button key={value} className={`chip chip-cert ${cert === value ? 'on' : ''}`} aria-pressed={cert === value}
@@ -344,6 +425,7 @@ export default function Home() {
             <button key={t} className={`chip ${bizType === t ? 'on' : ''}`} aria-pressed={bizType === t} onClick={() => setBizType(t)}>{t === '전체' ? tr('모든 업종') : bizName(t)}</button>
           ))}
         </nav>
+        </>}
       </div>
     </div>
   );
@@ -384,23 +466,52 @@ export default function Home() {
     </section>
   );
   const StoreItem = wide ? RestaurantCard : StoreRow; // PC와 휴대폰은 목록 모양이 다르다
+  const inSight = Boolean(shownArea) && (shownArea.spot || !spot); // '이 지도에 있는 식당'처럼 전체의 일부를 보는 중
+  const filtered = Boolean(filters.keyword || filters.emd || filters.bizType || filters.cert);
+  // 맞는 식당이 없을 때: 고칠 수 있는 말, 전국, 다른 지역 순으로 다음 할 일을 권한다
+  const noMatch = filters.keyword ? (
+    <EmptyState title={tr('\'{keyword}\' 검색 결과가 없어요', { keyword: typed })}
+      description={suggestion ? tr('혹시 이 말을 찾으셨나요?') : nationwide ? tr('낱말을 줄이거나 다른 말로 검색해 보세요.') : tr('{place}에는 없어요. 다른 지역도 찾아볼까요?', { place: scopeName })}
+      actionLabel={suggestion ? tr('\'{suggestion}\' 검색하기', { suggestion }) : nationwide ? tr('검색어 지우기') : tr('전국에서 찾기')}
+      onAction={() => (suggestion ? setSearch(suggestion) : nationwide ? reset() : changeScope({ kind: 'all' }))} />
+  ) : filtered ? (
+    <EmptyState title={tr('조건에 맞는 식당이 없어요')} description={tr('동네를 바꾸거나 건강 필터를 확인해 보세요.')}
+      actionLabel={tr('조건 모두 지우기')} onAction={reset} />
+  ) : near ? (
+    <EmptyState title={tr('{distance} 안에 인증 식당이 없어요', { distance: `${near.radius / 1000}km` })} description={tr('가실 곳의 지역을 골라 미리 찾아보세요.')}
+      actionLabel={tr('지역 고르기')} onAction={() => openPicker()} />
+  ) : (
+    <EmptyState title={tr('아직 식당이 없는 지역이에요')} description={tr('다른 지역을 골라 보세요.')}
+      actionLabel={tr('지역 고르기')} onAction={() => openPicker()} />
+  );
+  const ask = !scope && <WhereToEat locating={locating} onNear={findNear} onPick={() => openPicker()} />;
+  const provinces = indexFailed ? (
+    <EmptyState title={tr('지역 목록을 불러오지 못했어요.')} description={tr('인터넷 연결을 확인한 뒤 다시 시도해 주세요.')}
+      actionLabel={tr('다시 시도')} onAction={() => retryIndex()} />
+  ) : <ProvinceRows groups={groups} onPick={pickProvince} />;
   const feed = (
     <>
-      <div className="feed" ref={feedRef}>
+      {national ? (
+        <div className="feed" ref={feedRef}>
+          {ask}
+          {wide && !ask && <div className="feed-head"><h2>{tr('지역을 골라 주세요')}</h2></div>}
+          {provinces}
+        </div>
+      ) : <div className="feed" ref={feedRef}>
         {wide && <div className="feed-head">
-          <h2>{shownArea ? tr('{listName} 있는 식당', { listName }) : listName}</h2>
-          {/* 총 개수: 근처 모드는 3km 안 전체를 한 번에 받고, 그 외에는 지도 마커 쿼리가 필터에 맞는 전체 목록이다 */}
-          {!isLoading && (userLoc || markersReady) && (
-            <span>{userLoc ? tr('내 주변 3km · 총 {totalCount}곳', { totalCount }) : shownArea ? tr('{totalCount}곳', { totalCount }) : tr('총 {totalCount}곳', { totalCount })}</span>
+          <h2>{inSight ? tr('{listName} 있는 식당', { listName }) : listName}</h2>
+          {countReady && !list.loading && (
+            <span>{near ? tr('가까운 순 · {totalCount}곳', { totalCount }) : capped ? tr('{totalCount}곳 이상', { totalCount }) : shownArea ? tr('{totalCount}곳', { totalCount }) : tr('총 {totalCount}곳', { totalCount })}</span>
           )}
         </div>}
-        {shownArea && count > 0 && (
+        {widen && <WidenNear options={widen} radius={near.radius} onChange={(radius) => { setCardLimit(CARDS_STEP); setScope({ kind: 'near', radius }); }} />}
+        {inSight && count > 0 && (
           <button type="button" className="feed-whole" onClick={showWhole}>
             {shownArea.spot ? tr('같은 자리에 있는 식당이에요') : tr('지도를 움직이면 목록도 바뀌어요')}<b>{tr('전체 보기')}</b>
           </button>
         )}
 
-        {shownArea && count === 0 ? (
+        {spot && markersReady && !markers.length ? noMatch : shownArea && count === 0 && !spot ? (
           <EmptyState title={tr('이 지도 안에는 맞는 식당이 없어요')} description={tr('지도를 옮기거나 축소해 보세요.')}
             actionLabel={tr('전체 식당 보기')} onAction={showWhole} />
         ) : list.loading ? (
@@ -409,21 +520,12 @@ export default function Home() {
           <EmptyState title={tr('식당을 불러오지 못했어요')} description={tr('인터넷 연결을 확인한 뒤 다시 시도해 주세요.')}
             actionLabel={tr('다시 시도')} onAction={() => list.retry()} />
         ) : list.cards.length === 0 ? (
-          userLoc
-            ? <EmptyState title={tr('내 주변 3km 안에 맞는 식당이 없어요')} description={tr('내 위치를 끄면 전체 식당을 볼 수 있어요.')}
-              actionLabel={tr('내 위치 끄기')} onAction={toggleLocation} />
-            : filters.keyword
-            ? <EmptyState title={tr('\'{keyword}\' 검색 결과가 없어요', { keyword: typed })}
-              description={suggestion ? tr('혹시 이 말을 찾으셨나요?') : tr('낱말을 줄이거나 다른 말로 검색해 보세요.')}
-              actionLabel={suggestion ? tr('\'{suggestion}\' 검색하기', { suggestion }) : tr('전체 식당 보기')}
-              onAction={() => (suggestion ? setSearch(suggestion) : reset())} />
-            : <EmptyState title={tr('조건에 맞는 식당이 없어요')} description={tr('동네를 바꾸거나 건강 필터를 확인해 보세요.')}
-              actionLabel={tr('전체 지역으로')} onAction={() => reset()} />
+          noMatch
         ) : (
           list.cards.map((r, i) => (
             <Fragment key={r.id}>
               <StoreItem restaurant={r} off={offToday?.[r.id]} index={i}
-                showDistance={Boolean(userLoc)} healthFilterActive={Boolean(filters.avoidTags)}
+                showDistance={Boolean(near)} healthFilterActive={Boolean(filters.avoidTags)}
                 onOpen={openDetail} onDirections={openDirections} />
               {sponsorSlot(i)}
               {!filters.keyword && i + 1 === Math.min(LOCAL_AFTER, list.cards.length) && <LocalEntry />}
@@ -434,7 +536,7 @@ export default function Home() {
         {!shownArea && isFetchingNextPage && <SkeletonCard />}
         {list.hasMore && !list.loading && <div ref={sentinelRef} style={{ height: 10 }} />}
         {!list.hasMore && !list.loading && list.cards.length > 0 && <p className="feed-end">{tr('마지막 식당이에요')}</p>}
-      </div>
+      </div>}
 
       <p className="disclaimer">
         {tr('본 서비스는 공공데이터 기반 필터링 정보이며, 의학적 진단·처방을 대신할 수 없습니다. 취식 전 담당 의사와 상의하십시오.')}
@@ -452,33 +554,45 @@ export default function Home() {
   // 좌표가 없는 식당은 지도에 놓을 수 없다
   const mapStores = useMemo(() => (mapPicks ?? markers).filter((m) => m.lat && m.lng), [mapPicks, markers]);
   // 식당을 찾는 중에는 찾은 결과만 보이게 오늘의 밥상을 접는다
-  const searching = Boolean(filters.keyword || filters.district || filters.bizType || filters.cert);
+  const searching = Boolean(filters.keyword || filters.emd || filters.bizType || filters.cert);
   const showToday = !wide && !short && !searching && Boolean(today) && markers.length > 0;
-  const peek = showToday ? PEEK_TITLE + todayHeight() + 16 : PEEK_TITLE;
+  const asking = !wide && !scope;
+  const peek = asking ? ASK_HEIGHT : showToday ? PEEK_TITLE + todayHeight() + 16 : PEEK_TITLE;
   // 휴대폰은 위쪽 검색·필터와 아래쪽 목록만큼 비워서 맞춘다. 넓은 화면은 지도를 가리는 것이 없다
   const mapPadding = useMemo(() => {
     if (wide) return { top: 60, right: 60, bottom: 60, left: 60 };
+    if (asking) return { top: 24, right: 24, bottom: peek + 30, left: 24, cover: peek };
     const bottom = peek;
     const gap = mapPicks ? 84 : 24; // 추천 안내 단추 자리
     return short // 가로로 든 휴대폰: 검색·필터가 한 줄
       ? { top: 80, right: 70, bottom: bottom + gap, left: 40, cover: bottom, coverTop: 64 }
       : { top: 142, right: 40, bottom: bottom + gap, left: 40, cover: bottom, coverTop: 112 };
-  }, [wide, short, mapPicks, peek]);
+  }, [wide, short, asking, mapPicks, peek]);
   // 지도를 다시 맞출 때를 정한다: 조건, 추천, 내 위치, '전체 보기'가 바뀔 때
-  const mapView = JSON.stringify([fitKey, filters, mapPicks?.map((p) => p.id), Boolean(userLoc)]);
+  const mapView = JSON.stringify([fitKey, filters, mapPicks?.map((p) => p.id), Boolean(near)]);
+  // 전국 화면의 시·도 이름표. 지도에 놓을 자리를 모르는 시·도는 목록에만 나온다
+  const provinceMarkers = useMemo(() => (national && groups.length ? groups.filter((g) => PROVINCES[g.province]).map((g) => ({
+    key: g.province, name: placeName(shortProvince(g.province)), count: g.count.toLocaleString(locale()), at: PROVINCES[g.province].at,
+  })) : null), [national, groups]);
+  // 식당을 받기 전에 보여 줄 곳: 고른 지역의 범위
+  const start = useMemo(() => {
+    const boxes = scope?.kind === 'region' ? index.filter((r) => r.west !== null && covers([scope], r)) : [];
+    return boxes.length ? [[Math.min(...boxes.map((r) => r.west)), Math.min(...boxes.map((r) => r.south))], [Math.max(...boxes.map((r) => r.east)), Math.max(...boxes.map((r) => r.north))]] : null;
+  }, [scope, index]);
   const openSpot = (ids) => {
     showArea(ids, true);
     if (!wide) setViewMode('list');
   };
 
-  const listTitle = countReady ? tr('{listName} {totalCount}곳', { listName, totalCount }) : listName;
+  const listTitle = national ? tr('지역을 누르면 식당이 보여요') : !countReady ? listName
+    : capped ? tr('{listName} {totalCount}곳 이상', { listName, totalCount }) : tr('{listName} {totalCount}곳', { listName, totalCount });
   const todayCard = showToday && (
     <button type="button" className="today" onClick={() => openDetail(today.id)}>
       <span className="today-dish"><Dish store={today} /></span>
       <span className="today-text">
-        <em>{tr('오늘의 인증 밥상')}</em>
+        <em>{near ? tr('가장 가까운 인증 식당') : tr('오늘의 인증 밥상')}</em>
         <strong>{storeName(today.store_name)}</strong>
-        <small>{[menuName(today.main_menu), today.emd && placeName(districtOf(today), today.emd)].filter(Boolean).join(' · ')}</small>
+        <small>{[menuName(today.main_menu), near ? formatDistance(today.distance_meters) : today.emd && placeName(...areaParts(today), today.emd)].filter(Boolean).join(' · ')}</small>
       </span>
       <Icon name="chevron-right" size={22} />
     </button>
@@ -504,37 +618,44 @@ export default function Home() {
         {wide && (
           <div className="home-list">
             {guide}
-            {controls}
+            {scope && controls}
             {feed}
           </div>
         )}
 
         {/* ── 지도 ── 마커를 누르면 바로 가게 상세가 열림 */}
         <div className="map-stage">
-          {!wide && controls}
+          {!wide && scope && controls}
           {!noMap && (
             <Suspense fallback={null}>
-              <StoreMap stores={mapStores} selectedId={storeId} position={userLoc}
-                fit={!userLoc || Boolean(mapPicks)} fitKey={mapView} padding={mapPadding} allNames={Boolean(mapPicks)}
-                onOpen={openDetail} onView={showArea} onSpot={openSpot} onUnavailable={() => setNoMap(true)} />
+              <StoreMap stores={mapStores} start={start} places={provinceMarkers} selectedId={storeId} position={nearAt} radius={nearRadius}
+                fit={Boolean(mapPicks) || (!near && !spot && !national)} fitKey={mapView} padding={mapPadding} allNames={Boolean(mapPicks)}
+                locating={locating} onLocate={findNear} onOpen={openDetail} onPlace={(key) => pickProvince(groups.find((g) => g.province === key))} onView={onMapMove} onSpot={openSpot} onUnavailable={() => setNoMap(true)} />
             </Suspense>
           )}
           {noMap ? (
             <div className="map-notice" role="status">
               <p>{tr('이 기기에서는 지도를 보여드릴 수 없어요. 식당은 목록에서 찾아 주세요.')}</p>
-              {!wide && <Button size="sm" onClick={() => setViewMode('list')}>{tr('목록 보기')}</Button>}
+              {!wide && scope && <Button size="sm" onClick={() => setViewMode('list')}>{tr('목록 보기')}</Button>}
             </div>
           ) : markersFailed ? (
             <div className="map-notice" role="alert">
               <p>{tr('식당 위치를 불러오지 못했어요.')}</p>
-              <Button size="sm" onClick={() => refetchMarkers()}>{tr('다시 시도')}</Button>
+              <Button size="sm" onClick={() => (near ? list.retry() : refetchMarkers())}>{tr('다시 시도')}</Button>
             </div>
-          ) : markersReady && markers.length === 0 && !mapPicks && (
+          ) : markersReady && markers.length === 0 && !mapPicks && !canSearchHere && (!near || !widen) && (
             <div className="map-notice" role="status">
-              <p>{filters.keyword ? tr('\'{keyword}\' 검색 결과가 없어요.', { keyword: typed }) : tr('조건에 맞는 식당이 없어요.')}</p>
+              <p>{filters.keyword ? tr('\'{keyword}\' 검색 결과가 없어요.', { keyword: typed }) : filtered ? tr('조건에 맞는 식당이 없어요.') : near ? tr('{distance} 안에 인증 식당이 없어요', { distance: `${near.radius / 1000}km` }) : tr('아직 식당이 없는 지역이에요')}</p>
               {suggestion && <Button size="sm" onClick={() => setSearch(suggestion)}>{tr('\'{suggestion}\' 검색하기', { suggestion })}</Button>}
-              <Button size="sm" variant="ghost" onClick={() => reset()}>{tr('전체 식당 보기')}</Button>
+              {filters.keyword && !nationwide && !suggestion && <Button size="sm" onClick={() => changeScope({ kind: 'all' })}>{tr('전국에서 찾기')}</Button>}
+              {filtered
+                ? <Button size="sm" variant="ghost" onClick={reset}>{tr('조건 모두 지우기')}</Button>
+                : <Button size="sm" onClick={() => openPicker()}>{tr('지역 고르기')}</Button>}
             </div>
+          )}
+          {/* 옮긴 자리의 식당은 손님이 누를 때만 받는다. 지도를 움직일 때마다 받으면 느리고, 보던 목록이 사라진다 */}
+          {canSearchHere && !asking && (
+            <button type="button" className="search-here" onClick={searchHere}><Icon name="refresh" size={18} />{tr('이 지역에서 찾기')}</button>
           )}
           {/* AI가 추천한 식당만 지도에 남아 있을 때, 전체로 돌아가는 길을 늘 보여 준다 */}
           {mapPicks && (
@@ -542,7 +663,7 @@ export default function Home() {
               {tr('AI 추천 {picks}곳만 표시 중', { picks: mapPicks.length })}<b>{tr('전체 보기')}</b>
             </button>
           )}
-          {!wide && (
+          {asking ? ask : !wide && (
             <ListSheet open={listOpen} onChange={(open) => setViewMode(open ? 'list' : 'map')}
               peek={peek} title={listTitle} preview={todayCard} scrollRef={listScrollRef}>
               {/* 건강 필터나 광고 안내가 있을 때만 위에 두고, 아니면 식당부터 보여 준다 */}
@@ -557,6 +678,14 @@ export default function Home() {
         {chatOpen && <ChatPanel avoidTags={filters.avoidTags} diseases={diseases} onOpenStore={openDetail} onClose={closeSheet} />}
         {CHAT_ENABLED && (chatOff !== undefined ? <ChatDockOff message={chatOff} /> : user ? <ChatDock onOpen={openChat} /> : <ChatDockLocked onJoin={() => join('chat')} />)}
       </div>
+
+      {picking && (
+        <RegionPicker regions={index} failed={indexFailed} onRetry={retryIndex} scope={scope} recent={recent} province={location.state.province} locating={locating}
+          onNear={async () => { if (await findNear()) closeSheet(); }}
+          onPick={({ province, sigungu }) => { changeScope({ kind: 'region', province, sigungu: sigungu ?? null }); closeSheet(); }}
+          onAll={() => { changeScope({ kind: 'all' }); closeSheet(); }}
+          onClose={closeSheet} />
+      )}
 
       {openDoc && <LegalModal doc={openDoc} onClose={() => setOpenDoc(null)} />}
 

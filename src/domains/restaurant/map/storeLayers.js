@@ -42,7 +42,25 @@ const pinLayer = (id, on) => ({
   paint: { 'text-color': on ? '#A3350A' : '#2F1809', 'text-halo-color': '#fff', 'text-halo-width': 2 },
 });
 
+const CIRCLE = 'near-circle';
+const nothing = { type: 'FeatureCollection', features: [] };
+
+/** 내 위치 둘레의 찾는 범위. 위치가 없으면 지운다 */
+export function showCircle(map, position, radius) {
+  if (!position) return map.getSource(CIRCLE).setData(nothing);
+  const [lat, lng] = position;
+  const size = radius / 111195; // 위도 1도의 길이(m)
+  const ring = Array.from({ length: 73 }, (_, i) => {
+    const angle = (i * 5 * Math.PI) / 180;
+    return [lng + (Math.sin(angle) * size) / Math.cos((lat * Math.PI) / 180), lat + Math.cos(angle) * size];
+  });
+  map.getSource(CIRCLE).setData({ type: 'Feature', properties: {}, geometry: { type: 'Polygon', coordinates: [ring] } });
+}
+
 export function addStoreLayers(map, stores) {
+  map.addSource(CIRCLE, { type: 'geojson', data: nothing });
+  map.addLayer({ id: CIRCLE, type: 'fill', source: CIRCLE, paint: { 'fill-color': '#1C66A5', 'fill-opacity': .07 } });
+  map.addLayer({ id: `${CIRCLE}-edge`, type: 'line', source: CIRCLE, paint: { 'line-color': '#1C66A5', 'line-width': 2, 'line-dasharray': [3, 2] } });
   map.addSource(STORES, { type: 'geojson', data: toGeoJSON(stores), cluster: true, clusterRadius: 46, clusterMaxZoom: 15 });
   const radius = ['step', COUNT, 17, 10, 20, 50, 25, 150, 31];
   map.addLayer({
