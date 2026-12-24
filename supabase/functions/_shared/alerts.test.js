@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { alertText, KINDS, testText } from './alerts.js'
+import { alertText, isUrgent, KINDS, testText } from './alerts.js'
 
 const incident = { started_at: '2026-12-23T15:45:00Z', ended_at: '2026-12-23T16:50:00Z' }
 const sample = { chat_used: 121, chat_failed: 3, chat_limit: 150, db_bytes: 420 * 1024 * 1024, file_bytes: 100 * 1024 * 1024 }
@@ -25,6 +25,12 @@ test('해결은 이어진 시간을 적고, 끝을 알리지 않는 것은 null'
 test('값을 읽지 못해도 글이 깨지지 않는다', () => {
   for (const kind of Object.keys(KINDS)) assert.doesNotMatch(alertText(kind, 'started'), /undefined|null|NaN/)
   assert.doesNotMatch(testText({}), /undefined|null|NaN/)
+})
+test('지금 움직여야 하는 문제만 울린다', () => {
+  assert.deepEqual(Object.keys(KINDS).filter((kind) => isUrgent(kind, 'started')), ['site', 'data', 'login', 'errors'])
+  assert.equal(isUrgent('site', 'ended'), false)
+  assert.match(alertText('site', 'started'), /^🔴 \*\[지금\]/)
+  assert.match(alertText('chat', 'started'), /^🟡 \*\[확인\]/)
 })
 test('시험 알림은 지금 상태와 예시를 나눠 보여 준다', () => {
   const at = '2026-12-23T15:40:00Z'
