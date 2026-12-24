@@ -111,7 +111,7 @@ export function trLegal(text) {
 
 /* ── 식당 자료: 한국어로 저장된 이름을 읽을 수 있게 바꾼다 ── */
 
-/** 식당 이름. 영어에서는 소리 나는 대로 적는다 */
+/** 식당 이름. 영어에서는 고유한 말은 소리 나는 대로, 음식은 뜻으로 적는다 */
 export const storeName = (name) => pack()?.storeName(name) ?? name ?? ''
 /** 영어로 볼 때만 곁들이는 원래 이름 (간판을 찾고 길을 물을 때 쓴다). 한국어 화면이거나 같으면 null */
 export const originalName = (name) => (isEnglish() && storeName(name) !== name ? name : null)
