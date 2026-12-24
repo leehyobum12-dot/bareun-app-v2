@@ -129,9 +129,9 @@ export default function StoreMap({ stores, selectedId, position, fit, fitKey, pa
     // 지난 목록을 새 목록으로 바꿨을 뿐이면 보던 자리를 지킨다
     if (map && fit && stores.length && !(moved.current && fitted.current === fitKey)) fitAll();
   }, [map, stores, fit, fitKey]); // eslint-disable-line react-hooks/exhaustive-deps
-  // 가려진 크기만 바뀌었을 때는 손님이 보던 자리를 지킨다
+  // 가려진 크기만 바뀌었을 때는 손님이 보던 자리나 내 위치를 지킨다
   useEffect(() => {
-    if (map && fit && stores.length && !moved.current) fitAll();
+    if (map && fit && !position && stores.length && !moved.current) fitAll();
   }, [padding]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {

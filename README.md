@@ -208,6 +208,8 @@ Vercel과 다른 점: `assets` 파일은 무료 요청 횟수를 아끼려고 Wo
 
 사장님이 저장하는 값과 서류를 DB에서도 검사하려면 `supabase/sql/local_picks.sql` 다음에 `supabase/sql/owner_input_checks.sql`을 실행하고, 앱과 `delete-account` 함수를 배포합니다. 서류 없이 7일이 지난 가게 연동은 매일 오전 4시 20분에 풀립니다. 전화번호 규칙은 `src/core/security/validators.js`와 DB의 `is_store_phone`이 같아야 합니다. 규칙 시험: `node --test src/core/utils/formatters.test.js`
 
+같은 순간에 누른 승인, 반려, 신청 취소가 어긋나지 않게 하려면 `supabase/sql/owner_input_checks.sql` 다음에 `supabase/sql/concurrent_actions.sql`을 실행합니다. 앱 배포와 순서는 상관없습니다. 가게 신청을 다루는 함수를 새로 만들 때는 `restaurants` 행을 먼저 잠그고 `owner_verifications`를 봅니다.
+
 관리자 도구를 켜는 순서: `supabase/sql/monitoring.sql` 다음에 `supabase/sql/admin_tools.sql`을 실행한 뒤 앱을 배포합니다. 먼저 배포하면 홈은 그대로 나오지만 신고와 관리자 도구가 오류 안내를 냅니다. 기능을 끄는 스위치는 화면뿐 아니라 DB 함수도 막습니다.
 
 ## 🌐 언어

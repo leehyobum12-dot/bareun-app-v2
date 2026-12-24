@@ -8,7 +8,8 @@ const MAP_DATA = '/assets/map/jeju-20261216';
 const BUNDLE_ZOOM = 12; // 이보다 먼 단계는 모두 base 파일에 들어 있다
 const RETRY_MS = [500, 2000];
 
-const EMPTY = new ArrayBuffer(0);
+// 지도가 받은 버퍼를 worker로 옮기고 나면 다시 쓸 수 없어 매번 새로 만든다
+const emptyTile = () => ({ data: new ArrayBuffer(0) });
 const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
 async function download(file) {
@@ -53,10 +54,10 @@ export async function loadTile({ url }) {
   const [z, x, y] = key.split('/').map(Number);
   const shift = z - BUNDLE_ZOOM;
   const name = shift < 0 ? 'base' : `${x >> shift}-${y >> shift}`;
-  if (!(await bundleNames()).has(name)) return { data: EMPTY }; // 바다
+  if (!(await bundleNames()).has(name)) return emptyTile(); // 바다
   const { buffer, index, start } = await bundle(name);
   const found = index[key];
-  if (!found) return { data: EMPTY };
+  if (!found) return emptyTile();
   const tile = gunzipSync(new Uint8Array(buffer, start + found[0], found[1]));
   const rename = mapNamer();
   return { data: (rename ? renameTile(tile, rename) : tile).buffer };
