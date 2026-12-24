@@ -5,9 +5,11 @@ import { initSentry } from '@/core/lib/sentry'
 import { startHealth } from '@/core/lib/health'
 import { reloadOnMissingChunk } from '@/core/lib/chunkReload'
 import { reloadOnNewVersion } from '@/core/lib/freshVersion'
+import { loadFont } from '@/core/lib/font'
 import { startLanguage } from '@/core/i18n'
 import App from './app/App'
 
+loadFont()
 // [Phase 5] Sentry 초기화 — React 렌더링 전에 실행
 initSentry()
 startHealth()

@@ -12,6 +12,7 @@ import PinPicker from './PinPicker'
  * 2. 지도에서 핀을 가게에 맞춘다. 저장하는 좌표는 사장님이 정한 이 위치다.
  */
 const SCRIPT_SRC = 'https://t1.kakaocdn.net/mapjsapi/bundle/postcode/prod/postcode.v2.js'
+const SCRIPT_WAIT_MS = 15_000
 
 const loadPostcodeScript = () => new Promise((resolve, reject) => {
     if (window.daum?.Postcode) return resolve()
@@ -21,6 +22,7 @@ const loadPostcodeScript = () => new Promise((resolve, reject) => {
     script.src = SCRIPT_SRC
     script.onload = resolve
     script.onerror = reject
+    setTimeout(reject, SCRIPT_WAIT_MS) // 답이 없는 서버를 끝없이 기다리지 않는다
     document.body.appendChild(script)
 })
 
