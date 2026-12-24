@@ -1,4 +1,4 @@
--- 발주 품목에 '산 곳'을 함께 저장한다. owner_orders.sql 다음에 한 번 실행한다.
+-- 발주 품목에 '산 곳'을 함께 저장한다. owner_orders.sql과 concurrent_actions.sql 다음에 한 번 실행한다.
 -- 함수 하나만 바뀐다. place를 보내지 않는 예전 앱도 그대로 저장된다
 begin;
 
@@ -44,6 +44,7 @@ begin
            'place', nullif(btrim(i ->> 'place'), '')) order by n)
     into v_items from jsonb_array_elements(p_items) with ordinality t (i, n);
 
+  perform pg_advisory_xact_lock(hashtextextended('desk:' || v_uid::text, 0)); -- 동시에 눌러도 하루 20건까지
   if (select count(*) from public.supply_orders where restaurant_id = p_store and owner_id = v_uid and ordered_on = p_day and id <> p_id) >= 20 then
     raise exception '하루에 20번까지 기록할 수 있습니다.';
   end if;
@@ -57,4 +58,4 @@ $$;
 
 commit;
 
--- 되돌리기: owner_orders.sql의 save_supply_order를 create or replace로 다시 실행한다. 이미 적은 산 곳은 남지만 화면에 쓰이지 않는다.
+-- 되돌리기: concurrent_actions.sql의 save_supply_order를 다시 실행한다. 이미 적은 산 곳은 남지만 화면에 쓰이지 않는다.
