@@ -5,6 +5,8 @@
 import { AppError } from '@/core/lib/api';
 import { tr } from '@/core/i18n';
 
+export { distanceMeters } from './distance';
+
 /**
  * 현재 위치 가져오기
  *

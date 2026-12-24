@@ -218,6 +218,8 @@ Vercel과 다른 점: `assets` 파일은 무료 요청 횟수를 아끼려고 Wo
 
 전화번호 신고를 저절로 처리하려면 `supabase/sql/concurrent_actions.sql` 다음에 `supabase/sql/phone_reports.sql`을 실행한 뒤 앱을 배포합니다. '전화번호가 달라요'나 '전화번호를 지워 주세요' 신고가 오면 번호를 바로 가리고, 관리자가 신고 · 문의에서 한 번 눌러 고치거나 되돌립니다. 사장님이 연결된 가게와 관리자가 확인한 번호는 가리지 않으며, 저절로 가리는 것은 하루 10곳까지입니다. 규칙 시험: `node --test src/domains/support/lib/feedback.test.js`
 
+오늘 여기 어때요(`/today`)와 같이 고르기(`/pick/:id`)를 켜는 순서: `supabase/sql/concurrent_actions.sql` 다음에 `supabase/sql/group_picks.sql`을 실행한 뒤 앱을 배포합니다. 먼저 배포하면 식당 뽑기는 되고 투표 만들기만 오류 안내를 냅니다. 어느 식당인지는 링크의 `#` 뒤에만 있고 서버로 보내지 않습니다. '내 주변'에서 고른 식당 번호로 위치가 드러나지 않게 하는 규칙이니, 번호를 DB나 요청에 넣지 마세요. 규칙 시험: `node --test src/domains/picks/lib/picks.test.js`
+
 관리자 도구를 켜는 순서: `supabase/sql/monitoring.sql` 다음에 `supabase/sql/admin_tools.sql`을 실행한 뒤 앱을 배포합니다. 먼저 배포하면 홈은 그대로 나오지만 신고와 관리자 도구가 오류 안내를 냅니다. 기능을 끄는 스위치는 화면뿐 아니라 DB 함수도 막습니다.
 
 ## 🌐 언어

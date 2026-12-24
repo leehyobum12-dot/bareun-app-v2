@@ -1,5 +1,4 @@
-// core/utils/distance.js — 두 자리 사이의 거리. 이 기기 안에서만 계산한다
-
+// src/core/utils/distance.js — 거리는 이 기기에서 잰다. 앱 설정이 필요 없어 규칙 시험에서도 바로 쓴다
 const rad = (deg) => (deg * Math.PI) / 180;
 
 /** 두 좌표 [위도, 경도] 사이의 직선 거리(m) */
