@@ -346,8 +346,8 @@ export const legal = {
     'Ministry of Food and Drug Safety: published penalties for food service businesses',
   '사장님 화면의 도매 시세':
     'Wholesale prices on the owner screens',
-  '한국농수산식품유통공사, 일별 도 · 소매 가격정보':
-    'Korea Agro-Fisheries & Food Trade Corporation: daily wholesale and retail prices',
+  '한국농수산식품유통공사, 전국 공영도매시장 정산정보 (서울 가락시장)':
+    'Korea Agro-Fisheries & Food Trade Corporation: settlement prices at public wholesale markets (Garak Market, Seoul)',
   '지도':
     'Map',
   '© OpenStreetMap 기여자(ODbL), Overture Maps Foundation':

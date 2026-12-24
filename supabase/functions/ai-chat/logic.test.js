@@ -123,6 +123,14 @@ Deno.test('지역: 말한 곳이 먼저, 없으면 보고 있는 곳에서 찾�
   for (const q of ['수영하고 먹을 곳', '사상 최고의 국밥', '부산밀면 좋아해']) assert.deepEqual(plan([JEJU], q).read, [JEJU], q)
 })
 
+Deno.test('지역: 생선 대구와 대구시를 가려듣는다', () => {
+  const index = [...INDEX, { province: '대구광역시', sigungu: '달서구', count: 428 }, { province: '대구광역시', sigungu: '달성군', count: 246 }]
+  const daegu = (q) => planRegions(index, [JEJU], ask(q))
+  for (const q of ['대구탕 먹고 싶어', '대구 조림 맛집', '시원한 대구 지리']) assert.deepEqual(daegu(q).read, [JEJU], q)
+  for (const q of ['대구 맛집', '대구에서 국밥', '대구 찜닭', 'Daegu ribs']) assert.deepEqual(daegu(q).read, [at('대구광역시')], q)
+  assert.deepEqual(daegu('noodles in Dalseong').home, [at('대구광역시', '달성군')])
+})
+
 Deno.test('지역: 식당이 너무 많으면 시·군·구만 읽고, 모르면 되묻는다', () => {
   const gangnam = at('서울특별시', '강남구')
   assert.deepEqual(plan([gangnam], '국밥'), { read: [gangnam], home: [gangnam] })

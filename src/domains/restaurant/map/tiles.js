@@ -5,7 +5,6 @@ import { mapNamer } from '@/core/i18n';
 import { areaOfProvince, areaOfTile } from './areas';
 import { renameTile } from './rename';
 
-const BUNDLE_ZOOM = 12; // 이보다 먼 단계는 모두 base 파일에 들어 있다
 const RETRY_MS = [500, 2000];
 
 // 지도가 받은 버퍼를 worker로 옮기고 나면 다시 쓸 수 없어 매번 새로 만든다
@@ -49,14 +48,22 @@ export function preloadTiles(regions) {
   for (const folder of folders) Promise.all([bundle(`${folder}/base`), bundleNames(folder)]).catch(() => {});
 }
 
+/** 이 칸이 들어 있는 파일. 9~11단계를 나누지 않은 지역(제주)은 11단계까지 모두 base에 있다 */
+export function bundleOf(names, z, x, y) {
+  if (z >= 12) return `${x >> (z - 12)}-${y >> (z - 12)}`;
+  const middle = `9-${x >> (z - 9)}-${y >> (z - 9)}`;
+  return z >= 9 && names.has(middle) ? middle : 'base';
+}
+
 /** maplibregl.addProtocol에 넘기는 함수. 주소는 store-map://z/x/y */
 export async function loadTile({ url }) {
   const key = url.split('://')[1];
   const [z, x, y] = key.split('/').map(Number);
-  const shift = z - BUNDLE_ZOOM;
-  const name = shift < 0 ? 'base' : `${x >> shift}-${y >> shift}`;
   const folder = areaOfTile(z, x, y)?.folder;
-  if (!folder || !(await bundleNames(folder)).has(name)) return emptyTile(); // 자료가 없는 지역이나 바다
+  if (!folder) return emptyTile();
+  const names = await bundleNames(folder);
+  const name = bundleOf(names, z, x, y);
+  if (!names.has(name)) return emptyTile(); // 자료가 없는 바다
   const { buffer, index, start } = await bundle(`${folder}/${name}`);
   const found = index[key];
   if (!found) return emptyTile();
