@@ -89,17 +89,17 @@ export function weightOf(unit) {
   return kg > 0 ? kg : null
 }
 
-const plain = (s) => squash(s).replace(/\(.*?\)/g, '')
+// '표고'와 '표고버섯'은 같은 품목이다
+const plain = (s) => squash(s).replace(/\(.*?\)/g, '').replace(/(.)버섯$/, '$1')
+const newest = (list) => list.reduce((a, b) => (!a || b.day > a.day ? b : a), null)
 /**
  * 품목 이름과 똑같은 시세만 찾는다. '깐양파'에 '양파' 시세를 붙이면 틀린 비교가 된다.
- * 시세: [{ item: '파', variety: '대파', day, price, before }]
+ * 품목 이름으로 찾으면 그 품목을 대표하는 품종 하나가 나온다 (market-prices/logic.js). 철이 바뀌어 대표가 둘이면 새것을 쓴다.
+ * 시세: [{ item: '양파', variety: '저장양파', day, price, before }]
  */
 export function findMarket(name, prices) {
   const target = plain(name)
-  const byVariety = prices.filter((p) => plain(p.variety) === target)
-  if (byVariety.length) return byVariety[0]
-  const byItem = prices.filter((p) => plain(p.item) === target)
-  return byItem.length === 1 ? byItem[0] : null
+  return newest(prices.filter((p) => plain(p.variety) === target)) ?? newest(prices.filter((p) => plain(p.item) === target))
 }
 
 /** 지난주와 견준 말. 3% 안쪽이면 비슷하다고 본다 */

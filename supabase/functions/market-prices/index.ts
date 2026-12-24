@@ -1,27 +1,27 @@
 // supabase/functions/market-prices/index.ts — 하루 한 번 공공 도매 시세를 받아 DB에 넣는다
 //
 // DB의 예약 작업(pg_cron)이 부른다. x-monitor-key가 Vault의 열쇠와 같아야 한다 (supabase/sql/owner_orders.sql)
-// 자료: 공공데이터포털 15156057 "한국농수산식품유통공사_일별 도,소매 가격정보" (무료, 이용허락범위 제한 없음)
+// 자료: 공공데이터포털 15141809 "한국농수산식품유통공사_전국 공영도매시장 정산정보" (무료, 이용허락범위 제한 없음)
 // 필요한 비밀 값: DATA_GO_KR_KEY (공공데이터포털의 일반 인증키, Encoding과 Decoding 모두 됨)
 import { createClient } from '@supabase/supabase-js'
-import { CATEGORIES, plainKey, readPage, reasonOf, toDaily } from './logic.js'
+import { COLUMNS, plainKey, readPage, reasonOf, toDaily } from './logic.js'
 
-const API = 'https://apis.data.go.kr/B552845/perDay/price'
+const API = 'https://apis.data.go.kr/B552845/katSale/trades'
+const MARKET = '110001' // 서울 가락시장. 시장을 섞으면 날마다 섞이는 비율이 달라 오르내림이 틀린다
 const PAGE_SIZE = 1000
-const MAX_PAGES = 10
-const DAYS = 9 // 처음 받을 때도 지난주와 견줄 수 있게
+const MAX_PAGES = 15
+const DAYS = 11 // 지난주와 견줄 수 있게. 어제부터 거꾸로 센다 (오늘 정산은 아직 끝나지 않았다)
 
 const json = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' } })
-const ymd = (daysAgo: number) =>
-  new Date(Date.now() + 9 * 3600_000 - daysAgo * 86400_000).toISOString().slice(0, 10).replaceAll('-', '')
+const dayOf = (daysAgo: number) => new Date(Date.now() + 9 * 3600_000 - daysAgo * 86400_000).toISOString().slice(0, 10)
 
-async function fetchCategory(key: string, category: string) {
+async function fetchDay(key: string, day: string) {
   const all: Record<string, unknown>[] = []
   for (let page = 1; page <= MAX_PAGES; page++) {
     const query = new URLSearchParams({
       serviceKey: key, returnType: 'json', pageNo: String(page), numOfRows: String(PAGE_SIZE),
-      'cond[exmn_ymd::GTE]': ymd(DAYS), 'cond[exmn_ymd::LTE]': ymd(0), 'cond[ctgry_cd::EQ]': category,
+      'cond[trd_clcln_ymd::EQ]': day, 'cond[whsl_mrkt_cd::EQ]': MARKET, selectable: COLUMNS.join(','),
     })
     const res = await fetch(`${API}?${query}`, { signal: AbortSignal.timeout(20_000) })
     const text = await res.text()
@@ -30,7 +30,7 @@ async function fetchCategory(key: string, category: string) {
     all.push(...rows)
     if (!rows.length || all.length >= total) return all
   }
-  throw new Error(`시세가 ${MAX_PAGES}쪽을 넘습니다 (부류 ${category})`)
+  throw new Error(`시세가 ${MAX_PAGES}쪽을 넘습니다 (${day})`)
 }
 
 Deno.serve(async (req) => {
@@ -46,12 +46,13 @@ Deno.serve(async (req) => {
     const key = plainKey(Deno.env.get('DATA_GO_KR_KEY'))
     if (!key) throw new Error('DATA_GO_KR_KEY가 없습니다')
 
-    // 한 부류가 실패해도 나머지는 넣는다
-    const results = await Promise.allSettled(CATEGORIES.map(async (c) => toDaily(await fetchCategory(key, c))))
+    // 하루가 실패해도 나머지는 넣는다. 장이 쉬는 날은 0줄이다
+    const results = await Promise.allSettled(Array.from({ length: DAYS }, (_, i) => fetchDay(key, dayOf(i + 1))))
     // fetch가 낸 오류에는 주소와 함께 인증키가 들어 있을 수 있어 가린다
     const failed = results.flatMap((r) => r.status === 'rejected'
       ? [String(r.reason?.message ?? r.reason).replaceAll(key, '***').replaceAll(encodeURIComponent(key), '***')] : [])
-    const rows = results.flatMap((r) => r.status === 'fulfilled' ? r.value : [])
+    // 품목을 대표하는 품종은 여러 날을 함께 보고 정한다. 날마다 바뀌면 지난주와 견줄 수 없다
+    const rows = toDaily(results.flatMap((r) => r.status === 'fulfilled' ? r.value : []))
     // 제공처가 '정상'이라면서 빈 목록만 줄 때도 있어 까닭을 남긴다
     if (!rows.length && !failed.length) failed.push('시세 API가 정상으로 답했지만 자료가 0줄입니다')
     if (failed.length) console.error('[market-prices]', failed.join(' | '))
