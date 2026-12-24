@@ -70,7 +70,7 @@ export default function SupplyPrices({ supply, onItem, onBack }) {
                           )
                         })}
                       </ul>
-                      <p className="field-hint">서울 가락시장에서 경매한 평균 가격이에요. 품종과 등급, 배송비에 따라 실제 가격은 달라요.<br />출처: 한국농수산식품유통공사</p>
+                      <p className="field-hint">서울 가락시장에서 거래한 평균 가격이에요. 품종과 등급, 배송비에 따라 실제 가격은 달라요.<br />출처: 한국농수산식품유통공사</p>
                     </>
                   )}
         </section>

@@ -113,7 +113,7 @@ export function SupplyItem({ item, supply, onBack }) {
             {market && <div><dt>가락시장 평균 1kg <small>{dayText(market.day)}{market.variety !== item.name && `, ${market.variety}`}</small></dt><dd>{won(market.price)}</dd></div>}
           </dl>
         ) : <p className="field-hint">발주할 때 가격을 적으면 여기서 비교해 드려요.</p>}
-        {market && <p className="field-hint">가락시장 가격은 서울 도매시장의 경매 평균이에요. 품종, 등급, 배송비에 따라 실제 가격은 달라요. 출처: 한국농수산식품유통공사</p>}
+        {market && <p className="field-hint">가락시장 가격은 서울 도매시장의 거래 평균이에요. 품종, 등급, 배송비에 따라 실제 가격은 달라요. 출처: 한국농수산식품유통공사</p>}
       </section>
     </Page>
   )
