@@ -8,5 +8,6 @@ export function loadFont() {
   const link = document.createElement('link')
   link.rel = 'stylesheet'
   link.href = FONT_CSS
+  link.crossOrigin = 'anonymous' // 없으면 서비스 워커가 저장하지 못한다
   document.head.append(link)
 }

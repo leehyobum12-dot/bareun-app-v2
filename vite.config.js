@@ -57,10 +57,10 @@ const cloudflareHeaders = () =>
     },
   }
 
-/** 사장님과 관리자 화면에서만 쓰는 파일인지 */
-const STAFF = /\/src\/domains\/(admin|owner)\//
-const isStaffOnly = ({ facadeModuleId, moduleIds }) =>
-  STAFF.test(facadeModuleId) || (moduleIds.some((id) => STAFF.test(id)) && moduleIds.every((id) => STAFF.test(id) || !id.includes('/src/')))
+/** 관리자 화면에서만 쓰는 파일인지 */
+const ADMIN = /\/src\/domains\/admin\//
+const isAdminOnly = ({ facadeModuleId, moduleIds }) =>
+  ADMIN.test(facadeModuleId) || (moduleIds.some((id) => ADMIN.test(id)) && moduleIds.every((id) => ADMIN.test(id) || !id.includes('/src/')))
 
 export default defineConfig(({ mode }) => ({
   // 오류가 어느 배포에서 났는지 알 수 있게 커밋 번호를 넣는다 (Vercel과 Cloudflare가 빌드할 때 주는 값)
@@ -103,8 +103,8 @@ export default defineConfig(({ mode }) => ({
       },
       injectManifest: {
          globPatterns: ['**/*.{js,css,html,svg,woff2}'],
-         // 사장님과 관리자 화면은 그 화면을 열 때 받는다. 모든 손님이 미리 받으면 첫 방문의 요청 수가 크게 는다
-         globIgnores: ['assets/staff/**'],
+         // 관리자 화면은 그 화면을 열 때 받는다. 모든 손님이 미리 받으면 첫 방문의 요청 수가 크게 는다
+         globIgnores: ['assets/admin/**', 'assets/Admin*.css'],
       },
       // 홈 화면 아이콘은 설치할 때 휴대폰이 직접 받는다
       includeManifestIcons: false,
@@ -118,7 +118,7 @@ export default defineConfig(({ mode }) => ({
   build: {
     rollupOptions: {
       output: {
-        chunkFileNames: (chunk) => `assets/${isStaffOnly(chunk) ? 'staff/' : ''}[name]-[hash].js`,
+        chunkFileNames: (chunk) => `assets/${isAdminOnly(chunk) ? 'admin/' : ''}[name]-[hash].js`,
         experimentalMinChunkSize: 10_000, // 몇 줄짜리 파일이 수십 개로 나뉘지 않게 합친다
       },
     },

@@ -12,13 +12,16 @@ import { reportServerError } from './health'
 const connectionLost = () => new DOMException('Failed to fetch', 'AbortError')
 
 /*
- * 서버가 연결만 받고 답하지 않으면 브라우저는 몇 분이고 기다린다. 이 시간이 지나면 끊고 '다시 시도'를 보여 준다.
- * DB는 차례를 최대 10초 기다리고 회원의 요청을 8초까지 처리하므로 그보다 길게, AI 답변은 두 번 묻는 시간보다 길게 둔다.
+ * 서버가 연결만 받고 답하지 않으면 브라우저는 몇 분이고 기다린다. 이 시간 안에 답이 시작되지 않으면 끊고 '다시 시도'를 보여 준다.
+ * - DB: 차례를 최대 10초 기다리고 회원의 요청을 8초까지 처리하므로 그보다 길게 둔다
+ * - 로그인: 라이브러리가 30초 안에서 스스로 다시 시도하므로, 두 번 물을 수 있는 시간으로 둔다
+ * - 함수: AI 답변은 두 번 묻는 시간보다 길게 둔다
  * 사진과 서류(/storage/)는 느린 인터넷에서 오래 걸릴 수 있어 끊지 않는다.
  */
-const TIME_LIMITS = [['/rest/v1/', 20_000], ['/auth/v1/', 20_000], ['/functions/v1/', 60_000]]
+const TIME_LIMITS = [['/rest/v1/', 20_000], ['/auth/v1/', 15_000], ['/functions/v1/', 60_000]]
+const BODY_LIMIT = 60_000 // 답이 오기 시작했으면 느린 인터넷에서도 다 받을 수 있게 넉넉히 기다린다
 
-function limitedFetch(input, init) {
+async function limitedFetch(input, init) {
   const url = String(input?.url ?? input)
   const limit = TIME_LIMITS.find(([path]) => url.startsWith(SUPABASE_URL + path))?.[1]
   if (!limit) return fetch(input, init)
@@ -26,9 +29,15 @@ function limitedFetch(input, init) {
   const given = init?.signal
   if (given?.aborted) controller.abort(given.reason)
   given?.addEventListener('abort', () => controller.abort(given.reason), { once: true })
-  // 내용까지 다 받은 뒤에 끊는 것은 아무 일도 하지 않으므로 따로 지우지 않는다
-  setTimeout(() => controller.abort(connectionLost()), limit)
-  return fetch(input, { ...init, signal: controller.signal })
+  const giveUp = () => controller.abort(connectionLost())
+  const timer = setTimeout(giveUp, limit)
+  try {
+    const res = await fetch(input, { ...init, signal: controller.signal })
+    setTimeout(giveUp, BODY_LIMIT) // 다 받은 뒤에 끊는 것은 아무 일도 하지 않는다
+    return res
+  } finally {
+    clearTimeout(timer)
+  }
 }
 
 const offlineAwareFetch = (input, init) =>
