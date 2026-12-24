@@ -46,8 +46,9 @@ Deno.serve(async (req) => {
     const key = plainKey(Deno.env.get('DATA_GO_KR_KEY'))
     if (!key) throw new Error('DATA_GO_KR_KEY가 없습니다')
 
-    // 하루가 실패해도 나머지는 넣는다. 장이 쉬는 날은 0줄이다
-    const results = await Promise.allSettled(Array.from({ length: DAYS }, (_, i) => fetchDay(key, dayOf(i + 1))))
+    // 하루가 실패해도 나머지는 넣는다. 장이 쉬는 날은 0줄이다. 한꺼번에 부르면 초당 제한에 걸려 하루씩 받는다
+    const results: PromiseSettledResult<Record<string, unknown>[]>[] = []
+    for (let n = 1; n <= DAYS; n++) results.push(...await Promise.allSettled([fetchDay(key, dayOf(n))]))
     // fetch가 낸 오류에는 주소와 함께 인증키가 들어 있을 수 있어 가린다
     const failed = results.flatMap((r) => r.status === 'rejected'
       ? [String(r.reason?.message ?? r.reason).replaceAll(key, '***').replaceAll(encodeURIComponent(key), '***')] : [])
