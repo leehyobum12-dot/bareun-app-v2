@@ -14,6 +14,7 @@ import Icon from '@/shared/ui/Icon'
 import { useStamps } from '@/domains/stamps/hooks/useStamps'
 import { gradeOf } from '@/domains/stamps/lib/stamps'
 import { LanguageRow } from '@/shared/ui/LanguageButton'
+import LogoutOthers from '@/shared/ui/LogoutOthers'
 import LegalModal from '@/shared/ui/LegalModal'
 import { PRIVACY_DOC, PRIVACY_NOTICE } from '@/shared/legal/termsContent'
 import { DATA_SOURCES_DOC } from '@/shared/legal/dataSources'
@@ -51,6 +52,7 @@ export default function MyPage() {
       if (error) throw error
       return data ?? []
     },
+    staleTime: 0, // 방금 온 답변 알림이 바로 보이게 한다
   })
 
   /* [알림] 클릭 → 읽음 처리 + 딥링크 이동 */
@@ -248,6 +250,8 @@ export default function MyPage() {
           <Icon name="chevron-right" size={22} className="mp-menu-chev" />
         </div>
       </section>
+
+      <div className="mp-others"><LogoutOthers /></div>
 
       <section className="mp-disclaimer reveal" style={{ '--d': '180ms' }}>
         <strong>{tr('의료/건강 정보 안내')}</strong>

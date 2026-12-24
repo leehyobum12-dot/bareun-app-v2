@@ -49,7 +49,7 @@
 | Frontend | React 18, Vite 5, vite-plugin-pwa, React Router 7, TanStack Query 5, Zustand 5, React Hook Form 7 + Zod 4, MapLibre GL 6 (홈 지도 · Overture Maps 자료), Leaflet 1.9 (사장님 위치 정하기 · OpenStreetMap 타일) |
 | Backend (BaaS) | Supabase — PostgreSQL (PostGIS), Auth, RPC, Storage, Edge Functions (Deno) |
 | 인증 | Supabase Auth OAuth (Kakao · Google) |
-| 외부 API (앱) | Kakao Local · Nominatim(주소 → 좌표, Edge Function을 거쳐 호출), Kakao 우편번호 서비스, 카카오맵 링크(길찾기) |
+| 외부 API (앱) | Kakao 우편번호 서비스, 카카오맵 링크(길찾기) |
 | 데이터 수집 (별도 저장소) | Python 3.11+, Pydantic 2, httpx · asyncio, pandas, Prefect 3, spaCy, 공공데이터포털 API, 한국관광공사 TourAPI, Naver Geocoding |
 | 배포 | Vercel (GitHub `main`에 합치면 운영 배포) |
 
@@ -60,7 +60,7 @@
 ```
 src/
 ├─ app/            App, 라우터(단계별 가드), providers
-├─ core/           config(env), lib(api · supabase · geocode · push · sentry), security(validators · cleanup), utils
+├─ core/           config(env), lib(api · supabase · push · sentry), security(validators · cleanup), utils
 ├─ shared/         ui(배지 · 버튼 · 빈 화면 등), hooks, constants(지역 · 인증 · 태그)
 ├─ domains/        도메인 단위 수직 슬라이스
 │  ├─ auth/          로그인
@@ -70,14 +70,14 @@ src/
 │  ├─ owner/         사장님 (가게 찾기 · 등록 · 수정, 메뉴 관리)
 │  └─ admin/         관리자 (통계, 인증 심사, 식당 관리, 신고 · 문의, 모니터링)
 └─ sw.js           서비스 워커
-supabase/functions/  Edge Functions: geocode-proxy, delete-account, send-push, ai-chat, monitor
+supabase/functions/  Edge Functions: delete-account, send-push, ai-chat, monitor
 android/ · ios/      Capacitor 프로젝트
 ```
 
 ## 🔐 설계에서 신경 쓴 점
 
 - **현재 위치는 기기 안에서만**: 근처 식당(기본 3,000m)과 거리는 기기에서 계산하고, 좌표를 우리 서버나 길찾기 서비스로 보내지 않습니다. 식당은 시·군·구 단위로만 요청합니다. 지금 있는 시·군·구를 기기에서 알아내 그곳과 이웃을 통째로 받고, 가까운 식당의 번호처럼 시·군·구보다 자세한 것은 요청에 넣지 않습니다(`src/domains/restaurant/lib/regions.js`). 위치를 받던 서버 함수(`get_nearby_restaurants`, `directions-proxy`)는 지웠습니다(`supabase/sql/remove_location_api.sql`). 좌표를 서버로 보내는 기능을 다시 넣으려면 위치기반서비스 신고와 약관부터 확인해야 합니다.
-- **가게 좌표는 사장님이 직접**: 주소를 고르면 `geocode-proxy`가 OpenStreetMap에서 시작 위치를 찾고, 사장님이 지도에서 핀을 맞춘 위치만 저장합니다. 카카오·네이버·구글의 좌표는 약관상 저장할 수 없어 쓰지 않습니다. 로그인한 회원만 쓸 수 있고, 한 사람 한도와 전체 한도를 하루 단위로 셉니다(`supabase/sql/server_hardening.sql`).
+- **가게 좌표는 사장님이 직접**: 주소를 고르면 앱에 있는 같은 길이나 같은 동네의 식당 근처에서 지도를 열고(`src/domains/owner/lib/startPoint.js`), 사장님이 지도에서 핀을 맞춘 위치만 저장합니다. 카카오·네이버·구글의 좌표는 약관상 저장할 수 없어 쓰지 않습니다.
 - **손님에게 보여 줄 컬럼만 조회**: 손님용 조회는 공개 컬럼 목록(`RESTAURANT_PUBLIC_COLUMNS`)만 가져오고, `owner_id` · `is_verified` · `is_closed` 같은 내부 컬럼은 넣지 않습니다.
 - **보는 것은 누구나, 쓰는 것은 회원만**: 지도 · 목록 · 가게 상세 · 길찾기는 로그인 없이 볼 수 있습니다. AI 채팅 · 건강 정보 · 알림 · 가게 등록은 로그인 → 약관 → 건강 정보(건너뛰기 가능)를 마친 회원만 씁니다. 화면의 라우터 가드와 별개로 DB 규칙(RLS)도 비회원에게는 공개 식당의 공개 컬럼만 돌려줍니다(`supabase/sql/public_browse.sql`). 관리자 화면은 역할 계층(관리자 ⊃ 사장님 ⊃ 이용자)으로 검사하고, 로그인 방식도 허용 목록(카카오 · 구글)으로 검사합니다.
 - **이용 기록에 누구인지 남기지 않음**: 방문 기록(`src/core/lib/usage.js`)은 로그인 정보 없이 보내고 회원 번호 · 건강 정보 · 위치 · 검색어를 넣지 않습니다. 가게 조회는 방문과 이어지지 않게 하루 합계만 셉니다. 표는 아무도 직접 읽지 못하고 관리자만 집계 함수(`usage_report`)를 부를 수 있으며, 6개월 뒤 지웁니다. 개인정보처리방침 창에서 누구나 끌 수 있습니다.
@@ -213,6 +213,8 @@ Vercel과 다른 점: `assets` 파일은 무료 요청 횟수를 아끼려고 Wo
 같은 순간에 누른 승인, 반려, 신청 취소가 어긋나지 않게 하려면 `supabase/sql/owner_input_checks.sql` 다음에 `supabase/sql/concurrent_actions.sql`을 실행합니다. 앱 배포와 순서는 상관없습니다. 가게 신청을 다루는 함수를 새로 만들 때는 `restaurants` 행을 먼저 잠그고 `owner_verifications`를 봅니다.
 
 앱을 거치지 않고 서버를 괴롭히는 요청을 막으려면 이어서 `supabase/sql/abuse_limits.sql`을 실행합니다. 앱 배포와 순서는 상관없습니다. DB 주소로는 `public`에 우리가 만든 함수만 부를 수 있고, 건강 정보는 화면에서 고를 수 있는 질환과 단계만 저장됩니다. 질환을 더하면 DB의 `user_health_diseases_check`도 함께 바꿉니다. 시험: `node --test src/domains/onboarding/lib/healthProfile.test.js`
+
+관리자 2단계 인증과 오래된 로그인 정리를 켜려면 이어서 `supabase/sql/admin_two_step.sql`을 실행하고, 앱과 `send-push` 함수를 배포합니다. 그 뒤 관리자가 `/admin`을 열면 인증 앱을 등록합니다. 관리자는 30분을 쉬거나 8시간이 지나면 번호를 다시 넣고, 사장님은 30일, 회원은 90일 동안 앱을 열지 않으면 로그아웃됩니다(매일 오전 4시 40분). 인증 앱을 모두 잃어버렸을 때 푸는 방법은 SQL 파일 맨 위에 있습니다.
 
 전화번호 신고를 저절로 처리하려면 `supabase/sql/concurrent_actions.sql` 다음에 `supabase/sql/phone_reports.sql`을 실행한 뒤 앱을 배포합니다. '전화번호가 달라요'나 '전화번호를 지워 주세요' 신고가 오면 번호를 바로 가리고, 관리자가 신고 · 문의에서 한 번 눌러 고치거나 되돌립니다. 사장님이 연결된 가게와 관리자가 확인한 번호는 가리지 않으며, 저절로 가리는 것은 하루 10곳까지입니다. 규칙 시험: `node --test src/domains/support/lib/feedback.test.js`
 
