@@ -376,6 +376,11 @@ export default function Home() {
           : tr('정부·지자체가 지정한 식당을 보여드려요. 나트륨 수치는 추정값이에요.')}
         {unmapped.length > 0 && tr(' {unmapped}은(는) 아직 기준이 없어 필터에 반영되지 않아요.', { unmapped: unmapped.map((d) => tr(d)).join('·') })}
       </p>
+      {wide && (
+        <button type="button" className="guide-join" onClick={() => navigate('/today')}>
+          <Icon name="shuffle" size={18} />{tr('오늘 여기 어때요 · 3곳 뽑기')}<Icon name="chevron-right" size={18} />
+        </button>
+      )}
       {HEALTH_INPUT_ENABLED && !user && (
         <button type="button" className="guide-join" onClick={() => join('health')}>
           <Icon name="heart" size={18} />{tr('내 건강에 맞게 보기')}<Icon name="chevron-right" size={18} />
@@ -473,15 +478,18 @@ export default function Home() {
 
   const listTitle = countReady ? tr('{listName} {totalCount}곳', { listName, totalCount }) : listName;
   const todayCard = showToday && (
-    <button type="button" className="today" onClick={() => openDetail(today.id)}>
-      <span className="today-dish"><Dish store={today} /></span>
-      <span className="today-text">
-        <em>{tr('오늘의 인증 밥상')}</em>
-        <strong>{storeName(today.store_name)}</strong>
-        <small>{[menuName(today.main_menu), today.emd && placeName(districtOf(today), today.emd)].filter(Boolean).join(' · ')}</small>
-      </span>
-      <Icon name="chevron-right" size={22} />
-    </button>
+    <div className="today-row">
+      <button type="button" className="today" onClick={() => openDetail(today.id)}>
+        <span className="today-dish"><Dish store={today} /></span>
+        <span className="today-text">
+          <em>{tr('오늘의 인증 밥상')}</em>
+          <strong>{storeName(today.store_name)}</strong>
+          <small>{[menuName(today.main_menu), today.emd && placeName(districtOf(today), today.emd)].filter(Boolean).join(' · ')}</small>
+        </span>
+        <Icon name="chevron-right" size={22} />
+      </button>
+      <button type="button" className="today-draw" onClick={() => navigate('/today')} aria-label={tr('오늘 여기 어때요. 식당 3곳 뽑기')}><Icon name="shuffle" size={22} />{tr('3곳 뽑기')}</button>
+    </div>
   );
 
   return (
