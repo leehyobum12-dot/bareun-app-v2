@@ -59,7 +59,7 @@ def zoom_for(area):
 
 
 LAND_GREEN = {"forest": "wood", "shrub": "wood", "grass": "grass", "sand": "sand", "wetland": "grass"}
-TOP_PEAKS = ("한라산", "성산일출봉", "산방산", "금정산", "장산", "황령산")
+TOP_PEAKS = ("한라산", "성산일출봉", "산방산", "금정산", "장산", "황령산", "팔공산", "비슬산", "앞산", "가지산", "신불산")
 lands = []
 
 for row, shape, subtype, kind, name in rows("land"):
@@ -195,13 +195,22 @@ subprocess.run(["tippecanoe", "-q", "-f", "-o", tiles, "-Z7", "-z14", "-r1", "--
                 "--clip-bounding-box=" + ",".join(map(str, BOX.bounds)),
                 "--simplification=4", "--no-simplification-of-shared-nodes", *args], check=True)
 
-# 요청 수를 줄이려고 타일을 묶는다: 멀리서 보는 7~11단계는 base 하나, 12단계부터는 12단계 타일 하나의 범위마다 하나.
+# 요청 수를 줄이려고 타일을 묶는다: 7~8단계는 base 하나, 9~11단계는 9단계 타일 하나의 범위마다 하나(9-x-y),
+# 12단계부터는 12단계 타일 하나의 범위마다 하나(x-y).
 # 파일 모양: 목록 길이(4바이트) + 목록 {"z/x/y": [시작, 길이]} + gzip으로 압축된 타일들
 bundles = collections.defaultdict(list)
+
+
+def bundle_name(z, x, y):
+    if z < 9:
+        return "base"
+    return f"9-{x >> z - 9}-{y >> z - 9}" if z < 12 else f"{x >> z - 12}-{y >> z - 12}"
+
+
 query = "select zoom_level, tile_column, tile_row, tile_data from tiles order by 1, 2, 3"
 for z, x, row, data in sqlite3.connect(tiles).execute(query):
     y = (1 << z) - 1 - row
-    bundles["base" if z < 12 else f"{x >> z - 12}-{y >> z - 12}"].append((f"{z}/{x}/{y}", data))
+    bundles[bundle_name(z, x, y)].append((f"{z}/{x}/{y}", data))
 
 os.makedirs(out, exist_ok=True)
 for old in glob.glob(f"{out}/*.bin") + glob.glob(f"{out}/index.json"):

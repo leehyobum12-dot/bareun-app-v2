@@ -10,10 +10,10 @@ import pyarrow.dataset as ds
 import pyarrow.fs as fs
 import pyarrow.parquet as pq
 
-# 서, 남, 동, 북. 바꾸면 src/domains/restaurant/map/regions.js도 함께 바꾼다
+# 서, 남, 동, 북. 바꾸면 src/domains/restaurant/map/areas.js도 함께 바꾼다
 BOXES = {
     "jeju": (126.08, 33.08, 127.0, 34.02),  # 추자도까지
-    "busan": (128.72, 34.85, 129.36, 35.42),
+    "yeongnam": (128.32, 34.85, 129.5, 36.3),  # 부산, 대구, 울산. 7단계에서 같은 칸이라 한 상자로 만든다
 }
 THEMES = [
     ("transportation", "segment"),

@@ -15,7 +15,7 @@ const memo = (fn) => {
 /* ── 동네 ── */
 
 const UNITS = { 시: 'si', 군: 'gun', 구: 'gu', 읍: 'eup', 면: 'myeon', 동: 'dong', 리: 'ri' }
-const AREAS = { '전체 지역': 'All areas', '전체 동네': 'All neighborhoods', 연동: 'Yeon-dong', 전남광주: 'Jeonnam-Gwangju', 세종특별자치시: 'Sejong', 부산광역시: 'Busan' }
+const AREAS = { '전체 지역': 'All areas', '전체 동네': 'All neighborhoods', 연동: 'Yeon-dong', 전남광주: 'Jeonnam-Gwangju', 세종특별자치시: 'Sejong', 부산광역시: 'Busan', 대구광역시: 'Daegu', 울산광역시: 'Ulsan' }
 
 /** 애월읍 Aewol-eup, 하귀2리 Hagwi 2-ri */
 export const placeName = memo((name) => {
@@ -198,7 +198,7 @@ export const bizName = (biz) => (biz ? BIZ[biz] ?? dish(biz) : '')
 /* ── 지도 글자 ── */
 
 const LANDMARKS = {
-  김해국제공항: 'Gimhae International Airport', 부산대학교: 'Pusan National University', 태종대: 'Taejongdae', 오륙도: 'Oryukdo',
+  김해국제공항: 'Gimhae International Airport', 부산대학교: 'Pusan National University', 태종대: 'Taejongdae', 오륙도: 'Oryukdo', 대구국제공항: 'Daegu International Airport', 울산공항: 'Ulsan Airport', 경북대학교: 'Kyungpook National University', 계명대학교: 'Keimyung University', 울산대학교: 'University of Ulsan', 간절곶: 'Ganjeolgot', 대왕암공원: 'Daewangam Park',
   제주국제공항: 'Jeju International Airport', 한라산: 'Hallasan', 성산일출봉: 'Seongsan Ilchulbong', 만장굴: 'Manjanggul Cave', 비자림: 'Bijarim Forest', 우도: 'Udo', 천지연폭포: 'Cheonjiyeon Falls', 천제연폭포: 'Cheonjeyeon Falls', 정방폭포: 'Jeongbang Falls', 주상절리: 'Jusangjeolli Cliff', '용머리 해안': 'Yongmeori Coast', 용두암: 'Yongduam Rock', 섭지코지: 'Seopjikoji', 섬도코지: 'Seopjikoji', 신제주: 'Sinjeju', 신서귀포: 'Sin-Seogwipo', '산굼부리 분화구': 'Sangumburi Crater',
 }
 // 뒤에 붙는 말. 긴 말부터 찾는다
