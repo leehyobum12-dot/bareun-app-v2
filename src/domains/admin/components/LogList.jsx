@@ -63,7 +63,7 @@ export default function LogList({ store = null }) {
               </dl>
             )}
             {l.note && <small>메모: {l.note}</small>}
-            <small>{timeLabel(l.at)}{l.admin && ` · ${l.admin}`}</small>
+            <small>{timeLabel(l.at)}{l.action === 'store_phone_hide' ? ' · 자동' : l.admin && ` · ${l.admin}`}</small>
           </li>
         ))}
       </ul>

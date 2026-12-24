@@ -130,6 +130,10 @@ export const AdminApi = {
   async closeFeedback(id, status, reply) {
     return rpc('admin_close_feedback', { p_id: id, p_status: status, p_reply: reply }, '처리하지 못했습니다.')
   },
+  /** now: 화면에서 본 지금 번호, phone: 앞으로 보여 줄 번호 (null이면 비워 둔다) */
+  async settlePhone(id, now, phone, reply) {
+    return rpc('admin_settle_phone', { p_id: id, p_now: now, p_phone: phone, p_reply: reply }, '처리하지 못했습니다.')
+  },
 
   /* ── 손님 추천 식당 ── */
   async getLocal(view) {
