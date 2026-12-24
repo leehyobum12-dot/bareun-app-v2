@@ -1,5 +1,7 @@
 // src/domains/owner/lib/storeSearch.js — 사장님이 우리 가게를 이름이나 주소로 찾는다
 
+import { districtOf } from '../../../shared/constants/region.js'
+
 /** 띄어쓰기, 괄호, 문장 부호, 대소문자를 무시한다: '비비큐(BBQ) 대정점' → '비비큐bbq대정점' */
 const squash = (text) => String(text ?? '').normalize('NFKC').toLowerCase().replace(/[^\p{L}\p{N}]/gu, '')
 
@@ -51,4 +53,34 @@ export function similarStores(stores, term, limit = 5) {
     .sort((a, b) => b.like - a.like)
     .slice(0, limit)
     .map(({ store }) => store)
+}
+
+/** 입력하는 동안 보여 줄 가게. 한글은 '해장'을 쓰는 중에 '해자'가 되므로, 없으면 마지막 글자를 빼고 다시 찾는다 */
+export function suggestStores(stores, text, limit = 6) {
+  const term = text.trim()
+  const found = findStores(stores, term)
+  return (found.length || term.length < 2 ? found : findStores(stores, term.slice(0, -1))).slice(0, limit)
+}
+
+/** 가게가 있는 지역과 수: [{ district: '제주시', total: 3, places: [['연동', 2], ['애월읍', 1]] }] */
+export function areasOf(stores) {
+  const areas = new Map()
+  for (const store of stores) {
+    const district = districtOf(store)
+    if (!district) continue
+    const area = areas.get(district) ?? { district, total: 0, places: new Map() }
+    area.total += 1
+    if (store.emd) area.places.set(store.emd, (area.places.get(store.emd) ?? 0) + 1)
+    areas.set(district, area)
+  }
+  return [...areas.values()]
+    .sort((a, b) => b.total - a.total)
+    .map((area) => ({ ...area, places: [...area.places].sort(([a], [b]) => a.localeCompare(b, 'ko')) }))
+}
+
+/** area: '제주시' 또는 '제주시 연동' */
+export function inArea(stores, area) {
+  if (!area) return stores
+  const [district, place] = area.split(' ')
+  return stores.filter((s) => districtOf(s) === district && (!place || s.emd === place))
 }
