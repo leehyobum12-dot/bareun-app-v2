@@ -83,7 +83,7 @@ export default defineConfig(({ mode }) => ({
       manifest: {
         name: '바른인증식당',
         short_name: '바른식당',
-        description: '인증을 받은 제주·부산 식당을 지도에서 찾는 앱',
+        description: '인증을 받은 제주·부산·대구·울산 식당을 지도에서 찾는 앱',
         theme_color: '#FFD36B',
         background_color: '#FFF3D9',
         display: 'standalone',

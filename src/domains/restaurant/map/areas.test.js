@@ -33,6 +33,6 @@ test('한 칸이 두 지역의 자료에 들어 있지 않다', () => {
 test('자료가 없는 곳은 찾지 않는다', () => {
   assert.equal(areaOfTile(12, 3491, 1586), undefined) // 서울
   assert.equal(areaOfProvince('서울특별시'), undefined)
-  assert.equal(areaOfProvince('부산광역시').folder, 'busan-20261216')
-  assert.deepEqual(ALL_AREAS, [126.08, 33.08, 129.36, 35.42])
+  for (const province of ['부산광역시', '대구광역시', '울산광역시']) assert.equal(areaOfProvince(province).folder, 'yeongnam-20261216')
+  assert.deepEqual(ALL_AREAS, [126.08, 33.08, 129.5, 36.3])
 })

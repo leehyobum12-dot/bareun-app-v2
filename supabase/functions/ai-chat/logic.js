@@ -55,6 +55,7 @@ const ENGLISH = [
   ...Object.entries({
     seogwipo: '서귀포', aewol: '애월', hallim: '한림', hyeopjae: '한림', gujwa: '구좌', jocheon: '조천', hamdeok: '조천', hangyeong: '한경', chuja: '추자', udo: '우도', jungmun: '중문', seongsan: '성산', daejeong: '대정', moseulpo: '대정', namwon: '남원', andeok: '안덕', pyoseon: '표선', nohyeong: '노형', yeondong: '연동', donghong: '동홍', seohong: '서홍',
     busan: '부산', haeundae: '해운대', gwangalli: '광안', suyeong: '수영구', gijang: '기장군', dongnae: '동래구', seomyeon: '부전', nampo: '남포', yeongdo: '영도구', songjeong: '송정',
+    daegu: '대구', suseong: '수성구', 'dalseo(?!ng)': '달서구', dalseong: '달성군', dongseongno: '동성로', gunwi: '군위군', ulsan: '울산', ulju: '울주군', eonyang: '언양',
     jeju: '제주',
   }).map(([en, ko]) => [new RegExp(`\\b${en}`, 'i'), ko]),
 ]
@@ -75,7 +76,8 @@ const OTHER_NAMES = { 전남광주통합특별시: ['광주', '전남'] }
 const same = (a, b) => a.province === b.province && a.sigungu === b.sigungu
 
 /** 질문에서 말한 지역. '해운대', '해운대구', '부산', '부산 중구'를 알아듣는다 */
-function namedRegions(question, index, chosen) {
+function namedRegions(text, index, chosen) {
+  const question = text.replace(/대구 ?(탕|찜(?!닭)|조림|뽈|지리|머리|살)/g, '') // 생선 대구는 지역이 아니다
   const provinces = Object.keys(PROVINCES).filter((p) => index.some((r) => r.province === p)
     && [p, PROVINCES[p], ...(OTHER_NAMES[p] ?? [])].some((name) => said(question, name) || said(question, `${name}시`)))
   const near = provinces.length ? provinces : chosen.map((r) => r.province)
