@@ -52,13 +52,16 @@ test('단위에서 무게와 세는 말', () => {
   assert.equal(counter('1kg'), '개')
 })
 test('시세는 이름이 똑같을 때만', () => {
-  const prices = [{ item: '양파', variety: '양파', price: 1 }, { item: '파', variety: '대파', price: 2 }, { item: '파', variety: '쪽파', price: 3 },
-    { item: '깐마늘(국산)', variety: '대서', price: 4 }]
+  const prices = [{ item: '양파', variety: '만생양파', day: '2026-12-10', price: 9 }, { item: '양파', variety: '저장양파', day: '2026-12-22', price: 1 },
+    { item: '대파', variety: '대파', day: '2026-12-22', price: 2 }, { item: '마늘', variety: '깐마늘', day: '2026-12-22', price: 4 },
+    { item: '표고버섯', variety: '표고버섯', day: '2026-12-22', price: 5 }]
   assert.equal(findMarket('양파', prices).price, 1)
   assert.equal(findMarket('깐양파', prices), null)
   assert.equal(findMarket('대파', prices).price, 2)
   assert.equal(findMarket('파', prices), null)
-  assert.equal(findMarket('깐마늘', prices).price, 4)
+  assert.equal(findMarket('깐마늘(국산)', prices).price, 4)
+  assert.equal(findMarket('표고', prices).price, 5)
+  assert.equal(findMarket('버섯', prices), null)
 })
 test('지난주와 비교', () => {
   assert.equal(trendOf({ price: 100, before: null }), null)

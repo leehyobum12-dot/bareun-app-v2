@@ -34,7 +34,7 @@ export const DATA_SOURCES_DOC = {
     },
     {
       heading: '사장님 화면의 도매 시세',
-      paragraphs: ['한국농수산식품유통공사, 일별 도 · 소매 가격정보'],
+      paragraphs: ['한국농수산식품유통공사, 전국 공영도매시장 정산정보 (서울 가락시장)'],
     },
     {
       heading: '지도',
