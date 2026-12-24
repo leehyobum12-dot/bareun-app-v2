@@ -9,19 +9,19 @@ const KEY = 'chunk_reload_at'
 const COOLDOWN_MS = 60 * 1000
 const NEW_VERSION_WAIT_MS = 15 * 1000
 
-async function newVersionReady() {
+/** 새 버전으로 바뀌면 끝난다. 확인하는 요청이 멈춰도 정한 시간까지만 기다린다 */
+function newVersionReady() {
   const sw = navigator.serviceWorker
-  if (!sw?.controller) return
-  let timer
-  const changed = new Promise((resolve) => {
-    sw.addEventListener('controllerchange', resolve, { once: true })
-    timer = setTimeout(resolve, NEW_VERSION_WAIT_MS)
-  })
-  const registration = await sw.getRegistration().catch(() => null)
-  await registration?.update().catch(() => {})
-  // 새 버전이 없거나 이미 바뀌었으면 기다릴 것이 없다
-  if (registration?.installing || registration?.waiting || registration?.active?.state === 'activating') await changed
-  clearTimeout(timer)
+  if (!sw?.controller) return Promise.resolve()
+  const changed = new Promise((resolve) => { sw.addEventListener('controllerchange', resolve, { once: true }) })
+  const check = async () => {
+    const registration = await sw.getRegistration()
+    await registration?.update().catch(() => {})
+    // 새 버전이 없거나 이미 바뀌었으면 기다릴 것이 없다
+    if (registration?.installing || registration?.waiting || registration?.active?.state === 'activating') await changed
+  }
+  const timeout = new Promise((resolve) => { setTimeout(resolve, NEW_VERSION_WAIT_MS) })
+  return Promise.race([check().catch(() => {}), timeout])
 }
 
 let reloading = false
