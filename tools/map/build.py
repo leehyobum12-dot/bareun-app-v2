@@ -1,4 +1,7 @@
-"""받은 자료를 앱이 읽는 지도 파일로 만든다: python3 build.py <작업 폴더> <출력 폴더>
+"""받은 자료를 앱이 읽는 지도 파일로 만든다: python3 build.py <작업 폴더> <출력 폴더> [9단계 칸 x-y]
+
+칸을 적지 않으면 상자에 들어 있는 9단계 칸을 하나씩 만들고, 끝나면 index.json을 쓴다.
+칸마다 따로 만들어 넓은 지역도 메모리가 모자라지 않는다. 멀리서 보는 7~8단계는 low.py가 모든 지역을 합쳐 만든다.
 
 tippecanoe(https://github.com/felt/tippecanoe)가 있어야 한다.
 층(layer)과 k 값은 src/domains/restaurant/map/style.js가 그대로 쓴다.
@@ -6,6 +9,7 @@ tippecanoe(https://github.com/felt/tippecanoe)가 있어야 한다.
 import collections
 import glob
 import json
+import math
 import os
 import re
 import sqlite3
@@ -13,20 +17,59 @@ import struct
 import subprocess
 import sys
 
-import pyarrow.parquet as pq
+import pyarrow.dataset as ds
 from shapely import wkb
 from shapely.geometry import box, mapping
 from shapely.ops import linemerge, unary_union
 
+CELL_ZOOM = 9
+SPLIT_BYTES = 600_000
+MARGIN = 0.01  # 칸의 끝에서 길과 건물이 끊겨 보이지 않게 조금 넓게 만든다
+
+
+def tile_at(lng, lat):
+    n, rad = 1 << CELL_ZOOM, math.radians(lat)
+    return int((lng + 180) / 360 * n), int((1 - math.asinh(math.tan(rad)) / math.pi) / 2 * n)
+
+
+def tile_box(x, y):
+    n = 1 << CELL_ZOOM
+    lat = lambda row: math.degrees(math.atan(math.sinh(math.pi * (1 - 2 * row / n))))
+    return box(x / n * 360 - 180, lat(y + 1), (x + 1) / n * 360 - 180, lat(y)).buffer(MARGIN, join_style="mitre")
+
+
 work, out = sys.argv[1:3]
 with open(f"{work}/box.json") as f:
-    BOX = box(*json.load(f))
+    west, south, east, north = json.load(f)
+os.makedirs(out, exist_ok=True)
+
+if len(sys.argv) == 3:
+    (x0, y0), (x1, y1) = tile_at(west, north), tile_at(east, south)
+    for old in glob.glob(f"{out}/*"):
+        os.remove(old)
+    for x in range(x0, x1 + 1):
+        for y in range(y0, y1 + 1):
+            subprocess.run([sys.executable, __file__, work, out, f"{x}-{y}"], check=True)
+    files = sorted(os.path.basename(p)[:-4] for p in glob.glob(f"{out}/*.bin"))
+    with open(f"{out}/index.json", "w") as f:
+        json.dump(files, f)
+    print(len(files), "files", sum(os.path.getsize(p) for p in glob.glob(f"{out}/*")) // 1024, "KB")
+    sys.exit()
+
+CELL = tuple(map(int, sys.argv[3].split("-")))
+BOX = tile_box(*CELL)
 layers = collections.defaultdict(list)
 
 
-def rows(kind):
-    for row in pq.read_table(f"{work}/{kind}.parquet").to_pylist():
-        yield row, wkb.loads(row["geometry"]), row["subtype"], row["class"], korean_name(row)
+def rows(kind, everywhere=False):
+    side = lambda name: ds.field("bbox", name)
+    west, south, east, north = BOX.bounds
+    here = (side("xmin") < east) & (side("xmax") > west) & (side("ymin") < north) & (side("ymax") > south)
+    source = ds.dataset(f"{work}/{kind}.parquet")
+    wanted = [c for c in ("geometry", "subtype", "class", "names", "routes", "elevation", "region") if c in source.schema.names]
+    for batch in source.to_batches(columns=wanted, filter=None if everywhere else here):
+        for row in batch.to_pylist():
+            yield row, wkb.loads(row["geometry"]), row["subtype"], row["class"], korean_name(row)
 
 
 def korean_name(row):
@@ -59,7 +102,7 @@ def zoom_for(area):
 
 
 LAND_GREEN = {"forest": "wood", "shrub": "wood", "grass": "grass", "sand": "sand", "wetland": "grass"}
-TOP_PEAKS = ("한라산", "성산일출봉", "산방산", "금정산", "장산", "황령산", "팔공산", "비슬산", "앞산", "가지산", "신불산")
+TOP_PEAKS = ("한라산", "성산일출봉", "산방산", "금정산", "장산", "황령산", "팔공산", "비슬산", "앞산", "가지산", "신불산", "북한산", "도봉산", "관악산", "청계산")
 lands = []
 
 for row, shape, subtype, kind, name in rows("land"):
@@ -163,11 +206,15 @@ for row, shape, subtype, kind, name in rows("building"):
         add("poi", shape.representative_point(), 14, name=name, k=poi, r=4 if poi == "bld" else 3)
 
 METRO = ("KR-11", "KR-26", "KR-27", "KR-28", "KR-29", "KR-30", "KR-31")  # 구·군을 한 단계 작게 적는 특별시와 광역시
-divisions = [x for x in rows("division") if x[4] and x[2] != "region"]
-names = {name for *_, name in divisions}
-seen = set()
+# 이름이 겹치는지는 옆 칸까지 보고 정한다. 한 도시의 점이 자료에 둘 있으면 칸마다 하나씩 나올 수 있다
+divisions = [x for x in rows("division", everywhere=True) if x[4] and x[2] != "region"]
+points = collections.defaultdict(list)
+for _, shape, *_, name in divisions:
+    points[name].append(shape)
+SAME_PLACE = {"si": 0.3, "emd": 0.05}  # 이보다 가까운 같은 이름은 같은 곳이다(도). 멀면 이름만 같은 다른 동네다 (강남구 신사동, 은평구 신사동)
+kept = collections.defaultdict(list)
 for row, shape, subtype, kind, name in divisions:
-    if re.search(r"\d동$", name) and re.sub(r"\d+동$", "동", name) in names:
+    if re.search(r"\d동$", name) and any(shape.distance(p) < 0.05 for p in points[re.sub(r"\d+동$", "동", name)]):
         continue  # 장림1동: 장림동이 있으면 겹쳐 보인다
     if subtype == "county" and row["region"] in METRO:
         k, minzoom = "emd", 9
@@ -179,42 +226,46 @@ for row, shape, subtype, kind, name in divisions:
         k, minzoom = "dong", 11
     else:
         k, minzoom = "ri", 12 if name.endswith("리") else 13
-    if (name, k) not in seen:
-        seen.add((name, k))
-        add("place", shape, minzoom, name=name, k=k)
+    if all(shape.distance(other) > SAME_PLACE.get(k, 0.02) for other in kept[name, k]):
+        kept[name, k].append(shape)
+        if BOX.contains(shape):
+            add("place", shape, minzoom, name=name, k=k)
 
 args = []
 for layer, features in layers.items():
-    path = f"{work}/{layer}.geojsonl"
+    path = f"{work}/{sys.argv[3]}-{layer}.geojsonl"
     with open(path, "w") as f:
         f.writelines(json.dumps(x, ensure_ascii=False) + "\n" for x in features)
     args += ["-L", f"{layer}:{path}"]
     print(layer, len(features))
-tiles = f"{work}/map.mbtiles"
+tiles = f"{work}/{sys.argv[3]}.mbtiles"
 subprocess.run(["tippecanoe", "-q", "-f", "-o", tiles, "-Z7", "-z14", "-r1", "--no-tile-size-limit", "--no-feature-limit",
                 "--clip-bounding-box=" + ",".join(map(str, BOX.bounds)),
                 "--simplification=4", "--no-simplification-of-shared-nodes", *args], check=True)
 
-# 요청 수를 줄이려고 타일을 묶는다: 7~8단계는 base 하나, 9~11단계는 9단계 타일 하나의 범위마다 하나(9-x-y),
+# 요청 수를 줄이려고 타일을 묶는다: 7~8단계는 low-x-y(low.py가 쓴다), 9~11단계는 이 칸 하나(9-x-y).
+# 도시라 한 칸이 크면 10단계부터는 넷으로 나눈다(10-x-y).
 # 12단계부터는 12단계 타일 하나의 범위마다 하나(x-y).
 # 파일 모양: 목록 길이(4바이트) + 목록 {"z/x/y": [시작, 길이]} + gzip으로 압축된 타일들
 bundles = collections.defaultdict(list)
-
-
-def bundle_name(z, x, y):
-    if z < 9:
-        return "base"
-    return f"9-{x >> z - 9}-{y >> z - 9}" if z < 12 else f"{x >> z - 12}-{y >> z - 12}"
-
-
 query = "select zoom_level, tile_column, tile_row, tile_data from tiles order by 1, 2, 3"
 for z, x, row, data in sqlite3.connect(tiles).execute(query):
     y = (1 << z) - 1 - row
-    bundles[bundle_name(z, x, y)].append((f"{z}/{x}/{y}", data))
+    if z < CELL_ZOOM:
+        name = f"low-{CELL[0]}-{CELL[1]}"
+    elif (x >> z - CELL_ZOOM, y >> z - CELL_ZOOM) != CELL:
+        continue  # 넓게 만든 자리는 옆 칸이 맡는다
+    else:
+        name = f"9-{CELL[0]}-{CELL[1]}" if z < 12 else f"{x >> z - 12}-{y >> z - 12}"
+    bundles[name].append((f"{z}/{x}/{y}", data))
 
-os.makedirs(out, exist_ok=True)
-for old in glob.glob(f"{out}/*.bin") + glob.glob(f"{out}/index.json"):
-    os.remove(old)
+middle = f"9-{CELL[0]}-{CELL[1]}"
+if sum(len(data) for _, data in bundles[middle]) > SPLIT_BYTES:
+    for key, data in bundles.pop(middle):
+        z, x, y = map(int, key.split("/"))
+        name = middle if z < 10 else f"10-{x >> z - 10}-{y >> z - 10}"
+        bundles[name].append((key, data))
+
 for name, items in bundles.items():
     index, start = {}, 0
     for key, data in items:
@@ -223,6 +274,4 @@ for name, items in bundles.items():
     head = json.dumps(index, separators=(",", ":")).encode()
     with open(f"{out}/{name}.bin", "wb") as f:
         f.write(struct.pack("<I", len(head)) + head + b"".join(data for _, data in items))
-with open(f"{out}/index.json", "w") as f:
-    json.dump(sorted(bundles), f)
-print(len(bundles), "files", sum(os.path.getsize(p) for p in glob.glob(f"{out}/*")) // 1024, "KB")
+print(sys.argv[3], len(bundles), "files", flush=True)

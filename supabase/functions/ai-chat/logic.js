@@ -56,6 +56,7 @@ const ENGLISH = [
     seogwipo: '서귀포', aewol: '애월', hallim: '한림', hyeopjae: '한림', gujwa: '구좌', jocheon: '조천', hamdeok: '조천', hangyeong: '한경', chuja: '추자', udo: '우도', jungmun: '중문', seongsan: '성산', daejeong: '대정', moseulpo: '대정', namwon: '남원', andeok: '안덕', pyoseon: '표선', nohyeong: '노형', yeondong: '연동', donghong: '동홍', seohong: '서홍',
     busan: '부산', haeundae: '해운대', gwangalli: '광안', suyeong: '수영구', gijang: '기장군', dongnae: '동래구', seomyeon: '부전', nampo: '남포', yeongdo: '영도구', songjeong: '송정',
     daegu: '대구', suseong: '수성구', 'dalseo(?!ng)': '달서구', dalseong: '달성군', dongseongno: '동성로', gunwi: '군위군', ulsan: '울산', ulju: '울주군', eonyang: '언양',
+    seoul: '서울', gangnam: '강남구', hongdae: '홍대', 'myeong-?dong': '명동', itaewon: '이태원', insadong: '인사동', gwanghwamun: '광화문', jongno: '종로구', jamsil: '잠실', yeouido: '여의도', 'seongsu(?!-gu)': '성수동', apgujeong: '압구정', cheongdam: '청담동', 'mapo(?! ?(tofu|doufu|dubu))': '마포구', yongsan: '용산구', sinchon: '신촌', songpa: '송파구',
     jeju: '제주',
   }).map(([en, ko]) => [new RegExp(`\\b${en}`, 'i'), ko]),
 ]
@@ -95,6 +96,27 @@ function namedRegions(text, index, chosen) {
   return hits.filter((r) => !hits.some((h) => h.sigungu === r.sigungu && h.province !== r.province))
 }
 
+const SEOUL = '서울특별시'
+/** 구 이름보다 더 자주 말하는 서울의 동네. 서울은 식당이 많아 구를 알아야 찾을 수 있다 */
+const SPOTS = {
+  마포구: ['홍대', '연남', '망원', '공덕'], 용산구: ['이태원', '한남동', '서울역'], 중구: ['을지로'], 종로구: ['인사동', '광화문', '서촌', '익선동'],
+  송파구: ['잠실', '가락시장'], 영등포구: ['여의도', '문래'], 성동구: ['성수동', '성수역', '성수(?=에서|쪽|근처)', '왕십리'], 강남구: ['압구정', '청담동', '역삼동', '코엑스', '가로수길'],
+  광진구: ['건대'], 서초구: ['서초동', '양재'], 강서구: ['마곡', '김포공항'], 동작구: ['노량진'],
+}
+/** 다른 도시에도 있는 동네 이름. 서울을 보고 있거나 서울이라고 말했을 때만 서울로 읽는다 */
+const SHARED_SPOTS = {
+  마포구: ['합정', '상암'], 중구: ['명동', '남대문'], 종로구: ['북촌'], 송파구: ['문정동'], 강남구: ['삼성동', '신사동'], 서대문구: ['신촌', '연희동'], 서초구: ['반포', '방배'],
+}
+
+/** 말한 곳이 없거나 '서울'뿐이면 동네 이름으로 구를 찾는다. 다른 도시를 말했으면 그대로 둔다 */
+function seoulDistricts(question, named, index, chosen) {
+  if (named.some((r) => r.province !== SEOUL || r.sigungu)) return named
+  const inSeoul = named.length > 0 || chosen.every((r) => r.province === SEOUL)
+  const has = (spots, gu) => (spots[gu] ?? []).some((name) => said(question, `${name}(?:입구|앞|동)?`))
+  const found = index.filter((r) => r.province === SEOUL && (has(SPOTS, r.sigungu) || (inSeoul && has(SHARED_SPOTS, r.sigungu))))
+  return found.length ? found : named
+}
+
 /**
  * 읽을 지역을 정한다. index는 DB의 store_regions(시·군·구마다 식당 수).
  * @returns {{ read: { province: string, sigungu: string | null }[], home: { province: string, sigungu: string | null }[] }} read의 식당을 읽고 home에 있는 곳을 먼저 고른다. read가 비면 지역을 물어야 한다
@@ -102,7 +124,7 @@ function namedRegions(text, index, chosen) {
 export function planRegions(index, picked, messages) {
   const chosen = picked.filter((c) => index.some((r) => r.province === c.province && (!c.sigungu || c.sigungu === r.sigungu))) // 손님이 보낸 값은 DB에 있는 이름만 쓴다
   const questions = messages.filter((m) => m.role === 'user').map((m) => withKorean(m.content)).reverse()
-  const named = questions.map((q) => namedRegions(q, index, chosen)).find((r) => r.length) ?? []
+  const named = questions.map((q) => seoulDistricts(q, namedRegions(q, index, chosen), index, chosen)).find((r) => r.length) ?? []
   const wanted = (named.length ? named : chosen).map(({ province, sigungu }) => ({ province, sigungu }))
   const count = (list) => index.filter((r) => list.some((w) => w.province === r.province && (!w.sigungu || w.sigungu === r.sigungu))).reduce((sum, r) => sum + r.count, 0)
   const home = wanted.filter((r) => r.sigungu)
