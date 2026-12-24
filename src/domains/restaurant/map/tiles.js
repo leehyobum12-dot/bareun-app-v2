@@ -2,7 +2,7 @@
 // 파일을 만드는 방법과 모양은 tools/map/README.md, tools/map/build.py
 import { gunzipSync } from 'fflate';
 import { mapNamer } from '@/core/i18n';
-import { areaOfProvince, areaOfTile } from './areas';
+import { areaOfProvince, areaOfTile, LOW } from './areas';
 import { renameTile } from './rename';
 
 const RETRY_MS = [500, 2000];
@@ -24,13 +24,16 @@ async function download(file) {
   }
 }
 
+const MAX_KEPT = 40; // 넓은 도시를 오래 돌아다녀도 메모리가 계속 늘지 않게 한다
+
 /** 한 번 받은 것은 다시 받지 않는다. 실패한 것은 기억하지 않아 다음에 다시 시도한다 */
 const cache = new Map();
 function once(key, load) {
-  if (!cache.has(key)) {
-    cache.set(key, load().catch((e) => { cache.delete(key); throw e; }));
-  }
-  return cache.get(key);
+  const loaded = cache.get(key) ?? load().catch((e) => { cache.delete(key); throw e; });
+  cache.delete(key); // 방금 쓴 것을 맨 뒤로 옮긴다
+  cache.set(key, loaded);
+  if (cache.size > MAX_KEPT) cache.delete(cache.keys().next().value); // 가장 오래 안 쓴 것
+  return loaded;
 }
 
 const bundleNames = (folder) => once(folder, async () => new Set(await (await download(`${folder}/index.json`)).json()));
@@ -45,21 +48,24 @@ const bundle = (path) => once(path, async () => {
 /** 볼 지역이 정해지면 지도가 열리기 전에 첫 화면에 쓸 자료를 받아 둔다. 실패하면 지도가 그릴 때 다시 받는다 */
 export function preloadTiles(regions) {
   const folders = new Set(regions.map((r) => areaOfProvince(r.province)?.folder).filter(Boolean));
-  for (const folder of folders) Promise.all([bundle(`${folder}/base`), bundleNames(folder)]).catch(() => {});
+  for (const folder of folders) bundleNames(folder).then((names) => names.has('base') && bundle(`${folder}/base`)).catch(() => {});
 }
 
-/** 이 칸이 들어 있는 파일. 9~11단계를 나누지 않은 지역(제주)은 11단계까지 모두 base에 있다 */
+/** 이 칸이 들어 있는 파일. 9~11단계는 도시에서만 넷으로 나뉜다(10-x-y). 9~11단계를 나누지 않은 지역(제주)은 11단계까지 모두 base에 있다 */
 export function bundleOf(names, z, x, y) {
+  if (z < 9) return `7-${x >> (z - 7)}-${y >> (z - 7)}`;
   if (z >= 12) return `${x >> (z - 12)}-${y >> (z - 12)}`;
   const middle = `9-${x >> (z - 9)}-${y >> (z - 9)}`;
-  return z >= 9 && names.has(middle) ? middle : 'base';
+  const quarter = `10-${x >> (z - 10)}-${y >> (z - 10)}`;
+  if (z >= 10 && names.has(quarter)) return quarter;
+  return names.has(middle) ? middle : 'base';
 }
 
 /** maplibregl.addProtocol에 넘기는 함수. 주소는 store-map://z/x/y */
 export async function loadTile({ url }) {
   const key = url.split('://')[1];
   const [z, x, y] = key.split('/').map(Number);
-  const folder = areaOfTile(z, x, y)?.folder;
+  const folder = z < 9 ? LOW : areaOfTile(z, x, y)?.folder;
   if (!folder) return emptyTile();
   const names = await bundleNames(folder);
   const name = bundleOf(names, z, x, y);

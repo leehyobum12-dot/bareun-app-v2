@@ -9,7 +9,7 @@ import { mapName } from '../../../core/i18n/en/names.js'
 import { renameTile } from './rename.js'
 
 const DIR = new URL('../../../../public/assets/map/', import.meta.url)
-const file = readFileSync(new URL(`${readdirSync(DIR)[0]}/base.bin`, DIR))
+const file = readFileSync(new URL(`${readdirSync(DIR).find((name) => name.startsWith('jeju'))}/base.bin`, DIR))
 const head = file.readUInt32LE(0)
 const tiles = Object.values(JSON.parse(file.subarray(4, 4 + head))).map(([start, size]) => new Uint8Array(gunzipSync(file.subarray(4 + head + start, 4 + head + start + size))))
 const features = (tile) => Object.entries(new VectorTile(new PbfReader(tile)).layers).flatMap(([name, layer]) =>

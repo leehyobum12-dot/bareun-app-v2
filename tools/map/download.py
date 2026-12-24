@@ -13,6 +13,7 @@ import pyarrow.parquet as pq
 # 서, 남, 동, 북. 바꾸면 src/domains/restaurant/map/areas.js도 함께 바꾼다
 BOXES = {
     "jeju": (126.08, 33.08, 127.0, 34.02),  # 추자도까지
+    "sudogwon": (124.46, 36.61, 127.96, 38.26),  # 서울, 인천(백령도까지), 경기. 9단계 칸 433~437, 197~199
     "yeongnam": (128.32, 34.85, 129.5, 36.3),  # 부산, 대구, 울산. 7단계에서 같은 칸이라 한 상자로 만든다
 }
 THEMES = [
@@ -26,7 +27,8 @@ THEMES = [
 ]
 
 release, region, work = sys.argv[1:4]
-WEST, SOUTH, EAST, NORTH = BOXES[region]
+# 9단계 칸의 끝까지 담기게 조금 넓게 받는다
+WEST, SOUTH, EAST, NORTH = (side + more for side, more in zip(BOXES[region], (-0.03, -0.03, 0.03, 0.03)))
 os.makedirs(work, exist_ok=True)
 with open(f"{work}/box.json", "w") as f:
     json.dump(BOXES[region], f)

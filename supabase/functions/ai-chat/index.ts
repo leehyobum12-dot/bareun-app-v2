@@ -1,14 +1,16 @@
 // supabase/functions/ai-chat/index.ts — AI 채팅 (계약은 src/domains/chat/api/chat.api.js)
 //
 // 1. 구글·카카오 로그인과 AI 이용 동의를 확인한다
-// 2. 어느 지역에서 찾을지 정한다. 모르면 AI를 부르지 않고 되묻는다
-// 3. 오늘 쓴 질문 수를 센다 (한 사람 한도, 전체 한도)
-// 4. 그 지역의 식당에서 후보를 고르고, 내 질환에서 피할 항목과 겹치는 식당은 뺀다
-// 5. AI에는 대화와 식당 후보만 보낸다. 건강 설정, 이름, 이메일, 위치는 보내지 않는다
+// 2. 병, 약, 증상 이야기면 AI를 부르지 않고 정해 둔 문구로 답한다 (guard.js)
+// 3. 어느 지역에서 찾을지 정한다. 모르면 AI를 부르지 않고 되묻는다
+// 4. 오늘 쓴 질문 수를 센다 (한 사람 한도, 전체 한도)
+// 5. 그 지역의 식당에서 후보를 고르고, 내 질환에서 피할 항목과 겹치는 식당은 뺀다
+// 6. AI에는 대화와 식당 후보만 보낸다. 건강 설정, 이름, 이메일, 위치는 보내지 않는다
 //
 // 질문 내용은 저장하지도 로그에 남기지도 않는다.
 import { createClient, type SupabaseClient } from '@supabase/supabase-js'
 import { askAi, FreeLimitError } from './ai.ts'
+import { guardQuestion, withoutHealthTalk } from './guard.js'
 import { askRegion, buildPrompt, pickCandidates, planRegions, readAnswer, readLang, readMessages, readRegions, withoutAvoided } from './logic.js'
 
 const PROVIDERS = ['google', 'kakao']
@@ -75,13 +77,17 @@ Deno.serve(async (req) => {
 
     const body = await req.json().catch(() => null)
     lang = readLang(body)
-    const messages = readMessages(body)
-    if (!messages) return json({ error: 'bad_request' }, 400)
+    const conversation = readMessages(body)
+    if (!conversation) return json({ error: 'bad_request' }, 400)
 
     const { data: consent, error: consentError } = await client
       .from('ai_chat_consents').select('user_id').eq('user_id', user.id).maybeSingle()
     if (consentError) throw consentError
     if (!consent) return json({ error: 'consent_required' }, 403)
+
+    const fixed = guardQuestion(conversation, lang)
+    if (fixed) return json(fixed)
+    const messages = withoutHealthTalk(conversation)
 
     const { data: index, error: indexError } = await client.rpc('store_regions')
     if (indexError) throw indexError
