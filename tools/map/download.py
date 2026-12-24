@@ -1,7 +1,8 @@
-"""Overture Maps에서 제주 지도 자료를 받는다: python3 download.py <판 번호> <작업 폴더>
+"""Overture Maps에서 한 지역의 지도 자료를 받는다: python3 download.py <판 번호> <지역> <작업 폴더>
 
 판 번호는 https://docs.overturemaps.org/release-calendar/ 에서 확인한다 (예: 2026-12-16.0).
 """
+import json
 import os
 import sys
 
@@ -9,7 +10,11 @@ import pyarrow.dataset as ds
 import pyarrow.fs as fs
 import pyarrow.parquet as pq
 
-WEST, SOUTH, EAST, NORTH = 126.08, 33.08, 127.0, 34.02  # 추자도까지
+# 서, 남, 동, 북. 바꾸면 src/domains/restaurant/map/regions.js도 함께 바꾼다
+BOXES = {
+    "jeju": (126.08, 33.08, 127.0, 34.02),  # 추자도까지
+    "busan": (128.72, 34.85, 129.36, 35.42),
+}
 THEMES = [
     ("transportation", "segment"),
     ("base", "water"),
@@ -20,8 +25,11 @@ THEMES = [
     ("buildings", "building"),
 ]
 
-release, work = sys.argv[1:3]
+release, region, work = sys.argv[1:4]
+WEST, SOUTH, EAST, NORTH = BOXES[region]
 os.makedirs(work, exist_ok=True)
+with open(f"{work}/box.json", "w") as f:
+    json.dump(BOXES[region], f)
 s3 = fs.S3FileSystem(
     anonymous=True,
     region="us-west-2",

@@ -13,7 +13,7 @@ import { useAuth } from '@/domains/auth';
 import { useAppState } from '@/shared/hooks/useAppState';
 import LanguageButton from '@/shared/ui/LanguageButton';
 import NoticeBar from '@/shared/ui/NoticeBar';
-import { CHAT_ENABLED, ChatDock, ChatDockLocked, ChatDockOff, ChatPanel, useChatStore } from '@/domains/chat';
+import { CHAT_ENABLED, ChatDock, ChatDockLocked, ChatDockOff, ChatPanel, chatRegions, useChatStore } from '@/domains/chat';
 import { recordAction } from '@/core/lib/usage';
 import { useDebounce } from '@/shared/hooks/useDebounce';
 import { useMediaQuery, WIDE_SCREEN } from '@/shared/hooks/useMediaQuery';
@@ -41,7 +41,7 @@ import { useFilterStore } from '../stores/filterStore';
 import Icon from '@/shared/ui/Icon';
 import './Home.css';
 import './Home.mobile.css';
-import '../map/preload';
+import { preloadTiles } from '../map/preload';
 import LocalEntry from '@/domains/local/components/LocalEntry';
 import ListSheet from '../components/ListSheet';
 import RegionPicker from '../components/RegionPicker';
@@ -102,7 +102,7 @@ export default function Home() {
   const listOpen = viewMode === 'list';
   const listScrollRef = useRef(null);
   const feedRef = useRef(null);
-  const { mapPicks, clearMapPicks } = useChatStore();
+  const { mapPicks, clearMapPicks, setRegions: setChatRegions } = useChatStore();
 
   // [useState] 필터 외 UI 상태
   const [area, setArea] = useState(null); // 손님이 지도를 움직인 뒤 보이는 식당 { ids, spot }. 전체를 보는 중이면 null
@@ -116,6 +116,8 @@ export default function Home() {
 
   const queryClient = useQueryClient();
   const { scope, setScope, index, indexFailed, retryIndex, near, goNear, locating, regions, widerRegions } = useHomeScope();
+  useEffect(() => { if (regions) preloadTiles(regions); }, [regions]);
+  useEffect(() => { setChatRegions(chatRegions(scope, regions)); }, [scope, regions, setChatRegions]);
   const typed = debounced.trim();
   // 전국은 식당이 너무 많아, 검색하기 전에는 지역별 식당 수만 보여 준다
   const nationwide = scope?.kind === 'all';

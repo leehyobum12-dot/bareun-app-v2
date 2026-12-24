@@ -1,6 +1,8 @@
 // domains/restaurant/map/style.js — 지도 디자인. 색은 COLOR, 무엇을 언제 보여 줄지는 mapStyle
 // 층(source-layer)과 k 값의 뜻은 tools/map/build.py
 
+import { ALL_AREAS } from './areas';
+
 export const COLOR = {
   land: '#F5F4F0', sea: '#B5DDF5',
   wood: '#D3EBC6', park: '#CBE8BB', grass: '#E0EFD3', farm: '#EFF1E4', sand: '#F8ECC9', pitch: '#C9E7C4',
@@ -70,11 +72,11 @@ export function mapStyle() {
   return {
     version: 8,
     sources: {
-      // 제주 밖의 땅. 전국이 보일 때 쓰는 간단한 그림이다 (tools/map/korea.py)
+      // 자세한 지도가 없는 곳의 땅. 전국이 보일 때 쓰는 간단한 그림이다 (tools/map/korea.py)
       korea: { type: 'geojson', data: `${window.location.origin}/assets/map/korea-1.json` },
       base: {
-        type: 'vector', tiles: ['jeju://{z}/{x}/{y}'], minzoom: 7, maxzoom: 14,
-        bounds: [126.08, 33.08, 127, 34.02], attribution: ATTRIBUTION,
+        type: 'vector', tiles: ['store-map://{z}/{x}/{y}'], minzoom: 7, maxzoom: 14,
+        bounds: ALL_AREAS, attribution: ATTRIBUTION,
       },
     },
     layers: [
@@ -82,11 +84,13 @@ export function mapStyle() {
       { id: 'korea', type: 'fill', source: 'korea', filter: ['!', ['get', 'jeju']], paint: { 'fill-color': COLOR.land } },
       { id: 'korea-jeju', type: 'fill', source: 'korea', filter: ['get', 'jeju'], maxzoom: 7, paint: { 'fill-color': COLOR.land } }, // 여기부터는 자세한 지도가 있다
       { id: 'korea-edge', type: 'line', source: 'korea', maxzoom: 9, paint: { 'line-color': COLOR.roadEdge, 'line-width': 1 } },
+      layer('cover', 'fill', 'cover', { paint: { 'fill-color': COLOR.sea } }), // 자세한 지도가 있는 곳에서는 위의 간단한 그림을 가린다
       layer('shore', 'line', 'land', {
+        filter: ['!', ['has', 'cut']], // 자료의 끝에서 잘린 땅은 바닷가 선이 따로 들어 있다
         maxzoom: 13,
         paint: { 'line-color': '#fff', 'line-opacity': .45, 'line-width': byZoom(7, 3, 12, 14), 'line-blur': byZoom(7, 3, 12, 12) },
       }),
-      layer('land', 'fill', 'land', { paint: { 'fill-color': COLOR.land } }),
+      layer('land', 'fill', 'land', { filter: ['==', ['geometry-type'], 'Polygon'], paint: { 'fill-color': COLOR.land } }),
       layer('green', 'fill', 'green', {
         paint: {
           'fill-antialias': false,

@@ -10,7 +10,8 @@ import { useToast } from '@/shared/ui/ToastProvider'
 import PickFrame from '../components/PickFrame'
 import PickStore from '../components/PickStore'
 import { PicksApi } from '../api/picks.api'
-import { ballotPath, countVotes, forgetBallots, isPickId, readStoreIds, voterOf } from '../lib/ballot'
+import { regionsQuery } from '@/domains/restaurant/lib/storeQueries'
+import { ballotPath, ballotRegions, countVotes, forgetBallots, isPickId, readBallotHash, voterOf } from '../lib/ballot'
 import { poolQuery } from '../lib/pool'
 import { publicUrl, shareLink } from '../lib/share'
 import { storeName, tr } from '@/core/i18n'
@@ -22,10 +23,10 @@ export default function GroupPick() {
   const { id } = useParams()
   const { hash, state } = useLocation()
   const navigate = useNavigate()
-  const storeIds = useMemo(() => readStoreIds(hash), [hash])
+  const link = useMemo(() => readBallotHash(hash), [hash])
   const onDraw = () => navigate('/today', { replace: true })
-  if (!isPickId(id) || !storeIds) return <Broken onDraw={onDraw} />
-  return <Ballot key={id + hash} id={id} storeIds={storeIds} made={Boolean(state?.made)} onDraw={onDraw} />
+  if (!isPickId(id) || !link) return <Broken onDraw={onDraw} />
+  return <Ballot key={id + hash} id={id} {...link} made={Boolean(state?.made)} onDraw={onDraw} />
 }
 
 const Notice = ({ title, description, onDraw }) => (
@@ -33,10 +34,10 @@ const Notice = ({ title, description, onDraw }) => (
 )
 const Broken = ({ onDraw }) => <Notice title={tr('링크가 잘렸거나 올바르지 않아요')} description={tr('보낸 분에게 링크를 다시 받아 주세요.')} onDraw={onDraw} />
 
-function Ballot({ id, storeIds, made, onDraw }) {
+function Ballot({ id, storeIds, codes, made, onDraw }) {
   const toast = useToast()
   const queryClient = useQueryClient()
-  const [voter] = useState(() => voterOf(id, storeIds))
+  const [voter] = useState(() => voterOf(id, storeIds, codes))
   const key = ['group-pick', id]
   const { data: ballot, isError, refetch } = useQuery({
     queryKey: key,
@@ -48,8 +49,10 @@ function Ballot({ id, storeIds, made, onDraw }) {
     staleTime: 0,
     refetchInterval: (query) => (query.state.data === null ? false : REFRESH_MS),
   })
-  // 고른 식당만 요청하면 어느 식당인지 서버가 알게 되므로 전체에서 찾는다
-  const { data: cards, isError: cardsFailed, refetch: refetchCards } = useQuery(poolQuery())
+  // 고른 식당만 요청하면 어느 식당인지 서버가 알게 되므로 그 지역 전체에서 찾는다
+  const { data: index, isError: indexFailed, refetch: refetchIndex } = useQuery({ ...regionsQuery, enabled: codes.length > 0 })
+  const regions = useMemo(() => (index || !codes.length ? ballotRegions(codes, index) : undefined), [codes, index])
+  const { data: cards, isError: cardsFailed, refetch: refetchCards } = useQuery(poolQuery(regions))
   const options = useMemo(() => cards && storeIds.map((storeId) => cards.find((s) => s.id === storeId) ?? null), [cards, storeIds])
 
   const mine = ballot?.votes.find((v) => v.mine)
@@ -74,7 +77,7 @@ function Ballot({ id, storeIds, made, onDraw }) {
   })
 
   const [manual, setManual] = useState(false)
-  const url = publicUrl(ballotPath(id, storeIds))
+  const url = publicUrl(ballotPath(id, storeIds, codes))
   const share = async () => {
     const result = await shareLink({ title: tr('오늘 어디서 먹을까요?'), text: tr('가고 싶은 식당을 골라 주세요. 로그인 없이 바로 고를 수 있어요.'), url })
     if (result === 'copied') toast.success(tr('링크를 복사했어요. 카카오톡에 붙여 넣어 보내세요.'))
@@ -85,7 +88,7 @@ function Ballot({ id, storeIds, made, onDraw }) {
   if (ballot && ballot.options !== storeIds.length) return <Broken onDraw={onDraw} />
 
   const loaded = ballot && options
-  const failed = !loaded && ((isError && !ballot) || (cardsFailed && !cards))
+  const failed = !loaded && ((isError && !ballot) || ((cardsFailed || indexFailed) && !cards))
   const { rows, top } = loaded ? countVotes(ballot.votes, ballot.options) : { rows: [], top: -1 }
   const people = ballot?.votes.length ?? 0
   const canVote = changed && (chosen.length > 0 || Boolean(mine))
@@ -102,7 +105,7 @@ function Ballot({ id, storeIds, made, onDraw }) {
       </>
     )}>
       {failed ? (
-        <EmptyState title={tr('투표를 불러오지 못했어요')} description={tr('인터넷 연결을 확인한 뒤 다시 시도해 주세요.')} actionLabel={tr('다시 시도')} onAction={() => { refetch(); refetchCards() }} />
+        <EmptyState title={tr('투표를 불러오지 못했어요')} description={tr('인터넷 연결을 확인한 뒤 다시 시도해 주세요.')} actionLabel={tr('다시 시도')} onAction={() => { refetch(); if (regions) refetchCards(); else refetchIndex() }} />
       ) : !loaded ? (
         <div className="pk-list pk-list--one">{storeIds.map((s) => <SkeletonCard key={s} />)}</div>
       ) : (

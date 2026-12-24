@@ -21,6 +21,7 @@ const Row = ({ name, count, on, onClick }) => (
 /**
  * regions: 식당이 있는 시·군·구 전체. province: 처음에 펼칠 시·도
  * onPick({ province, sigungu }): sigungu가 null이면 시·도 전체
+ * onAll: 전국 보기. 없으면 전국을 고를 수 없다
  */
 export default function RegionPicker({ regions, failed, onRetry, scope, recent, province, locating, onNear, onPick, onAll, onClose }) {
   const sheet = useRef(null);
@@ -81,7 +82,7 @@ export default function RegionPicker({ regions, failed, onRetry, scope, recent, 
         ) : (
           <div className="rp-columns">
             <div className="rp-provinces" ref={provinceList} role="group" aria-label={tr('시·도')}>
-              <button type="button" aria-pressed="false" onClick={onAll}>{tr('전국')}</button>
+              {onAll && <button type="button" aria-pressed="false" onClick={onAll}>{tr('전국')}</button>}
               {groups.map((g) => (
                 <button key={g.province} type="button" aria-pressed={g === open} onClick={() => setChosen(g.province)}>{placeName(shortProvince(g.province))}</button>
               ))}

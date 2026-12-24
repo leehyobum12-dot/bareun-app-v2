@@ -12,7 +12,7 @@ import './StoreMap.css';
 import { tr } from '@/core/i18n';
 
 setWorkerUrl(workerUrl);
-addProtocol('jeju', loadTile);
+addProtocol('store-map', loadTile);
 
 const KOREA = [[125.75, 33.1], [129.75, 38.3]];
 const PAN_LIMIT = [[119, 22], [137, 42]]; // 남쪽은 휴대폰 아래 칸이 지도를 반쯤 가려도 제주가 그 위로 올라올 만큼 둔다

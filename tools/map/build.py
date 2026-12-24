@@ -15,10 +15,12 @@ import sys
 
 import pyarrow.parquet as pq
 from shapely import wkb
-from shapely.geometry import mapping
-from shapely.ops import linemerge
+from shapely.geometry import box, mapping
+from shapely.ops import linemerge, unary_union
 
 work, out = sys.argv[1:3]
+with open(f"{work}/box.json") as f:
+    BOX = box(*json.load(f))
 layers = collections.defaultdict(list)
 
 
@@ -57,12 +59,13 @@ def zoom_for(area):
 
 
 LAND_GREEN = {"forest": "wood", "shrub": "wood", "grass": "grass", "sand": "sand", "wetland": "grass"}
-TOP_PEAKS = ("한라산", "성산일출봉", "산방산")
+TOP_PEAKS = ("한라산", "성산일출봉", "산방산", "금정산", "장산", "황령산")
+lands = []
 
 for row, shape, subtype, kind, name in rows("land"):
     if is_area(shape):
         if subtype == "land":
-            add("land", shape, 5)
+            lands.append(shape)
         if subtype in LAND_GREEN:
             add("green", shape, zoom_for(km2(shape)), k=LAND_GREEN[subtype])
         if name and kind in ("beach", "island", "islet"):
@@ -73,6 +76,20 @@ for row, shape, subtype, kind, name in rows("land"):
         add("poi", shape, minzoom, name=name, k="peak", r=0 if name in TOP_PEAKS else 2)
     elif name and kind == "beach":
         add("poi", shape, 11, name=name, k="beach", r=1)
+
+# 원본은 육지를 격자로 잘라 둔다. 이어 붙여 상자만큼 자르고, 잘린 땅은 바닷가 선을 따로 두어 잘린 자리에 선이 보이지 않게 한다
+land = unary_union(lands)
+for shape in getattr(land, "geoms", [land]):
+    part = shape.intersection(BOX)
+    if part.is_empty:
+        continue
+    cut = not BOX.contains(shape)
+    add("land", part, 5, cut=1 if cut else None)
+    if cut:
+        coast = shape.boundary.intersection(BOX)
+        if not coast.is_empty:
+            add("land", coast, 5)
+add("cover", BOX, 5)
 
 for row, shape, subtype, kind, name in rows("water"):
     if subtype == "ocean" or kind in ("cape", "bay", "swimming_pool"):
@@ -145,11 +162,16 @@ for row, shape, subtype, kind, name in rows("building"):
         poi = BUILDING_POI.get(subtype, "bld")
         add("poi", shape.representative_point(), 14, name=name, k=poi, r=4 if poi == "bld" else 3)
 
+METRO = ("KR-11", "KR-26", "KR-27", "KR-28", "KR-29", "KR-30", "KR-31")  # 구·군을 한 단계 작게 적는 특별시와 광역시
+divisions = [x for x in rows("division") if x[4] and x[2] != "region"]
+names = {name for *_, name in divisions}
 seen = set()
-for row, shape, subtype, kind, name in rows("division"):
-    if not name or subtype == "region":
-        continue
-    if subtype == "county" or kind == "city":
+for row, shape, subtype, kind, name in divisions:
+    if re.search(r"\d동$", name) and re.sub(r"\d+동$", "동", name) in names:
+        continue  # 장림1동: 장림동이 있으면 겹쳐 보인다
+    if subtype == "county" and row["region"] in METRO:
+        k, minzoom = "emd", 9
+    elif subtype == "county" or kind == "city":
         k, minzoom = "si", 7
     elif re.search("[읍면]$", name):
         k, minzoom = "emd", 9
@@ -170,6 +192,7 @@ for layer, features in layers.items():
     print(layer, len(features))
 tiles = f"{work}/map.mbtiles"
 subprocess.run(["tippecanoe", "-q", "-f", "-o", tiles, "-Z7", "-z14", "-r1", "--no-tile-size-limit", "--no-feature-limit",
+                "--clip-bounding-box=" + ",".join(map(str, BOX.bounds)),
                 "--simplification=4", "--no-simplification-of-shared-nodes", *args], check=True)
 
 # 요청 수를 줄이려고 타일을 묶는다: 멀리서 보는 7~11단계는 base 하나, 12단계부터는 12단계 타일 하나의 범위마다 하나.

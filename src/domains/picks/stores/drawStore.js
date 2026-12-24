@@ -1,25 +1,24 @@
 import { create } from 'zustand'
 import { draw, MAX_PICKS } from '../lib/draw'
-import { DISTRICTS } from '@/shared/constants/region'
 import { dishKind } from '@/shared/utils/dish'
-
-export const AREAS = ['전체', '내 주변', ...DISTRICTS.slice(1), '저장한 곳']
 
 /*
  * [Zustand] '오늘 여기 어때요'에 나온 식당
  * - 상세를 보고 돌아와도 그대로 있게 화면 밖에 둔다
- * - 내 위치(spot)가 있어 기기에 저장하지 않는다 (새로고침하면 사라짐)
+ * - area: 어디에서 뽑을지. null이면 아직 고르지 않음
+ *   { kind: 'region', province, sigungu } | { kind: 'near', at: [위도, 경도] } | { kind: 'saved' }
+ * - 내 위치(at)가 있을 수 있어 기기에 저장하지 않는다 (새로고침하면 사라짐)
  * - list: [{ store, keep }]. keep이면 다시 뽑아도 남는다
  */
 export const useDrawStore = create((set, get) => ({
-  area: AREAS[0],
-  spot: null,
+  area: null,
   list: null, // 아직 한 번도 뽑거나 담지 않았으면 null
   stale: true, // 처음이거나 지역을 바꿔 화면이 새로 뽑아야 하면 true
   seen: new Set(),
   round: 0, // 다시 뽑을 때마다 카드를 새로 나타나게 한다
 
-  setArea: (area, spot = null) => set({ area, spot, stale: true }),
+  /** 지역을 바꾸면 새로 뽑는다. 처음 정할 때는 상세에서 담아 둔 식당을 그대로 둔다 */
+  setArea: (area) => set((s) => ({ area, stale: s.area ? true : s.stale })),
 
   /** 고정하지 않은 자리를 새로 채운다. 바뀐 식당이 있으면 true */
   redraw: (pool) => {
