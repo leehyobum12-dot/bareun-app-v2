@@ -137,7 +137,7 @@ export const storeName = memo((name) => {
 
 /* ── 메뉴와 업종 ── */
 
-const FOODS = {
+export const FOODS = {
   // 재료
   흑돼지: 'Black Pork', 흑돈: 'Black Pork', 백돼지: 'Pork', 돼지: 'Pork', 돼지고기: 'Pork', 한우: 'Hanwoo Beef', 소고기: 'Beef', 쇠고기: 'Beef', 소: 'Beef', 닭: 'Chicken', 토종닭: 'Free-Range Chicken', 오리: 'Duck', 양: 'Lamb', 양고기: 'Lamb', 말고기: 'Horse Meat', 말: 'Horse Meat', 생고기: 'Fresh Meat', 흑염소: 'Black Goat',
   갈치: 'Cutlassfish', 통갈치: 'Whole Cutlassfish', 순살갈치: 'Boneless Cutlassfish', 고등어: 'Mackerel', 옥돔: 'Tilefish', 우럭: 'Rockfish', 고등어우럭양념: 'Seasoned Mackerel & Rockfish', 돔: 'Sea Bream', 광어: 'Flounder', 방어: 'Yellowtail', 대방어: 'Yellowtail', 참치: 'Tuna', 연어: 'Salmon', 코다리: 'Half-Dried Pollock', 동태: 'Pollock', 황태: 'Dried Pollock', 아구: 'Monkfish', 아귀: 'Monkfish', 객주리: 'Filefish', 자리: 'Damselfish', 멸치: 'Anchovy', 복어: 'Pufferfish', 생선: 'Fish', 활어: 'Live Fish', 참돔: 'Red Sea Bream', 간재미: 'Skate',

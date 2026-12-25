@@ -1,6 +1,6 @@
 // 식당, 메뉴, 동네, 지도 이름을 중국어, 일본어, 베트남어로 바꾸는 틀. 낱말을 나누는 일은 영어(en/names.js)와 같이 한다.
 // 뜻이 있는 말(음식, 가게 종류)은 각 언어의 words.js로 옮기고, 고유한 말은 소리 나는 대로 적는다: 순희네흑돼지 Sunhuine 黑猪肉, スンヒネ黒豚, Heo đen Sunhuine
-import { BRANDS, mapName as inEnglish, memo, NAME_WORDS, pairs, PLACE_WORDS, storeName as englishName, storeWords, toKorean as fromEnglish, words as splitWords } from './en/names.js'
+import { BRANDS, FOODS, mapName as inEnglish, memo, NAME_WORDS, pairs, PLACE_WORDS, storeName as englishName, storeWords, toKorean as fromEnglish, words as splitWords } from './en/names.js'
 import { capital, romanize } from './en/romanize.js'
 
 /** 화면에서 줄여 쓰는 시·도 이름. 같은 이름의 군(고성군)을 가릴 때 쓴다 */
@@ -103,7 +103,7 @@ export function makeNames(dict, { sound, place, places, road, phrase, branch, un
       if (base) return pattern.replace('{}', line(base))
     }
     const parts = compound(name)
-    return parts ? line(parts) : sound(name)
+    return parts ? line(parts) : FOODS[name] ?? NAME_WORDS[name] ?? sound(name)
   })
   const menuName = memo((menu) => (menu ?? '').split(/[,.ㆍ·]/).map((m) => m.trim()).filter(Boolean).map((m) => capital(dish(m))).join(comma))
   const bizName = (name) => (name ? biz[name] ?? capital(dish(name.trim())) : '')

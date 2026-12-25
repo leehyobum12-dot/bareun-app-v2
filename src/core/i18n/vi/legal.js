@@ -2,11 +2,11 @@
 // 한국어 원문을 고치면 en/legal.js와 함께 여기도 고친다.
 export const legal = {
   '바른인증식당 서비스 이용약관':
-    'Điều khoản dịch vụ của Nhà hàng chứng nhận Bareun',
+    'Điều khoản dịch vụ của Quán ăn Bareun',
   '제1조 (목적)':
     'Điều 1 (Mục đích)',
   '본 약관은 \'바른인증식당\'(이하 "회사")이 제공하는 위치 기반 안심 식당 필터링 서비스(이하 "서비스")의 이용과 관련하여, 회사와 회원 간의 권리, 의무 및 책임 사항, 기타 필요한 사항을 규정함을 목적으로 합니다.':
-    'Điều khoản này quy định quyền, nghĩa vụ, trách nhiệm và các vấn đề cần thiết khác giữa "Nhà hàng chứng nhận Bareun" (sau đây gọi là "Công ty") và thành viên khi sử dụng dịch vụ lọc nhà hàng đáng tin cậy dựa trên vị trí (sau đây gọi là "Dịch vụ") do Công ty cung cấp.',
+    'Điều khoản này quy định quyền, nghĩa vụ, trách nhiệm và các vấn đề cần thiết khác giữa "Quán ăn Bareun" (sau đây gọi là "Công ty") và thành viên khi sử dụng dịch vụ lọc nhà hàng đáng tin cậy dựa trên vị trí (sau đây gọi là "Dịch vụ") do Công ty cung cấp.',
   '제2조 (서비스의 성격 및 의료적 면책 조항)':
     'Điều 2 (Tính chất của Dịch vụ và miễn trừ trách nhiệm y tế)',
   '1. 본 서비스는 공공데이터 및 자체 수집 데이터를 기반으로 식당의 정보(메뉴, 인증 내역 등)를 필터링하여 제공하는 IT 정보 제공 서비스입니다.':
@@ -34,7 +34,7 @@ export const legal = {
   '2. 회사는 내용을 확인해 고치거나 지우고, 연락처를 남긴 분에게 결과를 알립니다. 확인하는 동안 그 내용을 잠시 가릴 수 있습니다.':
     '2. Công ty kiểm tra, sửa hoặc xóa nội dung và báo kết quả cho người đã để lại liên hệ. Trong lúc kiểm tra, nội dung đó có thể tạm thời bị ẩn.',
   '바른인증식당 위치기반서비스 이용약관':
-    'Điều khoản dịch vụ vị trí của Nhà hàng chứng nhận Bareun',
+    'Điều khoản dịch vụ vị trí của Quán ăn Bareun',
   '본 약관은 회사가 제공하는 위치기반서비스에 대해 회사와 개인위치정보주체(이하 "사용자") 간의 권리·의무 및 책임 사항을 규정함을 목적으로 합니다.':
     'Điều khoản này quy định quyền, nghĩa vụ và trách nhiệm giữa Công ty và chủ thể thông tin vị trí cá nhân (sau đây gọi là "Người dùng") đối với dịch vụ dựa trên vị trí do Công ty cung cấp.',
   '제2조 (위치정보의 수집 방법 및 이용)':
@@ -56,11 +56,11 @@ export const legal = {
   '제4조 (위치정보관리책임자 정보)':
     'Điều 4 (Người phụ trách quản lý thông tin vị trí)',
   '상호: 바른인증식당':
-    'Tên thương mại: Nhà hàng chứng nhận Bareun',
+    'Tên thương mại: Quán ăn Bareun',
   '이메일: leehyobum12@gmail.com':
     'Email: leehyobum12@gmail.com',
   '바른인증식당 개인정보처리방침':
-    'Chính sách quyền riêng tư của Nhà hàng chứng nhận Bareun',
+    'Chính sách quyền riêng tư của Quán ăn Bareun',
   '개인정보의 수집 항목 및 방법':
     'Thông tin cá nhân được thu thập và cách thu thập',
   '필수 수집 항목: 소셜 로그인(구글, 카카오) 시 제공받는 이메일, 이름(또는 닉네임), 로그인 방식':

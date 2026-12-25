@@ -5,7 +5,7 @@ import { legal } from './legal.js'
 import { messages as screens } from './messages.js'
 import * as words from './words.js'
 
-export const TITLE = 'Nhà hàng chứng nhận Bareun'
+export const TITLE = 'Quán ăn Bareun'
 export const messages = { ...screens, ...legal }
 
 const FIXED = { '전체 지역': 'Tất cả khu vực', '전체 동네': 'Tất cả các phường' }

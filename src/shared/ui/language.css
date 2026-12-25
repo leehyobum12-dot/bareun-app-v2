@@ -24,7 +24,7 @@
   .lang-soban{width:24dvh}
   .lang-panel{padding-top:24px}
   .lang-panel h1{margin-bottom:16px}
-  .lang-choice{min-height:56px}
+  .lang-choice{min-height:56px;padding-left:14px;white-space:nowrap}
   .lang-note{margin-top:14px}
 }
 @media(min-width:600px) and (max-width:1023px){

@@ -6,7 +6,7 @@ import { messages as screens } from './messages.js'
 import { PLACES as TEXT } from './places.js'
 import * as words from './words.js'
 
-export const TITLE = 'Bareun認証レストラン'
+export const TITLE = 'Bareun認証食堂'
 export const messages = { ...screens, ...legal }
 
 // 시·도·시·군·구는 한자로, 읍·면·동은 소리로 적는다. 여행 안내에서 한자로 굳은 동네만 한자로 둔다

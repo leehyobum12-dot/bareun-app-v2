@@ -65,7 +65,7 @@ export const words = {
   스텔라떡볶이: 'bánh gạo cay Stella', 생크림빵떡볶이: 'bánh gạo cay và bánh mì kem', '도미노 포테이토 피자': 'pizza khoai tây Domino\'s', '블랙타이거 쉬림프 피자': 'pizza tôm sú', '켄싱턴리조트 애슐리 퀸즈 뷔페': 'buffet Ashley Queens',
   '신화월드 랜딩 다이닝 해산물 뷔페': 'buffet hải sản Landing Dining', 대방어: 'cá cam lớn', 흑돼지오겹살: 'ba chỉ heo đen còn da', 흑돼지오겹: 'ba chỉ heo đen còn da', 흑돼지삼겹살: 'ba chỉ heo đen', 흑돼지목살: 'thịt cổ heo đen', 흑돼지항정살: 'thịt má heo đen',
   흑돼지근고기: 'heo đen cắt dày', 흑돼지생고기: 'thịt heo đen tươi', 흑돼지모듬구이: 'heo đen nướng thập cẩm', 흑돼지탕수육: 'heo đen chua ngọt', 흑돼지돈까스: 'heo đen chiên xù', 흑돼지김치찌개: 'canh kimchi heo đen', 숙성흑돼지근고기: 'heo đen ủ chín cắt dày',
-  한우소고기: 'thịt bò Hanwoo', 천국: 'Cheonguk', 풍경: 'Punggyeong',
+  한우소고기: 'thịt bò Hanwoo', 천국: 'Cheonguk', 풍경: 'Punggyeong', 있는: 'có', '롯데스카이힐CC': 'Lotte Sky Hill CC', 롯데스카이힐: 'Lotte Sky Hill',
 }
 
 // 체인점. 그 나라에서 쓰는 이름이 있으면 그 이름으로
