@@ -2,7 +2,7 @@
 .chat-dock{position:fixed;inset:auto 0 0;z-index:1200;height:var(--dock-h);padding:10px 16px env(safe-area-inset-bottom);
   background:var(--surface)}
 .chat-field{display:flex;align-items:center;gap:8px;max-width:640px;height:52px;margin:0 auto;padding:0 6px 0 20px;
-  border-radius:999px;background:var(--sun-100)}
+  border-radius:999px;background:var(--gray-100)}
 .chat-field:focus-within{outline:3px solid var(--brand-500)}
 .chat-field input{flex:1;min-width:0;height:100%;border:0;outline:0;background:none;color:var(--ink-900)}
 .chat-field input::placeholder{color:var(--ink-500);opacity:1}
@@ -17,14 +17,14 @@
 .chat-panel{position:fixed;inset:auto 0 var(--dock-h);z-index:1150;display:flex;flex-direction:column;height:62%;
   border-radius:var(--r-lg) var(--r-lg) 0 0;background:var(--surface);box-shadow:var(--shadow-sheet);animation:rise .28s both}
 .chat-head{display:flex;align-items:center;gap:6px;padding:14px 12px 8px 20px}
-.chat-head h2{flex:1;margin:0;font-size:var(--text-lg);font-weight:800;letter-spacing:-.02em}
+.chat-head h2{flex:1;margin:0;font-size:var(--text-lg);font-weight:700;letter-spacing:-.02em}
 .chat-link{min-height:var(--touch-sm);padding:0 10px;border:0;background:none;color:var(--brand-600);font-size:var(--text-sm);font-weight:700}
-.chat-close{display:grid;place-items:center;width:40px;height:40px;padding:0;border:0;border-radius:50%;background:var(--sun-100);color:var(--ink-900)}
+.chat-close{display:grid;place-items:center;width:40px;height:40px;padding:0;border:0;border-radius:50%;background:var(--gray-100);color:var(--ink-900)}
 .chat-log{position:relative;flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:4px 16px 12px}
 .chat-log:focus-visible{outline-offset:-3px}
 .chat-turn{margin-bottom:14px}
 .chat-bubble{width:fit-content;max-width:min(88%,34em);margin:0 0 10px;padding:12px 16px;border-radius:22px 22px 22px 6px;
-  background:var(--sun-100);line-height:1.5;white-space:pre-line;overflow-wrap:anywhere;word-break:keep-all}
+  background:var(--gray-100);line-height:1.5;white-space:pre-line;overflow-wrap:anywhere;word-break:keep-all}
 .chat-turn--user .chat-bubble{margin-left:auto;border-radius:22px 22px 6px 22px;background:var(--brand-600);color:var(--on-color)}
 .chat-wait{display:flex;align-items:center;gap:10px}
 .chat-wait .spinner{width:20px;height:20px;border-width:3px;flex:none}
@@ -40,19 +40,19 @@
 .chat-pick-plate b{position:absolute;top:-6px;left:-6px;display:grid;place-items:center;width:24px;height:24px;border:2px solid var(--surface);
   border-radius:50%;background:var(--brand-600);color:var(--on-color);font-size:var(--text-xs);line-height:1}
 .chat-pick-title{flex:1;min-width:0}
-.chat-pick-title strong{display:block;font-size:var(--text-lg);font-weight:800;letter-spacing:-.02em;line-height:1.3}
+.chat-pick-title strong{display:block;font-size:var(--text-lg);font-weight:700;letter-spacing:-.02em;line-height:1.3}
 .chat-pick-title small{display:flex;align-items:center;gap:4px;margin-top:2px;font-size:var(--text-sm);color:var(--ink-500)}
 .chat-pick-title small svg{flex:none}
 .chat-pick-menus{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
-.chat-menu{padding:5px 11px;border-radius:999px;background:var(--sun-100);font-size:var(--text-sm);font-weight:600}
-.chat-menu.is-said{background:var(--brand-100);color:var(--brand-700);font-weight:800}
+.chat-menu{padding:5px 11px;border-radius:999px;background:var(--gray-100);font-size:var(--text-sm);font-weight:600}
+.chat-menu.is-said{background:var(--brand-100);color:var(--brand-700);font-weight:700}
 .chat-menu-rest{padding-left:2px;font-size:var(--text-sm);color:var(--ink-500)}
 .chat-pick-reason{padding-left:10px;border-left:3px solid var(--brand-300);font-size:var(--text-sm);color:var(--ink-700)}
 .chat-pick-badges{display:flex;flex-wrap:wrap;gap:4px}
 .chat-pick-badges:empty{display:none}
 .chat-pick-badges .na-badge{padding:4px 10px;font-size:var(--text-xs)}
 .chat-chips{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 12px}
-.chat-chips .chip{max-width:100%;padding-block:8px;border-radius:22px;background:var(--sun-100);line-height:1.4;text-align:left;overflow-wrap:anywhere}
+.chat-chips .chip{max-width:100%;padding-block:8px;border-radius:22px;background:var(--gray-100);line-height:1.4;text-align:left;overflow-wrap:anywhere}
 .chat-failed{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px;padding:12px 16px;
   border-radius:var(--r-md);background:var(--danger-100)}
 .chat-failed p{margin:0;font-size:var(--text-sm);line-height:1.5;color:var(--danger-800)}
@@ -60,8 +60,8 @@
 .chat-note{margin:8px 0 0;font-size:var(--text-xs);line-height:1.5;color:var(--ink-500);word-break:keep-all}
 
 .chat-withdraw{min-height:var(--touch-sm);padding:0 4px;border:0;background:none;color:inherit;font-size:inherit;text-decoration:underline}
-.chat-consent{margin-bottom:12px;padding:18px;border-radius:var(--r-md);background:var(--sun-100);line-height:1.5;word-break:keep-all}
-.chat-consent h3{margin:0 0 8px;font-size:var(--text-lg);font-weight:800}
+.chat-consent{margin-bottom:12px;padding:18px;border-radius:var(--r-md);background:var(--gray-100);line-height:1.5;word-break:keep-all}
+.chat-consent h3{margin:0 0 8px;font-size:var(--text-lg);font-weight:700}
 .chat-consent p{margin:0 0 12px;font-size:var(--text-sm);overflow-wrap:anywhere}
 .chat-consent dl{display:grid;gap:8px;margin:0 0 12px;padding:14px;border-radius:var(--r-sm);background:var(--surface);font-size:var(--text-sm)}
 .chat-consent dl div{display:grid;grid-template-columns:7em 1fr;gap:8px}
@@ -69,7 +69,7 @@
 .chat-consent dd{margin:0;font-weight:700;overflow-wrap:anywhere}
 /* 낮은 화면에서도 동의 버튼이 늘 보이게 아래에 붙인다 */
 .chat-consent-actions{position:sticky;bottom:-12px;display:flex;gap:8px;margin:0 -18px -18px;padding:12px 18px;
-  border-radius:0 0 var(--r-md) var(--r-md);background:var(--sun-100)}
+  border-radius:0 0 var(--r-md) var(--r-md);background:var(--gray-100)}
 .chat-consent-actions .btn:last-child{flex:1}
 
 @media(min-width:1024px){

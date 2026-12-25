@@ -34,7 +34,7 @@
 .rp-head h2 {
   margin: 0;
   font-size: var(--text-xl);
-  font-weight: 800;
+  font-weight: 700;
   letter-spacing: -.02em;
 }
 .rp-close {
@@ -46,7 +46,7 @@
   padding: 0;
   border: 0;
   border-radius: 50%;
-  background: var(--sun-100);
+  background: var(--gray-100);
   color: var(--ink-900);
 }
 .rp-top {
@@ -121,7 +121,7 @@
   padding: 0 14px;
   border: 0;
   border-radius: 999px;
-  background: var(--sun-100);
+  background: var(--gray-100);
   color: var(--ink-900);
   font-size: var(--text-sm);
   font-weight: 600;
@@ -149,7 +149,7 @@
   list-style: none;
 }
 .rp-provinces {
-  background: var(--sun-50);
+  background: var(--gray-50);
 }
 .rp-provinces button,
 .rp-row {
@@ -169,7 +169,7 @@
 .rp-provinces button[aria-pressed='true'] {
   background: var(--surface);
   color: var(--brand-700);
-  font-weight: 800;
+  font-weight: 700;
 }
 .rp-row {
   justify-content: space-between;
@@ -239,7 +239,7 @@
 .where h2 {
   margin: 0;
   font-size: var(--text-2xl);
-  font-weight: 800;
+  font-weight: 700;
   letter-spacing: -.03em;
   line-height: 1.35;
 }

@@ -46,7 +46,7 @@
     padding: 0 56px 0 16px;
     border: 1.5px solid var(--line-strong);
     border-radius: 14px;
-    background: var(--sun-50);
+    background: var(--gray-50);
     appearance: none;
   }
   .mfind-form input::-webkit-search-cancel-button {

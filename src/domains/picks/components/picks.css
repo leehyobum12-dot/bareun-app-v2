@@ -3,7 +3,7 @@
 .pk-in{width:100%;max-width:640px;margin:0 auto;padding-inline:20px}
 .pk-top{padding-top:env(safe-area-inset-top)}
 .pk-top .pk-in{display:flex;align-items:center;gap:10px;min-height:60px}
-.pk-top h1{margin:0;font-size:var(--text-lg);font-weight:800}
+.pk-top h1{margin:0;font-size:var(--text-lg);font-weight:700}
 .pk-body{flex:1;display:grid;grid-template-columns:minmax(0,1fr);align-content:start;gap:16px;padding-block:4px 28px}
 .pk-lead{margin:0;color:var(--ink-700);line-height:1.5}
 .pk-areas{margin-inline:-20px;padding-inline:20px}
@@ -21,7 +21,7 @@
 .pk-dish .dish{width:100%}
 .pk-text{flex:1;min-width:0}
 .pk-text > *{display:block;font-size:var(--text-sm);line-height:1.45;color:var(--ink-700);overflow-wrap:anywhere}
-.pk-text > strong{font-size:var(--text-lg);font-weight:800;line-height:1.3;color:var(--ink-900)}
+.pk-text > strong{font-size:var(--text-lg);font-weight:700;line-height:1.3;color:var(--ink-900)}
 .pk-text > .pk-menu{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .pk-text > .pk-place{color:var(--ink-500)}
 .pk-place b{color:var(--brand-600)}
@@ -39,14 +39,14 @@
 .pk-foot .btn{padding:0 10px;font-size:var(--text-base);white-space:nowrap}
 @media(max-width:359px){.pk-foot .btn{gap:4px;padding:0 6px;font-size:var(--text-sm)}}
 
-.pk-mine h2{margin:0 0 8px;font-size:var(--text-base);font-weight:800}
+.pk-mine h2{margin:0 0 8px;font-size:var(--text-base);font-weight:700}
 .pk-mine ul{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;margin:0;padding:0;list-style:none}
 .pk-mine a{display:flex;align-items:center;gap:10px;min-height:var(--touch-md);padding:8px 14px;border-radius:var(--r-md);background:var(--surface);color:var(--ink-900);font-size:var(--text-sm);font-weight:600;text-decoration:none}
 .pk-mine .icon{flex:none;color:var(--brand-600)}
 .pk-mine span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 
 /* ── 투표 ── */
-.pk-ask h2{margin:0 0 4px;font-size:var(--text-2xl);font-weight:800;line-height:1.3;letter-spacing:-.02em}
+.pk-ask h2{margin:0 0 4px;font-size:var(--text-2xl);font-weight:700;line-height:1.3;letter-spacing:-.02em}
 .pk-ask p{margin:0;color:var(--ink-700);line-height:1.5}
 .pk-vote label{position:relative;cursor:pointer}
 .pk-vote input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
@@ -56,11 +56,11 @@
 .pk-result{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;padding:0 14px 10px;font-size:var(--text-sm);color:var(--ink-700)}
 .pk-result p{flex:1;min-width:40%;margin:0;line-height:1.4;overflow-wrap:anywhere}
 .pk-result a{display:inline-flex;align-items:center;min-height:44px;color:var(--ink-700);font-weight:700;text-decoration:underline;text-underline-offset:3px}
-.pk-bar{flex:none;width:100%;height:8px;border-radius:999px;background:var(--sun-100);overflow:hidden}
+.pk-bar{flex:none;width:100%;height:8px;border-radius:999px;background:var(--gray-100);overflow:hidden}
 .pk-bar i{display:block;height:100%;border-radius:999px;background:var(--brand-500);transition:width .3s}
-.pk-top-badge{padding:4px 10px;border-radius:8px;background:var(--sun-200);font-size:var(--text-xs);font-weight:800;color:var(--ink-900)}
+.pk-top-badge{padding:4px 10px;border-radius:8px;background:var(--sun-200);font-size:var(--text-xs);font-weight:700;color:var(--ink-900)}
 .pk-gone{margin:0;padding:18px 14px;color:var(--ink-500)}
-.pk-name,.pk-manual{display:grid;gap:8px;font-size:var(--text-sm);font-weight:800}
+.pk-name,.pk-manual{display:grid;gap:8px;font-size:var(--text-sm);font-weight:700}
 .pk-add{margin-top:10px}
 
 @media(min-width:768px){

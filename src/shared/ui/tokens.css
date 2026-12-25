@@ -8,6 +8,9 @@
   /* Sun — 따뜻한 밥상의 노랑 (바탕·강조 면). 글자색으로는 쓰지 않는다 */
   --sun-400:#FFD36B; --sun-200:#FFE7B0; --sun-100:#FFF3D9; --sun-50:#FFF9EC;
 
+  /* Gray — 바탕과 선에 쓰는 따뜻한 회색. 색은 브랜드와 신호에만 남기고 면은 회색으로 둔다 */
+  --gray-50:#FAF9F7; --gray-100:#F3F1EE; --gray-200:#E8E4DF; --gray-300:#D9D3CC;
+
   /* 음식 카드 바탕 */
   --plate-amber:#FFC46B; --plate-butter:#FFE39A; --plate-leaf:#CDE6A0; --plate-peach:#F9C3A6;
 
@@ -16,9 +19,9 @@
   --ink-300:#7F6352; --ink-100:#DCCBBE;
 
   /* Surface */
-  --bg:var(--sun-100); --surface:#FFFFFF; --surface-warm:var(--sun-50);
-  --line:#F2E3C6; --line-strong:#E3CDA6;
-  --skeleton-base:#FBE6BD; --skeleton-shine:#FFF6E2;
+  --bg:var(--gray-100); --surface:#FFFFFF; --surface-warm:var(--gray-50);
+  --line:#ECE8E3; --line-strong:var(--gray-300);
+  --skeleton-base:var(--gray-200); --skeleton-shine:var(--gray-50);
   --neutral-100:#EFEAE4; /* 정보 없음 배지 등 중립 배경 */
   --on-color:#FFFFFF;    /* 브랜드·먹색·신호색 위에 올리는 글자/테두리 */
   --glass:rgba(255,255,255,.18);        /* 어두운 배경 위 반투명 칩·버튼 */
@@ -50,7 +53,7 @@
   --text-xl:calc(22*var(--px)); --text-2xl:calc(26*var(--px)); --text-3xl:calc(32*var(--px));
   --touch-sm:40px; --touch-md:48px; --touch-lg:56px;
 
-  --r-sm:12px; --r-md:18px; --r-lg:26px; --r-xl:32px;
+  --r-sm:10px; --r-md:14px; --r-lg:20px; --r-xl:24px;
   --shadow-1:0 2px 8px rgba(120,60,0,.08);
   --shadow-2:0 6px 18px rgba(120,60,0,.16);
   --shadow-3:0 14px 36px rgba(120,60,0,.22);
@@ -79,7 +82,6 @@ input,select,textarea{font:inherit}
 
 /* 모션 */
 @keyframes rise{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
-@keyframes pulse-danger{0%{box-shadow:0 0 0 0 rgba(199,51,37,.35)}100%{box-shadow:0 0 0 9px rgba(199,51,37,0)}}
 @keyframes shimmer{0%{background-position:-400px 0}100%{background-position:400px 0}}
 @keyframes gauge{from{width:0}}
 @keyframes pop{0%{transform:scale(.94)}60%{transform:scale(1.03)}100%{transform:none}}

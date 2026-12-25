@@ -34,7 +34,7 @@
   .dfind-head h1 {
     margin: 4px 0 14px;
     font-size: var(--text-2xl);
-    font-weight: 800;
+    font-weight: 700;
     line-height: 1.3;
   }
   .dfind-form {
@@ -48,7 +48,7 @@
     padding: 0 16px;
     border: 1.5px solid var(--line-strong);
     border-radius: 14px;
-    background: var(--sun-50);
+    background: var(--gray-50);
   }
   .dfind-form input:focus {
     border-color: var(--brand-500);
@@ -100,7 +100,7 @@
     overflow-wrap: anywhere;
   }
   .dfind-list button:hover {
-    background: var(--sun-50);
+    background: var(--gray-50);
   }
   .dfind-list button[aria-pressed='true'] {
     background: var(--brand-50);
@@ -151,7 +151,7 @@
   .dfind-map {
     position: relative;
     overflow: hidden;
-    background: var(--sun-100);
+    background: var(--gray-100);
   }
   .dfind-nomap {
     padding: 48px;

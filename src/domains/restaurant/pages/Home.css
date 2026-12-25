@@ -52,7 +52,7 @@
 .brand h1 {
   margin: 0;
   font-size: min(var(--text-lg), 22px);
-  font-weight: 800;
+  font-weight: 700;
   letter-spacing: -.02em;
   line-height: 1.2;
   white-space: nowrap;
@@ -113,7 +113,7 @@
   white-space: nowrap;
 }
 .home-mypage:hover {
-  background: var(--sun-50);
+  background: var(--gray-50);
 }
 
 /* ── 인사말 ── */
@@ -125,7 +125,7 @@
 .guide-title {
   margin: 0;
   font-size: var(--text-3xl);
-  font-weight: 800;
+  font-weight: 700;
   letter-spacing: -.03em;
   line-height: 1.25;
   word-break: keep-all;
@@ -230,7 +230,7 @@
   padding: 0;
   border: 0;
   border-radius: 50%;
-  background: var(--sun-100);
+  background: var(--gray-100);
   color: var(--ink-700);
 }
 /* 지우기 버튼은 작게 보이되 누르는 영역은 넓게 */
@@ -337,7 +337,7 @@ html:has(.home) {
 .feed-head h2 {
   margin: 0;
   font-size: var(--text-xl);
-  font-weight: 800;
+  font-weight: 700;
   letter-spacing: -.02em;
 }
 .feed-head span {
@@ -364,12 +364,9 @@ html:has(.home) {
   padding: 20px;
   overflow: hidden;
   overflow: clip; /* 버튼에 초점이 갈 때 카드 안쪽이 옆으로 밀리지 않게 */
-  background: var(--plate);
+  /* 카드 면은 흰색 하나로 둔다. 색은 나트륨 신호에만 써서 신호가 눈에 띄게 한다 */
+  background: var(--surface);
 }
-.r-card--amber { --plate: var(--plate-amber); }
-.r-card--butter { --plate: var(--plate-butter); }
-.r-card--leaf { --plate: var(--plate-leaf); }
-.r-card--peach { --plate: var(--plate-peach); }
 .r-card-dish {
   position: absolute;
   top: -14px;
@@ -382,7 +379,7 @@ html:has(.home) {
 .r-card h3 {
   margin: 0;
   font-size: var(--text-xl);
-  font-weight: 800;
+  font-weight: 700;
   letter-spacing: -.02em;
   line-height: 1.3;
   overflow-wrap: anywhere;
@@ -405,7 +402,7 @@ html:has(.home) {
 }
 .r-card-menu {
   margin: 4px 0 0;
-  font-weight: 700;
+  font-weight: 500;
   color: var(--ink-700);
   line-height: 1.4;
 }
@@ -638,7 +635,7 @@ html:has(.home) {
   background: none;
   color: var(--ink-900);
   font-size: var(--text-lg);
-  font-weight: 800;
+  font-weight: 700;
   letter-spacing: -.02em;
   text-align: left;
 }
@@ -769,7 +766,7 @@ html:has(.home) {
 }
 .today-text strong {
   font-size: var(--text-lg);
-  font-weight: 800;
+  font-weight: 700;
 }
 .today-text small {
   font-size: var(--text-sm);
@@ -888,7 +885,7 @@ body:has(.home--chat) .toast-stack {
 .rd-title {
   margin: 0;
   font-size: var(--text-2xl);
-  font-weight: 800;
+  font-weight: 700;
   letter-spacing: -.03em;
   line-height: 1.3;
   overflow-wrap: anywhere;
@@ -913,7 +910,7 @@ body:has(.home--chat) .toast-stack {
   gap: 2px;
   padding: 14px 6px;
   border-radius: var(--r-md);
-  background: var(--sun-50);
+  background: var(--gray-50);
   font-size: var(--text-xs);
   line-height: 1.4;
   text-align: center;
@@ -985,7 +982,7 @@ body:has(.home--chat) .toast-stack {
 .rd-news h3 {
   margin: 0 0 8px;
   font-size: var(--text-base);
-  font-weight: 800;
+  font-weight: 700;
 }
 .rd-news ul {
   display: grid;
