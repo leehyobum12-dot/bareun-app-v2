@@ -163,6 +163,25 @@ Deno.test('지역: 인천·경기의 도시와 동네를 알아듣고, 같은 �
   assert.deepEqual(planRegions(index, [at('부산광역시')], [{ role: 'user', content: '부산 송도 횟집' }]).read, [at('부산광역시')])
 })
 
+Deno.test('지역: 전국의 도시를 알아듣고, 흔한 말과 음식 이름은 거른다', () => {
+  const index = [...INDEX, ...[['충청남도', '예산군', 235], ['충청남도', '천안시 서북구', 389], ['충청남도', '태안군', 4000], ['세종특별자치시', '세종특별자치시', 354], ['전남광주통합특별시', '북구', 300], ['전남광주통합특별시', '나주시', 149],
+    ['전북특별자치도', '남원시', 105], ['경상북도', '경주시', 1530], ['경상북도', '영양군', 40], ['경상북도', '구미시', 4000], ['경상북도', '안동시', 331], ['경상남도', '고성군', 88], ['강원특별자치도', '고성군', 83], ['경기도', '광주시', 280]]
+    .map(([province, sigungu, count]) => ({ province, sigungu, count }))]
+  const read = (content, picked = [JEJU]) => planRegions(index, picked, [{ role: 'user', content }]).read
+  const home = (content, picked = [JEJU]) => planRegions(index, picked, [{ role: 'user', content }]).home
+  assert.deepEqual(read('천안 순대국'), [at('충청남도', '천안시 서북구')])
+  assert.deepEqual(read('안면도 회'), [at('충청남도', '태안군')])
+  assert.deepEqual(read('황리단길에서 점심'), [at('경상북도', '경주시')])
+  assert.deepEqual(read('lunch in Gyeongju'), [at('경상북도', '경주시')])
+  assert.deepEqual(read('세종 한식'), [at('세종특별자치시')])
+  assert.deepEqual(home('예산 맛집'), [at('충청남도', '예산군')])
+  for (const q of ['광주 맛집', 'dinner in Gwangju']) assert.deepEqual(read(q), [at('전남광주통합특별시')], q)
+  assert.deepEqual(home('경기 광주 백숙'), [at('경기도', '광주시')])
+  assert.deepEqual(home('강원 고성 회'), [at('강원특별자치도', '고성군')])
+  assert.deepEqual(home('남원 추어탕', [BUSAN]), [at('전북특별자치도', '남원시')])
+  for (const q of ['예산은 2만 원', '영양 많은 음식', '남원에서 갈치', '나주 곰탕 먹고 싶어', '안동 찜닭', '고성 회']) assert.deepEqual(read(q), [JEJU], q)
+})
+
 Deno.test('지역: 식당이 너무 많으면 시·군·구만 읽고, 모르면 되묻는다', () => {
   const gangnam = at('서울특별시', '강남구')
   assert.deepEqual(plan([gangnam], '국밥'), { read: [gangnam], home: [gangnam] })

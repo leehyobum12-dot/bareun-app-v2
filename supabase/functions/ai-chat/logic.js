@@ -60,6 +60,8 @@ const ENGLISH = [
     daegu: '대구', suseong: '수성구', 'dalseo(?!ng)': '달서구', dalseong: '달성군', dongseongno: '동성로', gunwi: '군위군', ulsan: '울산', ulju: '울주군', eonyang: '언양',
     seoul: '서울', gangnam: '강남구', hongdae: '홍대', 'myeong-?dong': '명동', itaewon: '이태원', insadong: '인사동', gwanghwamun: '광화문', jongno: '종로구', jamsil: '잠실', yeouido: '여의도', 'seongsu(?!-gu)': '성수동', apgujeong: '압구정', cheongdam: '청담동', 'mapo(?! ?(tofu|doufu|dubu))': '마포구', yongsan: '용산구', sinchon: '신촌', songpa: '송파구',
     incheon: '인천', songdo: '송도', cheongna: '청라', yeongjong: '영종도', bupyeong: '부평구', ganghwa: '강화군', gyeonggi: '경기도', suwon: '수원시', bundang: '분당구', pangyo: '판교', seongnam: '성남시', ilsan: '일산', goyang: '고양시', paju: '파주시', yongin: '용인시', gapyeong: '가평군', gimpo: '김포시', hanam: '하남시', namyangju: '남양주시', dongtan: '동탄구', anyang: '안양시', bucheon: '부천시', ansan: '안산시', pyeongtaek: '평택시', uijeongbu: '의정부시', gwacheon: '과천시', icheon: '이천시',
+    daejeon: '대전', yuseong: '유성구', sejong: '세종', cheonan: '천안시', asan: '아산시', gongju: '공주시', buyeo: '부여군', boryeong: '보령시', taean: '태안군', anmyeon: '안면도', cheongju: '청주시', chungju: '충주시', danyang: '단양군', changwon: '창원시', jinju: '진주시', gimhae: '김해시', geoje: '거제시', tongyeong: '통영시', namhae: '남해군',
+    gwangju: '전남광주', yeosu: '여수시', suncheon: '순천시', mokpo: '목포시', damyang: '담양군', jeonju: '전주시', gunsan: '군산시', iksan: '익산시', gyeongju: '경주시', pohang: '포항시', andong: '안동시', gumi: '구미시', ulleung: '울릉군', gangneung: '강릉시', sokcho: '속초시', chuncheon: '춘천시', wonju: '원주시', pyeongchang: '평창군',
     jeju: '제주',
   }).map(([en, ko]) => [new RegExp(`\\b${en}`, 'i'), ko]),
 ]
@@ -75,22 +77,24 @@ export const readRegions = (body) => (Array.isArray(body?.regions) ? body.region
 // '수영하고'를 수영구로, '사상 최고'를 사상구로 읽지 않게, 이름 뒤에 올 수 있는 말을 정해 둔다
 const said = (question, name) => new RegExp(`(^|[^가-힣])${name}(?=$|[^가-힣]|에서|에|쪽|의|근처|역|바닷가|으?로|은|는|이|가|도|랑|말고|맛집)`).test(question)
 /** 지역 이름이지만 다른 뜻으로도 자주 쓰는 말. 뒤에 '에서'처럼 자리를 뜻하는 말이 있을 때만 지역으로 본다 */
-const EVERYDAY = ['사상', '수영', '장수', '공주', '보은', '정선', '진도', '동해', '서해', '남해']
+const EVERYDAY = ['사상', '수영', '장수', '공주', '보은', '정선', '진도', '동해', '서해', '남해', '예산', '영양', '사천', '고령', '영광', '무안', '음성', '영동', '상주', '인제']
 /** 시·도를 부르는 말. 없으면 PROVINCES의 줄인 이름. '야구 경기 보면서'는 경기도가 아니다 */
-const OTHER_NAMES = { 전남광주통합특별시: ['전남광주', '광주', '전남'], 경기도: ['경기(?=에서|쪽|권|남부|북부)'] }
+const OTHER_NAMES = { 전남광주통합특별시: ['전남광주', '광주', '전남'], 경기도: ['경기(?=에서|쪽|권|남부|북부| 광주)'] }
 const same = (a, b) => a.province === b.province && a.sigungu === b.sigungu
 
 /** 질문에서 말한 지역. '해운대', '해운대구', '부산', '부산 중구'를 알아듣는다 */
 function namedRegions(text, index, chosen) {
-  const question = text.replace(/대구 ?(탕|찜(?!닭)|조림|뽈|지리|머리|살)|고양이|이천 ?원/g, '') // 생선 대구, 고양이, 2천 원은 지역이 아니다
+  const question = text.replace(/대구 ?(탕|찜(?!닭)|조림|뽈|지리|머리|살)|고양이|이천 ?원|나주 ?곰탕|전주 ?(비빔밥|콩나물)|춘천 ?닭갈비|안동 ?(찜닭|국시)|횡성 ?한우|영광 ?굴비|수원 ?(왕)?갈비/g, '') // 생선 대구, 고양이, 2천 원, 음식 이름은 지역이 아니다
   const provinces = Object.keys(PROVINCES).filter((p) => index.some((r) => r.province === p)
     && [p, ...(OTHER_NAMES[p] ?? [PROVINCES[p]])].some((name) => said(question, name) || said(question, `${name}시`)))
   const near = provinces.length ? provinces : chosen.map((r) => r.province)
+  const inJeju = near.includes('제주특별자치도')
   const hits = index.filter((r) => {
+    if (inJeju && r.sigungu === '남원시') return said(question, '남원시') // 제주에서는 서귀포시 남원읍이다
     // '수원시 장안구'는 수원으로도 장안구로도 찾는다. '제주'는 제주시가 아니라 섬 전체다
     return r.sigungu.split(' ').some((name) => {
       const base = name.slice(0, -1)
-      return said(question, name) || (base.length > 1 && !TOO_COMMON.includes(base) && (EVERYDAY.includes(base) ? new RegExp(`${base}(에서|쪽|근처|역)`).test(question) : said(question, base)))
+      return said(question, name) || (base.length > 1 && !TOO_COMMON.includes(base) && (EVERYDAY.includes(base) ? new RegExp(`${base}(에서|쪽|근처|역| ?맛집| ?여행)`).test(question) : said(question, base)))
     })
   })
   // '중구'처럼 여러 도시에 있는 이름은 말했거나 보고 있는 시·도에서 먼저 찾고, 거기 없으면 이름이 하나뿐인 곳만 본다
@@ -100,7 +104,7 @@ function namedRegions(text, index, chosen) {
   return hits.filter((r) => !hits.some((h) => h.sigungu === r.sigungu && h.province !== r.province))
 }
 
-/** 시·군·구 이름보다 더 자주 말하는 수도권의 동네. 서울과 경기는 식당이 많아 시·군·구를 알아야 찾을 수 있다 */
+/** 시·군·구 이름보다 더 자주 말하는 동네. 서울, 경기, 경북, 충남은 식당이 많아 시·군·구를 알아야 찾을 수 있다 */
 const SPOTS = {
   서울특별시: {
     마포구: ['홍대', '연남', '망원', '공덕'], 용산구: ['이태원', '한남동', '서울역'], 중구: ['을지로'], 종로구: ['인사동', '광화문', '서촌', '익선동'],
@@ -112,7 +116,10 @@ const SPOTS = {
     '성남시 분당구': ['판교'], '수원시 영통구': ['광교'], '수원시 팔달구': ['행궁동'], '고양시 일산동구': ['일산'], '고양시 일산서구': ['일산', '킨텍스'],
     하남시: ['미사'], '안양시 동안구': ['평촌'], 군포시: ['산본'], 시흥시: ['배곧'], 남양주시: ['별내', '다산동'], 파주시: ['운정', '헤이리'],
   },
+  충청남도: { 보령시: ['대천'], 태안군: ['안면도', '만리포'] },
+  경상북도: { 경주시: ['황리단길', '불국사', '보문단지'], 안동시: ['하회마을'] },
 }
+const CAPITAL = ['서울특별시', '인천광역시', '경기도']
 /** 다른 도시에도 있는 동네 이름. 수도권을 보고 있거나 그 시·도를 말했을 때만 수도권으로 읽는다 */
 const SHARED_SPOTS = {
   서울특별시: { 마포구: ['합정', '상암'], 중구: ['명동', '남대문'], 종로구: ['북촌'], 송파구: ['문정동'], 강남구: ['삼성동', '신사동'], 서대문구: ['신촌', '연희동'], 서초구: ['반포', '방배'] },
@@ -122,7 +129,7 @@ const SHARED_SPOTS = {
 /** 말한 곳이 없거나 시·도뿐이면 동네 이름으로 시·군·구를 찾는다. 다른 시·도를 말했으면 그대로 둔다 */
 function spotRegions(question, named, index, chosen) {
   if (named.some((r) => r.sigungu)) return named
-  const nearby = named.length > 0 || chosen.every((r) => r.province in SPOTS)
+  const nearby = named.length > 0 || chosen.every((r) => CAPITAL.includes(r.province))
   const has = (spots, r) => (spots[r.province]?.[r.sigungu] ?? []).some((name) => said(question, `${name}(?:입구|앞|동)?`))
   const found = index.filter((r) => (!named.length || named.some((n) => n.province === r.province)) && (has(SPOTS, r) || (nearby && has(SHARED_SPOTS, r))))
   return found.length ? found : named
