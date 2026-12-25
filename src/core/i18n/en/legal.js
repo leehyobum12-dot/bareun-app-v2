@@ -166,6 +166,12 @@ export const legal = {
     'Processor: Vercel Inc. — Work: hosting the web service (transfer abroad)',
   'Vercel로 이전하는 항목 · 국가 · 방법: IP 주소와 접속 기록, 미국 등 Vercel이 서버를 둔 국가, 앱에 접속할 때마다 암호화된 통신으로 전송. 목적: 앱 화면 전송과 보안. 보유 기간: Vercel이 서비스 제공과 법적 의무에 필요한 기간. 연락처: privacy@vercel.com. 앱을 이용하지 않으면 이전되지 않습니다.':
     "Items, countries and method of the transfer to Vercel: IP address and access records; the United States and other countries where Vercel has servers; sent over encrypted communication each time you use the app. Purpose: delivering the app's screens and security. Period: as long as Vercel needs to provide the service and meet its legal duties. Contact: privacy@vercel.com. Nothing is transferred if you do not use the app.",
+  '수탁자: Cloudflare, Inc. — 위탁 업무: 웹 서비스 호스팅 (국외 이전)':
+    'Processor: Cloudflare, Inc. — Work: hosting the web service (transfer abroad)',
+  'Cloudflare로 이전하는 항목 · 국가 · 방법: IP 주소와 접속 기록, 미국 등 Cloudflare가 서버를 둔 국가, 앱에 접속할 때마다 암호화된 통신으로 전송. 목적: 앱 화면 전송과 보안. 보유 기간: Cloudflare가 서비스 제공과 법적 의무에 필요한 기간. 연락처: privacyquestions@cloudflare.com. 앱을 이용하지 않으면 이전되지 않습니다.':
+    "Items, countries and method of the transfer to Cloudflare: IP address and access records; the United States and other countries where Cloudflare has servers; sent over encrypted communication each time you use the app. Purpose: delivering the app's screens and security. Period: as long as Cloudflare needs to provide the service and meet its legal duties. Contact: privacyquestions@cloudflare.com. Nothing is transferred if you do not use the app.",
+  '{day1}부터 웹 서비스 호스팅을 맡는 회사가 Vercel Inc.에서 아래 회사로 바뀝니다.':
+    'From {day1}, the company that hosts the web service changes from Vercel Inc. to the company below.',
   '글꼴: jsDelivr에서 받습니다. 글꼴을 받을 때 사용자의 브라우저에서 IP 주소가 전달됩니다.':
     'Fonts: served by jsDelivr. Your browser sends your IP address when it downloads the font.',
   '알림: 알림을 켜면 사용자의 브라우저를 만든 회사(Google, Apple, Mozilla, Microsoft 등)의 알림 서버를 거쳐 암호화된 알림이 전달됩니다. 알림을 끄면 더 이상 보내지 않습니다.':

@@ -183,13 +183,15 @@ AI 채팅을 켜는 순서: `supabase/sql/ai_chat.sql` 실행, 비밀 값 등록
 
 Cloudflare로 옮기는 순서(광고를 켜기 전에 합니다. Vercel 무료 요금제는 상업적으로 쓸 수 없습니다). 애드센스 심사가 끝날 때까지 운영은 Vercel에 둡니다.
 
-1. Cloudflare의 Workers에서 이 저장소를 연결합니다. 빌드 명령은 `npm run build`, 배포 명령은 `npx wrangler deploy`입니다. 설정은 `wrangler.jsonc`에 있고, 보안 헤더와 봇 차단은 `vercel.json`을 그대로 읽어 씁니다(`cloudflare/rules.js`). Vercel 환경 변수에 넣은 `VITE_` 값도 빌드 변수로 옮깁니다.
-2. 시험 주소(`workers.dev`)를 `anon_origin_guard.sql`의 주소 목록에 넣어야 시험 주소에서 식당이 보입니다. 로그인까지 시험하려면 Supabase Auth의 Redirect URLs에도 넣습니다. 시험이 끝나면 둘 다 지웁니다.
-3. 개인정보 처리방침의 호스팅 수탁자를 Vercel에서 Cloudflare로 고치고 미리 알립니다(`termsContent.js`).
-4. 도메인의 네임서버를 Cloudflare로 바꾸고 Worker에 도메인을 연결합니다. 되돌릴 수 있게 Vercel 프로젝트는 당분간 지우지 않고, 며칠 문제가 없으면 깃허브 연결을 끊습니다.
-5. Cloudflare의 Rocket Loader, 이메일 주소 숨기기, 관리형 robots.txt는 끕니다. 화면에 코드를 끼워 넣거나 `public/robots.txt`를 바꿔서 보안 정책과 검색 허용 목록이 어긋납니다.
+1. Cloudflare의 Workers에서 이 저장소를 연결합니다. 빌드 명령은 `npm run build`, 배포 명령은 `npx wrangler deploy`입니다. 설정은 `wrangler.jsonc`에 있고, 보안 헤더와 봇 차단은 `vercel.json`을 그대로 읽어 씁니다(`cloudflare/rules.js`). `VITE_SUPABASE_URL`과 `VITE_SUPABASE_ANON_KEY`는 빌드 변수로 옮깁니다.
+2. 시험 주소(`workers.dev`)를 `anon_origin_guard.sql`의 주소 목록에 넣어야 시험 주소에서 식당이 보입니다. 로그인까지 시험하려면 Supabase Auth의 Redirect URLs에도 넣습니다. 옮긴 뒤 둘 다 지웁니다.
+3. 옮기는 날을 `.env.production`의 `VITE_HOST_MOVE`에 넣어 7일 전에 배포합니다. 처리방침에 미리 알리는 글이 나오고, Cloudflare가 빌드한 화면은 수탁자가 저절로 Cloudflare로 나옵니다.
+4. 옮기기 하루 전에 도메인을 Cloudflare에 더하고, 지금 DNS 기록을 빠짐없이 옮겨 **모두 'DNS only'로** 둔 뒤 네임서버를 바꿉니다. DNSSEC이 켜져 있으면 먼저 끕니다. 이때까지 손님은 그대로 Vercel에서 화면을 받습니다. SSL/TLS 방식은 'Full (strict)'로 바꿉니다('Flexible'이면 Vercel과 서로 넘겨 화면이 열리지 않습니다).
+5. Edge Certificates의 인증서가 'Active'인지 확인한 뒤 Worker의 Domains & Routes에 `bareun-restaurant.shop/*`와 `www.bareun-restaurant.shop/*`를 Route로 더하고(실패하면 Fail closed), 두 DNS 기록을 'Proxied'로 바꿉니다. 이 순간부터 Cloudflare가 화면을 보냅니다. Route는 대시보드에만 두며, `wrangler.jsonc`에 `routes`가 없으면 배포해도 지워지지 않습니다.
+6. 되돌리려면 두 DNS 기록을 다시 'DNS only'로 바꿉니다. 그러려고 Vercel 프로젝트는 당분간 지우지 않고, 며칠 문제가 없으면 깃허브 연결을 끊습니다.
+7. Cloudflare의 Rocket Loader, 이메일 주소 숨기기, 관리형 robots.txt는 끕니다. 화면에 코드를 끼워 넣거나 `public/robots.txt`를 바꿔서 보안 정책과 검색 허용 목록이 어긋납니다.
 
-Vercel과 다른 점: `assets` 파일은 무료 요청 횟수를 아끼려고 Worker를 거치지 않아서 봇 이름으로 막지 않습니다. 화면과 나머지 파일은 똑같이 막습니다. 내 컴퓨터에서 시험: `WORKERS_CI=1 npm run build && npx wrangler dev`
+Vercel과 다른 점: `assets` 파일은 무료 요청 횟수를 아끼려고 Worker를 거치지 않아서 봇 이름으로 막지 않습니다. 화면과 나머지 파일은 똑같이 막습니다. 내 컴퓨터에서 시험: `WORKERS_CI=1 npm run build && npx wrangler dev`. 규칙 시험: `node --test cloudflare/worker.test.js`
 
 회원에게 쿠팡 상품을 보여 주는 순서: 쿠팡 파트너스에 가입하고 앱에 링크를 넣어도 되는지 약관을 확인한 뒤, `src/core/config/shop.js`에 상품과 파트너스 링크를, Cloudflare의 빌드 변수 `VITE_SHOP_START`에 7일 뒤 이후의 시작일을 넣어 배포합니다. 상품은 모든 회원에게 똑같이 나옵니다. 건강 정보로 상품을 고르거나 효능을 적지 않습니다.
 

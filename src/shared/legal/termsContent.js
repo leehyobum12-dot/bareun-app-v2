@@ -2,7 +2,7 @@
 // 의존하지 않고 앱에 내장한다. 문구를 고칠 때는 이 파일만 수정하고, 처리방침의 시행일도 함께 바꾼다.
 // 기존 사용자 재동의는 약관 버전 체계와 함께 후속 과제.
 
-import { AI_CHAT_ENABLED, HEALTH_INPUT_ENABLED, SPONSOR_ENABLED, SPONSOR_START, USAGE_HOST, USAGE_START, usageStarted } from '@/core/config/env'
+import { AI_CHAT_ENABLED, HEALTH_INPUT_ENABLED, HOST_MOVE, ON_CLOUDFLARE, SPONSOR_ENABLED, SPONSOR_START, USAGE_HOST, USAGE_START, usageStarted } from '@/core/config/env'
 import { SHOP_ENABLED, SHOP_START } from '@/core/config/shop'
 
 // AI 채팅이 보일 때만 AI 관련 항목을 싣는다. 처리방침이 실제 처리와 늘 같게 하기 위해서다
@@ -15,6 +15,19 @@ const whenSponsor = (...items) => (SPONSOR_ENABLED ? items : [])
 const whenShop = (...items) => (SHOP_ENABLED ? items : [])
 const koreanDate = (d) => d.replace(/^(\d+)-0?(\d+)-0?(\d+)$/, '$1년 $2월 $3일')
 const USAGE_START_TEXT = koreanDate(USAGE_START)
+
+// 화면을 보내는 회사. Cloudflare에서 빌드하면 Cloudflare만 적고, 옮기는 날을 정하면 그 전에 미리 알린다
+const CLOUDFLARE_HOSTING = [
+  '수탁자: Cloudflare, Inc. — 위탁 업무: 웹 서비스 호스팅 (국외 이전)',
+  'Cloudflare로 이전하는 항목 · 국가 · 방법: IP 주소와 접속 기록, 미국 등 Cloudflare가 서버를 둔 국가, 앱에 접속할 때마다 암호화된 통신으로 전송. 목적: 앱 화면 전송과 보안. 보유 기간: Cloudflare가 서비스 제공과 법적 의무에 필요한 기간. 연락처: privacyquestions@cloudflare.com. 앱을 이용하지 않으면 이전되지 않습니다.',
+]
+const HOSTING = ON_CLOUDFLARE
+  ? CLOUDFLARE_HOSTING
+  : [
+      '수탁자: Vercel Inc. — 위탁 업무: 웹 서비스 호스팅 (국외 이전)',
+      'Vercel로 이전하는 항목 · 국가 · 방법: IP 주소와 접속 기록, 미국 등 Vercel이 서버를 둔 국가, 앱에 접속할 때마다 암호화된 통신으로 전송. 목적: 앱 화면 전송과 보안. 보유 기간: Vercel이 서비스 제공과 법적 의무에 필요한 기간. 연락처: privacy@vercel.com. 앱을 이용하지 않으면 이전되지 않습니다.',
+      ...(HOST_MOVE ? [`${koreanDate(HOST_MOVE)}부터 웹 서비스 호스팅을 맡는 회사가 Vercel Inc.에서 아래 회사로 바뀝니다.`, ...CLOUDFLARE_HOSTING] : []),
+    ]
 
 // 켜 둔 기능에 따라 항목 수가 달라지므로 번호는 차례대로 다시 매긴다
 const numbered = (sections) =>
@@ -175,8 +188,7 @@ export const PRIVACY_DOC = {
       paragraphs: [
         '수탁자: Supabase, Inc. — 위탁 업무: 회원 정보 · 건강 정보 · 사장님 서류 보관, 로그인 처리 (저장 서버: 대한민국 서울)',
         '수탁자: 주식회사 카카오 — 위탁 업무: 가게 주소 검색(우편번호 서비스)',
-        '수탁자: Vercel Inc. — 위탁 업무: 웹 서비스 호스팅 (국외 이전)',
-        'Vercel로 이전하는 항목 · 국가 · 방법: IP 주소와 접속 기록, 미국 등 Vercel이 서버를 둔 국가, 앱에 접속할 때마다 암호화된 통신으로 전송. 목적: 앱 화면 전송과 보안. 보유 기간: Vercel이 서비스 제공과 법적 의무에 필요한 기간. 연락처: privacy@vercel.com. 앱을 이용하지 않으면 이전되지 않습니다.',
+        ...HOSTING,
         '글꼴: jsDelivr에서 받습니다. 글꼴을 받을 때 사용자의 브라우저에서 IP 주소가 전달됩니다.',
         '알림: 알림을 켜면 사용자의 브라우저를 만든 회사(Google, Apple, Mozilla, Microsoft 등)의 알림 서버를 거쳐 암호화된 알림이 전달됩니다. 알림을 끄면 더 이상 보내지 않습니다.',
         '사장님이 가게 위치를 정하는 지도: OpenStreetMap(영국 OpenStreetMap Foundation)에서 받습니다. 이 지도를 볼 때 사용자의 브라우저에서 IP 주소와 보고 있는 지도 범위가 전달됩니다. 홈 지도는 앱과 같은 서버에서 받으므로 전달되지 않습니다.',

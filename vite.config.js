@@ -64,7 +64,11 @@ const isAdminOnly = ({ facadeModuleId, moduleIds }) =>
 
 export default defineConfig(({ mode }) => ({
   // 오류가 어느 배포에서 났는지 알 수 있게 커밋 번호를 넣는다 (Vercel과 Cloudflare가 빌드할 때 주는 값)
-  define: { 'import.meta.env.VITE_RELEASE': JSON.stringify((process.env.VERCEL_GIT_COMMIT_SHA ?? process.env.WORKERS_CI_COMMIT_SHA ?? 'dev').slice(0, 7)) },
+  define: {
+    'import.meta.env.VITE_RELEASE': JSON.stringify((process.env.VERCEL_GIT_COMMIT_SHA ?? process.env.WORKERS_CI_COMMIT_SHA ?? 'dev').slice(0, 7)),
+    // 처리방침에 적는 호스팅 회사가 실제로 화면을 보내는 곳과 늘 같게, 빌드한 곳에서 정한다
+    'import.meta.env.VITE_HOST': JSON.stringify(process.env.WORKERS_CI ? 'cloudflare' : 'vercel'),
+  },
   plugins: [
     react(),
     sponsorSite(loadEnv(mode, process.cwd(), 'VITE_')),
