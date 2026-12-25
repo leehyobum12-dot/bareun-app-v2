@@ -112,6 +112,11 @@ export const AdminApi = {
     return rpc('monitor_report', {}, '모니터링 정보를 불러오지 못했습니다.')
   },
 
+  /** 식당 자료, 자동 작업, 손님 움직임이 평소와 다른지 (supabase/sql/data_watch.sql) */
+  async getWatch() {
+    return rpc('admin_watch', {}, '매일 살펴보기를 불러오지 못했습니다.')
+  },
+
   /** 내 기기와 슬랙으로 시험 알림을 보낸다. sent는 받은 기기 수, slack은 ok, failed, off(연결 안 함) */
   async sendTestPush(userId) {
     const { data } = await run(
@@ -242,6 +247,9 @@ export const statusQuery = {
   staleTime: 30_000,
   refetchInterval: 60_000,
 }
+
+/** 하루 단위로 바뀌는 값이라 자주 읽지 않는다 */
+export const watchQuery = { queryKey: ['admin', 'watch'], queryFn: AdminApi.getWatch, staleTime: 5 * 60_000 }
 
 /** 여러 통계 화면이 같은 결과를 나눠 쓴다. 새 기간을 받는 동안 이전 숫자가 보이므로 어느 기간인지 함께 담는다 */
 export const insightsQuery = (days) => ({
