@@ -31,6 +31,33 @@ test('처리할 일은 급한 순서로 적고 울린다', () => {
   assert.ok(text.indexOf('권리 침해') < text.indexOf('문의>'))
   assert.doesNotMatch(text, /undefined|null|NaN/)
 })
+const watch = {
+  stores: { shown: 24853, before: 24733, before_day: '2026-12-24', dropped: false },
+  sources: [{ key: 'certs', name: '인증 식당 명단', help: '수집하는 PC가 켜져 있는지 보세요', at: '2026-12-22T00:00:00Z', max_days: 10, late: false }],
+  jobs: [{ key: 'monitor', name: '5분마다 서비스 점검', at: '2026-12-25T00:00:00Z', state: 'ok' }, { key: 'x', name: 'x', at: null, state: 'new' }],
+  behaviour: [{ key: 'visitors', name: '이용자', unit: '명', days: 3, yesterday: 5, usual: null, state: 'collecting' }],
+}
+test('살펴본 것이 평소와 같으면 식당 수가 바뀐 것만 적고 울리지 않는다', () => {
+  const { text, ring } = dailyText({ ...quiet, watch }, now)
+  assert.equal(ring, false)
+  assert.match(text, /처리할 일이 없어요[^]*식당 24,853곳 \(120곳 늘어남\)/)
+  assert.doesNotMatch(text, /오래된 자료|자동 작업|undefined|null|NaN/)
+})
+test('평소와 다른 것은 처리할 일에 적고 울린다', () => {
+  const { text, ring } = dailyText({
+    ...quiet,
+    watch: {
+      stores: { ...watch.stores, shown: 24000, dropped: true },
+      sources: [{ ...watch.sources[0], at: '2026-12-12T12:00:00Z', late: true }],
+      jobs: [{ key: 'a', name: '도매 시세 받기', at: null, state: 'failed' }, { key: 'b', name: '아침 요약 보내기', at: null, state: 'stopped' }],
+      behaviour: [{ key: 'visitors', name: '이용자', unit: '명', days: 14, yesterday: 19, usual: 40, state: 'low' }],
+    },
+  }, now)
+  assert.equal(ring, true)
+  for (const part of ['처리할 일 5가지', '줄었어요> (24,733곳 → 24,000곳)', '도매 시세 받기> (마지막 실행 실패)', '아침 요약 보내기> (멈춤)',
+    '인증 식당 명단> (12일 전 자료, 수집하는', '평소 40명 → 어제 19명']) assert.ok(text.includes(part), part)
+  assert.doesNotMatch(text, /줄어듦|undefined|null|NaN/)
+})
 test('정기 점검은 한 적이 없거나 날이 지나면 적는다', () => {
   const chores = { ...done, stores: '2026-12-17T00:00:00Z' }
   delete chores.policy

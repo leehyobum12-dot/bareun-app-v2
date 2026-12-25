@@ -9,9 +9,11 @@ import EmptyState from '@/shared/ui/EmptyState'
 import Icon from '@/shared/ui/Icon'
 import { useToast } from '@/shared/ui/ToastProvider'
 import AdminPageHead from '../components/AdminPageHead'
+import WatchCards, { watchProblems } from '../components/WatchCards'
+import Tone, { TONES } from '../components/Tone'
 import { Card, DataTable } from '../components/UsageParts'
 import { TimeChart } from '../components/UsageCharts'
-import { AdminApi, statusQuery } from '../api/admin.api'
+import { AdminApi, statusQuery, watchQuery } from '../api/admin.api'
 import {
   count, dayLabel, dayShort, INCIDENT_NAMES, megabytes, percent, PROBLEM_KINDS, SCREEN_NAMES, TARGET_NAMES, timeLabel, waited,
 } from '../lib/usageFormat'
@@ -24,19 +26,16 @@ const FILE_LIMIT = 1024 * 1024 * 1024
 const NOTICE_ONLY = ['chat_limit', 'storage'] // 서비스는 되지만 미리 살펴볼 것
 
 const SCREENS = { ...SCREEN_NAMES, admin: '관리자', etc: '기타' }
-const TONES = { good: ['check', '정상'], warn: ['alert', '확인 필요'], bad: ['alert', '문제 있음'], none: ['activity', '점검 전'] }
 const isStale = (checkedAt) => Date.now() - Date.parse(checkedAt) > STALE_MS
-const Tone = ({ tone, children }) => (
-  <span className={`status-tone ${tone}`}><Icon name={TONES[tone][0]} size={16} />{children ?? TONES[tone][1]}</span>
-)
 
-function summary({ checked_at: checkedAt, incidents }) {
+function summary({ checked_at: checkedAt, incidents }, watched) {
   if (!checkedAt) return ['none', '아직 점검한 기록이 없어요', '5분 안에 첫 점검 결과가 나와요.']
   if (isStale(checkedAt)) {
     return ['bad', '자동 점검이 멈췄어요', `마지막 점검은 ${timeLabel(checkedAt)}이에요.`]
   }
   const open = incidents.filter((i) => !i.ended_at)
   const last = `마지막 점검 ${timeLabel(checkedAt)}`
+  if (!open.length && watched) return ['warn', `서비스는 정상이고, 살펴볼 것이 ${watched}가지 있어요`, last]
   if (!open.length) return ['good', '모두 정상이에요', last]
   const tone = open.every((i) => NOTICE_ONLY.includes(i.kind)) ? 'warn' : 'bad'
   return [tone, open.map((i) => INCIDENT_NAMES[i.kind]).join(', '), last]
@@ -206,10 +205,11 @@ function Limits({ sample }) {
 
 export default function AdminStatus() {
   const { data, isError, error, isFetching, dataUpdatedAt, refetch } = useQuery(statusQuery)
-  const [tone, title, note] = data ? summary(data) : []
+  const watch = useQuery(watchQuery)
+  const [tone, title, note] = data ? summary(data, watchProblems(watch.data)) : []
   return (
     <>
-      <AdminPageHead title="모니터링" updatedAt={dataUpdatedAt} onRefresh={refetch} refreshing={isFetching} />
+      <AdminPageHead title="모니터링" updatedAt={dataUpdatedAt} onRefresh={() => { refetch(); watch.refetch() }} refreshing={isFetching || watch.isFetching} />
       <main className="usage">
         {isError && !data ? (
           <EmptyState title="모니터링 정보를 불러오지 못했어요" description={error.message} actionLabel="다시 시도" onAction={() => refetch()} />
@@ -223,6 +223,7 @@ export default function AdminStatus() {
             </section>
             <Targets targets={data.targets} incidents={data.incidents} stale={isStale(data.checked_at)} />
             <Slots slots={data.slots} />
+            <WatchCards {...watch} />
             <Alerts devices={data.devices} onChanged={refetch} />
             <Incidents incidents={data.incidents} />
             <Problems problems={data.problems} days={data.error_days} />

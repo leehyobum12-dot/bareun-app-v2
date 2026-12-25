@@ -1,6 +1,6 @@
 // supabase/functions/_shared/daily.js — 매일 아침 슬랙으로 보내는 요약
 //
-// 값은 DB의 daily_summary가 센다 (supabase/sql/slack_summary.sql). 횟수만 쓰고 회원 정보나 문의 내용은 넣지 않는다.
+// 값은 DB의 daily_summary가 센다 (supabase/sql/slack_summary.sql, 평소와 다른 것은 data_watch.sql). 횟수만 쓰고 회원 정보나 문의 내용은 넣지 않는다.
 import { count, KINDS, lasted, SITE } from './alerts.js'
 
 const DAY = 86_400_000
@@ -24,14 +24,37 @@ function waiting(since, now) {
   return days >= 1 ? `, ${days}일째 기다림` : ''
 }
 
+/** 평소와 다른 것: 오래된 자료, 줄어든 식당 수, 멈춘 자동 작업, 줄어든 손님 */
+function watchRows(watch, now) {
+  if (!watch) return []
+  const { sources, stores, jobs, behaviour } = watch
+  const row = (name, detail) => `${link('/admin/status', name)} (${detail})`
+  return [
+    ...stores.dropped ? [row('앱에 보이는 식당이 갑자기 줄었어요', `${count(stores.before)}곳 → ${count(stores.shown)}곳`)] : [],
+    ...jobs.filter((j) => j.state === 'stopped' || j.state === 'failed')
+      .map((j) => row(`자동 작업: ${j.name}`, j.state === 'failed' ? '마지막 실행 실패' : '멈춤')),
+    ...sources.filter((s) => s.late)
+      .map((s) => row(`오래된 자료: ${s.name}`, `${Math.floor((now - Date.parse(s.at)) / DAY)}일 전 자료, ${s.help}`)),
+    ...behaviour.filter((b) => b.state === 'low')
+      .map((b) => row(`어제 ${b.name} 수가 크게 줄었어요`, `평소 ${count(b.usual)}${b.unit} → 어제 ${count(b.yesterday)}${b.unit}`)),
+  ]
+}
+
+/** 식당 수가 바뀐 만큼. 갑자기 줄어든 것은 처리할 일에 적는다 */
+function storeChange(stores) {
+  const diff = stores?.before == null || stores.dropped ? 0 : stores.shown - stores.before
+  return diff !== 0 && `앱에 보이는 식당 ${count(stores.shown)}곳 (${count(Math.abs(diff))}곳 ${diff > 0 ? '늘어남' : '줄어듦'})`
+}
+
 /** 사람이 처리할 일. 하나라도 있으면 요약이 휴대폰을 울린다 */
-function todoRows({ todo, incidents }, now) {
+function todoRows({ todo, incidents, watch }, now) {
   return [
     ...incidents.filter((i) => !i.ended_at && KINDS[i.kind])
       .map((i) => `${link('/admin/status', KINDS[i.kind].started)} (${lasted(i.started_at, now)}째)`),
     ...Object.entries(TODO).filter(([key]) => todo[key]?.n > 0)
       .map(([key, [name, to]]) => `${link(to, name)} ${count(todo[key].n)}건${waiting(todo[key].since, now)}`),
     ...todo.off.map((key) => `${link('/admin/notices', `꺼 둔 기능: ${SWITCHES[key] ?? key}`)} (문제가 풀렸으면 다시 켜세요)`),
+    ...watchRows(watch, now),
   ]
 }
 
@@ -51,7 +74,7 @@ export function dailyText(data, now = new Date()) {
   const text = [
     `☀️ *${dayName(now)} 아침 요약*`,
     rows.length ? `*처리할 일 ${rows.length}가지*\n${list(rows)}` : '*처리할 일이 없어요*',
-    `*어제*\n${list([numbers.join(', '), ...(ended.length ? ended : data.incidents.length ? [] : ['서비스 문제 없음'])])}`,
+    `*어제*\n${list([numbers.join(', '), storeChange(data.watch?.stores), ...(ended.length ? ended : data.incidents.length ? [] : ['서비스 문제 없음'])].filter(Boolean))}`,
     chores.length && `*때가 된 정기 점검*\n${list([`${chores.join(', ')} (${link('/admin/todo', '할 일')}에서 하는 법을 볼 수 있어요)`])}`,
   ].filter(Boolean).join('\n\n')
   return { text, ring: rows.length > 0 }
