@@ -102,7 +102,8 @@ def zoom_for(area):
 
 
 LAND_GREEN = {"forest": "wood", "shrub": "wood", "grass": "grass", "sand": "sand", "wetland": "grass"}
-TOP_PEAKS = ("한라산", "성산일출봉", "산방산", "금정산", "장산", "황령산", "팔공산", "비슬산", "앞산", "가지산", "신불산", "북한산", "도봉산", "관악산", "청계산")
+TOP_PEAKS = ("한라산", "성산일출봉", "산방산", "금정산", "장산", "황령산", "팔공산", "비슬산", "앞산", "가지산", "신불산", "북한산", "도봉산", "관악산", "청계산",
+             "대청봉", "천왕봉", "계룡산", "무등산", "내장산", "속리산", "치악산", "태백산", "소백산", "주왕산", "월출산")
 lands = []
 
 for row, shape, subtype, kind, name in rows("land"):
@@ -135,7 +136,8 @@ for shape in getattr(land, "geoms", [land]):
 add("cover", BOX, 5)
 
 for row, shape, subtype, kind, name in rows("water"):
-    if subtype == "ocean" or kind in ("cape", "bay", "swimming_pool"):
+    # 바다는 육지가 없는 곳이다. '동해'처럼 이름만 있는 바다 면을 칠하면 그 안의 섬이 가려진다
+    if subtype == "ocean" or kind in ("sea", "strait", "bay", "cape", "shoal", "reef", "swimming_pool"):
         continue
     if is_area(shape):
         add("water", shape, zoom_for(km2(shape) * 3))

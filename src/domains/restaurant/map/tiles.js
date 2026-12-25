@@ -2,7 +2,7 @@
 // 파일을 만드는 방법과 모양은 tools/map/README.md, tools/map/build.py
 import { gunzipSync } from 'fflate';
 import { mapNamer } from '@/core/i18n';
-import { areaOfProvince, areaOfTile, LOW } from './areas';
+import { areaOfTile, areasOfProvince, LOW } from './areas';
 import { renameTile } from './rename';
 
 const RETRY_MS = [500, 2000];
@@ -45,20 +45,18 @@ const bundle = (path) => once(path, async () => {
   return { buffer, index: JSON.parse(head), start: 4 + headLength };
 });
 
-/** 볼 지역이 정해지면 지도가 열리기 전에 첫 화면에 쓸 자료를 받아 둔다. 실패하면 지도가 그릴 때 다시 받는다 */
+/** 볼 지역이 정해지면 지도가 열리기 전에 그 지역의 파일 목록을 받아 둔다. 실패하면 지도가 그릴 때 다시 받는다 */
 export function preloadTiles(regions) {
-  const folders = new Set(regions.map((r) => areaOfProvince(r.province)?.folder).filter(Boolean));
-  for (const folder of folders) bundleNames(folder).then((names) => names.has('base') && bundle(`${folder}/base`)).catch(() => {});
+  const folders = new Set(regions.flatMap((r) => areasOfProvince(r.province).map((a) => a.folder)));
+  for (const folder of folders) bundleNames(folder).catch(() => {});
 }
 
-/** 이 칸이 들어 있는 파일. 9~11단계는 도시에서만 넷으로 나뉜다(10-x-y). 9~11단계를 나누지 않은 지역(제주)은 11단계까지 모두 base에 있다 */
+/** 이 칸이 들어 있는 파일. 9~11단계는 큰 도시에서만 넷으로 나뉜다(10-x-y) */
 export function bundleOf(names, z, x, y) {
   if (z < 9) return `7-${x >> (z - 7)}-${y >> (z - 7)}`;
   if (z >= 12) return `${x >> (z - 12)}-${y >> (z - 12)}`;
-  const middle = `9-${x >> (z - 9)}-${y >> (z - 9)}`;
   const quarter = `10-${x >> (z - 10)}-${y >> (z - 10)}`;
-  if (z >= 10 && names.has(quarter)) return quarter;
-  return names.has(middle) ? middle : 'base';
+  return z >= 10 && names.has(quarter) ? quarter : `9-${x >> (z - 9)}-${y >> (z - 9)}`;
 }
 
 /** maplibregl.addProtocol에 넘기는 함수. 주소는 store-map://z/x/y */
