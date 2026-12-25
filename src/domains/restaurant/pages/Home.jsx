@@ -107,6 +107,7 @@ export default function Home() {
   // [useState] 필터 외 UI 상태
   const [area, setArea] = useState(null); // 손님이 지도를 움직인 뒤 보이는 식당 { ids, spot }. 전체를 보는 중이면 null
   const [view, setView] = useState(null); // 손님이 지도를 움직여 보고 있는 곳 { center, radius, zoom }
+  const [pointed, setPointed] = useState(null); // PC 목록에서 마우스를 올리거나 고른 식당. 지도에서 그 핀을 키워 보여 준다
   const [cardLimit, setCardLimit] = useState(CARDS_STEP);
   const [fitKey, setFitKey] = useState(0);
   const [noMap, setNoMap] = useState(false); // 지도를 그릴 수 없는 기기
@@ -533,7 +534,7 @@ export default function Home() {
             <Fragment key={r.id}>
               <StoreItem restaurant={r} off={offToday?.[r.id]}
                 showDistance={Boolean(near)} healthFilterActive={Boolean(filters.avoidTags)}
-                onOpen={openDetail} onDirections={openDirections} />
+                onOpen={openDetail} onDirections={openDirections} onPoint={wide ? setPointed : undefined} />
               {sponsorSlot(i)}
               {!filters.keyword && i + 1 === Math.min(LOCAL_AFTER, list.cards.length) && <LocalEntry />}
             </Fragment>
@@ -638,7 +639,7 @@ export default function Home() {
           {!wide && scope && controls}
           {!noMap && (
             <Suspense fallback={null}>
-              <StoreMap stores={mapStores} start={start} places={provinceMarkers} selectedId={storeId} position={nearAt} radius={nearRadius}
+              <StoreMap stores={mapStores} start={start} places={provinceMarkers} selectedId={storeId ?? pointed} position={nearAt} radius={nearRadius}
                 fit={Boolean(mapPicks) || (!near && !spot && !national)} fitKey={mapView} padding={mapPadding} allNames={Boolean(mapPicks)}
                 locating={locating} onLocate={findNear} onOpen={openDetail} onPlace={(key) => pickProvince(groups.find((g) => g.province === key))} onView={onMapMove} onSpot={openSpot} onUnavailable={() => setNoMap(true)} />
             </Suspense>
