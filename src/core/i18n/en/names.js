@@ -3,8 +3,8 @@
 // 간판과 짝을 맞출 수 있게 화면에는 한국어 이름을 함께 보여 준다. 체인점은 그 회사가 쓰는 영어 이름으로 적는다.
 import { capital, romanize } from './romanize.js'
 
-const words = (text) => text.trim().split(/\s+/)
-const memo = (fn) => {
+export const words = (text) => text.trim().split(/\s+/)
+export const memo = (fn) => {
   const known = new Map()
   return (key) => {
     if (!known.has(key)) known.set(key, fn(key))
@@ -18,32 +18,39 @@ const UNITS = { 시: 'si', 군: 'gun', 구: 'gu', 읍: 'eup', 면: 'myeon', 동:
 const AREAS = { '전체 지역': 'All areas', '전체 동네': 'All neighborhoods', 연동: 'Yeon-dong', 전남광주: 'Jeonnam-Gwangju', 세종특별자치시: 'Sejong', 부산광역시: 'Busan', 대구광역시: 'Daegu', 울산광역시: 'Ulsan', 서울특별시: 'Seoul', 인천광역시: 'Incheon', 대전광역시: 'Daejeon' }
 
 /** 애월읍 Aewol-eup, 하귀2리 Hagwi 2-ri */
-export const placeName = memo((name) => {
+const town = memo((name) => {
   if (!name) return ''
   if (AREAS[name]) return AREAS[name]
-  if (/\s/.test(name)) return words(name).map(placeName).join(' ')
+  if (/\s/.test(name)) return words(name).map(town).join(' ')
+  const [, street, block] = name.match(/^(.+[동로])(\d)가$/) ?? [] // 성수동1가 Seongsu-dong 1-ga
+  if (street) return `${street.endsWith('동') ? town(street) : `${capital(romanize(street.slice(0, -1)))}-ro`} ${block}-ga`
   const [, base, no, unit] = name.match(/^([가-힣]+?)(\d*)([시군구읍면동리])$/) ?? []
   return base ? `${capital(romanize(base))}${no && ` ${no}`}-${UNITS[unit]}` : capital(romanize(name))
 })
 
+/** 동네 이름 여러 개. 큰 곳부터 받아 영어 순서대로 작은 곳부터 적는다 */
+export const placeName = (...names) => names.filter(Boolean).reverse().map(town).join(', ')
+
 /* ── 식당 이름 ── */
 
 // 앞에서부터 찾는다. 긴 이름을 먼저 적는다
-const BRANDS = Object.entries({
+export const BRANDS = Object.entries({
   교촌치킨: 'Kyochon Chicken', 'BBQ치킨': 'BBQ Chicken', '비비큐(BBQ)': 'BBQ Chicken', '비비큐(bbq)': 'BBQ Chicken', 비비큐치킨: 'BBQ Chicken', 비비큐: 'BBQ Chicken',
   BHC비에이치씨: 'bhc Chicken', BHC치킨: 'bhc Chicken', BHC: 'bhc Chicken', 비에이치씨치킨: 'bhc Chicken', 비에이치씨: 'bhc Chicken',
   '60계치킨': '60 Chicken', '60계': '60 Chicken', 푸라닭: 'Puradak Chicken', 자담치킨: 'Jadam Chicken', 네네치킨: 'Nene Chicken', 노랑통닭: 'Norang Tongdak',
-  페리카나치킨: 'Pelicana Chicken', 멕시카나치킨: 'Mexicana Chicken', 호식이두마리치킨: 'Hosigi Two Chickens',
-  스타벅스: 'Starbucks', 투썸플레이스: 'A Twosome Place', 파스쿠찌: 'Caffè Pascucci', 컴포즈커피: 'Compose Coffee', 메가엠지씨커피: 'Mega MGC Coffee', 빽다방: "Paik's Coffee", 이디야커피: 'Ediya Coffee', 폴바셋: 'Paul Bassett', 에이바우트: 'A’BOUT Coffee',
+  페리카나치킨: 'Pelicana Chicken', 멕시카나치킨: 'Mexicana Chicken', 호식이두마리치킨: 'Hosigi Two Chickens', 굽네치킨: 'Goobne Chicken', 불닭발땡초동대문엽기떡볶이: 'Yupdduk', 동대문엽기떡볶이: 'Yupdduk', 엽기떡볶이: 'Yupdduk', 노모어피자: 'No More Pizza', 죽이야기: 'Juk Story', 애슐리퀸즈: 'Ashley Queens',
+  스타벅스: 'Starbucks', 파리바게뜨: 'Paris Baguette', 투썸플레이스: 'A Twosome Place', 파스쿠찌: 'Caffè Pascucci', 컴포즈커피: 'Compose Coffee', 메가엠지씨커피: 'Mega MGC Coffee', 빽다방: "Paik's Coffee", 이디야커피: 'Ediya Coffee', 폴바셋: 'Paul Bassett', 에이바우트: 'A’BOUT Coffee',
   써브웨이: 'Subway', 맘스터치: "Mom's Touch", 롯데리아: 'Lotteria', '한국맥도날드(유)': "McDonald's", 맥도날드: "McDonald's", 케이에프씨: 'KFC', 프랭크버거: 'Frank Burger', 퀴즈노스서브: 'Quiznos', 던킨: 'Dunkin’',
   도미노피자: "Domino's Pizza", 피자헛: 'Pizza Hut', 피자알볼로: 'Pizza Alvolo', 빽보이피자: 'Paik Boy Pizza', 청년피자: 'Youth Pizza',
   본죽앤비빔밥: 'Bonjuk & Bibimbap', 본죽엔비빔밥: 'Bonjuk & Bibimbap', '본죽&비빔밥': 'Bonjuk & Bibimbap', 본죽: 'Bonjuk', 본도시락: 'Bon Dosirak', 한솥도시락: 'Hansot', 한솥: 'Hansot',
-  '(유)아웃백스테이크하우스코리아': 'Outback Steakhouse', '씨제이푸드빌 빕스': 'VIPS', 하이디라오: 'Haidilao', 켄싱턴애슐리: 'Kensington Ashley', 신라스테이: 'Shilla Stay', 라라코스트: 'Lacoast', 포베이: 'Pho Bay', 스시무사: 'Sushi Musa',
+  '(유)아웃백스테이크하우스코리아': 'Outback Steakhouse', 아웃백스테이크하우스코리아: 'Outback Steakhouse', 아웃백스테이크하우스: 'Outback Steakhouse', 아웃백: 'Outback Steakhouse', '씨제이푸드빌 빕스': 'VIPS', 하이디라오: 'Haidilao', 켄싱턴애슐리: 'Kensington Ashley', 신라스테이: 'Shilla Stay', 라라코스트: 'Lacoast', 포베이: 'Pho Bay', 스시무사: 'Sushi Musa',
 }).sort(([a], [b]) => b.length - a.length)
 
 // 이름을 띄어 적을 자리를 찾는 낱말. 값이 있으면 그 말로, 없으면 소리 나는 대로 적는다
-const PLACE_WORDS = '제주 제주도 서귀포 서귀 중문 성산 성산포 성산일출봉 애월 한림 함덕 협재 모슬포 대정 표선 남원 세화 월정리 곽지 금능 김녕 하귀 외도 노형 연동 아라 오라 삼화 삼양 화북 이도 일도 삼도 용담 도두 건입 강정 동홍 서홍 신서귀포 신제주 사계 산방산 한라산 한라 탐라 영어교육도시 혁신도시 신시가지 쇠소깍 색달 대포 봉개 이호 이호테우 저지 화순 신화월드 우도 추자 추자도 동문 서사라 신연동 구제주 이도 연북로 법환 토평 도남 광양 탑동 구좌 조천 성읍 가시리 송악산 섭지 효돈 월평 도련 인제 이도이동'.split(' ')
-const NAME_WORDS = {
+// 전국 시·군·구와 많이 찾는 동네
+const CITIES = '서울 부산 대구 인천 대전 울산 세종 광주 수원 성남 고양 용인 부천 안산 안양 남양주 화성 평택 의정부 시흥 파주 김포 광명 군포 이천 오산 하남 양주 구리 안성 포천 의왕 여주 동두천 과천 가평 양평 연천 강릉 속초 춘천 원주 동해 삼척 태백 홍천 횡성 영월 평창 정선 철원 화천 양구 고성 양양 청주 충주 제천 보은 옥천 영동 증평 진천 괴산 음성 단양 천안 보령 아산 서산 논산 계룡 당진 금산 부여 서천 청양 홍성 예산 태안 전주 군산 익산 정읍 김제 완주 진안 무주 임실 순창 고창 부안 목포 여수 순천 나주 담양 곡성 구례 고흥 보성 장흥 강진 해남 영암 무안 함평 영광 장성 완도 진도 신안 포항 경주 김천 안동 구미 영주 영천 상주 문경 경산 의성 청송 영양 영덕 청도 고령 성주 칠곡 예천 봉화 울진 울릉 창원 진주 통영 사천 김해 밀양 거제 양산 의령 함안 창녕 남해 하동 산청 함양 거창 합천 강남 서초 송파 강동 강서 강북 마포 용산 종로 성동 광진 동대문 중랑 성북 도봉 노원 은평 서대문 양천 구로 금천 영등포 동작 관악 해운대 사하 금정 연제 기장 영도 동래 수성 달서 달성 유성 대덕 덕진 완산 마산 진해 분당 일산 영통 권선 팔달 장안 기흥 수지 처인 덕양 상록 단원 만안 동안 판교 광교 동탄 송도 청라 영종 부평 계양 연수 미추홀 운정 배곧 위례 미사 다산 별내 마곡 여의도 잠실 신촌 홍대 이태원 명동 압구정 청담 역삼 논현 대치 신사 방배 반포 문정 가산 신림 사당 건대 왕십리 성수 합정 망원 상암 목동 화정 산본 평촌 범계 서면 광안리 남포 센텀 정관 명지 하단 동성로 상인 둔산 노은 봉명 불당 두정 오창 상무 수완 첨단 봉선 충장로 여서 웅천 조례 상남 정자 서현 야탑 미금 죽전 동백 보정 인계 삼성동 수영구 사상구'
+export const PLACE_WORDS = `${CITIES} 제주 제주도 서귀포 서귀 중문 성산 성산포 성산일출봉 애월 한림 함덕 협재 모슬포 대정 표선 남원 세화 월정리 곽지 금능 김녕 하귀 외도 노형 연동 아라 오라 삼화 삼양 화북 이도 일도 삼도 용담 도두 건입 강정 동홍 서홍 신서귀포 신제주 사계 산방산 한라산 한라 탐라 영어교육도시 혁신도시 신시가지 쇠소깍 색달 대포 봉개 이호 이호테우 저지 화순 신화월드 우도 추자 추자도 동문 서사라 신연동 구제주 이도 연북로 법환 토평 도남 광양 탑동 구좌 조천 성읍 가시리 송악산 섭지 효돈 월평 도련 인제 이도이동`.split(' ')
+export const NAME_WORDS = {
   ...Object.fromEntries(BRANDS.filter(([ko]) => /^[가-힣]{3,}$/.test(ko))),
   ...Object.fromEntries(`명가 본가 원조 할망 할매 하르방 돌하르방 삼춘 삼춘네 어멍 모이세 미향 미풍 산방 김명자 은희네 순희네 토속 고집 돈가 흑섬 가마골 밥상 주막 포차 회관 한상 보쌈 쌈 수산 장터 옹기 한끼 일품 별미 만찬 갯바위 갯물 퐁낭 올레 숨비 바당 마당 소반 식육 정육 도새기 도야지 대박 착한 두마리 우리네 시원한 꽃돼지 꿈에그린 이대 동문시장 가야 남도 전주 부산 서울 나주 통영 강남 광동 노포 대가 장수 황금 숙성 통큰 큰맘 우리 이천 얼큰 시원 얼큰이 꺼멍 까망 연탄 가락 정직한 뚱뚱이네 추자 본섬 한솥 상회 나라 마니아 마라홍탕 조마루 가람 진미 만복 삼다 탐나 엉또 상희네 장가네 남가네 윤가네 한가네 백가네 정가네 양씨네 김씨네 윤씨네 현가네 오가네 삼미 삼대 신미 순풍 미친 온담 동춘 태선 태하 영복 칠돈가 월드컵점 와랑와랑 도민 모살 신창 사계절 바로 다금바리 돔베 뒷고기 소드래 궁한스 서진향 신우성 좋아좋아 꾸브라꼬 스시무사 우쿠야 노형 허디거디 돈삼겹 돈블랙 광장`.split(/\s+/).map((w) => [w, null])),
   // 가게 종류
@@ -60,6 +67,8 @@ const NAME_WORDS = {
   카페: 'Cafe', 까페: 'Cafe', 카페테리아: 'Cafeteria', 커피: 'Coffee', 호텔: 'Hotel', 리조트: 'Resort', 라운지: 'Lounge', 레스토랑: 'Restaurant', 다이닝: 'Dining', 다이닝룸: 'Dining Room', 피자: 'Pizza', 피자몰: 'Pizza Mall', 핏제리아: 'Pizzeria', 파스타: 'Pasta', 버거: 'Burger', 스테이크하우스: 'Steakhouse', 스테이크: 'Steak', 키친: 'Kitchen', 셰프스키친: "Chef's Kitchen", 셰프: 'Chef', 테이블: 'Table', 하우스: 'House', 타운: 'Town', 차이나타운: 'Chinatown', 그릴: 'Grill', 클럽: 'Club', 클럽하우스: 'Clubhouse', 스타트하우스: 'Starthouse', 테라스: 'Terrace', 스카이힐: 'Skyhill', 롯데: 'Lotte', 롯데스카이힐: 'Lotte Skyhill', 델리: 'Deli', 핫델리: 'Hot Deli',
   앤: '&', 앤드: '&', 더: 'The', 더플레이스: 'The Place', 플레이스: 'Place', 시청: 'City Hall', 도청: 'Provincial Hall', 법원: 'Courthouse', 공항: 'Airport', 제주공항: 'Jeju Airport', 제주국제공항: 'Jeju International Airport', 제주국제공항점: 'Jeju International Airport Branch', 서귀포시: 'Seogwipo', 합동청사: 'Government Complex', 국제공항: 'International Airport', 국제선: 'International Terminal', 제주항: 'Jeju Port', 해안도로: 'Coastal Road', 해변: 'Beach', 해수욕장: 'Beach', 드림타워: 'Dream Tower', 월드컵: 'World Cup', 스타디움: 'Stadium', 서귀포광장: 'Seogwipo Plaza', 중앙: 'Jungang', 소노캄: 'Sono Calm', 소노벨: 'Sono Belle', 신화월드: 'Shinhwa World', 하젠: 'Hazen', 라이브러리: 'Library', 영어교육도시: 'English Education City', 영어마을: 'English Village', 혁신도시: 'Innovation City', 에듀시티: 'Edu City', 올레시장: 'Olle Market', 동문시장: 'Dongmun Market', 여고: "Girls' High School",
   본점: 'Main Branch', 오리엔탈: 'Oriental', 그랜드조선: 'Grand Josun', 이태리: 'Italy', 아일랜드: 'Island', 미스터: 'Mr.', 디티: 'DT', 한라대: 'Halla Univ.', 신화테마파크: 'Shinhwa Theme Park', 경기장: 'Stadium', 운동장: 'Stadium', 종합경기장: 'Stadium', 종합운동장: 'Stadium', 아이스크림: 'Ice Cream', 샤브올데이: 'Shabu All Day', 트럭: 'Truck', 트레인: 'Train', 블루: 'Blue', 블랙: 'Black', 레드: 'Red', 그린: 'Green', 카우보이: 'Cowboy', 클라우드: 'Cloud', 차이나: 'China', 코리아: 'Korea', 메디: 'Medi', 스토리: 'Story', 크랩: 'Crab', 이자카야: 'Izakaya', 비스트로: 'Bistro', 플러스: 'Plus', 파크: 'Park', 베이: 'Bay', 고릴라: 'Gorilla', 헬스케어: 'Healthcare', 프라자: 'Plaza', 패밀리: 'Family', 스텔라: 'Stella', 사이공: 'Saigon', 콜로세움: 'Colosseum', 이마트: 'E-mart', 밀라네사: 'Milanesa', 홋카이도: 'Hokkaido', 베이징덕: 'Peking Duck', 북경오리: 'Peking Duck', 플레이사계: 'Play Sagye', 씨지브이: 'CGV',
+  면옥: 'Noodle House', 푸드: 'Food', 푸드코트: 'Food Court', 포케: 'Poke', 도시락: 'Lunch Box', 꼬치: 'Skewers', 양꼬치: 'Lamb Skewers', 꼬마김밥: 'Mini Gimbap', 쌀국수: 'Pho', 육회: 'Beef Tartare', 카츠: 'Katsu', 백숙: 'Whole Chicken Soup', 솥밥: 'Pot Rice', 매운탕: 'Spicy Fish Stew', 청국장: 'Strong Soybean Stew', 두부: 'Tofu', 손만두: 'Handmade Dumplings', 만두: 'Dumplings', 불고기: 'Bulgogi', 불갈비: 'Grilled Ribs', 소갈비: 'Beef Ribs', 쪽갈비: 'Back Ribs', 떡갈비: 'Short Rib Patties', 소곱창: 'Beef Gopchang', 대창: 'Daechang', 왕족발: "King Pig's Feet", 풍천장어: 'Pungcheon Eel', 가마솥: 'Cauldron',
+  센텀: 'Centum', 휴게소: 'Rest Area', 터미널: 'Terminal', 병원: 'Hospital', 대학교: 'University', 구청: 'District Office', 신도시: 'New Town', 지구: 'District', 사거리: 'Intersection', 공원: 'Park', 스퀘어: 'Square', 백화점: 'Department Store', 롯데백화점: 'Lotte Department Store', 현대백화점: 'Hyundai Department Store', 신세계백화점: 'Shinsegae Department Store', 롯데몰: 'Lotte Mall', 스타필드: 'Starfield', 아울렛: 'Outlet', 현대아울렛: 'Hyundai Outlet', 아이파크몰: "I'Park Mall", 신세계: 'Shinsegae', 현대: 'Hyundai',
   // 이름 하나가 통째로 영어인 곳
   에스에스클럽: 'SS Club', 보일링크랩: 'Boiling Crab', 아이갓에브리씽: 'I got everything', 콘페티: 'Confetti', 루브리카: 'Rubrica', 밀리우: 'Milieu', 아주르블루: 'Azure Blue', 엠제이벤처: 'MJ Venture', 홀리데이홀릭: 'Holiday Holic', 브라운워크룸: 'Brown Workroom', 켄싱턴오하스: 'Kensington Ohas', 레드페퍼: 'Red Pepper', 스카이파크: 'Skypark', 에프엔브이: 'FNV', 지앤엘: 'G&L', 아워홈: 'Ourhome', 푸드엠파이어: 'Food Empire', 카프리: 'Capri', 이클립스: 'Eclipse', 크랩잭: 'Crab Jack', 버거트레인: 'Burger Train', 한스에프엔씨: 'Hans F&C', 한스패밀리: 'Hans Family', 그랑제이: 'Grand J', 카페이피엘: 'Cafe IPL', 엔폴리우드: 'Enpoliwood', 루스트: 'Roost', 아시안쿡: 'Asian Cook', 비욘드: 'Beyond', 언더라운지: 'Under Lounge', 워터에이징: 'Water Aging', 윤스쿡: "Yun's Cook", 에스바: 'S Bar', 폰드메르바: 'Pondeumereu Bar', 이지파스타: 'Easy Pasta', 돈셰프: 'Don Chef', 셰프신: 'Chef Sin', 에코: 'Eco', 엘리시안: 'Elysian', 모던: 'Modern',
   한라대점교촌치킨: 'Kyochon Chicken Halla Univ. Branch', 한림협재점교촌치킨: 'Kyochon Chicken Hallim Hyeopjae Branch',
@@ -88,7 +97,7 @@ function split(text) {
 const say = (word) => NAME_WORDS[word] ?? capital(romanize(word))
 
 /** 이름의 한 덩이를 [한국어, 영어] 짝으로. 숫자와 영문은 그대로 둔다 */
-function pairs(chunk) {
+export function pairs(chunk) {
   return (chunk.match(/\d+(?:시간|시|분|호|층|가(?=[^가-힣]|감|$))|[가-힣]+|[^가-힣]+?(?=\d+[시분호층가]|[가-힣]|$)/g) ?? []).flatMap((run) => {
     const [, no, unit] = run.match(/^(\d+)([가-힣]+)$/) ?? []
     if (unit) return [[run, unit === '층' ? `${no}F` : unit === '호' ? `No. ${no}` : run === '24시' ? '24-Hour' : `${no}-${romanize(unit)}`]]
@@ -104,11 +113,12 @@ function branch(chunk) {
   if (inside) return [...(before ? branch(before) : []), ...branch(inside)]
   const [, where, kind] = (!NOT_BRANCH.test(chunk) && chunk.match(BRANCH)) || []
   if (where === undefined || (kind === '점' && where.length < 2)) return pairs(chunk)
-  return [...pairs(where), [kind, kind === '본점' ? 'Main Branch' : 'Branch']]
+  const station = where.length > 2 && where.endsWith('역') // 강남역점
+  return [...[...pairs(station ? where.slice(0, -1) : where), ...(station ? [['역', 'Station']] : [])].map(([ko, en]) => [ko, en, 'where']), [kind, kind === '본점' ? 'Main Branch' : 'Branch', 'branch']]
 }
 
-/** 식당 이름을 낱말마다 [한국어, 영어]로. 검색할 때도 쓴다 */
-const storeWords = memo((name) => {
+/** 식당 이름을 낱말마다 [한국어, 영어, 지점 자리]로. 검색할 때와 다른 언어로 옮길 때도 쓴다 */
+export const storeWords = memo((name) => {
   let rest = name.replace(/^(\(주\)|㈜|주식회사)\s*|\s*주식회사$/g, '')
   const brand = BRANDS.find(([ko]) => rest.startsWith(ko))
   if (brand) rest = rest.slice(brand[0].length)
@@ -130,7 +140,7 @@ export const storeName = memo((name) => {
 const FOODS = {
   // 재료
   흑돼지: 'Black Pork', 흑돈: 'Black Pork', 백돼지: 'Pork', 돼지: 'Pork', 돼지고기: 'Pork', 한우: 'Hanwoo Beef', 소고기: 'Beef', 쇠고기: 'Beef', 소: 'Beef', 닭: 'Chicken', 토종닭: 'Free-Range Chicken', 오리: 'Duck', 양: 'Lamb', 양고기: 'Lamb', 말고기: 'Horse Meat', 말: 'Horse Meat', 생고기: 'Fresh Meat', 흑염소: 'Black Goat',
-  갈치: 'Cutlassfish', 통갈치: 'Whole Cutlassfish', 순살갈치: 'Boneless Cutlassfish', 고등어: 'Mackerel', 옥돔: 'Tilefish', 우럭: 'Rockfish', 고등어우럭양념: 'Seasoned Mackerel & Rockfish', 돔: 'Sea Bream', 광어: 'Flounder', 방어: 'Yellowtail', 참치: 'Tuna', 연어: 'Salmon', 코다리: 'Half-Dried Pollock', 동태: 'Pollock', 황태: 'Dried Pollock', 아구: 'Monkfish', 아귀: 'Monkfish', 객주리: 'Filefish', 자리: 'Damselfish', 멸치: 'Anchovy', 복어: 'Pufferfish', 생선: 'Fish', 활어: 'Live Fish', 참돔: 'Red Sea Bream', 간재미: 'Skate',
+  갈치: 'Cutlassfish', 통갈치: 'Whole Cutlassfish', 순살갈치: 'Boneless Cutlassfish', 고등어: 'Mackerel', 옥돔: 'Tilefish', 우럭: 'Rockfish', 고등어우럭양념: 'Seasoned Mackerel & Rockfish', 돔: 'Sea Bream', 광어: 'Flounder', 방어: 'Yellowtail', 대방어: 'Yellowtail', 참치: 'Tuna', 연어: 'Salmon', 코다리: 'Half-Dried Pollock', 동태: 'Pollock', 황태: 'Dried Pollock', 아구: 'Monkfish', 아귀: 'Monkfish', 객주리: 'Filefish', 자리: 'Damselfish', 멸치: 'Anchovy', 복어: 'Pufferfish', 생선: 'Fish', 활어: 'Live Fish', 참돔: 'Red Sea Bream', 간재미: 'Skate',
   장어: 'Eel', 민물장어: 'Freshwater Eel', 바다장어: 'Sea Eel', 아나고: 'Conger Eel', 낙지: 'Octopus', 문어: 'Octopus', 돌문어: 'Rock Octopus', 쭈꾸미: 'Baby Octopus', 오징어: 'Squid', 한치: 'Cuttlefish', 전복: 'Abalone', 보말: 'Sea Snail', 소라: 'Conch', 뿔소라: 'Horned Conch', 성게: 'Sea Urchin', 멍게: 'Sea Squirt', 굴: 'Oyster', 조개: 'Clam', 바지락: 'Clam', 꼬막: 'Cockle', 해물: 'Seafood', 해산물: 'Seafood', 딱새우: 'Red-Banded Lobster', 새우: 'Shrimp', 게: 'Crab', 매생이: 'Seaweed', 미역: 'Seaweed',
   김치: 'Kimchi', 된장: 'Soybean Paste', 두부: 'Tofu', 순두부: 'Soft Tofu', 버섯: 'Mushroom', 야채: 'Vegetable', 산채: 'Wild Greens', 고사리: 'Bracken', 콩나물: 'Bean Sprout', 우거지: 'Napa Cabbage', 들깨: 'Perilla Seed', 뜰깨: 'Perilla Seed', 녹두: 'Mung Bean', 메밀: 'Buckwheat', 보리: 'Barley', 감자: 'Potato', 옹심이: 'Potato Dumpling', 곤드레: 'Thistle Greens', 연잎: 'Lotus Leaf', 마늘: 'Garlic', 마농: 'Garlic', 치즈: 'Cheese', 떡: 'Rice Cake', 계란: 'Egg', 팥: 'Red Bean', 열무: 'Young Radish', 옻: 'Lacquer Tree', 누룽지: 'Scorched Rice', 굴비: 'Dried Croaker', 보리굴비: 'Dried Croaker', 고추장: 'Chili Paste', 인삼: 'Ginseng',
   // 부위
@@ -206,7 +216,7 @@ const LANDMARKS = {
 const PLACES = Object.entries({
   해수욕장: ' Beach', ' 해수욕장': ' Beach', 해변: ' Beach', ' 해변': ' Beach', 해안도로: ' Coastal Road', 폭포: ' Falls', 오름: ' Oreum', 봉: '-bong', 포구: ' Harbor', 항: ' Port', 선착장: ' Pier', 전망대: ' Lookout', 공원: ' Park', 박물관: ' Museum', 미술관: ' Art Museum', 도서관: ' Library', 수목원: ' Arboretum', 휴양림: ' Recreation Forest', 테마파크: ' Theme Park', 컨트리클럽: ' Country Club', 골프장: ' Golf Course', 골프클럽: ' Golf Club',
   어린이집: ' Daycare', 유치원: ' Kindergarten', 초등학교: ' Elementary School', 중학교: ' Middle School', 고등학교: ' High School', 대학교: ' University', 병원: ' Hospital', 의원: ' Clinic', 치과의원: ' Dental Clinic', 치과: ' Dental Clinic', 한의원: ' Korean Medicine Clinic', 약국: ' Pharmacy', 보건소: ' Health Center', 보건지소: ' Health Center', 우체국: ' Post Office', 경찰서: ' Police Station', 파출소: ' Police Box', 소방서: ' Fire Station', 주민센터: ' Community Center', 읍사무소: '-eup Office', 면사무소: '-myeon Office', 마을회관: ' Village Hall', 행정복지센터: ' Community Center', 여객선터미널: ' Ferry Terminal', 골프연습장: ' Driving Range', 구청: '-gu Office', 군청: '-gun Office', 시청: ' City Hall', 시장: ' Market', 터미널: ' Terminal', 체육관: ' Gym', 운동장: ' Stadium', 교회: ' Church', 성당: ' Catholic Church',
-  아파트: ' Apartments', 빌라: ' Villa', 호텔: ' Hotel', 리조트: ' Resort', 펜션: ' Pension', 게스트하우스: ' Guesthouse', 주유소: ' Gas Station', 주차장: ' Parking', 마을: ' Village', 입구: ' Entrance', 삼거리: ' Junction', 사거리: ' Intersection', 오거리: ' Intersection', 로터리: ' Rotary', 교차로: ' Intersection', 대로: '-daero', 로: '-ro', 길: '-gil',
+  아파트: ' Apartments', 빌라: ' Villa', 호텔: ' Hotel', 리조트: ' Resort', 펜션: ' Pension', 게스트하우스: ' Guesthouse', 주유소: ' Gas Station', 주차장: ' Parking', 역: ' Station', 마을: ' Village', 입구: ' Entrance', 삼거리: ' Junction', 사거리: ' Intersection', 오거리: ' Intersection', 로터리: ' Rotary', 교차로: ' Intersection', 대로: '-daero', 로: '-ro', 길: '-gil',
 }).sort(([a], [b]) => b.length - a.length)
 
 /** 지도에 적힌 이름. 도로, 오름, 정류장까지 모두 바꾼다 */
