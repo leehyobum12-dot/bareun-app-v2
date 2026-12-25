@@ -3,10 +3,11 @@ import { useState } from 'react'
 import MobileFrame from '@/shared/ui/MobileFrame'
 import EmptyState from '@/shared/ui/EmptyState'
 import Icon from '@/shared/ui/Icon'
-import { useMarketPrices } from '../hooks/useSupply'
+import { useMarketPrices, useRetailPrices } from '../hooks/useSupply'
 import { dayText } from '@/shared/utils/day'
 import { counter, findMarket, orderTotal, weightOf, won } from '../lib/supply'
-import { comparePlaces } from '../lib/places'
+import { comparePlaces, pricePer } from '../lib/places'
+import { findRetail } from '../lib/retail'
 import './owner.css'
 import './supply.css'
 
@@ -66,11 +67,14 @@ export function SupplyHistory({ supply, byItem, onTab, onOrder, onItem, onNew, o
 export function SupplyItem({ item, supply, onBack }) {
   const { offers, per, within, compared, best, saving } = comparePlaces(item, supply.orders, supply.today)
   const { data: prices = [] } = useMarketPrices()
+  const { data: retail = [] } = useRetailPrices()
   const word = counter(item.unit)
   const bars = item.history.slice(0, 6).reverse()
   const top = Math.max(...bars.map((b) => b.qty))
   const kg = weightOf(item.unit)
   const market = kg && item.last ? findMarket(item.name, prices) : null
+  const mart = item.last ? findRetail(item.name, retail) : null
+  const mine = item.last && pricePer(item.unit, item.last.price)
   return (
     <Page title={item.name} onBack={onBack}>
       <section className="card sup-card">
@@ -109,11 +113,13 @@ export function SupplyItem({ item, supply, onBack }) {
           <dl className="sup-prices">
             <div><dt>지난번 <small>{dayText(item.last.day)}</small></dt><dd>1{word} {won(item.last.price)}</dd></div>
             <div><dt>가장 싸게 산 날 <small>{dayText(item.lowest.day)}</small></dt><dd>1{word} {won(item.lowest.price)}</dd></div>
-            {kg && <div><dt>1kg으로 바꾸면</dt><dd>{won(item.last.price / kg)}</dd></div>}
+            {mine && mine.price !== item.last.price && <div><dt>{mine.per}{mine.per === '1kg' ? '으로' : '로'} 바꾸면</dt><dd>{won(mine.price)}</dd></div>}
             {market && <div><dt>가락시장 평균 1kg <small>{dayText(market.day)}{market.variety !== item.name && `, ${market.variety}`}</small></dt><dd>{won(market.price)}</dd></div>}
+            {mart && <div><dt>마트 평균 {mart.per} <small>{dayText(mart.day)} 조사</small></dt><dd>{won(mart.price)}</dd></div>}
           </dl>
         ) : <p className="field-hint">발주할 때 가격을 적으면 여기서 비교해 드려요.</p>}
         {market && <p className="field-hint">가락시장 가격은 서울 도매시장의 거래 평균이에요. 품종, 등급, 배송비에 따라 실제 가격은 달라요. 출처: 한국농수산식품유통공사</p>}
+        {mart && <p className="field-hint">마트 가격은 {mart.goods.slice(0, 3).join(', ')}{mart.goods.length > 3 && ` 등 ${mart.goods.length}개`} 상품의 전국 평균이에요. 업소용 큰 포장은 보통 이보다 싸요. 출처: 한국소비자원 참가격</p>}
       </section>
     </Page>
   )
