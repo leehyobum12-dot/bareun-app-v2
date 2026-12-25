@@ -256,6 +256,8 @@ export const legal = {
     'The items on the AI chat apply from the day we start offering the AI chat.',
   '이용 기록 관련 항목은 {day1}부터 적용되며, 그 전에는 이용 기록을 모으지 않습니다.':
     'The items on records of use apply from {day1}. We do not collect records of use before then.',
+  'Cloudflare의 웹 서비스 호스팅 항목은 {day1}부터 적용됩니다.':
+    'The items on web hosting by Cloudflare apply from {day1}.',
   '온라인 광고와 쿠키 항목은 {day1}부터 적용됩니다.':
     'The section on online ads and cookies applies from {day1}.',
   '회원에게 보이는 쿠팡 상품 항목은 {day1}부터 적용됩니다.':

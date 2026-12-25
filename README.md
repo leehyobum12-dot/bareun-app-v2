@@ -185,11 +185,11 @@ Cloudflare로 옮기는 순서(광고를 켜기 전에 합니다. Vercel 무료 
 
 1. Cloudflare의 Workers에서 이 저장소를 연결합니다. 빌드 명령은 `npm run build`, 배포 명령은 `npx wrangler deploy`입니다. 설정은 `wrangler.jsonc`에 있고, 보안 헤더와 봇 차단은 `vercel.json`을 그대로 읽어 씁니다(`cloudflare/rules.js`). `VITE_SUPABASE_URL`과 `VITE_SUPABASE_ANON_KEY`는 빌드 변수로 옮깁니다.
 2. 시험 주소(`workers.dev`)를 `anon_origin_guard.sql`의 주소 목록에 넣어야 시험 주소에서 식당이 보입니다. 로그인까지 시험하려면 Supabase Auth의 Redirect URLs에도 넣습니다. 옮긴 뒤 둘 다 지웁니다.
-3. 옮기는 날을 `.env.production`의 `VITE_HOST_MOVE`에 넣어 7일 전에 배포합니다. 처리방침에 미리 알리는 글이 나오고, Cloudflare가 빌드한 화면은 수탁자가 저절로 Cloudflare로 나옵니다.
-4. 옮기기 하루 전에 도메인을 Cloudflare에 더하고, 지금 DNS 기록을 빠짐없이 옮겨 **모두 'DNS only'로** 둔 뒤 네임서버를 바꿉니다. DNSSEC이 켜져 있으면 먼저 끕니다. 이때까지 손님은 그대로 Vercel에서 화면을 받습니다. SSL/TLS 방식은 'Full (strict)'로 바꿉니다('Flexible'이면 Vercel과 서로 넘겨 화면이 열리지 않습니다).
-5. Edge Certificates의 인증서가 'Active'인지 확인한 뒤 Worker의 Domains & Routes에 `bareun-restaurant.shop/*`와 `www.bareun-restaurant.shop/*`를 Route로 더하고(실패하면 Fail closed), 두 DNS 기록을 'Proxied'로 바꿉니다. 이 순간부터 Cloudflare가 화면을 보냅니다. Route는 대시보드에만 두며, `wrangler.jsonc`에 `routes`가 없으면 배포해도 지워지지 않습니다.
-6. 되돌리려면 두 DNS 기록을 다시 'DNS only'로 바꿉니다. 그러려고 Vercel 프로젝트는 당분간 지우지 않고, 며칠 문제가 없으면 깃허브 연결을 끊습니다.
-7. Cloudflare의 Rocket Loader, 이메일 주소 숨기기, 관리형 robots.txt는 끕니다. 화면에 코드를 끼워 넣거나 `public/robots.txt`를 바꿔서 보안 정책과 검색 허용 목록이 어긋납니다.
+3. 옮기는 날을 `.env.production`의 `VITE_HOST_MOVE`에 넣어 7일 전에 배포합니다. 처리방침에 미리 알리는 글과 적용일이 나오고, Cloudflare가 빌드한 화면은 수탁자가 저절로 Cloudflare로 나옵니다. 날짜가 밀리거나 되돌리면 이 값도 고치거나 비웁니다.
+4. 옮기기 2~3일 전에 도메인을 Cloudflare에 더하고, 지금 DNS 기록을 빠짐없이 옮겨 **모두 'DNS only'로** 둔 뒤 네임서버를 바꿉니다. DNSSEC이 켜져 있으면 먼저 끄고, CAA 기록이 있으면 Cloudflare의 인증 기관도 허용하는지 봅니다. 이때까지 손님은 그대로 Vercel에서 화면을 받습니다. 인증서는 도메인이 활성화된 뒤 15분에서 24시간 안에 나옵니다.
+5. 화면을 넘기기 전에 Cloudflare 설정을 맞춥니다. SSL/TLS 방식은 'Full (strict)'('Flexible'이면 Vercel과 서로 넘겨 화면이 열리지 않습니다), Bot Fight Mode, 웹 분석(Web Analytics) 자동 설정, Rocket Loader, 이메일 주소 숨기기, robots.txt 관리 기능은 끄고, AI 봇 정책은 모두 허용으로 둡니다. 봇은 이 저장소가 막습니다. 켜 두면 화면에 코드를 끼워 넣거나 `public/robots.txt`를 바꿔 보안 정책과 어긋나고, 우리 점검(`uptime.yml`, `monitor`)까지 막을 수 있습니다.
+6. Edge Certificates의 인증서가 'Active'인지 확인한 뒤 Worker의 Domains & Routes에 `bareun-restaurant.shop/*`와 `www.bareun-restaurant.shop/*`를 Route로 더하고(실패하면 Fail closed), 두 DNS 기록을 'Proxied'로 바꿉니다. 이 순간부터 Cloudflare가 화면을 보냅니다. Route는 대시보드에만 두며, `wrangler.jsonc`에 `routes`가 없으면 배포해도 지워지지 않습니다. 바꾼 뒤 `/robots.txt`와 `/ads.txt`가 저장소와 같은지 봅니다.
+7. 되돌리려면 두 DNS 기록을 다시 'DNS only'로 바꿉니다. 옮긴 뒤에는 Vercel이 인증서를 새로 받지 못하므로, 옮기는 날 적어 둔 Vercel 인증서의 만료일까지만 되돌릴 수 있습니다. 며칠 문제가 없으면 Vercel의 깃허브 연결을 끊습니다.
 
 Vercel과 다른 점: `assets` 파일은 무료 요청 횟수를 아끼려고 Worker를 거치지 않아서 봇 이름으로 막지 않습니다. 화면과 나머지 파일은 똑같이 막습니다. 내 컴퓨터에서 시험: `WORKERS_CI=1 npm run build && npx wrangler dev`. 규칙 시험: `node --test cloudflare/worker.test.js`
 

@@ -256,6 +256,7 @@ export const PRIVACY_DOC = {
         '사장님 라운지의 오늘 영업, 소식, 챙길 날짜, 메뉴 노트 관련 항목은 그 화면을 제공하기 시작한 날부터 적용됩니다.',
         ...whenAiChat('AI 채팅 관련 항목은 AI 채팅을 제공하기 시작한 날부터 적용됩니다.'),
         ...whenUsage(`이용 기록 관련 항목은 ${USAGE_START_TEXT}부터 적용되며, 그 전에는 이용 기록을 모으지 않습니다.`),
+        ...(HOST_MOVE ? [`Cloudflare의 웹 서비스 호스팅 항목은 ${koreanDate(HOST_MOVE)}부터 적용됩니다.`] : []),
         ...whenSponsor(`온라인 광고와 쿠키 항목은 ${koreanDate(SPONSOR_START)}부터 적용됩니다.`),
         ...whenShop(`회원에게 보이는 쿠팡 상품 항목은 ${koreanDate(SHOP_START)}부터 적용됩니다.`),
       ],
