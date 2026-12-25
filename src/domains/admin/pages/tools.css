@@ -66,6 +66,9 @@
 .tool-phone p{margin:0;font-size:var(--text-sm);line-height:1.6;word-break:keep-all}
 .tool-phone .tool-hint{margin-top:4px;font-size:var(--text-xs)}
 .tool-phone .label{margin-top:14px}
+.tool-evidence{margin-top:14px;padding-top:14px;border-top:1px solid var(--line);font-size:var(--text-sm);line-height:1.6;word-break:keep-all}
+.tool-evidence ul{margin:6px 0 0;padding-left:18px}
+.tool-evidence small{color:var(--ink-500)}
 .tool-phone-new{display:flex;flex-wrap:wrap;gap:8px}
 .tool-phone-new .input{flex:1 1 180px;min-width:0}
 .tool-phone-new .btn{flex:1 0 auto}

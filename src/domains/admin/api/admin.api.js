@@ -167,6 +167,10 @@ export const AdminApi = {
   async settlePhone(id, now, phone, reply) {
     return rpc('admin_settle_phone', { p_id: id, p_now: now, p_phone: phone, p_reply: reply }, '처리하지 못했습니다.')
   },
+  /** '문을 닫았어요' 신고의 근거: 인허가 대조 결과와 국세청 기록 (supabase/sql/admin_auto_checks.sql) */
+  async getClosedEvidence(id) {
+    return rpc('admin_closed_evidence', { p_id: id }, '폐업 근거를 불러오지 못했습니다.')
+  },
 
   /* ── 손님 추천 식당 ── */
   async getLocal(view) {

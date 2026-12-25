@@ -26,6 +26,7 @@ entrypoint = "./functions/retail-prices/index.ts"
 
 [functions.check-business]
 enabled = true
-verify_jwt = true
+# 예약 작업이 로그인 토큰 없이 부른다. 관리자와 예약 작업은 함수 안에서 확인한다
+verify_jwt = false
 import_map = "./functions/check-business/deno.json"
 entrypoint = "./functions/check-business/index.ts"

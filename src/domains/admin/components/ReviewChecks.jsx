@@ -69,7 +69,7 @@ export default function ReviewChecks({ item, onReady }) {
           <dt>대표자</dt><dd>{data.owner_name ?? '없음'}</dd>
           <dt>개업일</dt><dd>{data.opened_on ?? '없음'}</dd>
         </dl>
-        {nts ? <p>{nts.text} ({when(data.nts_checked_at)} 조회)</p> : <p>먼저 사업자등록증 사진의 번호, 이름, 개업일이 위와 같은지 봐 주세요.</p>}
+        {nts ? <p>{nts.text} ({when(data.nts_checked_at)} 조회)</p> : <p>서류가 들어오면 10분 안에 저절로 조회해요. 그 전에 사업자등록증 사진의 번호, 이름, 개업일이 위와 같은지 봐 주세요.</p>}
         {data.same_number.length > 0 && <p className="admin-missing">이 번호로 이미 승인된 가게가 있습니다: {data.same_number.join(', ')}. 남의 서류가 아닌지 확인해 주세요.</p>}
         {!nts?.ok && (
           <Button variant="ghost" block disabled={Boolean(busy)} onClick={() => act('nts', () => AdminApi.checkBusiness(item.id))}>
