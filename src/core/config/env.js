@@ -59,6 +59,13 @@ export const USAGE_START = import.meta.env.VITE_USAGE_START || '2026-12-30'
 export const usageStarted = () => Date.now() >= Date.parse(`${USAGE_START}T00:00:00+09:00`)
 
 /**
+ * 화면을 보내는 회사. 처리방침의 수탁자로 쓴다. Cloudflare가 빌드하면 저절로 바뀐다(vite.config.js).
+ * HOST_MOVE는 옮기는 날(2027-01-15 형식)이며, 옮기기 전 처리방침에 미리 알리는 글을 싣는다.
+ */
+export const ON_CLOUDFLARE = import.meta.env.VITE_HOST === 'cloudflare'
+export const HOST_MOVE = /^\d{4}-\d{2}-\d{2}$/.test(import.meta.env.VITE_HOST_MOVE ?? '') ? import.meta.env.VITE_HOST_MOVE : ''
+
+/**
  * 건강 정보 입력. 음식 정보가 확인된 식당이 없어 넣어도 걸러지는 곳이 없으므로 받지 않는다 (2026-12-23, 필요한 만큼만 모으기).
  * 다시 켜기 전에: 식당의 avoid_tags를 채우고, 필터에 쓰지 않는 질환(avoidTags.js에 기준이 없는 것)과 단계는 입력 화면에서 뺀다.
  */
