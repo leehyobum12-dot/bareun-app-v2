@@ -6,7 +6,10 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "lint": "oxlint src cloudflare supabase/functions middleware.js vite.config.js",
+    "test": "node --test",
+    "check": "npm run lint && npm test && npm run build"
   },
   "dependencies": {
     "@capacitor/android": "^8.5.0",
@@ -35,6 +38,7 @@
   "devDependencies": {
     "@capacitor/cli": "^8.5.0",
     "@vitejs/plugin-react": "^4.3.1",
+    "oxlint": "1.99.0",
     "supabase": "^2.111.0",
     "typescript": "^7.0.2",
     "vite": "^6.4.6",
