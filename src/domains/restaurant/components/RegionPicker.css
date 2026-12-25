@@ -18,7 +18,7 @@
   overflow: hidden;
   border-radius: 24px 24px 0 0;
   background: var(--surface);
-  animation: rise .28s cubic-bezier(.22, .8, .36, 1) both;
+  animation: rise var(--dur-slow) var(--ease-out) both;
 }
 .rp:focus {
   outline: 0;

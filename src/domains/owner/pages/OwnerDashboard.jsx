@@ -35,8 +35,10 @@ import { todayKst } from '@/shared/utils/day'
 import './owner.css'
 import './supply.css'
 import './desk.css'
+import { useConfirm } from '@/shared/ui/ConfirmProvider'
 
 export default function OwnerDashboard() {
+  const confirm = useConfirm()
   const { user, logout, refresh } = useAuth()
   const navigate = useNavigate()
   const toast = useToast()
@@ -115,7 +117,7 @@ export default function OwnerDashboard() {
     const msg = status === 'rejected'
       ? '반려된 서류를 다시 제출하지 않고 연동을 완전히 취소할까요?\n\n가게 소유권이 해제되고 손님 모드로 돌아갑니다.'
       : '작성 중인 서류 제출을 포기하고 연동을 취소할까요?\n\n가게 소유권이 해제되고 손님 모드로 돌아갑니다.'
-    if (!window.confirm(msg)) return
+    if (!(await confirm(msg, { danger: true }))) return
     try {
       await OwnerApi.cancelClaim(store.id)
       toast.success('연동이 취소되었습니다.')

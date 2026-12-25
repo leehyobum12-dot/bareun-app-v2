@@ -13,6 +13,7 @@ import AdminPageHead from '../components/AdminPageHead'
 import { CERT_KEY_TO_NAME, CERT_NAME_TO_KEY } from '@/shared/constants/cert'
 import { parseCerts } from '@/shared/utils/certs'
 import './admin.css'
+import { useConfirm } from '@/shared/ui/ConfirmProvider'
 
 /* 서류 이미지: 불러오는 중·실패를 알려 준다 (실패하면 빈 창만 보이던 문제) */
 function DocPreview({ url, title }) {
@@ -28,6 +29,7 @@ function DocPreview({ url, title }) {
 }
 
 export default function AdminDashboard() {
+  const confirm = useConfirm()
   const toast = useToast()
   const queryClient = useQueryClient()
 
@@ -62,7 +64,7 @@ export default function AdminDashboard() {
 
   const handleApprove = async (item) => {
     const msg = `[${item.restaurants?.store_name}] 식당을 승인할까요?\n승인하면 사장님이 가게를 관리할 수 있고, 손님 앱에 바로 노출됩니다. 제출한 서류 사진은 지워집니다.`
-    if (!window.confirm(msg)) return
+    if (!(await confirm(msg, { confirmLabel: '승인하기' }))) return
     setBusyId(item.id)
     try {
       await AdminApi.approve(item)

@@ -1,7 +1,7 @@
 // shared/hooks/useSlideSheet.js — 아래에서 올라오는 창의 열림·닫힘 애니메이션
 import { useCallback, useEffect, useRef, useState } from 'react'
 
-const CLOSE_MS = 300
+const CLOSE_MS = 280 // tokens.css의 --dur-slow와 같게 둔다
 
 /*
  * - 처음 그려진 다음 프레임에 show=true → 슬라이드업 재생
