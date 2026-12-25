@@ -37,6 +37,10 @@ export const DATA_SOURCES_DOC = {
       paragraphs: ['한국농수산식품유통공사, 전국 공영도매시장 정산정보 (서울 가락시장)'],
     },
     {
+      heading: '사장님 화면의 마트 가격',
+      paragraphs: ['한국소비자원, 참가격 생필품 가격 정보'],
+    },
+    {
       heading: '지도',
       paragraphs: ['© OpenStreetMap 기여자(ODbL), Overture Maps Foundation'],
     },

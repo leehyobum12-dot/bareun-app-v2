@@ -17,6 +17,14 @@ export function amountOf(unit) {
   return size > 0 ? { size, measure } : null
 }
 
+/** 한 단위 가격을 1kg, 1L, 1개 가격으로. 바꿀 수 없으면 null */
+export function pricePer(unit, price) {
+  const amount = amountOf(unit)
+  if (!amount) return null
+  const [per, base] = BASE[amount.measure]
+  return { per, price: price * base / amount.size }
+}
+
 /** 단위가 달라도 1kg, 1L, 1개로 바꿀 수 있으면 같은 묶음. 바꿀 수 없으면 단위까지 같아야 한다 */
 const groupOf = (item) => {
   const amount = amountOf(item.unit)

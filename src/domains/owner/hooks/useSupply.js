@@ -23,3 +23,6 @@ export function useSupply(storeId, enabled = true) {
 
 export const useMarketPrices = () =>
   useQuery({ queryKey: ['market-prices'], queryFn: SupplyApi.marketPrices, staleTime: 60 * 60 * 1000 })
+
+export const useRetailPrices = () =>
+  useQuery({ queryKey: ['retail-prices'], queryFn: SupplyApi.retailPrices, staleTime: 60 * 60 * 1000 })

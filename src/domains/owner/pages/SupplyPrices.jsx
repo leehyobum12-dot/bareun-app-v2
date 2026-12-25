@@ -6,19 +6,23 @@ import ShopSlot from '@/shared/ui/ShopSlot'
 import { useAuth } from '@/domains/auth'
 import { sponsorFor } from '@/core/lib/sponsor'
 import { OWNER_SHOP_PRODUCTS } from '@/core/config/shop'
-import { useMarketPrices } from '../hooks/useSupply'
+import { useMarketPrices, useRetailPrices } from '../hooks/useSupply'
 import { dayText } from '@/shared/utils/day'
 import { counter, findMarket, trendOf, won } from '../lib/supply'
 import { comparePlaces } from '../lib/places'
+import { againstRetail, findRetail, retailTag } from '../lib/retail'
 import './owner.css'
 import './supply.css'
 
 export default function SupplyPrices({ supply, onItem, onBack }) {
   const { user } = useAuth()
   const { data: prices = [], isLoading, isError, refetch } = useMarketPrices()
+  const retail = useRetailPrices()
   const mine = supply.items.map((item) => ({ ...item, market: findMarket(item.name, prices) }))
   const matched = [...new Map(mine.filter((i) => i.market).map((i) => [i.market.item + i.market.variety, i])).values()]
   const day = matched.map((i) => i.market.day).sort().at(-1)
+  const mart = supply.items.map((item) => ({ item, found: findRetail(item.name, retail.data ?? []) })).filter((m) => m.found)
+  const martDay = mart.map((m) => m.found.day).sort().at(-1)
   const bought = mine.filter((i) => i.last && i.history.filter((h) => h.price).length > 1)
   // 단위만 다른 같은 품목은 비교 결과가 같으니 한 번만 보여 준다
   const cheaper = [...new Map(supply.items.map((item) => ({ item, ...comparePlaces(item, supply.orders, supply.today) }))
@@ -71,6 +75,33 @@ export default function SupplyPrices({ supply, onItem, onBack }) {
                         })}
                       </ul>
                       <p className="field-hint">서울 가락시장에서 거래한 평균 가격이에요. 품종과 등급, 배송비에 따라 실제 가격은 달라요.<br />출처: 한국농수산식품유통공사</p>
+                    </>
+                  )}
+        </section>
+
+        <section className="card sup-card">
+          <div className="sup-card-head"><h2>내 품목 마트 가격</h2>{martDay && <small>{dayText(martDay)} 조사</small>}</div>
+          {retail.isLoading ? <p className="field-hint" role="status">마트 가격을 불러오는 중이에요.</p>
+            : retail.isError ? <><p className="field-hint">마트 가격을 불러오지 못했어요.</p><Button variant="ghost" block onClick={() => retail.refetch()}>다시 시도</Button></>
+              : !retail.data.length ? <p className="field-hint">마트 가격을 준비하고 있어요. 준비되면 여기에 나와요.</p>
+                : !mart.length ? <p className="field-hint">발주 기록에 마트 가격이 있는 품목이 없어요. 품목 이름을 ‘식용유’, ‘설탕’처럼 적으면 찾아 드려요.</p>
+                  : (
+                    <>
+                      <ul className="sup-market">
+                        {mart.slice(0, 20).map(({ item, found }) => {
+                          const mine = againstRetail(item, found, supply.today)
+                          const tag = mine && retailTag(mine)
+                          return (
+                            <li key={item.key}>
+                              <button onClick={() => onItem(item.key)}>
+                                <span><strong>{item.name}</strong><small>{mine ? `내가 산 가격 ${found.per} ${won(mine.price)}` : item.unit}</small></span>
+                                <span><b>{found.per} {won(found.price)}</b>{tag && <em className={`sup-tag ${tag.tone}`}>{tag.text}</em>}</span>
+                              </button>
+                            </li>
+                          )
+                        })}
+                      </ul>
+                      <p className="field-hint">전국 대형마트와 슈퍼에서 파는 작은 포장의 평균 가격이에요. 업소용 큰 포장은 보통 이보다 싸요.<br />출처: 한국소비자원 참가격</p>
                     </>
                   )}
         </section>

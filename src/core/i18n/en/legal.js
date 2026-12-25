@@ -356,6 +356,10 @@ export const legal = {
     'Wholesale prices on the owner screens',
   '한국농수산식품유통공사, 전국 공영도매시장 정산정보 (서울 가락시장)':
     'Korea Agro-Fisheries & Food Trade Corporation: settlement prices at public wholesale markets (Garak Market, Seoul)',
+  '사장님 화면의 마트 가격':
+    'Store prices on the owner screens',
+  '한국소비자원, 참가격 생필품 가격 정보':
+    'Korea Consumer Agency: Chamgagyeok prices of daily necessities',
   '지도':
     'Map',
   '© OpenStreetMap 기여자(ODbL), Overture Maps Foundation':
