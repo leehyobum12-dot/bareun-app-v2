@@ -68,7 +68,7 @@ export const legal = {
   '민감정보 수집 항목: 사용자가 선택한 질병/질환 종류 및 단계 (사용자의 명시적 동의 하에 수집)':
     'Thông tin nhạy cảm: loại bệnh và giai đoạn do người dùng chọn (thu thập khi người dùng đồng ý rõ ràng)',
   '민감정보(건강 정보)는 지금 새로 받지 않습니다. 전에 넣은 질환과 단계는 본인이 마이페이지에서 지우거나 탈퇴할 때까지 보관하며, 다른 사람에게 보이지 않습니다.':
-    'Hiện chúng tôi không nhận mới thông tin nhạy cảm (thông tin sức khỏe). Bệnh và giai đoạn đã nhập trước đây được lưu đến khi bạn xóa ở Trang của tôi hoặc xóa tài khoản, và người khác không thấy được.',
+    'Hiện chúng tôi không nhận mới thông tin nhạy cảm (thông tin sức khỏe). Bệnh và giai đoạn đã nhập trước đây được lưu đến khi bạn xóa ở Của tôi hoặc xóa tài khoản, và người khác không thấy được.',
   '사장님(가게 등록) 이용 시: 사업자등록번호, 대표자 이름, 개업일, 사업자등록증 사진, 공공 인증 증명서 사진(관리자 심사에만 쓰고 비공개로 보관하며, 대표자 이름과 개업일, 사진은 심사가 끝나면 삭제), 가게 이름 · 연락처 · 주소 · 운영 시간(앱에 공개)':
     'Đối với chủ quán (đăng ký quán): số đăng ký kinh doanh, tên người đại diện, ngày khai trương, ảnh giấy đăng ký kinh doanh, ảnh giấy chứng nhận của cơ quan nhà nước (chỉ dùng để quản trị viên xét duyệt và lưu ở chế độ riêng tư; tên người đại diện, ngày khai trương và ảnh bị xóa khi xét duyệt xong), tên quán · liên hệ · địa chỉ · giờ mở cửa (công khai trong ứng dụng)',
   '사장님 발주 기록 이용 시(선택): 직접 적은 발주 날짜, 품목, 단위, 수량, 가격, 산 곳. 다른 사장님이나 손님에게 보이지 않습니다.':
@@ -122,7 +122,7 @@ export const legal = {
   '개인정보의 보유 및 이용 기간 (잊힐 권리 명시)':
     'Thời gian lưu giữ và sử dụng thông tin cá nhân (gồm quyền được lãng quên)',
   '원칙적으로 사용자가 회원 탈퇴를 요청하는 즉시(앱 내 \'마이페이지\'에서 탈퇴 실행 시) 수집된 건강 정보와 개인정보는 데이터베이스에서 복구 불가능한 방법으로 지체 없이 영구 파기됩니다.':
-    'Về nguyên tắc, ngay khi người dùng yêu cầu xóa tài khoản (thực hiện ở "Trang của tôi" trong ứng dụng), thông tin sức khỏe và thông tin cá nhân đã thu thập bị hủy vĩnh viễn khỏi cơ sở dữ liệu, không chậm trễ và không thể khôi phục.',
+    'Về nguyên tắc, ngay khi người dùng yêu cầu xóa tài khoản (thực hiện ở "Của tôi" trong ứng dụng), thông tin sức khỏe và thông tin cá nhân đã thu thập bị hủy vĩnh viễn khỏi cơ sở dữ liệu, không chậm trễ và không thể khôi phục.',
   '사장님 서류 사진과 대표자 이름, 개업일은 심사가 끝나면 지웁니다. 사업자등록번호와 심사 결과는 가게 연결을 끊거나 탈퇴할 때까지 보관합니다.':
     'Ảnh giấy tờ của chủ quán, tên người đại diện và ngày khai trương bị xóa khi xét duyệt xong. Số đăng ký kinh doanh và kết quả xét duyệt được lưu đến khi gỡ liên kết quán hoặc xóa tài khoản.',
   '저장한 식당과 다녀온 기록은 직접 지우거나 탈퇴할 때까지 보관합니다. 정보 지킴이 도장은 탈퇴할 때까지 보관합니다.':
@@ -192,9 +192,9 @@ export const legal = {
   '사용자의 권리와 행사 방법':
     'Quyền của người dùng và cách thực hiện',
   '사용자는 언제든지 앱 내 마이페이지 기능을 통해 자신의 개인정보(건강 필터)를 조회, 수정할 수 있으며, 서비스 탈퇴를 통해 동의를 철회하고 데이터를 파기할 수 있습니다.':
-    'Người dùng có thể xem, sửa thông tin cá nhân (bộ lọc sức khỏe) ở Trang của tôi bất cứ lúc nào, và có thể rút lại sự đồng ý, hủy dữ liệu bằng cách xóa tài khoản.',
+    'Người dùng có thể xem, sửa thông tin cá nhân (bộ lọc sức khỏe) ở Của tôi bất cứ lúc nào, và có thể rút lại sự đồng ý, hủy dữ liệu bằng cách xóa tài khoản.',
   '사용자는 언제든지 마이페이지에서 자신의 정보를 보고, 전에 넣은 건강 정보를 지울 수 있으며, 탈퇴해 동의를 철회하고 데이터를 파기할 수 있습니다.':
-    'Người dùng có thể xem thông tin của mình và xóa thông tin sức khỏe đã nhập trước đây ở Trang của tôi bất cứ lúc nào, và có thể rút lại sự đồng ý, hủy dữ liệu bằng cách xóa tài khoản.',
+    'Người dùng có thể xem thông tin của mình và xóa thông tin sức khỏe đã nhập trước đây ở Của tôi bất cứ lúc nào, và có thể rút lại sự đồng ý, hủy dữ liệu bằng cách xóa tài khoản.',
   '개인정보를 보여 달라거나 고치거나 지우거나 처리를 멈춰 달라는 요청은 아래 개인정보 보호책임자의 이메일로도 할 수 있습니다. 받은 날부터 10일 안에 답합니다. 대리인이 요청할 때는 위임받았다는 것을 확인합니다.':
     'Yêu cầu xem, sửa, xóa hoặc ngừng xử lý thông tin cá nhân cũng có thể gửi qua email của người phụ trách bảo vệ thông tin cá nhân dưới đây. Chúng tôi trả lời trong 10 ngày kể từ khi nhận. Nếu người đại diện yêu cầu, chúng tôi sẽ kiểm tra việc ủy quyền.',
   '개인정보를 지키는 방법':
@@ -355,6 +355,10 @@ export const legal = {
     'Giá bán buôn trên màn hình chủ quán',
   '한국농수산식품유통공사, 전국 공영도매시장 정산정보 (서울 가락시장)':
     'Tổng công ty Thương mại Nông thủy sản và Thực phẩm Hàn Quốc: thông tin quyết toán chợ đầu mối công (chợ Garak, Seoul)',
+  '사장님 화면의 마트 가격':
+    'Giá siêu thị trên màn hình chủ quán',
+  '한국소비자원, 참가격 생필품 가격 정보':
+    'Cơ quan Người tiêu dùng Hàn Quốc, thông tin giá hàng thiết yếu Chamgagyeok',
   '지도':
     'Bản đồ',
   '© OpenStreetMap 기여자(ODbL), Overture Maps Foundation':
