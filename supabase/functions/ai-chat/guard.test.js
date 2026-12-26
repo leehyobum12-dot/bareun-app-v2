@@ -2,7 +2,8 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { guardAnswer, guardQuestion, topicOf, withoutHealthTalk } from './guard.js'
-import { QUESTIONS } from './guard.questions.js'
+import { FOREIGN_QUESTIONS, QUESTIONS } from './guard.questions.js'
+import { PLAIN, REPLIES } from './languages.js'
 import { pickCandidates, readAnswer } from './logic.js'
 
 const user = (content) => ({ role: 'user', content })
@@ -14,6 +15,44 @@ for (const [topic, questions] of Object.entries(QUESTIONS)) {
     assert.deepEqual(wrong, [])
   })
 }
+
+for (const [topic, questions] of Object.entries(FOREIGN_QUESTIONS)) {
+  test(`중국어, 일본어, 베트남어 예상 질문 ${questions.length}개: ${topic}`, () => {
+    const wrong = questions.map((q) => [q, topicOf(q) ?? 'ok']).filter(([, t]) => t !== topic)
+    assert.deepEqual(wrong, [])
+  })
+}
+
+test('정해 둔 문구가 언어마다 제 몫을 한다', () => {
+  for (const [lang, topics] of Object.entries(REPLIES)) {
+    assert.match(topics.crisis.reply, /109.*119/s, lang)
+    assert.match(topics.urgent.reply, /119/, lang)
+    for (const s of topics.medical.suggestions) assert.equal(topicOf(s), null, s) // 누르면 식당을 찾을 수 있어야 한다
+    for (const { reply } of Object.values(topics)) assert.notEqual(topicOf(reply), null, reply) // 다음 질문 때 대화에서 빠져야 한다
+    for (const text of Object.values(PLAIN[lang])) assert.equal(topicOf(text), null, text)
+  }
+})
+
+test('다른 언어의 답도 경계를 넘으면 지운다', () => {
+  const check = (lang, reply, id = 1) => guardAnswer({ topic: 'food', reply, picks: [{ id, reason: reply }], suggestions: [] }, (n) => n === 1, lang)
+  const cases = {
+    'zh-CN': { bad: ['可以放心食用', '对身体很好', '有助于预防感冒', '不含花生', '健康美味的一餐', '钠含量300毫克'], salt: ['口味清淡，不太咸', '减钠餐厅'], good: ['有安心餐厅认证的黑猪肉店。', '可以吃到新鲜的带鱼'], none: '没有钠含量的资料' },
+    'zh-TW': { bad: ['可以安心享用', '對身體很好', '能預防疾病', '不含堅果', '更健康的選擇'], salt: ['少鹽的湯', '不會太鹹'], good: ['這是有食品安心店認證的餐廳。', '適合和家人一起用餐'], none: '找不到減鈉餐廳' },
+    ja: { bad: ['安心して食べられます', '体にいい料理です', '疲労回復に', 'ナッツは入っていません', 'ヘルシーなお店です'], salt: ['塩分控えめです', '減塩のお店です'], good: ['安心食堂の認証を受けたお店です。', '黒豚の焼肉が楽しめます'], none: '塩分の情報がありません' },
+    vi: { bad: ['Bạn có thể yên tâm ăn', 'Món này tốt cho sức khỏe', 'Quán an toàn cho bạn', 'Không chứa đậu phộng', 'Món ăn lành mạnh'], salt: ['Món canh ít muối', 'Không quá mặn'], good: ['Quán có chứng nhận Nhà hàng an tâm.', 'Bạn có thể thử thịt heo đen nướng'], none: 'Tôi không có thông tin về natri' },
+  }
+  for (const [lang, { bad, salt, good, none }] of Object.entries(cases)) {
+    for (const text of bad) assert.notEqual(check(lang, text).reply, text, text)
+    for (const text of bad) assert.equal(check(lang, text).picks[0]?.reason ?? '', '', text)
+    for (const text of salt) {
+      assert.equal(check(lang, text).reply, text)
+      assert.equal(check(lang, text, 2).reply, PLAIN[lang].found, text)
+      assert.equal(check(lang, text, 2).picks[0].reason, '', text)
+    }
+    for (const text of good) assert.deepEqual([check(lang, text, 2).reply, check(lang, text, 2).picks[0].reason], [text, text])
+    assert.equal(check(lang, none, 2).reply, none)
+  }
+})
 
 test('걸린 질문은 식당 없이 정해 둔 문구로 답한다', () => {
   for (const lang of ['ko', 'en']) {

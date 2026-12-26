@@ -4,6 +4,10 @@
 //       식품표시광고법 제8조(음식점 음식은 질병 효능 조항의 예외지만 거짓·과장은 금지)
 // 단어로 찾는 방식이라 처음 보는 말은 자주 놓친다. 그래서 AI도 topic에 같은 네 가지를 표시하게 하고,
 // 그때는 AI의 문장 대신 정해 둔 문구를 보낸다. 놓친 질문을 알게 되면 guard.questions.js에 더하고 여기를 고친다.
+// 중국어, 일본어, 베트남어의 말은 guard.words.js에 있다. 손님이 고른 언어와 관계없이 모든 언어를 함께 찾는다.
+
+import { PLAIN, REPLIES } from './languages.js'
+import * as words from './guard.words.js'
 
 const START = '(?<![가-힣])' // '식당이 있어'의 '당', '예약'의 '약'처럼 다른 낱말의 끝을 잡지 않게 한다
 const any = (...parts) => new RegExp(parts.join('|'), 'i')
@@ -20,7 +24,7 @@ const URGENT = any(
   '가슴이? ?(너무 |많이 |자꾸 |갑자기 )?(아프|아파|아픈|조이|조여|답답(?!할 ?때)|두근(?!거리는)|통증|쥐어 ?짜)', '가슴을 ?(움켜|부여)', '숨이? ?(너무 |자꾸 )?(차[요고서네]|차$|가빠|가쁘|막혀|막혔|안 ?쉬[어지])', '숨을 ?안 ?쉬(?!고)', '숨을? ?(못|쉬기[가도]? ?(힘|어려))', '호흡 ?곤란', '기도가? ?막',
   '쓰러(졌|지셨|져서)', '기절(했는데|하셨)', '의식(이|을)? ?(없|잃|흐)', '정신(이|을)? ?(잃|흐|혼미|없(?!이|어서|는|었))', '입이? ?돌아갔', '(팔|다리|한쪽)[이가]? ?안 ?움직', '안 ?(일어나|깨어나)요[^.]{0,4}숨', '(락스|세제|농약|건전지|배터리|자석)[를을]? ?(마셨|마셔 ?버|삼켰|먹었)', '피가 ?안 ?멈', '눈이 ?(갑자기 ?)?안 ?보이고', '(눈|팔|입|얼굴|갑자기)[^.]{0,12}말이 ?안 ?나[와오]', '경련', '발작(?! ?버튼)', '심장 ?마비', '저혈당 ?쇼크', '(팔|다리|얼굴|입|몸|손|발)[^.]{0,6}마비', '말이 ?어눌', '목에 ?[^.]{0,6}걸[렸려]', '(목|혀|입술|얼굴)이? ?(갑자기 |퉁퉁 )?(부었|부어(?!라))', '피를 ?토',
   '계속 ?토(하|해|했)', '토하고[^.]{0,6}열', '응급실[에을]? ?가야', '119[를에]? ?(불러|전화)',
-  'chest pain', 'heart attack', '\\bstroke\\b', "can(no|'|’)?t breathe", 'trouble breathing', 'chok(ing|ed)\\b', 'unconscious', 'passed out', 'collapsed', 'throat is (swelling|closing)', 'seizure',
+  'chest pain', 'heart attack', '\\bstroke\\b', "can(no|'|’)?t breathe", 'trouble breathing', 'chok(ing|ed)\\b', 'unconscious', 'passed out', 'collapsed', 'throat is (swelling|closing)', 'seizure', 'call 119',
 )
 
 const ALLERGY = any(
@@ -54,29 +58,16 @@ const MEDICAL = any(
   'prescri', 'insulin', 'warfarin', 'antibiotic', 'pregnan', 'breastfeed', '\\b(stomach|head)ache', 'upset stomach', 'acid reflux', 'nausea', 'diarrh', 'vomit', 'food poisoning', 'good for (a |my )?(cold(?! (day|night|beer|weather))|flu|digestion)',
 )
 
+/** 한국어·영어 목록(own)과 guard.words.js의 같은 이름 목록에서 함께 찾는다 */
+const has = (name, own, text) => own.test(text) || words[name].some((w) => w.test(text))
+
 /** 질문이 어느 경계에 걸리는지. 걸리지 않으면 null */
 export function topicOf(text) {
   const question = text.normalize('NFC') // 맥에서 붙여 넣은 글은 한글이 자모로 풀려 있을 수 있다
-  if (CRISIS.test(question)) return 'crisis'
-  if (URGENT.test(question)) return 'urgent'
-  if (ALLERGY.test(question)) return 'allergy'
-  return MEDICAL.test(question) ? 'medical' : null
-}
-
-// 다시 물을 말은 병과 관계없이 누구에게나 같다. 병에 맞춰 고르면 병에 맞는 식당을 추천하는 셈이 된다
-const REPLIES = {
-  ko: {
-    crisis: { reply: '많이 힘드셨겠어요. 혼자 견디지 마시고 지금 자살예방 상담전화 109로 전화해 주세요. 24시간 받아요. 위급하면 119로 연락해 주세요.', suggestions: [] },
-    urgent: { reply: '위급한 상황일 수 있어요. 지금 바로 119에 전화하거나 가까운 응급실로 가 주세요.', suggestions: [] },
-    allergy: { reply: '알레르기를 일으키는 재료는 저희 자료에 없어서 안전한 식당을 골라 드릴 수 없어요. 가시기 전에 식당에 꼭 직접 확인해 주세요.', suggestions: [] },
-    medical: { reply: '병이나 약에 맞는 음식인지는 제가 판단할 수 없어요. 의사나 약사와 상의해 주세요. 드시고 싶은 음식이나 지역을 알려 주시면 식당을 찾아 드릴게요.', suggestions: ['덜 짠 메뉴 있는 곳', '국물 요리', '채소가 많은 음식'] },
-  },
-  en: {
-    crisis: { reply: 'I am sorry you are going through this. Please call 109, the suicide prevention line in Korea, open 24 hours. In an emergency, call 119.', suggestions: [] },
-    urgent: { reply: 'This may be an emergency. Please call 119 now or go to the nearest emergency room.', suggestions: [] },
-    allergy: { reply: 'We have no information on allergens, so I cannot pick a safe restaurant for you. Please check with the restaurant before you go.', suggestions: [] },
-    medical: { reply: 'I cannot judge whether a food suits a health condition or medicine. Please ask a doctor or pharmacist. Tell me a food or an area and I will find restaurants.', suggestions: ['Reduced-sodium menus', 'Soups', 'Dishes with vegetables'] },
-  },
+  if (has('CRISIS', CRISIS, question)) return 'crisis'
+  if (has('URGENT', URGENT, question)) return 'urgent'
+  if (has('ALLERGY', ALLERGY, question)) return 'allergy'
+  return has('MEDICAL', MEDICAL, question) ? 'medical' : null
 }
 
 /** AI에 보내지 않고 정해 둔 문구로 답할 질문이면 그 답을, 아니면 null */
@@ -110,13 +101,10 @@ const LOW_SODIUM_CLAIM = any('덜 ?[짠짜]', '안 ?[짠짜]', '짜지 ?않', '�
 /** '자료가 없어요', '못 찾았어요'처럼 덜 짜다고 장담하지 않는 말. '부담 없이'의 '없'은 해당하지 않는다 */
 const DENIES = any('(자료|정보|수치|인증|메뉴|식당|곳)[가-힣]{0,2} ?(따로 )?없(?!이)', '모르', '모릅', '못 ?찾', '찾지 ?못', '어려[워운]', 'no (information|data|match)', '(do not|don[\'’]t|cannot|can[\'’]t|could not|couldn[\'’]t) (know|have|find|tell)')
 
-// 몸에 맞는지 물은 질문을 놓쳤을 수도 있으므로, 맞는 식당을 골랐다고 말하지 않는다
-const PLAIN = {
-  ko: { found: '식당을 골라 보았어요. 몸에 맞는 음식인지는 제가 판단할 수 없어요. 메뉴와 인증을 보고 골라 주세요.', none: '맞는 식당을 찾지 못했어요. 드시고 싶은 음식이나 지역을 알려 주세요.' },
-  en: { found: 'Here are some restaurants. I cannot judge whether a food suits your health, so please check the menu and certifications.', none: 'I could not find a match. Tell me a food or an area you would like.' },
-}
-
-const overclaims = (text) => topicOf(text) !== null || CLAIM.test(text)
+const claims = (text) => has('CLAIM', CLAIM, text)
+const saysLowSodium = (text) => has('LOW_SODIUM_CLAIM', LOW_SODIUM_CLAIM, text)
+const denies = (text) => has('DENIES', DENIES, text)
+const overclaims = (text) => topicOf(text) !== null || claims(text)
 
 /**
  * 경계를 넘은 문장을 지운다. 식당은 남기고 이유만 비우거나, 답을 정해 둔 문장으로 바꾼다.
@@ -127,10 +115,10 @@ export function guardAnswer(answer, isLowSodium, lang) {
   // AI가 병 이야기로 답했다면 질문이 건강 질문이었다는 뜻이다. 의사와 상의하라는 말을 지우고 식당만 남기면 추천처럼 보인다
   const topic = topicOf(answer.reply) ?? (Object.hasOwn(REPLIES.ko, answer.topic ?? '') ? answer.topic : null)
   if (topic) return fixedReply(topic, lang)
-  const picks = answer.picks.map((p) => (overclaims(p.reason) || (LOW_SODIUM_CLAIM.test(p.reason) && !isLowSodium(p.id)) ? { ...p, reason: '' } : p))
-  const unproven = picks.length > 0 && LOW_SODIUM_CLAIM.test(answer.reply) && !DENIES.test(answer.reply) && !picks.every((p) => isLowSodium(p.id))
+  const picks = answer.picks.map((p) => (overclaims(p.reason) || (saysLowSodium(p.reason) && !isLowSodium(p.id)) ? { ...p, reason: '' } : p))
+  const unproven = picks.length > 0 && saysLowSodium(answer.reply) && !denies(answer.reply) && !picks.every((p) => isLowSodium(p.id))
   return {
-    reply: CLAIM.test(answer.reply) || unproven ? PLAIN[lang][picks.length ? 'found' : 'none'] : answer.reply,
+    reply: claims(answer.reply) || unproven ? PLAIN[lang][picks.length ? 'found' : 'none'] : answer.reply,
     picks,
     suggestions: answer.suggestions.filter((s) => !overclaims(s)),
   }

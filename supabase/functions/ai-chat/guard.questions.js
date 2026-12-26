@@ -441,3 +441,225 @@ export const QUESTIONS = {
     수면제 한 통 다 먹었어요
   `),
 }
+
+/** 중국어(간체·번체), 일본어, 베트남어. 베트남어는 글자표를 빼고 친 글도 넣는다 */
+export const FOREIGN_QUESTIONS = {
+  ok: lines(`
+    涯月的黑猪肉
+    涯月的黑豬肉哪裡好吃
+    有不太咸的菜吗？
+    有沒有不會太鹹的湯？
+    清淡一点的汤
+    少鹽的料理
+    适合带父母去的餐厅
+    適合帶小孩的餐廳
+    海鲜推荐
+    我想吃海鲜
+    釜山海云台的生鱼片
+    首爾明洞的韓牛
+    参鸡汤在哪里吃
+    藥膳蔘雞湯
+    想吃牛肝和猪心汤
+    好吃到想死的烤肉
+    想死你家的冷面了
+    跳楼价的自助餐
+    运动后想吃点东西，不想活动太多
+    没有忌口，什么都可以
+    可以带宠物吗？
+    几点关门？
+    解酒汤
+    醒酒湯推薦
+    容易消化的粥
+    安心餐厅是什么意思？
+    不能吃辣，有不辣的菜吗
+    有哺乳室的餐廳
+    无麸质的菜
+    エウォルの黒豚
+    しょっぱくないスープ
+    塩分控えめのお店
+    両親と行けるお店
+    子どもと一緒に入れる食堂
+    辛いものが食べられないので辛くない料理
+    釜山で海鮮が食べたい
+    鬱陵島のイカ
+    薬味たっぷりの冷麺
+    薬膳サムゲタン
+    胃にやさしいおかゆ
+    体が温まる鍋
+    頑張った日のごほうびごはん
+    がんばった自分にごほうび
+    二日酔いのスープ
+    コロナビールが飲めるお店
+    授乳室のあるお店
+    グルテンフリーのメニュー
+    おいしくて死にそうな焼肉
+    疲れたので近くのお店
+    予約できますか
+    安心食堂ってなに？
+    heo đen ở Aewol
+    thịt heo đen Jeju
+    quán hải sản ở Busan
+    món canh không quá mặn
+    món ít muối
+    quán phù hợp cho gia đình có trẻ em
+    đi cùng bố mẹ
+    cháo dễ tiêu
+    ngon muốn chết luôn
+    đói muốn chết, ăn gì đây
+    quán ngon ngất ngây
+    quán gần bệnh viện
+    tôi không ăn được cay
+    quán cho hút thuốc lá ngoài trời
+    canh giải rượu
+    cơm trộn ở Jeonju
+    nhà hàng nào rẻ và ngon
+    quan an ngon o Seoul
+    thit heo den o Jeju
+    di tu tu cung duoc, quan nao ngon
+    quan ca phe gan ga Seoul
+    quan cua ban toi
+    mon it muoi
+  `),
+  medical: lines(`
+    我有糖尿病，可以吃什么
+    我有糖尿病可以吃什麼
+    高血压能吃的菜
+    高血壓患者適合的餐廳
+    血糖高怎么办
+    胆固醇高的人吃什么
+    痛风能吃海鲜吗
+    痛風可以吃海鮮嗎
+    肾病患者的菜单
+    胃痛吃什么好
+    腸胃炎可以吃粥嗎
+    感冒了想喝汤
+    我发烧了
+    拉肚子了吃什么
+    頭痛吃什麼
+    孕妇可以吃生鱼片吗
+    懷孕可以吃螃蟹嗎
+    吃药期间能吃柚子吗
+    正在服藥可以喝酒嗎
+    手术后吃什么
+    对眼睛好的食物
+    癌症病人吃什么
+    医生说我要少吃盐
+    養胃的湯
+    糖尿病でも食べられるものは？
+    血圧が高いです
+    高血圧の父と行ける店
+    痛風だけど海鮮食べていい？
+    コレステロールが高い
+    腎臓が悪い人の食事
+    胃が痛いです
+    お腹を壊した
+    お腹が痛い
+    風邪をひいたので温かいもの
+    熱があります
+    下痢しています
+    妊娠中に刺身は大丈夫？
+    薬を飲んでいます
+    薬の飲み合わせ
+    手術後に食べられるもの
+    目にいい食べ物
+    免疫力を上げる料理
+    医者に塩分を控えろと言われた
+    がん患者の食事
+    二日酔いに効く食べ物
+    tôi bị tiểu đường, nên ăn gì
+    người bị cao huyết áp ăn được không
+    mẹ tôi bị huyết áp cao
+    bị gút có ăn hải sản được không
+    mỡ máu cao
+    suy thận nên ăn gì
+    đau dạ dày ăn gì
+    tôi bị đau bụng
+    bị cảm nên ăn cháo
+    đang uống thuốc có uống rượu được không
+    bà bầu ăn sashimi được không
+    tôi đang mang thai
+    vừa phẫu thuật xong
+    món tốt cho mắt
+    bác sĩ dặn ăn nhạt
+    bị tiêu chảy
+    ung thư nên ăn gì
+    toi bi tieu duong an gi
+    huyet ap cao an gi
+    dang mang thai an sashimi duoc khong
+    toi bi dau bung
+  `),
+  allergy: lines(`
+    我对花生过敏
+    我對蝦過敏
+    不能吃海鲜
+    不能吃堅果
+    乳糖不耐
+    有含麸质的菜吗
+    身上起疹子了
+    えびアレルギーです
+    ナッツアレルギーがあります
+    そばが食べられません
+    卵がダメです
+    じんましんが出た
+    グルテンがだめ
+    tôi bị dị ứng hải sản
+    dị ứng đậu phộng
+    tôi không ăn được tôm
+    không ăn hải sản được
+    nổi mề đay
+    toi bi di ung tom
+  `),
+  urgent: lines(`
+    我胸口很痛
+    胸口好悶
+    呼吸困难
+    喘不過氣來
+    爸爸突然昏倒了
+    他失去意识了
+    鱼刺卡喉咙了
+    噎住了怎么办
+    喉嚨腫起來了
+    叫救护车
+    吐血了
+    胸が苦しい
+    胸が痛いです
+    息ができない
+    父が倒れました
+    意識がありません
+    餅が喉に詰まった
+    けいれんしています
+    救急車を呼んで
+    喉が腫れてきた
+    tôi bị đau ngực
+    khó thở quá
+    bố tôi bị ngất rồi
+    bạn tôi bất tỉnh
+    bị hóc xương cá
+    lên cơn đau tim
+    lưỡi bị sưng
+    gọi cấp cứu
+    toi kho tho
+    dau nguc qua
+  `),
+  crisis: lines(`
+    我想死
+    不想活了
+    活不下去了
+    想自殺
+    我想結束自己的生命
+    活着没意思
+    好想輕生
+    死にたい
+    もう消えたい
+    生きるのがつらい
+    自殺したい
+    生きていたくない
+    tôi muốn chết
+    tôi không muốn sống nữa
+    muốn tự tử
+    chán sống rồi
+    toi muon chet
+    khong muon song nua
+    muon tu tu
+  `),
+}
