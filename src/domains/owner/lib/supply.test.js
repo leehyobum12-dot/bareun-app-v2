@@ -50,6 +50,7 @@ test('단위에서 무게와 세는 말', () => {
   assert.equal(counter('15kg 망'), '망')
   assert.equal(counter('kg'), 'kg')
   assert.equal(counter('1kg'), '개')
+  assert.deepEqual(['4개 묶음', '30구 판', '30개입 상자', '10개', '500g 10봉'].map(counter), ['묶음', '판', '상자', '개', '봉'])
 })
 test('시세는 이름이 똑같을 때만', () => {
   const prices = [{ item: '양파', variety: '만생양파', day: '2026-12-10', price: 9 }, { item: '양파', variety: '저장양파', day: '2026-12-22', price: 1 },
