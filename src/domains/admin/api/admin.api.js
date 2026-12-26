@@ -139,6 +139,13 @@ export const AdminApi = {
   async acceptSecurity(keys) {
     return rpc('admin_accept_security', { p_keys: keys }, '확인을 저장하지 못했습니다.')
   },
+  /** 내 계정이 로그인되어 있는 곳 (supabase/sql/admin_sessions.sql) */
+  async getSessions() {
+    return rpc('admin_sessions', {}, '로그인한 곳을 불러오지 못했습니다.')
+  },
+  async endSession(id) {
+    return rpc('admin_end_session', { p_id: id }, '로그아웃하지 못했습니다.')
+  },
   async undo(logId) {
     return rpc('admin_undo', { p_log_id: logId }, '되돌리지 못했습니다.')
   },

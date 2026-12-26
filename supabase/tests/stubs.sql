@@ -18,7 +18,7 @@ create schema net;
 grant usage on schema auth, extensions, storage, public to anon, authenticated, service_role;
 
 create table auth.users (id uuid primary key default gen_random_uuid(), email text, raw_user_meta_data jsonb default '{}', raw_app_meta_data jsonb default '{}', created_at timestamptz default now());
-create table auth.sessions (id uuid primary key default gen_random_uuid(), user_id uuid references auth.users on delete cascade, created_at timestamptz default now(), refreshed_at timestamp default (now() at time zone 'utc'));
+create table auth.sessions (id uuid primary key default gen_random_uuid(), user_id uuid references auth.users on delete cascade, created_at timestamptz default now(), refreshed_at timestamp default (now() at time zone 'utc'), aal text default 'aal1', user_agent text, ip inet);
 create table auth.mfa_factors (id uuid primary key default gen_random_uuid(), user_id uuid references auth.users on delete cascade, friendly_name text, factor_type text default 'totp', status text default 'unverified', created_at timestamptz default now(), updated_at timestamptz default now());
 create function auth.jwt() returns jsonb language sql stable as $$ select nullif(current_setting('request.jwt.claims', true), '')::jsonb $$;
 create function auth.uid() returns uuid language sql stable as $$ select (auth.jwt() ->> 'sub')::uuid $$;

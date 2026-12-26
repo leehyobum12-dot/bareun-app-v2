@@ -127,6 +127,7 @@
 .gate-pick .chip{border:1px solid var(--line-strong)}
 .gate-pick .chip.on{border-color:var(--brand-600)}
 .gate-devices{margin:12px 0 16px;padding:0;list-style:none}
-.gate-devices li{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:64px}
+.gate-devices li{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:64px;padding:10px 0}
+.gate-devices .btn{flex-shrink:0;white-space:nowrap}
 .gate-devices li + li{border-top:1px solid var(--line)}
-.gate-devices small{display:block;margin-top:2px;font-size:var(--text-xs);color:var(--ink-500)}
+.gate-devices small{display:block;word-break:keep-all;margin-top:2px;font-size:var(--text-xs);color:var(--ink-500)}
