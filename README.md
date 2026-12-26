@@ -233,7 +233,9 @@ Vercel과 다른 점: `assets` 파일은 무료 요청 횟수를 아끼려고 Wo
 
 밥 일기(`/diary`)를 켜는 순서: `supabase/sql/stamp_goals.sql` 다음에 `supabase/sql/visit_diary.sql`을 실행한 뒤 앱을 배포합니다. 먼저 배포하면 밥 일기 화면이 오류 안내를 내고 한 줄이 저장되지 않습니다. 느낌과 메모는 다녀온 기록과 같은 줄에 있어 기록을 지우거나 탈퇴하면 함께 지워집니다.
 
-동네 손맛(`/local`, 손님 추천 식당과 백년가게)을 켜는 순서: `supabase/sql/stamp_goals.sql` 다음에 `supabase/sql/local_picks.sql`을 실행하고 앱을 배포한 뒤, 관리자 화면의 '손님 추천'에서 영업 중인 식당 자료(JSON)를 올립니다. 먼저 배포하면 홈은 그대로이고 동네 손맛 화면만 오류 안내를 냅니다. 인증 식당과 표를 따로 써서 지도, 목록, AI 채팅에는 나오지 않습니다. 가입한 지 7일이 지난 회원 3명의 추천과 관리자 확인이 있어야 소개되고, 추천 수는 순서에 영향을 주지 않습니다. 규칙 시험은 `node --test src/domains/local/lib/local.test.js`로 돌립니다.
+동네 손맛(`/local`, 손님 추천 식당과 백년가게)을 켜는 순서: `supabase/sql/stamp_goals.sql` 다음에 `supabase/sql/local_picks.sql`을 실행하고 앱을 배포한 뒤, 관리자 화면의 '손님 추천'에서 영업 중인 식당 자료(JSON)를 올립니다. 먼저 배포하면 홈은 그대로이고 동네 손맛 화면만 오류 안내를 냅니다. 인증 식당과 표를 따로 써서 지도, 목록, AI 채팅에는 나오지 않습니다. 가입한 지 7일이 지난 회원 3명의 추천(백년가게는 지정)과 행정처분 조회를 거쳐야 소개되고, 추천 수는 순서에 영향을 주지 않습니다. 규칙 시험은 `node --test src/domains/local/lib/local.test.js`로 돌립니다.
+
+동네 손맛의 행정처분 조회와 소개를 저절로 하는 순서: 식품안전나라에서 [I2500](https://www.foodsafetykorea.go.kr/api/openApiInfo.do?menu_grp=MENU_GRP31&menu_no=661&show_cnt=10&start_idx=1&svc_no=I2500)과 [I2630](https://www.foodsafetykorea.go.kr/api/openApiInfo.do?menu_grp=MENU_GRP31&menu_no=661&show_cnt=10&start_idx=1&svc_no=I2630)을 이용신청하고, 인증키를 Edge Function 비밀 값 `FOODSAFETY_KEY`에 넣고, `check-penalties`를 배포한 뒤 `supabase/sql/store_facts.sql` 다음에 `supabase/sql/local_auto_check.sql`을 실행합니다. 처분이 없고 광고로 의심되지 않으면 바로 소개하고, 소개한 뒤에도 일주일마다 다시 조회해 처분이 나오면 내립니다. 처분이 있거나, 의심되거나, 식약처 자료에서 같은 가게를 찾지 못한 곳만 관리자 화면에 남습니다. 규칙 시험: `node --test supabase/functions/check-penalties/logic.test.js`
 
 사장님이 저장하는 값과 서류를 DB에서도 검사하려면 `supabase/sql/local_picks.sql` 다음에 `supabase/sql/owner_input_checks.sql`을 실행하고, 앱과 `delete-account` 함수를 배포합니다. 서류 없이 7일이 지난 가게 연동은 매일 오전 4시 20분에 풀립니다. 전화번호 규칙은 `src/core/security/validators.js`와 DB의 `is_store_phone`이 같아야 합니다. 규칙 시험: `node --test src/core/utils/formatters.test.js`
 

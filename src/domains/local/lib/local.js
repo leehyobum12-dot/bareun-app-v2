@@ -27,8 +27,8 @@ export function progressOf({ state, picks, heritage }, countsFrom) {
   if (state === 'shown') return { name: tr('소개 중'), tone: 'good', step: 4, text: picks > 1 ? tr('손님 {picks}명이 함께 추천했어요. 알려 주셔서 고맙습니다.', { picks }) : tr('동네 손맛에서 소개하고 있어요. 알려 주셔서 고맙습니다.') }
   const enough = heritage || picks >= NEED
   const wait = countsFrom ? tr(' 회원님의 추천은 가입한 지 7일이 되는 {countsFrom}부터 세어요.', { countsFrom: dayText(countsFrom) }) : ''
-  if (enough) return { name: tr('확인하는 중'), tone: 'wait', step: 3, text: tr('추천이 충분히 모였어요. 관리자가 마지막으로 확인하고 있어요.{wait}', { wait }) }
-  return { name: tr('추천 모으는 중'), tone: 'wait', step: 2, text: tr('지금 {picks}명이 추천했어요. {v2}명이 더 추천하면 관리자가 확인해요.{wait}', { picks, v2: NEED - picks, wait }) }
+  if (enough) return { name: tr('확인하는 중'), tone: 'wait', step: 3, text: tr('추천이 충분히 모였어요. 행정처분 기록을 조회하고 있어요.{wait}', { wait }) }
+  return { name: tr('추천 모으는 중'), tone: 'wait', step: 2, text: tr('지금 {picks}명이 추천했어요. {v2}명이 더 추천하면 행정처분 기록을 조회해요.{wait}', { picks, v2: NEED - picks, wait }) }
 }
 
 /** 관리자에게 알릴 광고 의심. 추천한 회원들의 가입일이나 추천한 날이 한날에 몰렸는지 본다 */
