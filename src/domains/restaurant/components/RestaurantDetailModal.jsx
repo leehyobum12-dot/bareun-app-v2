@@ -20,7 +20,6 @@ import MenuBoard from './MenuBoard'
 import DetailHead from './mobile/DetailHead'
 import StoreStamp from '@/domains/stamps/components/StoreStamp'
 import { areaParts } from '../lib/regions'
-import PickAdd from '@/domains/picks/components/PickAdd'
 import { bizName, isTranslated, locale, originalName, placeName, storeName, tr } from '@/core/i18n'
 
 const StoreReport = lazy(() => import('@/domains/support/components/StoreReport'))
@@ -106,8 +105,7 @@ export default function RestaurantDetailModal({ restaurant: r, onClose, onDirect
 
             <MenuBoard store={r} />
 
-            <StoreStamp storeId={r.id} onJoin={onJoin} />
-            <PickAdd store={r} />
+            <StoreStamp store={r} onJoin={onJoin} />
 
             {/* 상세 필드 — 방어적 렌더링 (없는 필드는 행 자체가 안 보임) */}
             <dl className="rd-list">

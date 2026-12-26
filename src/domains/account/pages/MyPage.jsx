@@ -129,6 +129,8 @@ export default function MyPage() {
             <div className="card mp-menu">
               <Row icon="bell" label={tr('알림')} onClick={() => navigate('/alerts')}
                 value={unread > 0 && <span className="mp-count" aria-label={tr('안 읽은 알림 {n}개', { n: unread })}>{unread}</span>} />
+              <Row icon="bookmark" label={tr('저장한 식당')} onClick={() => navigate('/saved')}
+                value={stamps?.saved.length > 0 && <span className="mp-value">{tr('{places}곳', { places: stamps.saved.length })}</span>} />
               <Row icon="soup" label={tr('내 밥도장')} onClick={() => navigate('/stamps')}
                 value={grade?.now && <span className="mp-value">{tr(grade.now.name)}</span>} />
               <Row icon="map-pin" label={tr('내가 추천한 식당')} onClick={() => navigate('/local/mine')} />

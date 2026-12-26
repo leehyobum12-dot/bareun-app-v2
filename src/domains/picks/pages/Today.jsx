@@ -1,7 +1,7 @@
 // 오늘 여기 어때요 (/today): 인증 식당 3곳을 골라 주고, 그대로 친구에게 보내 투표한다
 import { useEffect, useMemo } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
-import { useMutation, useQuery } from '@tanstack/react-query'
+import { useQuery } from '@tanstack/react-query'
 import Button from '@/shared/ui/Button'
 import EmptyState from '@/shared/ui/EmptyState'
 import Icon from '@/shared/ui/Icon'
@@ -20,11 +20,11 @@ import { regionsQuery } from '@/domains/restaurant/lib/storeQueries'
 import { useFilterStore } from '@/domains/restaurant/stores/filterStore'
 import PickFrame from '../components/PickFrame'
 import PickStore from '../components/PickStore'
-import { PicksApi } from '../api/picks.api'
-import { ballotPath, myBallots, regionCodes, voterOf } from '../lib/ballot'
+import { ballotPath, myBallots } from '../lib/ballot'
 import { DRAW_SIZE, isDrawable } from '../lib/draw'
 import { poolQuery } from '../lib/pool'
 import { useDrawStore } from '../stores/drawStore'
+import { useStartPick } from '../hooks/useStartPick'
 import { useDrawArea } from '../hooks/useDrawArea'
 import { storeName, tr } from '@/core/i18n'
 
@@ -78,17 +78,7 @@ export default function Today() {
   const openPicker = () => navigate('/today', { state: { ...location.state, pick: true } })
   const closePicker = () => navigate(-1)
 
-  const start = useMutation({
-    networkMode: 'always',
-    mutationFn: () => PicksApi.start(list.length),
-    onSuccess: (id) => {
-      const ids = list.map((p) => p.store.id)
-      const codes = regionCodes(list.map((p) => p.store))
-      voterOf(id, ids, codes) // 만든 투표를 이 기기에서 다시 찾을 수 있게 적어 둔다
-      navigate(ballotPath(id, ids, codes), { state: { made: true } })
-    },
-    onError: (e) => toast.error(e.message),
-  })
+  const start = useStartPick()
 
   const isRegion = area?.kind === 'region'
   const group = groupByProvince(index).find((g) => g.province === area?.province)
@@ -105,7 +95,7 @@ export default function Today() {
           <Icon name="shuffle" size={20} />{list.length < DRAW_SIZE ? tr('더 뽑기') : tr('다시 뽑기')}
         </Button>
         {off === undefined && (
-          <Button size="lg" disabled={list.length < 2 || start.isPending} onClick={() => start.mutate()}>
+          <Button size="lg" disabled={list.length < 2 || start.isPending} onClick={() => start.mutate(list.map((p) => p.store))}>
             <Icon name="users" size={20} />{tr('친구와 고르기')}
           </Button>
         )}

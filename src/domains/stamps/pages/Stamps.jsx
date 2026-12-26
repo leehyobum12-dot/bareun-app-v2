@@ -1,34 +1,17 @@
-// 내 밥도장 (/stamps): 내 등급, 이번 달 목표, 전문 뱃지, 모은 도장, 저장한 식당, 최근 다녀온 곳
+// 내 밥도장 (/stamps): 내 등급, 이번 달 목표, 전문 뱃지, 모은 도장, 최근 다녀온 곳. 저장한 식당은 /saved
 import { useNavigate } from 'react-router-dom'
 import MobileFrame from '@/shared/ui/MobileFrame'
 import EmptyState from '@/shared/ui/EmptyState'
 import Dish from '@/shared/ui/Dish'
 import Icon from '@/shared/ui/Icon'
-import { districtOf } from '@/shared/constants/region'
 import { useStamps } from '../hooks/useStamps'
+import StoreRow from '../components/StoreRow'
 import GradeCard from '../components/GradeCard'
 import { countStamps, gradeOf, GUIDE, guideBadges, MONTH_GOAL, monthGoal } from '../lib/stamps'
 import '../components/stamps.css'
 import { dayWithYear } from '@/shared/utils/day'
-import { placeName, storeName, tr } from '@/core/i18n'
+import { storeName, tr } from '@/core/i18n'
 import { useConfirm } from '@/shared/ui/ConfirmProvider'
-
-function StoreRow({ store, note, onOpen, action, label, onAction, busy }) {
-  const text = (
-    <>
-      <Dish store={store} />
-      <span><strong>{storeName(store.store_name)}</strong><small>{store.shown ? note : tr('{note} · 지금은 볼 수 없는 식당', { note })}</small></span>
-    </>
-  )
-  return (
-    <li>
-      {store.shown
-        ? <button type="button" className="st-open" onClick={() => onOpen(store.id)}>{text}</button>
-        : <div className="st-open st-gone">{text}</div>}
-      <button type="button" className="st-remove" disabled={busy} onClick={onAction} aria-label={label}>{action}</button>
-    </li>
-  )
-}
 
 function StampGrid({ list }) {
   return (
@@ -47,7 +30,7 @@ function StampGrid({ list }) {
 export default function Stamps() {
   const confirm = useConfirm()
   const navigate = useNavigate()
-  const { data, isError, refetch, busy, save, removeVisit } = useStamps()
+  const { data, isError, refetch, busy, removeVisit } = useStamps()
   const openStore = (id) => navigate(`/r/${id}`, { state: { fromApp: true } })
   const stamps = data && countStamps(data)
   const guides = data && guideBadges(data)
@@ -99,18 +82,6 @@ export default function Stamps() {
               <h2>{tr('모은 도장')}</h2>
               <StampGrid list={stamps.list} />
               {!stamps.total && <p className="stamps-hint">{tr('식당에 다녀온 뒤 가게 상세에서 ‘다녀왔어요’를 누르면 첫 도장을 찍어 드려요.')}</p>}
-            </section>
-
-            <section className="card">
-              <h2>{tr('저장한 식당')}{' '}{data.saved.length > 0 && <span>{data.saved.length}</span>}</h2>
-              {data.saved.length ? (
-                <ul className="stamps-stores">
-                  {data.saved.map((s) => (
-                    <StoreRow key={s.id} store={s} note={placeName(districtOf(s), s.emd)} onOpen={openStore} busy={busy}
-                      action={tr('저장 풀기')} label={tr('{store_name} 저장 풀기', { store_name: storeName(s.store_name) })} onAction={() => save(s.id, false)} />
-                  ))}
-                </ul>
-              ) : <p className="stamps-hint">{tr('마음에 드는 식당을 저장하면 인증이나 영업시간이 바뀔 때 알려 드려요.')}</p>}
             </section>
 
             {data.recent.length > 0 && (
