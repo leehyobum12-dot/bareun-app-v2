@@ -13,8 +13,8 @@ export default defineConfig({
   forbidOnly: Boolean(process.env.CI),
   workers: process.env.CI ? 4 : undefined,
   retries: 0, // 가끔 실패하는 시험을 숨기지 않는다
-  timeout: 30_000,
-  expect: { timeout: 8_000 },
+  timeout: 60_000,
+  expect: { timeout: 15_000 },
   reporter: process.env.CI ? [['list'], ['github']] : 'list',
   outputDir: 'node_modules/.cache/ui-results',
   use: {
@@ -27,7 +27,8 @@ export default defineConfig({
     launchOptions: existsSync(installed) ? { executablePath: installed } : {},
   },
   projects: [
-    { name: '휴대폰', use: { ...devices['Galaxy S9+'], viewport: { width: 390, height: 844 } } },
+    // 원래는 4.5배로 그리지만, 그래픽 카드가 없는 GitHub에서 지도를 그리는 데만 20초 넘게 걸려 1배로 한다
+    { name: '휴대폰', use: { ...devices['Galaxy S9+'], viewport: { width: 390, height: 844 }, deviceScaleFactor: 1 } },
     { name: 'PC', use: { viewport: { width: 1366, height: 850 } } },
   ],
   webServer: {
