@@ -23,7 +23,7 @@ export const useFilterStore = create((set, get) => ({
   emd: '전체 동네',
   bizType: '전체',
   cert: null, // 고른 인증 (CERT_FILTERS의 value). 없으면 모든 인증
-  // 홈 화면 보기 방식: 'map'(지도, 기본) | 'list'(목록). 상세 갔다 와도 유지
+  // 홈 화면 보기 방식: 'map'(지도, 기본) | 'list'(목록) | 'hidden'(목록을 숨긴 지도). 상세 갔다 와도 유지
   viewMode: 'map',
 
   /** 손님이 직접 고른 범위(내 주변, 지역)만 다음에도 기억한다 */

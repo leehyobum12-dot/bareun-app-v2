@@ -43,7 +43,7 @@ import './Home.css';
 import './Home.mobile.css';
 import { preloadTiles } from '../map/preload';
 import LocalEntry from '@/domains/local/components/LocalEntry';
-import ListSheet from '../components/ListSheet';
+import ListSheet, { HANDLE } from '../components/ListSheet';
 import RegionPicker from '../components/RegionPicker';
 import { ProvinceRows, WhereToEat, WidenNear } from '../components/ScopeCards';
 import RestaurantCard from '../components/RestaurantCard';
@@ -565,6 +565,8 @@ export default function Home() {
   const showToday = !wide && !short && !searching && Boolean(today) && markers.length > 0;
   const asking = !wide && !scope;
   const peek = asking ? ASK_HEIGHT : showToday ? PEEK_TITLE + todayHeight() + 16 : PEEK_TITLE;
+  // 목록을 숨겨도 지도는 접은 목록에 맞춘 자리를 지킨다(mapPadding). 숨기거나 올릴 때 보던 지도가 튀지 않는다
+  const lifted = viewMode === 'hidden' && !asking ? HANDLE : peek;
   // 휴대폰은 위쪽 검색·필터와 아래쪽 목록만큼 비워서 맞춘다. 넓은 화면은 지도를 가리는 것이 없다
   const mapPadding = useMemo(() => {
     if (wide) return { top: 60, right: 60, bottom: 60, left: 60 };
@@ -610,7 +612,7 @@ export default function Home() {
 
   return (
     <MobileFrame as="main" wide>
-      <div className={`home ${wide ? 'home--split' : 'home--map'} ${CHAT_ENABLED ? 'home--chat' : ''} ${mapPicks ? 'home--picks' : ''}`} style={wide ? undefined : { '--peek-h': `${peek}px` }}>
+      <div className={`home ${wide ? 'home--split' : 'home--map'} ${CHAT_ENABLED ? 'home--chat' : ''} ${mapPicks ? 'home--picks' : ''}`} style={wide ? undefined : { '--peek-h': `${lifted}px` }}>
         <header className={`home-header ${scrolled ? 'scrolled' : ''}`}>
           <div className="brand">
             <BrandMark size={38} />
@@ -640,7 +642,7 @@ export default function Home() {
             <Suspense fallback={null}>
               <StoreMap stores={mapStores} start={start} places={provinceMarkers} selectedId={storeId} position={nearAt} radius={nearRadius}
                 fit={Boolean(mapPicks) || (!near && !spot && !national)} fitKey={mapView} padding={mapPadding} allNames={Boolean(mapPicks)}
-                locating={locating} onLocate={findNear} onOpen={openDetail} onPlace={(key) => pickProvince(groups.find((g) => g.province === key))} onView={onMapMove} onSpot={openSpot} onUnavailable={() => setNoMap(true)} />
+                bottom={wide ? 0 : lifted} locating={locating} onLocate={findNear} onOpen={openDetail} onPlace={(key) => pickProvince(groups.find((g) => g.province === key))} onView={onMapMove} onSpot={openSpot} onUnavailable={() => setNoMap(true)} />
             </Suspense>
           )}
           {noMap ? (
@@ -674,7 +676,7 @@ export default function Home() {
             </button>
           )}
           {asking ? ask : !wide && (
-            <ListSheet open={listOpen} onChange={(open) => setViewMode(open ? 'list' : 'map')}
+            <ListSheet view={viewMode} onChange={setViewMode}
               peek={peek} title={listTitle} preview={todayCard} scrollRef={listScrollRef}>
               {/* 건강 필터나 광고 안내가 있을 때만 위에 두고, 아니면 식당부터 보여 준다 */}
               {guideFirst && guide}

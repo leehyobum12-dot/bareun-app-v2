@@ -621,11 +621,52 @@ html:has(.home) {
   touch-action: none;
 }
 .sheet-head {
+  position: relative; /* 손잡이 막대의 기준 */
+  display: flex;
   flex: none;
+}
+.sheet-head h2 {
+  flex: 1;
+  min-width: 0;
   margin: 0;
 }
+/* 목록 숨기기. 아이콘은 오른쪽 화살표를 돌려 쓴다 */
+.sheet-hide {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 44px;
+  margin-right: calc(var(--gap) - 11px);
+  padding: 10px 0 0;
+  border: 0;
+  background: none;
+  color: var(--ink-500);
+}
+.sheet-hide .icon {
+  transform: rotate(90deg);
+}
+.sheet-head:has(.sheet-hide) .sheet-toggle {
+  padding-right: 4px;
+}
+/* 숨긴 목록: 손잡이만 남는다. 끌어올리는 동안에는 제목이 보인다 */
+.sheet-toggle > *,
+.sheet-toggle::before,
+.sheet-scroll {
+  transition: opacity .2s, top .2s;
+}
+.list-sheet.hidden:not([data-dragging]) :is(.sheet-toggle > *, .sheet-scroll) {
+  opacity: 0;
+}
+.list-sheet.hidden .sheet-toggle::before {
+  top: 12px;
+}
+.list-sheet.hidden .sheet-toggle::after { /* 보이는 손잡이보다 넓게 눌린다 */
+  content: '';
+  position: absolute;
+  inset: -16px 0 auto;
+  height: 16px;
+}
 .sheet-toggle {
-  position: relative;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -779,6 +820,9 @@ html:has(.home) {
 /* 화면 아래에 입력창이나 접힌 목록이 있는 동안 알림(토스트)은 그 위에 띄운다 */
 body:has(.list-sheet:not(.open)) .toast-stack {
   bottom: calc(190px + env(safe-area-inset-bottom));
+}
+body:has(.list-sheet.hidden) .toast-stack {
+  bottom: calc(118px + env(safe-area-inset-bottom));
 }
 body:has(.home--chat) .toast-stack {
   bottom: calc(90px + env(safe-area-inset-bottom));

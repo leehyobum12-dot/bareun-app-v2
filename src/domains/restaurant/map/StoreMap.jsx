@@ -47,11 +47,12 @@ function boxAround([lat, lng], radius) {
  * position, radius: 내 위치와 찾는 거리(m). 그 원이 보이게 맞춘다
  * places: 전국을 볼 때 식당 대신 놓는 시·도 이름표 [{ key, name, count, at }]
  * padding: 지도를 가린 검색창과 목록의 크기 { top, right, bottom, left }
+ * bottom: 지도 단추와 출처 표시를 띄울 높이(px)
  * onView(ids, view): 지도를 움직여 보이는 식당이 바뀜(가운데에서 가까운 순). 전체에 맞춘 상태면 null
  *   view는 보고 있는 곳 { center: [위도, 경도], radius(m), zoom }
  * onSpot(ids): 같은 자리에 겹친 식당들을 누름
  */
-export default function StoreMap({ stores, start, places, selectedId, position, radius, fit, fitKey, padding, allNames, locating, onLocate, onOpen, onPlace, onView, onSpot, onUnavailable }) {
+export default function StoreMap({ stores, start, places, selectedId, position, radius, fit, fitKey, padding, bottom, allNames, locating, onLocate, onOpen, onPlace, onView, onSpot, onUnavailable }) {
   const box = useRef(null);
   const [map, setMap] = useState(null); // 식당 층까지 준비된 지도
   const [zoom, setZoom] = useState(null);
@@ -183,7 +184,7 @@ export default function StoreMap({ stores, start, places, selectedId, position, 
 
   const step = (delta) => map?.easeTo({ zoom: Math.round(map.getZoom() + delta), duration: 250 });
   return (
-    <div className="store-map" style={{ '--map-bottom': `${padding.cover ?? 0}px` }}>
+    <div className="store-map" style={{ '--map-bottom': `${bottom}px` }}>
       <div ref={box} className="store-map-canvas" data-ready={map ? '' : undefined} />
       <button type="button" className="map-locate" aria-label={tr('내 주변 식당 보기')} disabled={locating} onClick={onLocate}><Icon name="locate" size={24} /></button>
       <div className="map-zoom">
