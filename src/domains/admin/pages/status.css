@@ -10,7 +10,7 @@
 .status-now.bad{background:var(--danger-100);border-color:var(--danger-200)}
 .status-now.bad .icon{color:var(--danger-600)}
 
-.status-tone{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;font-size:var(--text-sm);font-weight:800;line-height:1.4;background:var(--neutral-100);color:var(--ink-700)}
+.status-tone{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;font-size:var(--text-sm);font-weight:700;line-height:1.4;background:var(--neutral-100);color:var(--ink-700)}
 .status-tone.good{background:var(--safe-100);color:var(--safe-600)}
 .status-tone.warn{background:var(--warn-100);color:var(--warn-800)}
 .status-tone.bad{background:var(--danger-100);color:var(--danger-800)}

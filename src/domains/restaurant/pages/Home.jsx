@@ -531,7 +531,7 @@ export default function Home() {
         ) : (
           list.cards.map((r, i) => (
             <Fragment key={r.id}>
-              <StoreItem restaurant={r} off={offToday?.[r.id]} index={i}
+              <StoreItem restaurant={r} off={offToday?.[r.id]}
                 showDistance={Boolean(near)} healthFilterActive={Boolean(filters.avoidTags)}
                 onOpen={openDetail} onDirections={openDirections} />
               {sponsorSlot(i)}
