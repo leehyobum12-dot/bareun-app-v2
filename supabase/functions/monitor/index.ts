@@ -7,7 +7,7 @@
 // 문제인지 판단하는 규칙은 DB의 monitor_save에 있다. 여기서는 재고, 알리기만 한다.
 import { createClient } from '@supabase/supabase-js'
 import webpush from 'web-push'
-import { alertText, isUrgent, KINDS, readFacts } from '../_shared/alerts.js'
+import { alertText, isUrgent, KINDS, readFacts, securityText } from '../_shared/alerts.js'
 import { dailyText } from '../_shared/daily.js'
 import { sendSlack } from '../_shared/slack.ts'
 
@@ -48,12 +48,12 @@ const checkAll = () => Promise.all([
 ])
 
 /** 관리자의 앱 안 알림 목록에 남기고, 급하면 알림을 켠 기기도 울린다 */
-async function notifyAdmins(title: string, body: string, ring: boolean) {
+async function notifyAdmins(title: string, body: string, ring: boolean, deeplink = '/admin/status') {
   const { data: admins, error } = await admin.from('profiles').select('id').eq('user_type', 'admin')
   if (error) throw error
   const ids = admins.map((a) => a.id)
   if (!ids.length) return
-  const message = { title, body, deeplink: '/admin/status' }
+  const message = { title, body, deeplink }
   const { error: saveError } = await admin.from('notifications').insert(ids.map((user_id) => ({ user_id, ...message, is_read: false })))
   if (saveError) console.error('[monitor] 알림 저장', saveError.code)
   if (!ring) return
@@ -65,6 +65,18 @@ async function notifyAdmins(title: string, body: string, ring: boolean) {
   const results = await Promise.allSettled((devices ?? []).map((d) =>
     webpush.sendNotification({ endpoint: d.token, keys: d.keys }, JSON.stringify(message), { urgency: 'high', timeout: TIMEOUT_MS })))
   console.log('[monitor] 알림', title, results.map((r) => r.status === 'fulfilled' ? 'ok' : r.reason?.statusCode ?? 'error').join(','))
+}
+
+/** 낯선 접속과 새로 열린 권한. 여기서 실패해도 서비스 점검은 그대로 한다 */
+async function checkSecurity() {
+  const { data, error } = await admin.rpc('security_sweep')
+  if (error) return console.error('[monitor] 보안 점검', error.code)
+  const found = securityText(data)
+  if (!found) return
+  await Promise.all([
+    sendSlack(found.text, { ring: found.ring }),
+    notifyAdmins(found.title, '내가 한 일이 맞는지 눌러서 확인하세요.', found.ring, '/admin/security'),
+  ])
 }
 
 Deno.serve(async (req) => {
@@ -102,6 +114,7 @@ Deno.serve(async (req) => {
         notifyAdmins(title, state === 'started' ? KINDS[kind].effect : '눌러서 모니터링 화면을 확인하세요.', ring),
       ])
     }
+    await checkSecurity().catch((e) => console.error('[monitor] 보안 알림', e instanceof Error ? e.message : e?.code))
     return json({ checks, changes })
   } catch (error) {
     console.error('[monitor]', error instanceof Error ? error.message : (error as { code?: string })?.code)

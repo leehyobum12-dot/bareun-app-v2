@@ -17,6 +17,7 @@ import './tools.css'
 
 const DAY = 86_400_000
 const NOW_ITEMS = [
+  ['security', 'shield', '확인할 보안 변화', '내가 한 일이 맞는지 보세요', '/admin/security'],
   ['incidents', 'activity', '서비스 문제', '지금 멈췄거나 살펴볼 것이 있어요', '/admin/status'],
   ['rights', 'shield', '권리 침해 신고', '확인하는 동안 문제가 된 사진이나 글을 먼저 내리세요', '/admin/feedback'],
   ['inquiries', 'message', '답변을 기다리는 문의', '손님에게 답을 보내 주세요', '/admin/feedback'],

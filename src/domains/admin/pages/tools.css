@@ -97,3 +97,8 @@
 .tool-check input{flex:none;width:22px;height:22px;margin:0;accent-color:var(--brand-600)}
 .tool-ip{overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
 .tool-ip + .status-tone{flex:none}
+/* 확인할 보안 변화 */
+.status-list .security-names{list-style:none;margin:8px 0 0;padding:0;font-size:var(--text-sm);color:var(--ink-700);overflow-wrap:anywhere}
+.status-list .security-names li{padding:2px 0;border:0}
+.security-row strong{word-break:keep-all}
+.security-row .btn{flex:none;white-space:nowrap}

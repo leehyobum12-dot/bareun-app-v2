@@ -23,7 +23,22 @@ export const ACTIONS = {
   store_edit: '식당 정보 고침', store_hide: '식당 숨김', store_show: '식당 다시 보임', store_undo: '되돌림', store_phone_hide: '신고된 번호 가림',
   review_approved: '서류 승인', review_rejected: '서류 반려', feedback_done: '신고 · 문의 처리', feedback_rejected: '신고 · 문의 반영 안 함',
   notice_add: '공지 올림', notice_end: '공지 내림', news_hide: '사장님 소식 숨김', news_show: '사장님 소식 다시 보임', switch_on: '기능 켬', switch_off: '기능 끔',
-  local_show: '추천 식당 소개', local_hide: '추천 식당 내림', local_data: '영업 자료 올림', chore: '정기 점검',
+  local_show: '추천 식당 소개', local_hide: '추천 식당 내림', local_data: '영업 자료 올림', chore: '정기 점검', security_ok: '보안 변화 확인',
+}
+/** 보안 자동 점검이 찾은 것: [새로 생겼을 때, 무슨 뜻인지, 없어졌을 때] (security_watch.sql) */
+export const SECURITY_KINDS = {
+  enter: ['처음 보는 곳에서 관리자 화면에 들어왔어요', '새 기기나 새 인터넷에서 처음 들어오면 나와요.'],
+  admin: ['관리자 계정이 새로 생겼어요', '이 계정은 모든 관리자 기능을 쓸 수 있어요.'],
+  factor: ['인증 기기가 새로 등록됐어요', '이 기기의 번호로 관리자 화면에 들어올 수 있어요.', '인증 기기가 지워졌어요'],
+  open_table: ['보호 장치가 없는 DB 표가 생겼어요', '회원이 남의 정보를 볼 수 있을지도 몰라요.'],
+  open_bucket: ['누구나 볼 수 있는 파일 보관함이 생겼어요', '주소를 아는 사람은 누구나 파일을 열 수 있어요.'],
+  guard: ['DB를 지키는 장치가 바뀌었어요', '잘못된 저장이나 삭제를 막던 장치예요.', 'DB를 지키는 장치가 꺼졌어요'],
+  core: ['관리자인지 확인하는 방법이 바뀌었어요', '관리자가 아닌 사람이 들어올 수 있을지도 몰라요.'],
+  anon_table: ['로그인하지 않아도 쓸 수 있는 자료가 늘었어요', '일부러 공개한 자료가 맞는지 보세요.'],
+  anon_function: ['로그인하지 않아도 쓸 수 있는 기능이 늘었어요', '일부러 공개한 기능이 맞는지 보세요.'],
+  member_table: ['회원이 쓸 수 있는 자료가 늘었어요', '새 기능을 더하면 나올 수 있어요.'],
+  member_function: ['회원이 쓸 수 있는 기능이 늘었어요', '새 기능을 더하면 나올 수 있어요.'],
+  policy: ['자료를 볼 수 있는 규칙이 바뀌었어요', '새 기능을 더하면 나올 수 있어요.'],
 }
 /** 개인정보 조회 기록 (access_log) */
 export const ACCESS_ACTIONS = {

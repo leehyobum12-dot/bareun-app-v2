@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
 import { CHORES, dailyText } from './daily.js'
+import { SECURITY } from './alerts.js'
 
 const now = new Date('2026-12-25T00:01:00Z')
 const none = { n: 0, since: null }
@@ -69,4 +70,9 @@ test('정기 점검의 이름과 날짜가 관리자 화면과 같다', () => {
   const source = readFileSync(new URL('../../../src/domains/admin/lib/toolNames.js', import.meta.url), 'utf8')
   const screen = [...source.matchAll(/key: '(\w+)', days: (\d+), name: '([^']+)'/g)].map(([, key, days, name]) => [key, [name, Number(days)]])
   assert.deepEqual(Object.fromEntries(screen), CHORES)
+})
+test('보안 변화의 제목이 관리자 화면과 같다', () => {
+  const source = readFileSync(new URL('../../../src/domains/admin/lib/toolNames.js', import.meta.url), 'utf8').split('SECURITY_KINDS = {')[1].split('\n}')[0]
+  const screen = [...source.matchAll(/(\w+): \['([^']+)', '[^']*'(?:, '([^']+)')?\]/g)].map(([, kind, title, gone]) => [kind, title, gone])
+  assert.deepEqual(screen, Object.entries(SECURITY).map(([kind, k]) => [kind, k.title, k.gone]))
 })

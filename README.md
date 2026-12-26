@@ -249,6 +249,8 @@ Vercel과 다른 점: `assets` 파일은 무료 요청 횟수를 아끼려고 Wo
 
 관리자가 개인정보를 열어 본 기록(접속기록)을 남기려면 `supabase/sql/data_watch.sql` 다음에 `supabase/sql/access_log.sql`을 실행하고, 바로 이어서 앱과 `monitor` 함수를 배포합니다. 관리자도 `profiles`와 `owner_verifications`를 바로 읽지 못하고 기록을 남기는 함수로만 읽으므로, 개인정보를 보여 주는 관리자 화면을 새로 만들 때는 함수 안에서 `record_access`를 부릅니다. 기록은 2년 동안 고치거나 지울 수 없고 `/admin/log?view=access`에서 점검합니다. Supabase 대시보드나 SQL로 직접 본 것은 남지 않습니다.
 
+보안 자동 점검을 켜려면 `supabase/sql/access_log.sql` 다음에 `supabase/sql/security_watch.sql`을 실행하고, `monitor` 함수와 앱을 배포합니다. `monitor`가 5분마다 `security_sweep`을 불러 처음 보는 곳의 관리자 접속, 관리자 계정과 인증 기기의 변화, 새로 열린 표 · 기능 · 파일 보관함, 꺼진 보호 장치를 찾아 슬랙과 휴대폰으로 알리고, `/admin/security`에서 확인합니다. **DB를 바꾸는 SQL 파일은 `commit` 앞에서 `select public.accept_security();`를 불러** 일부러 바꾼 것을 알려 줍니다. 빠뜨리면 알림이 한 번 옵니다.
+
 관리자 도구를 켜는 순서: `supabase/sql/monitoring.sql` 다음에 `supabase/sql/admin_tools.sql`을 실행한 뒤 앱을 배포합니다. 먼저 배포하면 홈은 그대로 나오지만 신고와 관리자 도구가 오류 안내를 냅니다. 기능을 끄는 스위치는 화면뿐 아니라 DB 함수도 막습니다.
 
 ## 🎨 디자인
