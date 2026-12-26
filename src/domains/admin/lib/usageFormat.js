@@ -84,3 +84,12 @@ export function topWithRest(rows, n) {
   const rest = rows.slice(n).reduce((sum, r) => sum + r.count, 0)
   return [...rows.slice(0, n), { key: 'rest', name: '그 외', count: rest, rest: true }]
 }
+
+/** 접속기록의 기기 이름: 'Windows · Chrome' */
+export function deviceLabel(agent) {
+  if (!agent) return '알 수 없는 기기'
+  const pick = (list) => list.find(([pattern]) => pattern.test(agent))?.[1]
+  const os = pick([[/iPhone|iPad/, 'iPhone · iPad'], [/Android/, 'Android'], [/Windows/, 'Windows'], [/Mac OS/, 'Mac'], [/Linux|CrOS/, 'Linux']])
+  const browser = pick([[/SamsungBrowser/, '삼성 인터넷'], [/Edg/, 'Edge'], [/Whale/, '웨일'], [/Firefox|FxiOS/, 'Firefox'], [/Chrome|CriOS/, 'Chrome'], [/Safari/, 'Safari']])
+  return [os, browser].filter(Boolean).join(' · ') || '브라우저가 아닌 프로그램'
+}
