@@ -5,9 +5,11 @@ import { supabase } from '@/core/lib/supabase'
 import { tr } from '@/core/i18n'
 import { useToast } from './ToastProvider'
 import Button from './Button'
+import Icon from './Icon'
 import { useConfirm } from '@/shared/ui/ConfirmProvider'
 
-export default function LogoutOthers() {
+/** row: 마이페이지 목록의 한 줄로 보여 준다 */
+export default function LogoutOthers({ row = false }) {
   const confirm = useConfirm()
   const [busy, setBusy] = useState(false)
   const toast = useToast()
@@ -19,5 +21,7 @@ export default function LogoutOthers() {
       toast.success(tr('다른 기기에서 로그아웃했어요. 열려 있던 화면은 1시간 안에 닫힙니다.'))
     } catch (e) { toast.error(e.message) } finally { setBusy(false) }
   }
-  return <Button variant="ghost" onClick={logoutOthers} disabled={busy}>{busy ? tr('로그아웃하는 중…') : tr('다른 기기 모두 로그아웃')}</Button>
+  const label = busy ? tr('로그아웃하는 중…') : tr('다른 기기 모두 로그아웃')
+  if (row) return <button type="button" className="mp-menu-row" onClick={logoutOthers} disabled={busy}><Icon name="smartphone" size={22} /><strong>{label}</strong></button>
+  return <Button variant="ghost" onClick={logoutOthers} disabled={busy}>{label}</Button>
 }
