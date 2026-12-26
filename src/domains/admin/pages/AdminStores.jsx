@@ -36,5 +36,5 @@ function Stores({ data }) {
 }
 
 export default function AdminStores() {
-  return <InsightsPage title="식당 정보" ranged={false}>{(data) => <Stores data={data} />}</InsightsPage>
+  return <InsightsPage title="정보 채움률" ranged={false}>{(data) => <Stores data={data} />}</InsightsPage>
 }
