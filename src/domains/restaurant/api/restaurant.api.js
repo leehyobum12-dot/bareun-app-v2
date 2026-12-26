@@ -135,7 +135,7 @@ export const RestaurantApi = {
     return data ?? [];
   },
 
-  /** 사장님이 알린 오늘 영업과 최근 소식 */
+  /** 사장님이 알린 오늘 영업과 최근 소식, 공공 자료의 영업시간과 가격 */
   getBoard: (id) => rpc('store_board', { p_store: id }, tr('가게 소식을 불러오지 못했습니다.')),
   /** 오늘 쉬거나 재료가 떨어진 가게. { 식당 번호: 'closed' | 'sold_out' | 'hours' } */
   listOffToday: () => rpc('stores_off_today', undefined, tr('오늘 쉬는 가게를 불러오지 못했습니다.')),

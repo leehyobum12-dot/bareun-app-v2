@@ -1036,6 +1036,12 @@ body:has(.home--chat) .toast-stack {
   word-break: keep-all;
   overflow-wrap: anywhere;
 }
+.rd-menu-price {
+  display: block;
+  margin-top: 2px;
+  font-weight: 700;
+  color: var(--brand-600);
+}
 .rd-menu > p {
   margin: 8px 0 0;
   font-size: var(--text-xs);
@@ -1128,6 +1134,15 @@ body:has(.home--chat) .toast-stack {
   margin: 0;
   word-break: keep-all;
   overflow-wrap: anywhere;
+}
+.rd-row dd span {
+  display: block;
+}
+.rd-row dd small {
+  display: block;
+  margin-top: 4px;
+  font-size: var(--text-xs);
+  color: var(--ink-500);
 }
 .rd-report {
   display: inline-flex;
