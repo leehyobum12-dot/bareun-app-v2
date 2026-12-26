@@ -1,13 +1,14 @@
 // domains/restaurant/components/mobile/StoreRow.jsx — 휴대폰 목록의 식당 한 줄 (PC는 RestaurantCard)
 import Dish from '@/shared/ui/Dish';
 import Icon from '@/shared/ui/Icon';
+import MenuTags from '@/shared/ui/MenuTags';
 import SodiumBadge from '@/shared/ui/SodiumBadge';
 import { areaParts } from '../../lib/regions';
 import { parseCerts } from '@/shared/utils/certs';
 import { OFF_LABEL } from '@/shared/utils/storeToday';
 import { hasAvoidTagInfo } from '../../lib/avoidTags';
 import { formatDistance } from '../../lib/distance';
-import { menuName, originalName, placeName, storeName, tr } from '@/core/i18n';
+import { originalName, placeName, storeName, tr } from '@/core/i18n';
 
 export default function StoreRow({ restaurant: r, off = null, showDistance, healthFilterActive, onOpen, onDirections }) {
   const hasLocation = Boolean(r.lat && r.lng);
@@ -20,7 +21,7 @@ export default function StoreRow({ restaurant: r, off = null, showDistance, heal
         {/* 이름 버튼이 줄 전체를 덮어 어디를 눌러도 상세가 열린다 */}
         <h3><button type="button" className="m-row-link" onClick={() => onOpen(r.id)}>{storeName(r.store_name)}</button></h3>
         {originalName(r.store_name) && <p className="name-ko" lang="ko">{r.store_name}</p>}
-        {r.main_menu && <p className="m-row-menu">{menuName(r.main_menu)}</p>}
+        <MenuTags store={r} />
         <p className="m-row-place">
           {showDistance && r.distance_meters != null && <b>{formatDistance(r.distance_meters)} · </b>}{place}
         </p>

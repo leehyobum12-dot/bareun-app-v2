@@ -177,16 +177,12 @@
     outline: 3px solid var(--brand-600);
     outline-offset: -3px;
   }
-  .m-row-menu,
   .m-row-place {
     margin: 0;
     overflow: hidden;
     font-size: var(--text-sm);
     text-overflow: ellipsis;
     white-space: nowrap;
-  }
-  .m-row-menu {
-    color: var(--ink-700);
   }
   .m-row-place {
     color: var(--ink-500);
@@ -326,6 +322,9 @@
     flex: none;
     margin-top: 2px;
     color: var(--brand-600);
+  }
+  .rd-menu h3 {
+    font-size: var(--text-sm);
   }
   .rd-facts {
     margin: 16px 0 12px;

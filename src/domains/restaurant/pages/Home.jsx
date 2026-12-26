@@ -32,10 +32,11 @@ import { openDriveNavigation } from '@/core/utils/openLink';
 import { CERT_FILTERS } from '../constants';
 import { suggestKeyword } from '../lib/search';
 import { formatDistance } from '../lib/distance';
-import { areaParts, covers, groupByProvince, PROVINCE_AT_ONCE, PROVINCES, regionAt, regionsAround, shortProvince } from '../lib/regions';
+import { covers, groupByProvince, PROVINCE_AT_ONCE, PROVINCES, regionAt, regionsAround, shortProvince } from '../lib/regions';
 import { regionName } from '../lib/regionName';
 import { cardsQuery, markersQuery, NO_FILTERS, storesQuery } from '../lib/storeQueries';
 import { NEAR_STEPS, useHomeScope } from '../hooks/useHomeScope';
+import { menuList } from '@/shared/utils/menu';
 import { pickToday } from '../lib/todayPick';
 import { useFilterStore } from '../stores/filterStore';
 import Icon from '@/shared/ui/Icon';
@@ -601,7 +602,7 @@ export default function Home() {
         <span className="today-text">
           <em>{near ? tr('가장 가까운 인증 식당') : tr('오늘의 인증 밥상')}</em>
           <strong>{storeName(today.store_name)}</strong>
-          <small>{[menuName(today.main_menu), near ? formatDistance(today.distance_meters) : today.emd && placeName(...areaParts(today), today.emd)].filter(Boolean).join(' · ')}</small>
+          <small>{[menuName(menuList(today.main_menu)[0]), near ? formatDistance(today.distance_meters) : today.emd && placeName(today.emd)].filter(Boolean).join(' · ')}</small>
         </span>
         <Icon name="chevron-right" size={22} />
       </button>

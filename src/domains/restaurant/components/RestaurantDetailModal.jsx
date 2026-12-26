@@ -16,11 +16,12 @@ import { useModalA11y } from '@/shared/hooks/useModalA11y'
 import { useSlideSheet } from '@/shared/hooks/useSlideSheet'
 import { useMediaQuery, WIDE_SCREEN } from '@/shared/hooks/useMediaQuery'
 import StoreBoard from './StoreBoard'
+import MenuBoard from './MenuBoard'
 import DetailHead from './mobile/DetailHead'
 import StoreStamp from '@/domains/stamps/components/StoreStamp'
 import { areaParts } from '../lib/regions'
 import PickAdd from '@/domains/picks/components/PickAdd'
-import { bizName, isTranslated, locale, menuName, originalName, placeName, storeName, tr } from '@/core/i18n'
+import { bizName, isTranslated, locale, originalName, placeName, storeName, tr } from '@/core/i18n'
 
 const StoreReport = lazy(() => import('@/domains/support/components/StoreReport'))
 
@@ -85,8 +86,7 @@ export default function RestaurantDetailModal({ restaurant: r, onClose, onDirect
               <>
                 <h2 id="rd-title" className="rd-title">{storeName(r.store_name)}</h2>
                 {originalName(r.store_name) && <p className="name-ko" lang="ko">{r.store_name}</p>}
-                <p className="rd-sub">{[menuName(r.main_menu), bizName(r.biz_type)].filter(Boolean).join(' · ')}</p>
-                {isTranslated() && r.main_menu && <p className="name-ko" lang="ko">{r.main_menu}</p>}
+                {r.biz_type && <p className="rd-sub">{bizName(r.biz_type)}</p>}
               </>
             ) : <DetailHead store={r} address={address} />}
 
@@ -103,6 +103,8 @@ export default function RestaurantDetailModal({ restaurant: r, onClose, onDirect
             </ul>
 
             {certs.length > 0 && <div className="rd-certs">{certs.map(c => <CertBadge key={c} cert={c} />)}</div>}
+
+            <MenuBoard store={r} />
 
             <StoreStamp storeId={r.id} onJoin={onJoin} />
             <PickAdd store={r} />
