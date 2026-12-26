@@ -63,6 +63,13 @@
   --shadow-brand:0 6px 18px -6px rgba(198,61,15,.5);
   --shadow-ink:0 6px 18px -6px rgba(30,19,16,.5);
   --ring-brand:0 0 0 3px rgba(232,84,31,.14);      /* 입력창 포커스 링 */
+
+  /* 모션 — 상태가 바뀔 때만 짧게 움직인다. 시간과 곡선은 이 다섯 개만 쓴다 */
+  --dur-fast:.15s;   /* 누름, 색 바뀜 */
+  --dur-base:.2s;    /* 나타남, 테두리·그림자 */
+  --dur-slow:.28s;   /* 시트와 창이 열리고 닫힘 */
+  --ease-out:cubic-bezier(.2,.8,.2,1);     /* 들어올 때 */
+  --ease-standard:cubic-bezier(.4,0,.2,1); /* 바뀔 때 */
 }
 
 *,*::before,*::after{box-sizing:border-box}
@@ -82,13 +89,15 @@ input,select,textarea{font:inherit}
 :focus-visible{outline:3px solid var(--brand-500);outline-offset:2px;border-radius:6px}
 
 /* 모션 */
-@keyframes rise{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+@keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+@keyframes sheet-up{from{transform:translateY(100%)}to{transform:none}}
+@keyframes dialog-in{from{opacity:0;transform:scale(.98)}to{opacity:1;transform:none}}
 @keyframes shimmer{0%{background-position:-400px 0}100%{background-position:400px 0}}
 @keyframes gauge{from{width:0}}
-@keyframes pop{0%{transform:scale(.94)}60%{transform:scale(1.03)}100%{transform:none}}
-@keyframes steam{0%{opacity:0;transform:translateY(6px)}40%{opacity:1}100%{opacity:0;transform:translateY(-22px)}}
 @keyframes spin{to{transform:rotate(360deg)}}
-.reveal{animation:rise .5s cubic-bezier(.22,.8,.36,1) both;animation-delay:var(--d,0ms)}
+/* 화면이 열릴 때 한 번 옅게 나타난다. 차례로 떠오르게 하지 않는다 (--d는 더 쓰지 않는다) */
+.reveal{animation:fade var(--dur-base) var(--ease-out) both}
 
 @media(prefers-reduced-motion:reduce){
   *,*::before,*::after{animation-duration:.01ms!important;animation-delay:0ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}

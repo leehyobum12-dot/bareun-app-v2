@@ -13,10 +13,12 @@ import { districtOf } from '@/shared/constants/region'
 import { useAutoFormat } from '@/core/hooks/useAutoFormat'
 import Icon from '@/shared/ui/Icon'
 import './owner.css'
+import { useConfirm } from '@/shared/ui/ConfirmProvider'
 
 const parseTime = (t) => (t ? t.substring(0, 5) : '')
 
 export default function StoreEdit({ store, onBack, onChanged, onDisconnected }) {
+  const confirm = useConfirm()
   const toast = useToast()
   const [busy, setBusy] = useState(false)
   const [showAddrModal, setShowAddrModal] = useState(false) // [추가] 주소 모달 상태
@@ -119,9 +121,9 @@ export default function StoreEdit({ store, onBack, onChanged, onDisconnected }) 
 
   const disconnect = async (action) => {
     const msg = action === 'unlink'
-      ? '⚠️ 가게 관리 연동을 해제할까요?\n\n가게는 손님 앱에 계속 노출되지만 더 이상 관리할 수 없으며 손님 모드로 전환됩니다. 발주 기록은 모두 지워지고 되돌릴 수 없습니다.'
-      : '⚠️ 정말 폐업 신고를 하실 건가요?\n\n손님 앱 지도와 검색에서 영구적으로 숨김 처리됩니다.'
-    if (!window.confirm(msg)) return
+      ? '가게 관리 연동을 해제할까요?\n\n가게는 손님 앱에 계속 노출되지만 더 이상 관리할 수 없으며 손님 모드로 전환됩니다. 발주 기록은 모두 지워지고 되돌릴 수 없습니다.'
+      : '정말 폐업 신고를 하실 건가요?\n\n손님 앱 지도와 검색에서 영구적으로 숨김 처리됩니다.'
+    if (!(await confirm(msg, { danger: true }))) return
     setBusy(true)
     try {
       await OwnerApi.disconnectStore(store.id, action)

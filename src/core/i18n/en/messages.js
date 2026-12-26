@@ -537,6 +537,7 @@ export const messages = {
   '{title} 닫기': 'Close {title}',
   '번역은 참고용이며, 한국어 원문이 우선합니다.': 'This English translation is for reference only. The Korean original prevails.',
   '확인': 'OK',
+  '취소': 'Cancel',
   '공지 닫기': 'Close notice',
   '광고': 'Ad',
   '<b>광고</b> · 이 상품을 구매하시면 바른인증식당이 쿠팡에서 수수료를 받습니다.': '<b>Ad</b> · If you buy this product, Bareun Certified Restaurants earns a commission from Coupang.',

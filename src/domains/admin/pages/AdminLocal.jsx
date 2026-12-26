@@ -13,6 +13,7 @@ import { count } from '../lib/usageFormat'
 import './usage.css'
 import './status.css'
 import './tools.css'
+import { useConfirm } from '@/shared/ui/ConfirmProvider'
 
 const VIEWS = [['ready', '확인할 곳'], ['gathering', '모으는 중'], ['shown', '소개 중'], ['hidden', '내린 곳']]
 const EMPTY = { ready: '확인할 식당이 없어요', gathering: '추천을 모으는 식당이 없어요', shown: '소개 중인 식당이 없어요', hidden: '내린 식당이 없어요' }
@@ -20,6 +21,7 @@ const PENALTY_URL = 'https://www.foodsafetykorea.go.kr/portal/specialinfo/search
 const CHUNK = 1000
 
 function Item({ item: s, view, onDone }) {
+  const confirm = useConfirm()
   const toast = useToast()
   const [menu, setMenu] = useState(s.main_menu ?? '')
   const [checked, setChecked] = useState(false)
@@ -74,7 +76,7 @@ function Item({ item: s, view, onDone }) {
       )}
       {view !== 'gathering' && (
         <div className="admin-actions">
-          {s.status !== 'hidden' && <Button variant="ghost" block disabled={busy} onClick={() => window.confirm(`${s.store_name}을(를) ${s.status === 'shown' ? '내릴까요?' : '소개하지 않을까요?'}\n내린 곳에서 다시 볼 수 있어요.`) && run(() => AdminApi.decideLocal(s.id, false), s.status === 'shown' ? '식당을 내렸습니다.' : '소개하지 않기로 했습니다.')}>{s.status === 'shown' ? '내리기' : '소개하지 않음'}</Button>}
+          {s.status !== 'hidden' && <Button variant="ghost" block disabled={busy} onClick={async () => (await confirm(`${s.store_name}을(를) ${s.status === 'shown' ? '내릴까요?' : '소개하지 않을까요?'}\n내린 곳에서 다시 볼 수 있어요.`)) && run(() => AdminApi.decideLocal(s.id, false), s.status === 'shown' ? '식당을 내렸습니다.' : '소개하지 않기로 했습니다.')}>{s.status === 'shown' ? '내리기' : '소개하지 않음'}</Button>}
           {canShow && <Button block disabled={busy || !checked} onClick={() => run(() => AdminApi.decideLocal(s.id, true, menu, checked), '동네 손맛에 소개했습니다.')}>{again ? '계속 소개' : '소개하기'}</Button>}
         </div>
       )}

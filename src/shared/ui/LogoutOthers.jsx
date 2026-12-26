@@ -5,12 +5,14 @@ import { supabase } from '@/core/lib/supabase'
 import { tr } from '@/core/i18n'
 import { useToast } from './ToastProvider'
 import Button from './Button'
+import { useConfirm } from '@/shared/ui/ConfirmProvider'
 
 export default function LogoutOthers() {
+  const confirm = useConfirm()
   const [busy, setBusy] = useState(false)
   const toast = useToast()
   const logoutOthers = async () => {
-    if (!window.confirm(tr('이 기기만 남기고 모두 로그아웃할까요?'))) return
+    if (!(await confirm(tr('이 기기만 남기고 모두 로그아웃할까요?')))) return
     setBusy(true)
     try {
       await run(supabase.auth.signOut({ scope: 'others' }), tr('로그아웃하지 못했습니다. 잠시 후 다시 시도해 주세요.'))

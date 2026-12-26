@@ -13,6 +13,7 @@ import { won } from '../lib/supply'
 import './owner.css'
 import './supply.css'
 import './desk.css'
+import { useConfirm } from '@/shared/ui/ConfirmProvider'
 
 const digits = (text, max = 8) => text.replace(/\D/g, '').slice(0, max)
 /** 소수 둘째 자리까지. DB가 받는 모양과 같다 */
@@ -108,6 +109,7 @@ function AddIngredient({ items, bought, onAdd }) {
 
 /** note가 있으면 고치기 */
 export function MenuNoteForm({ store, note, bought, onBack, onUse }) {
+  const confirm = useConfirm()
   const { busy, save } = useDeskSave(store.id)
   const [form, setForm] = useState(() => (note ? toForm(note) : menuDraft.get(store.id)?.form ?? blank()))
   const [changed, setChanged] = useState(() => !note && Boolean(menuDraft.get(store.id)))
@@ -130,10 +132,10 @@ export function MenuNoteForm({ store, note, bought, onBack, onUse }) {
     } else saved.current = false
   }
   const remove = async () => {
-    if (window.confirm(`‘${note.name}’을(를) 지울까요?\n\n지우면 되돌릴 수 없어요.`) && await save(() => DeskApi.removeMenu(note.id), '메뉴를 지웠어요.')) onBack()
+    if (await confirm(`‘${note.name}’을(를) 지울까요?\n\n지우면 되돌릴 수 없어요.`, { danger: true, confirmLabel: '지우기' }) && await save(() => DeskApi.removeMenu(note.id), '메뉴를 지웠어요.')) onBack()
   }
-  const reset = () => {
-    if (!window.confirm('적던 내용을 지우고 처음부터 다시 적을까요?')) return
+  const reset = async () => {
+    if (!(await confirm('적던 내용을 지우고 처음부터 다시 적을까요?', { danger: true, confirmLabel: '다시 적기' }))) return
     menuDraft.clear()
     setChanged(false)
     setForm(blank())

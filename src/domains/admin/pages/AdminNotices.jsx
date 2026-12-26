@@ -14,6 +14,7 @@ import { timeLabel } from '../lib/usageFormat'
 import './usage.css'
 import './status.css'
 import './tools.css'
+import { useConfirm } from '@/shared/ui/ConfirmProvider'
 
 const MAX = 200
 /** datetime-local 칸에 넣는 이 기기의 시각 */
@@ -66,10 +67,11 @@ function NoticeForm({ onDone }) {
 }
 
 function Notices({ notices, onDone }) {
+  const confirm = useConfirm()
   const toast = useToast()
   const [busy, setBusy] = useState(false)
   const end = async (id) => {
-    if (!window.confirm('이 공지를 내릴까요?')) return
+    if (!(await confirm('이 공지를 내릴까요?', { confirmLabel: '내리기' }))) return
     setBusy(true)
     try {
       await AdminApi.endNotice(id)

@@ -29,7 +29,7 @@
   height: var(--header-h);
   padding: env(safe-area-inset-top) var(--gap) 0;
   background: var(--sun-400);
-  transition: box-shadow .2s;
+  transition: box-shadow var(--dur-base) var(--ease-standard);
 }
 .home-header.scrolled {
   box-shadow: var(--shadow-2);
@@ -600,7 +600,7 @@ html:has(.home) {
   display: flex;
   flex-direction: column;
   transform: translateY(calc(100% - var(--peek-h)));
-  transition: transform .32s cubic-bezier(.22, 1, .36, 1);
+  transition: transform var(--dur-slow) var(--ease-out);
   border-radius: var(--r-lg) var(--r-lg) 0 0;
   background: var(--bg);
   box-shadow: var(--shadow-sheet);
@@ -793,15 +793,14 @@ body:has(.home--chat) .toast-stack {
   visibility: hidden;
   opacity: 0;
   pointer-events: none;
-  transition: background 0.28s ease, opacity 0.28s ease, visibility 0s linear
-    0.28s;
+  transition: background var(--dur-slow) var(--ease-standard), opacity var(--dur-slow) var(--ease-standard), visibility 0s linear var(--dur-slow);
 }
 .dir-overlay.open {
   background: var(--overlay);
   visibility: visible;
   opacity: 1;
   pointer-events: auto;
-  transition: background 0.28s ease, opacity 0.28s ease, visibility 0s;
+  transition: background var(--dur-slow) var(--ease-standard), opacity var(--dur-slow) var(--ease-standard), visibility 0s;
 }
 .dir-card {
   display: flex;
@@ -811,7 +810,7 @@ body:has(.home--chat) .toast-stack {
   background: var(--surface);
   border-radius: 20px 20px 0 0;
   transform: translateY(100%);
-  transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1);
+  transition: transform var(--dur-slow) var(--ease-out);
   box-shadow: var(--shadow-sheet);
   overflow: hidden;
 }
@@ -829,7 +828,7 @@ body:has(.home--chat) .toast-stack {
   cursor: pointer;
   display: grid;
   place-items: center;
-  transition: transform 0.2s ease, background 0.2s ease, color 0.2s ease;
+  transition: transform var(--dur-fast) var(--ease-standard), background var(--dur-fast) var(--ease-standard), color var(--dur-fast) var(--ease-standard);
 }
 .dir-close:hover {
   background: var(--brand-50);

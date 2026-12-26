@@ -20,11 +20,11 @@
 .mp-disease span{display:inline-block;background:var(--surface);padding:6px 14px;border-radius:999px;border:1px solid;font-size:var(--text-sm);font-weight:700}
 .mp-disease small{font-weight:500;color:var(--ink-500)}
 .mp-empty{color:var(--ink-500);font-size:var(--text-sm)}
-.mp-cta{width:100%;padding:18px 20px;border:0;border-radius:var(--r-lg);background:var(--brand-600);color:var(--on-color);font-size:var(--text-base);font-weight:700;display:flex;justify-content:space-between;align-items:center;box-shadow:none;transition:transform .15s}
+.mp-cta{width:100%;padding:18px 20px;border:0;border-radius:var(--r-lg);background:var(--brand-600);color:var(--on-color);font-size:var(--text-base);font-weight:700;display:flex;justify-content:space-between;align-items:center;box-shadow:none;transition:transform var(--dur-fast) var(--ease-standard)}
 .mp-cta:active{transform:scale(.98)}
 .mp-cta-dark{background:var(--ink-900);box-shadow:none}
 .mp-menu{margin:0 20px 16px;display:flex;flex-direction:column;gap:10px}
-.mp-menu-row{display:flex;align-items:center;gap:16px;background:var(--surface);border-radius:var(--r-lg);padding:18px 20px;box-shadow:var(--shadow-1);cursor:pointer;transition:transform .15s}
+.mp-menu-row{display:flex;align-items:center;gap:16px;background:var(--surface);border-radius:var(--r-lg);padding:18px 20px;box-shadow:var(--shadow-1);cursor:pointer;transition:transform var(--dur-fast) var(--ease-standard)}
 .mp-menu-row:active{transform:scale(.98)}
 button.mp-menu-row{width:100%;border:0;color:inherit;text-align:left}
 .mp-menu-row strong{display:block;font-size:var(--text-base);font-weight:700}
@@ -50,7 +50,7 @@ button.mp-alarm-toggle{min-height:36px;border-radius:999px;font-size:var(--text-
 
 /* ── 알림 목록 ── */
 .mp-notis{display:flex;flex-direction:column;gap:8px}
-.mp-noti{display:block;width:100%;text-align:left;border:1px solid var(--line);background:var(--surface);border-radius:var(--r-md);padding:12px 14px;cursor:pointer;transition:background .15s}
+.mp-noti{display:block;width:100%;text-align:left;border:1px solid var(--line);background:var(--surface);border-radius:var(--r-md);padding:12px 14px;cursor:pointer;transition:background var(--dur-fast) var(--ease-standard)}
 .mp-noti strong{display:block;font-size:var(--text-sm);font-weight:700}
 .mp-noti p{font-size:var(--text-xs);color:var(--ink-500);margin-top:4px;line-height:1.5}
 .mp-noti em{display:block;font-style:normal;font-size:var(--text-xs);color:var(--ink-500);margin-top:6px}

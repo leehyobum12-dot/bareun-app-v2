@@ -7,10 +7,12 @@ import { useToast } from '@/shared/ui/ToastProvider'
 import { AdminApi } from '../api/admin.api'
 import { ACTIONS, FIELD_NAMES, fieldText, logTitle, UNDOABLE } from '../lib/toolNames'
 import { timeLabel } from '../lib/usageFormat'
+import { useConfirm } from '@/shared/ui/ConfirmProvider'
 
 const PAGE = 20
 
 export default function LogList({ store = null }) {
+  const confirm = useConfirm()
   const toast = useToast()
   const queryClient = useQueryClient()
   const [busy, setBusy] = useState(false)
@@ -23,7 +25,7 @@ export default function LogList({ store = null }) {
   })
 
   const undo = async (log) => {
-    if (!window.confirm(`[${log.title}] 이 작업을 되돌릴까요?\n${ACTIONS[log.action]}`)) return
+    if (!(await confirm(`[${log.title}] 이 작업을 되돌릴까요?\n${ACTIONS[log.action]}`, { confirmLabel: '되돌리기' }))) return
     setBusy(true)
     try {
       await AdminApi.undo(log.id)
