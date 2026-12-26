@@ -5,6 +5,7 @@ import { supabase } from '@/core/lib/supabase'
 const MESSAGES = {
   mfa_verification_failed: '번호가 맞지 않아요. 인증 앱에 지금 보이는 번호를 넣어 주세요.',
   mfa_challenge_expired: '시간이 지났어요. 지금 보이는 번호를 다시 넣어 주세요.',
+  mfa_factor_name_conflict: '같은 이름의 기기가 있어요. 다른 이름을 적어 주세요.',
   over_request_rate_limit: '여러 번 틀렸어요. 1분 뒤에 다시 시도해 주세요.',
 }
 
@@ -21,16 +22,22 @@ export const TwoStepApi = {
 
   /** 등록을 마친 기기 */
   async devices() {
-    const { all } = await ask(supabase.auth.mfa.listFactors(), '등록한 기기를 불러오지 못했습니다.')
-    return all.filter((f) => f.factor_type === 'totp' && f.status === 'verified')
+    return (await TwoStepApi.registrations()).done
   },
 
-  /** 새 기기 등록을 시작한다. 하다가 만 등록은 지우고 새로 만든다 */
+  /** 마친 등록과, QR만 찍고 번호를 넣지 않아 쓸 수 없는 등록 */
+  async registrations() {
+    const { all } = await ask(supabase.auth.mfa.listFactors(), '등록한 기기를 불러오지 못했습니다.')
+    const totp = all.filter((f) => f.factor_type === 'totp')
+    return { done: totp.filter((f) => f.status === 'verified'), unfinished: totp.filter((f) => f.status !== 'verified') }
+  },
+
+  /** 새 기기 등록을 시작한다. 이름은 인증 앱의 목록에도 나온다. 하다가 만 등록은 지우고 새로 만든다 */
   async enroll(name) {
     const { all } = await ask(supabase.auth.mfa.listFactors(), '등록한 기기를 불러오지 못했습니다.')
     await Promise.all(all.filter((f) => f.status !== 'verified').map((f) => supabase.auth.mfa.unenroll({ factorId: f.id })))
     const { id, totp } = await ask(
-      supabase.auth.mfa.enroll({ factorType: 'totp', friendlyName: name, issuer: '바른인증식당 관리자' }),
+      supabase.auth.mfa.enroll({ factorType: 'totp', friendlyName: name, issuer: `바른인증식당 관리자 (${name})` }),
       '등록을 시작하지 못했습니다. 잠시 후 다시 시도해 주세요.'
     )
     // 그림 안의 #이 주소로 읽히지 않게 바꾼다
