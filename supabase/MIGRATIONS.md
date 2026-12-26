@@ -2,11 +2,12 @@
 
 운영 DB의 구조를 저장소에서 다시 만들 수 있게 하고, 앞으로의 DB 변경은 모두 `supabase/migrations`의 파일로만 남기기 위한 안내다.
 
-## 지금 상태 (2026-12-26 기준)
+## 지금 상태 (2026-12-27 기준)
 
-- 운영 DB(`bareun-app-prod`)의 마이그레이션 기록에는 2026-12-22부터 12-25까지 적용한 31개만 있다. 7월부터 만든 처음 표(`restaurants`, `profiles` 등)는 기록이 없다.
-- 저장소에는 `supabase/migrations`가 없고, `supabase/sql`의 파일을 배포 전에 손으로 실행해 왔다.
-- 그래서 저장소만으로는 새 DB(테스트 DB)를 만들 수 없고, 운영 DB에 어떤 파일까지 적용됐는지 저장소에서 알 수 없다.
+- 운영 DB(`bareun-app-prod`)의 마이그레이션 기록에는 2026-12-22부터 적용한 39개가 있고, 하루에도 몇 개씩 늘어난다. 7월부터 만든 처음 표(`restaurants`, `profiles` 등)는 기록이 없다.
+- 저장소에는 `supabase/migrations`가 없고, `supabase/sql`의 파일을 운영에 적용해 왔다.
+- PR마다 도는 권한 시험(`supabase/tests`)은 12월 23일 구조를 뜬 `schema.sql` 위에 `order.txt` 순서대로 `supabase/sql` 파일을 실행해 시험용 DB를 만든다. 운영 DB를 그대로 다시 만드는 것은 아니다.
+- 그래서 운영 DB에 무엇이 들어 있는지는 아직 운영 DB에만 정확히 남아 있다.
 
 ## 기준선 만들기 (한 번만)
 
@@ -28,18 +29,18 @@ select version, name, statements from supabase_migrations.schema_migrations orde
 npx supabase login
 npx supabase link --project-ref zggkajpndvzhqfyvhuwo
 
-# 기록 31줄만 지운다. 표와 함수는 그대로다.
-npx supabase migration repair --status reverted \
-  20261222025719 20261222102047 20261222111120 20261222112012 20261222113326 \
-  20261222114547 20261222114555 20261222115056 20261222121320 20261223012659 \
-  20261223023142 20261223054651 20261223055203 20261223063828 20261223073241 \
-  20261223074225 20261223081344 20261223144912 20261223152958 20261224012703 \
-  20261224012730 20261224091809 20261224092948 20261224093246 20261224093922 \
-  20261224095012 20261224101010 20261224201151 20261224203206 20261225134333 \
-  20261225134604
+# 지금 남아 있는 기록 번호를 그대로 받아, 그 기록만 지운다. 표와 함수는 그대로다.
+npx supabase migration list            # REMOTE 칸의 번호가 지울 대상이다
+npx supabase migration repair --status reverted <REMOTE 칸의 번호를 모두, 띄어 써서>
 ```
 
-이 목록은 2026-12-26에 읽은 운영 기록이다. 그 뒤에 DB를 바꿨다면 `npx supabase migration list`로 남은 기록을 다시 보고 함께 넣는다.
+번호는 실행하는 날 다시 읽는다. 목록이 길면 SQL Editor에서 한 줄로 뽑아 붙여 넣는다.
+
+```sql
+select string_agg(version, ' ' order by version) from supabase_migrations.schema_migrations;
+```
+
+1단계 백업과 2단계 사이에 다른 DB 변경이 들어오지 않게, 열린 PR의 SQL을 운영에 적용하는 일은 기준선을 마칠 때까지 멈춘다.
 
 ### 3. 지금 구조를 기준선으로 받기
 
@@ -67,7 +68,7 @@ grep -nE "eyJ[A-Za-z0-9_-]{20,}|sk-[A-Za-z0-9]{20,}|hooks\.slack\.com/services" 
 
 ### 기준선에 들어가지 않는 것
 
-- **예약 작업(pg_cron) 12개**: 구조가 아니라 `cron.job`의 데이터라 들어가지 않는다. 기준선을 넣은 다음 PR에서 `cron.schedule` 호출을 모은 마이그레이션을 따로 만든다(같은 이름으로 다시 부르면 그 작업을 고친다).
+- **예약 작업(pg_cron, 2026-12-27에 15개)**: 구조가 아니라 `cron.job`의 데이터라 들어가지 않는다. 기준선을 넣은 다음 PR에서 `cron.schedule` 호출을 모은 마이그레이션을 따로 만든다(같은 이름으로 다시 부르면 그 작업을 고친다).
 - **Vault 비밀 값, Edge Function 비밀 값**: 저장소에 넣지 않는다. 이름만 이 문서나 README에 적는다.
 - **데이터**: 식당 자료는 데이터 수집 저장소(`python`)가 채운다.
 
@@ -79,4 +80,4 @@ grep -nE "eyJ[A-Za-z0-9_-]{20,}|sk-[A-Za-z0-9]{20,}|hooks\.slack\.com/services" 
 3. PR을 올린다. 파일 이름의 시각 순서대로 적용되므로, 다른 PR과 순서가 엉키면 시각을 새로 만든다.
 4. 병합한 뒤 운영 DB에 적용한다. `npx supabase db push` (연결된 운영 프로젝트)
 
-`supabase/sql`은 기준선이 들어오면 지난 기록으로만 두고, 새 파일을 만들지 않는다. 대시보드 SQL Editor에서 구조를 바로 바꾸지 않는다. 바꿨다면 `npx supabase db pull`로 파일을 만들어 기록을 맞춘다.
+권한 시험(`supabase/tests/run.sh`)은 지금 `schema.sql`과 `order.txt`로 시험용 DB를 만든다. 기준선 파일이 들어오면 시험도 `supabase/migrations`를 차례로 실행해 DB를 만들도록 바꾸고, 그때부터 `supabase/sql`은 지난 기록으로만 두고 새 파일을 만들지 않는다. 그 전까지는 README의 "권한 자동 시험" 규칙대로 `supabase/sql`과 `order.txt`를 계속 쓴다. 대시보드 SQL Editor에서 구조를 바로 바꾸지 않는다. 바꿨다면 `npx supabase db pull`로 파일을 만들어 기록을 맞춘다.
