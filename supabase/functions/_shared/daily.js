@@ -14,7 +14,7 @@ const TODO = {
 }
 const SWITCHES = { chat: 'AI 채팅', owner: '가게 등록 신청', local: '식당 추천 받기', feedback: '신고 · 문의' }
 /** src/domains/admin/lib/toolNames.js의 CHORES와 같아야 한다 (daily.test.js가 견준다) */
-export const CHORES = { stores: ['식당 정보 채우기', 7], backup: ['백업 확인', 30], admins: ['관리자 계정 확인', 30], policy: ['처리방침 확인', 90] }
+export const CHORES = { stores: ['식당 정보 채우기', 7], backup: ['백업 확인', 30], admins: ['관리자 계정 확인', 30], access: ['접속기록 점검', 30], policy: ['처리방침 확인', 90] }
 
 const link = (to, name) => `<${SITE}${to}|${name}>`
 const dayName = (at) => new Intl.DateTimeFormat('ko-KR', { timeZone: 'Asia/Seoul', month: 'long', day: 'numeric', weekday: 'long' }).format(at)

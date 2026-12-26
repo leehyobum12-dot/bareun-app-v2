@@ -736,7 +736,6 @@ export const messages = {
   '어디서 고를까요?': 'Where should we pick from?',
   '내 주변 3km 안에 고를 식당이 없어요': 'Nothing to pick within 3 km of you',
   '고를 식당이 없어요': 'No restaurants to pick',
-  '다른 지역을 골라 보세요.': 'Try another area.',
   '어디에서 고를까요?': 'Where should we pick from?',
   '지역을 고르면 그 안에서 3곳을 골라 드려요.': "Choose an area and we'll pick 3 places there.",
   '고른 식당이 없어요': 'Nothing picked yet',

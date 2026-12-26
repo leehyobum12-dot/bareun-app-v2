@@ -143,6 +143,7 @@ android/ · ios/      Capacitor 프로젝트
 ```bash
 npm install
 npm run dev
+npm run check   # 코드 검사, 테스트, 빌드 (PR에서 자동으로 도는 것과 같음)
 ```
 
 프로젝트 루트에 `.env.local`을 만들고 아래 값을 넣습니다. 실제 값은 저장소에 올리지 않습니다(`.gitignore`에 있음).
@@ -171,7 +172,7 @@ Edge Function이 쓰는 키는 Supabase Edge Function의 비밀 값(Secrets)에 
 - `market-prices`: `DATA_GO_KR_KEY` (공공데이터포털)
 - `ai-chat`: `CLOUDFLARE_ACCOUNT_ID`, `CLOUDFLARE_API_TOKEN` (Cloudflare Workers AI 무료 요금제). 선택: `AI_CHAT_USER_DAILY_LIMIT`(기본 20), `AI_CHAT_TOTAL_DAILY_LIMIT`(기본 150)
 
-AI 채팅을 켜는 순서: `supabase/sql/ai_chat.sql` 실행, 비밀 값 등록, `ai-chat` 배포, 주소 뒤에 `?ai-test=1`을 붙여 그 탭에서만 시험, `VITE_AI_CHAT_ENABLED=true`로 다시 배포(`.env.production`). 규칙 시험은 `deno test --allow-read supabase/functions/ai-chat/`로 돌립니다. 병, 약, 증상 질문에 답하는 경계선은 `guard.js`에 있고, 놓친 질문은 `guard.questions.js`에 더합니다.
+AI 채팅을 켜는 순서: `supabase/sql/ai_chat.sql` 실행, 비밀 값 등록, `ai-chat` 배포, 주소 뒤에 `?ai-test=1`을 붙여 그 탭에서만 시험, `VITE_AI_CHAT_ENABLED=true`로 다시 배포(`.env.production`). 규칙 시험은 `npm test`로 돌립니다. 병, 약, 증상 질문에 답하는 경계선은 `guard.js`에 있고, 놓친 질문은 `guard.questions.js`에 더합니다.
 
 광고(구글 애드센스)를 켜는 순서:
 
@@ -222,6 +223,8 @@ Vercel과 다른 점: `assets` 파일은 무료 요청 횟수를 아끼려고 Wo
 전화번호 신고를 저절로 처리하려면 `supabase/sql/concurrent_actions.sql` 다음에 `supabase/sql/phone_reports.sql`을 실행한 뒤 앱을 배포합니다. '전화번호가 달라요'나 '전화번호를 지워 주세요' 신고가 오면 번호를 바로 가리고, 관리자가 신고 · 문의에서 한 번 눌러 고치거나 되돌립니다. 사장님이 연결된 가게와 관리자가 확인한 번호는 가리지 않으며, 저절로 가리는 것은 하루 10곳까지입니다. 규칙 시험: `node --test src/domains/support/lib/feedback.test.js`
 
 오늘 여기 어때요(`/today`)와 같이 고르기(`/pick/:id`)를 켜는 순서: `supabase/sql/concurrent_actions.sql` 다음에 `supabase/sql/group_picks.sql`을 실행한 뒤 앱을 배포합니다. 먼저 배포하면 식당 뽑기는 되고 투표 만들기만 오류 안내를 냅니다. 어느 식당인지는 링크의 `#` 뒤에만 있고 서버로 보내지 않습니다. '내 주변'에서 고른 식당 번호로 위치가 드러나지 않게 하는 규칙이니, 번호를 DB나 요청에 넣지 마세요. 규칙 시험: `node --test src/domains/picks/lib/picks.test.js`
+
+관리자가 개인정보를 열어 본 기록(접속기록)을 남기려면 `supabase/sql/data_watch.sql` 다음에 `supabase/sql/access_log.sql`을 실행하고, 바로 이어서 앱과 `monitor` 함수를 배포합니다. 관리자도 `profiles`와 `owner_verifications`를 바로 읽지 못하고 기록을 남기는 함수로만 읽으므로, 개인정보를 보여 주는 관리자 화면을 새로 만들 때는 함수 안에서 `record_access`를 부릅니다. 기록은 2년 동안 고치거나 지울 수 없고 `/admin/log?view=access`에서 점검합니다. Supabase 대시보드나 SQL로 직접 본 것은 남지 않습니다.
 
 관리자 도구를 켜는 순서: `supabase/sql/monitoring.sql` 다음에 `supabase/sql/admin_tools.sql`을 실행한 뒤 앱을 배포합니다. 먼저 배포하면 홈은 그대로 나오지만 신고와 관리자 도구가 오류 안내를 냅니다. 기능을 끄는 스위치는 화면뿐 아니라 DB 함수도 막습니다.
 
