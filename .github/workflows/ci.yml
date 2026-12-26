@@ -11,7 +11,7 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 jobs:
   check:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04 # Postgres 16이 들어 있다
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v7
@@ -31,3 +31,15 @@ jobs:
       - name: 빌드
         if: ${{ !cancelled() }}
         run: npm run build
+      # 비회원, 회원, 사장님, 관리자가 할 수 있는 일이 그대로인지 진짜 DB로 시험한다 (README.md의 "권한 자동 시험")
+      - name: 권한 시험
+        if: ${{ !cancelled() }}
+        env:
+          PGDATABASE: bareun_test
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq --no-install-recommends postgresql-16-postgis-3 postgresql-16-pgvector postgresql-16-cron >/dev/null
+          echo 'local all all trust' | sudo tee /etc/postgresql/16/main/pg_hba.conf >/dev/null
+          printf "shared_preload_libraries = 'pg_cron'\ncron.database_name = '$PGDATABASE'\n" | sudo tee -a /etc/postgresql/16/main/postgresql.conf >/dev/null
+          sudo systemctl restart postgresql@16-main
+          npm run -s test:db
