@@ -582,7 +582,7 @@ export default function Home() {
   const mapView = JSON.stringify([fitKey, filters, mapPicks?.map((p) => p.id), Boolean(near)]);
   // 전국 화면의 시·도 이름표. 지도에 놓을 자리를 모르는 시·도는 목록에만 나온다
   const provinceMarkers = useMemo(() => (national && groups.length ? groups.filter((g) => PROVINCES[g.province]).map((g) => ({
-    key: g.province, name: placeName(shortProvince(g.province)), count: g.count.toLocaleString(locale()), at: PROVINCES[g.province].at,
+    key: g.province, name: placeName(shortProvince(g.province)), count: g.count.toLocaleString(locale()), weight: g.count, at: PROVINCES[g.province].at,
   })) : null), [national, groups]);
   // 식당을 받기 전에 보여 줄 곳: 고른 지역의 범위
   const start = useMemo(() => {
