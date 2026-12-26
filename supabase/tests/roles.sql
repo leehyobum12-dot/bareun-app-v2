@@ -94,7 +94,7 @@ select t.sees('admin1', '번호를 넣지 않은 관리자는 관리자가 아�
 -- 2. 앱에 열지 않은 표는 회원도 읽지 못한다
 select t.blocked(who, '내부 표 ' || relname, format('select * from public.%I', relname), 'permission denied')
   from pg_class, (values ('anon'), ('other')) w (who)
- where relnamespace = 'public'::regnamespace and relkind = 'r' and relname in ('admin_log', 'access_log', 'admin_activity', 'security_items', 'feedback', 'monitor_checks', 'pipeline_candidates', 'saved_stores', 'visits', 'owner_checks');
+ where relnamespace = 'public'::regnamespace and relkind = 'r' and relname in ('admin_log', 'access_log', 'admin_activity', 'security_items', 'feedback', 'monitor_checks', 'pipeline_candidates', 'store_facts', 'saved_stores', 'visits', 'owner_checks');
 select t.blocked('anon', '표 ' || relname, format('select * from public.%I', relname), 'permission denied')
   from pg_class where relnamespace = 'public'::regnamespace and relname in ('profiles', 'user_health', 'notifications', 'device_tokens', 'owner_verifications', 'ai_chat_consents');
 

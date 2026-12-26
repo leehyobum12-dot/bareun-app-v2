@@ -17,9 +17,11 @@ import { useSlideSheet } from '@/shared/hooks/useSlideSheet'
 import { useMediaQuery, WIDE_SCREEN } from '@/shared/hooks/useMediaQuery'
 import StoreBoard from './StoreBoard'
 import MenuBoard from './MenuBoard'
+import FactRow from './FactRow'
 import DetailHead from './mobile/DetailHead'
 import StoreStamp from '@/domains/stamps/components/StoreStamp'
 import { areaParts } from '../lib/regions'
+import { useStoreBoard } from '../hooks/useStoreBoard'
 import { bizName, isTranslated, locale, originalName, placeName, storeName, tr } from '@/core/i18n'
 
 const StoreReport = lazy(() => import('@/domains/support/components/StoreReport'))
@@ -46,6 +48,7 @@ export default function RestaurantDetailModal({ restaurant: r, onClose, onDirect
   const [reporting, setReporting] = useState(false)
   useModalA11y(cardRef, handleClose, { initialFocusRef: closeRef, visible: show })
 
+  const publicFacts = useStoreBoard(r.id)?.facts
   const certs = parseCerts(r.certs)
   const official = officialCerts(r.certs)
   const level = sodiumLevel(r.est_sodium_mg)
@@ -103,7 +106,7 @@ export default function RestaurantDetailModal({ restaurant: r, onClose, onDirect
 
             {certs.length > 0 && <div className="rd-certs">{certs.map(c => <CertBadge key={c} cert={c} />)}</div>}
 
-            <MenuBoard store={r} />
+            <MenuBoard store={r} facts={publicFacts} />
 
             <StoreStamp store={r} onJoin={onJoin} />
 
@@ -132,6 +135,9 @@ export default function RestaurantDetailModal({ restaurant: r, onClose, onDirect
               {r.closed_days && (
                 <div className="rd-row"><dt>{tr('휴무')}</dt><dd>{tr(r.closed_days)}</dd></div>
               )}
+              {/* 가게가 적은 시간이 없을 때만 공공 자료를 보여 준다 */}
+              {!r.open_time && <FactRow title={tr('영업시간')} text={publicFacts?.hours} note={tr('한국관광공사 자료예요. 가기 전에 전화로 확인해 주세요.')} />}
+              {!r.open_time && !r.closed_days && <FactRow title={tr('휴무')} text={publicFacts?.closed_days} />}
             </dl>
 
             <button type="button" className="rd-report" onClick={() => setReporting(true)}><Icon name="flag" size={18} />{tr('정보가 달라요')}</button>
