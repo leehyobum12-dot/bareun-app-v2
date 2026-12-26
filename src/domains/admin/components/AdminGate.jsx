@@ -116,7 +116,7 @@ export default function AdminGate({ children }) {
           <>
             <h1>2단계 인증 등록</h1>
             <p>구글이나 카카오 계정을 빼앗겨도 관리자 화면은 열리지 않게, 휴대폰의 인증 앱을 등록해 주세요. 1분이면 됩니다.</p>
-            <EnrollDevice name="첫 번째 기기" onDone={unlocked} />
+            <EnrollDevice onDone={unlocked} />
           </>
         )}
         {view !== 'loading' && (
