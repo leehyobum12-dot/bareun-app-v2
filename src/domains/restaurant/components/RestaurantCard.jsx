@@ -11,10 +11,12 @@ import { hasAvoidTagInfo } from '../lib/avoidTags';
 import { menuName, originalName, placeName, storeName, tr } from '@/core/i18n';
 import { formatDistance } from '../lib/distance';
 
-export default function RestaurantCard({ restaurant: r, off = null, showDistance, healthFilterActive, onOpen, onDirections }) {
+/** onPoint(id | null): 마우스를 올리거나 키보드로 들어오면 그 식당, 벗어나면 null. 지도가 그 핀을 키워 보여 준다 (PC) */
+export default function RestaurantCard({ restaurant: r, off = null, showDistance, healthFilterActive, onOpen, onDirections, onPoint }) {
   const hasLocation = Boolean(r.lat && r.lng);
+  const point = onPoint && hasLocation ? { onMouseEnter: () => onPoint(r.id), onMouseLeave: () => onPoint(null), onFocus: () => onPoint(r.id), onBlur: () => onPoint(null) } : null;
   return (
-    <article className="card card-hover r-card">
+    <article className="card card-hover r-card" {...point}>
       <Dish store={r} className="r-card-dish" />
 
       {/* 이름 버튼이 카드 전체를 덮어 어디를 눌러도 상세가 열린다 */}
