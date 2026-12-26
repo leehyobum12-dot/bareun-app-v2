@@ -97,6 +97,8 @@ export const messages = {
   'AI에게 물어보기': 'Ask AI',
   '보내기': 'Send',
   '외 {rest}개': '+{rest} more',
+  '대표 메뉴': 'Main dishes',
+  '메뉴와 가격은 바뀔 수 있으니 가게에 확인해 주세요.': 'Dishes and prices may change, so please check with the restaurant.',
   'AI 이용 동의 (선택)': 'Consent to use AI (optional)',
   '적어 주신 질문을 AI가 읽고 식당을 골라요. 건강 이야기를 적으시면 그 내용도 함께 전달돼요.': 'AI reads your question and picks restaurants. If you mention your health, that is sent too.',
   '보내는 것': 'What we send',

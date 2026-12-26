@@ -3,12 +3,13 @@ import Button from '@/shared/ui/Button';
 import CertBadge from '@/shared/ui/CertBadge';
 import Dish from '@/shared/ui/Dish';
 import Icon from '@/shared/ui/Icon';
+import MenuTags from '@/shared/ui/MenuTags';
 import SodiumBadge from '@/shared/ui/SodiumBadge';
 import { areaParts } from '../lib/regions';
 import { parseCerts } from '@/shared/utils/certs';
 import { OFF_LABEL } from '@/shared/utils/storeToday';
 import { hasAvoidTagInfo } from '../lib/avoidTags';
-import { menuName, originalName, placeName, storeName, tr } from '@/core/i18n';
+import { originalName, placeName, storeName, tr } from '@/core/i18n';
 import { formatDistance } from '../lib/distance';
 
 /** onPoint(id | null): 마우스를 올리거나 키보드로 들어오면 그 식당, 벗어나면 null. 지도가 그 핀을 키워 보여 준다 (PC) */
@@ -25,7 +26,7 @@ export default function RestaurantCard({ restaurant: r, off = null, showDistance
           <button type="button" className="r-card-link" onClick={() => onOpen(r.id)}>{storeName(r.store_name)}</button>
           {originalName(r.store_name) && <small className="name-ko" lang="ko">{r.store_name}</small>}
         </h3>
-        {r.main_menu && <p className="r-card-menu">{menuName(r.main_menu)}</p>}
+        <MenuTags store={r} />
         <p className="r-card-addr">
           {r.emd ? placeName(...areaParts(r), r.emd) : (r.road_name || placeName(r.si))}
           {/* 거리는 내 위치를 켰을 때만 안다 */}

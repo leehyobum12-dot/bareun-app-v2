@@ -35,13 +35,12 @@ export default function Saved() {
     setUnpicked(open.map((s) => s.id).filter((c) => !next.includes(c)))
   }
   const make = () => start.mutate(async () => {
-    const stores = await RestaurantApi.listByIds(chosen)
-    // 목록을 연 뒤에 문을 닫은 식당이 있으면 목록부터 새로 보여 준다
-    if (stores.length < chosen.length) {
-      refetch()
-      throw new Error(tr('지금은 볼 수 없는 식당이 있어요. 다시 골라 주세요.'))
-    }
-    return chosen.map((id) => stores.find((s) => s.id === id))
+    // 무엇을 골랐는지 서버가 모르게, 고른 곳만이 아니라 담은 곳을 모두 받아 여기서 추린다
+    const stores = await RestaurantApi.listByIds(open.map((s) => s.id))
+    const picks = chosen.map((id) => stores.find((s) => s.id === id)).filter(Boolean)
+    if (picks.length === chosen.length) return picks
+    refetch() // 목록을 연 뒤에 문을 닫은 식당이 있다
+    throw new Error(tr('지금은 볼 수 없는 식당이 있어요. 다시 골라 주세요.'))
   })
 
   return (
