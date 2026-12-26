@@ -5,6 +5,27 @@ import { performFullCleanup, cleanupNativeStorage } from '@/core/security/cleanu
 import { tr } from '@/core/i18n'
 
 export const AccountApi = {
+  /** 받은 알림. 최근 50개까지 */
+  async notifications() {
+    const { data, error } = await supabase
+      .from('notifications')
+      .select('*')
+      .order('created_at', { ascending: false })
+      .limit(50)
+    if (error) throw error
+    return data ?? []
+  },
+
+  async readNotification(id) {
+    const { error } = await supabase.from('notifications').update({ is_read: true }).eq('id', id)
+    if (error) throw error
+  },
+
+  async readAllNotifications(userId) {
+    const { error } = await supabase.from('notifications').update({ is_read: true }).eq('user_id', userId).eq('is_read', false)
+    if (error) throw error
+  },
+
   /**
    * [v3.2] 회원 탈퇴 (완전한 디지털 소멸)
    * 

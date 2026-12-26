@@ -41,7 +41,8 @@
 .lang-button{display:inline-flex;align-items:center;gap:5px;flex:none;min-height:var(--touch-sm);padding:0 12px;border:0;border-radius:999px;
   background:var(--sun-200);color:var(--ink-900);font-size:min(var(--text-sm),19px);font-weight:700;white-space:nowrap}
 .lang-button:hover{background:var(--gray-100)}
-.lang-row-next{display:inline-flex;align-items:center;gap:6px;flex:none;color:var(--brand-700);font-size:var(--text-sm);font-weight:700}
+.lang-row-next{flex:none;color:var(--ink-500);font-size:var(--text-sm)}
+.mp-menu-row strong span{color:var(--ink-500);font-size:var(--text-sm);font-weight:400}
 
 .lang-sheet h2 span{color:var(--ink-500);font-size:var(--text-base);font-weight:600}
 .lang-list{display:flex;flex-direction:column;gap:8px;margin:0;padding:0 0 env(safe-area-inset-bottom);overflow-y:auto;list-style:none}
