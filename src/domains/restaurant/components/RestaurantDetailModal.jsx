@@ -88,7 +88,7 @@ export default function RestaurantDetailModal({ restaurant: r, onClose, onDirect
                 {originalName(r.store_name) && <p className="name-ko" lang="ko">{r.store_name}</p>}
                 {r.biz_type && <p className="rd-sub">{bizName(r.biz_type)}</p>}
               </>
-            ) : <DetailHead store={r} address={address} />}
+            ) : <DetailHead store={r} />}
 
             <StoreBoard storeId={r.id} onReport={() => setReporting('news')} />
 
@@ -111,13 +111,13 @@ export default function RestaurantDetailModal({ restaurant: r, onClose, onDirect
 
             {/* 상세 필드 — 방어적 렌더링 (없는 필드는 행 자체가 안 보임) */}
             <dl className="rd-list">
-              {wide && <div className="rd-row"><dt>{tr('주소')}</dt><dd>{address}</dd></div>}
               {level && (
                 <div className="rd-row">
                   <dt>{tr('나트륨')}</dt>
                   <dd>{`${sodiumText} · ${tr('하루 권고량의 약 {percent}%', { percent: sodiumDailyPercent(r.est_sodium_mg) })}${r.is_measurable ? tr(' (실측)') : tr(' (공공데이터 추정치로 실제와 다를 수 있어요)')}`}</dd>
                 </div>
               )}
+              {address && <div className="rd-row"><dt>{tr('주소')}</dt><dd>{address}</dd></div>}
               {r.phone && (
                 <div className="rd-row">
                   <dt>{tr('연락처')}</dt>

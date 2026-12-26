@@ -1126,6 +1126,7 @@ body:has(.home--chat) .toast-stack {
   flex: 1;
   min-width: 0;
   margin: 0;
+  word-break: keep-all;
   overflow-wrap: anywhere;
 }
 .rd-report {

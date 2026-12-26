@@ -308,21 +308,6 @@
     font-weight: 400;
     line-height: 1.45;
   }
-  .m-detail-addr {
-    display: flex;
-    gap: 6px;
-    grid-column: 1 / -1;
-    margin: 0;
-    font-size: var(--text-sm);
-    line-height: 1.45;
-    color: var(--ink-700);
-    overflow-wrap: anywhere;
-  }
-  .m-detail-addr .icon {
-    flex: none;
-    margin-top: 2px;
-    color: var(--brand-600);
-  }
   .rd-menu h3 {
     font-size: var(--text-sm);
   }
