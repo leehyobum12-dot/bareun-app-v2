@@ -19,6 +19,7 @@ security_watch
 admin_auto_checks
 store_facts
 local_auto_check
+local_menu
 
 # schema.sql에 이미 들어 있어 다시 실행하지 않는 것
 # admin_stats
