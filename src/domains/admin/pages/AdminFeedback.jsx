@@ -2,7 +2,6 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useInfiniteQuery, useQueryClient } from '@tanstack/react-query'
-import { supabase } from '@/core/lib/supabase'
 import { isPhone } from '@/core/security/validators'
 import { formatPhoneNumber } from '@/core/utils/formatters'
 import { isPhoneReport, KIND_NAMES, newPhoneIn, reasonName, STATUS_NAMES } from '@/domains/support/lib/feedback'
@@ -64,13 +63,13 @@ function Item({ item: f, onDone }) {
     setBusy(true)
     try {
       await send()
+      let told = true
       // 답변은 손님이 앱에서 본다. 알림에는 내용을 싣지 않는다
       if (f.user_id && (inquiry || reply.trim())) {
-        await supabase.functions.invoke('send-push', {
-          body: { userIds: [f.user_id], title: inquiry ? '문의에 답변이 왔어요' : '신고를 처리했어요', body: '신고 · 문의에서 확인해 주세요.', deeplink: '/help' },
-        }).catch(() => {})
+        told = await AdminApi.notify(f.user_id, { title: inquiry ? '문의에 답변이 왔어요' : '신고를 처리했어요', body: '신고 · 문의에서 확인해 주세요.', deeplink: '/help' })
       }
-      toast.success(inquiry ? '답변을 보냈습니다.' : '처리했습니다.')
+      if (told) toast.success(inquiry ? '답변을 보냈습니다.' : '처리했습니다.')
+      else toast.error('처리했지만 알림은 보내지 못했습니다. 손님은 신고 · 문의 화면에서 볼 수 있어요.')
       await onDone()
     } catch (e) {
       toast.error(e.message)

@@ -10,6 +10,7 @@ import { useToast } from '@/shared/ui/ToastProvider'
 import PickFrame from '../components/PickFrame'
 import PickStore from '../components/PickStore'
 import { PicksApi } from '../api/picks.api'
+import { useOffToday } from '@/domains/restaurant/hooks/useOffToday'
 import { regionsQuery } from '@/domains/restaurant/lib/storeQueries'
 import { ballotPath, ballotRegions, countVotes, forgetBallots, isPickId, readBallotHash, voterOf } from '../lib/ballot'
 import { poolQuery } from '../lib/pool'
@@ -53,6 +54,7 @@ function Ballot({ id, storeIds, codes, made, onDraw }) {
   const { data: index, isError: indexFailed, refetch: refetchIndex } = useQuery({ ...regionsQuery, enabled: codes.length > 0 })
   const regions = useMemo(() => (index || !codes.length ? ballotRegions(codes, index) : undefined), [codes, index])
   const { data: cards, isError: cardsFailed, refetch: refetchCards } = useQuery(poolQuery(regions))
+  const { data: offToday } = useOffToday()
   const options = useMemo(() => cards && storeIds.map((storeId) => cards.find((s) => s.id === storeId) ?? null), [cards, storeIds])
 
   const mine = ballot?.votes.find((v) => v.mine)
@@ -125,7 +127,7 @@ function Ballot({ id, storeIds, codes, made, onDraw }) {
                   {store ? (
                     <label className="pk-open">
                       <input type="checkbox" checked={on} onChange={() => toggle(i + 1)} aria-label={tr('{store_name} 고르기', { store_name: storeName(store.store_name) })} />
-                      <PickStore store={store} />
+                      <PickStore store={store} off={offToday?.[store.id]} />
                       <i className="pk-check" aria-hidden="true"><Icon name="check" size={18} strokeWidth={3} /></i>
                     </label>
                   ) : <p className="pk-gone">{tr('지금은 볼 수 없는 식당이에요.')}</p>}

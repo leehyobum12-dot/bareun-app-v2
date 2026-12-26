@@ -6,6 +6,7 @@ import { useQuery, useQueryClient } from '@tanstack/react-query'
 import MobileFrame from '@/shared/ui/MobileFrame'
 import Button from '@/shared/ui/Button'
 import EmptyState from '@/shared/ui/EmptyState'
+import NoticeBar from '@/shared/ui/NoticeBar'
 import SodiumBadge from '@/shared/ui/SodiumBadge'
 import CertBadge from '@/shared/ui/CertBadge'
 import { districtOf } from '@/shared/constants/region'
@@ -228,6 +229,7 @@ export default function OwnerDashboard() {
           <button className="ow-logout" onClick={logout}>로그아웃</button>
         </div>
       </header>
+      <NoticeBar />
 
       {/* [F-7] pending 배너: 계속 작성 + 연동 취소 */}
       {status === 'pending' && (

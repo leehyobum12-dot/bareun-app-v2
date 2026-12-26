@@ -1,4 +1,4 @@
-// 공지 · 기능: 홈에 공지를 띄우고, 문제가 있는 기능을 잠시 끈다
+// 공지 · 기능: 홈과 사장님 라운지에 공지를 띄우고, 문제가 있는 기능을 잠시 끈다
 import { useState } from 'react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import Button from '@/shared/ui/Button'
@@ -32,7 +32,7 @@ function NoticeForm({ onDone }) {
     setBusy(true)
     try {
       await AdminApi.addNotice({ body, tone, startsAt: starts ? new Date(starts).toISOString() : null, endsAt: new Date(ends).toISOString() })
-      toast.success('공지를 올렸습니다. 손님 화면에는 5분 안에 나와요.')
+      toast.success('공지를 올렸습니다. 손님과 사장님 화면에는 5분 안에 나와요.')
       setBody('')
       await onDone()
     } catch (err) {
@@ -166,7 +166,7 @@ export default function AdminNotices() {
           <EmptyState title="공지와 기능을 불러오지 못했어요" description={error.message} actionLabel="다시 시도" onAction={() => refetch()} />
         ) : !data ? <div className="ow-loading">불러오는 중…</div> : (
           <div className="usage-body">
-            <Card title="공지 올리기" sub="홈 화면 위쪽에 나와요"><NoticeForm onDone={reload} /></Card>
+            <Card title="공지 올리기" sub="홈과 사장님 라운지 위쪽에 나와요"><NoticeForm onDone={reload} /></Card>
             <div className="usage-col">
               <Card title="기능 켜고 끄기" sub="문제가 생기면 그 기능만 잠시 끄세요"><Switches switches={data.switches ?? []} onDone={reload} /></Card>
               <Card title="올린 공지" sub="최근 20개"><Notices notices={data.notices} onDone={reload} /></Card>

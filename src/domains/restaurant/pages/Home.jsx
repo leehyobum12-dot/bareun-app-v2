@@ -19,6 +19,7 @@ import { useDebounce } from '@/shared/hooks/useDebounce';
 import { useMediaQuery, WIDE_SCREEN } from '@/shared/hooks/useMediaQuery';
 import { BIZ_TYPE } from '@/shared/constants/tag';
 import { MAX_ROWS, RestaurantApi } from '../api/restaurant.api';
+import { useOffToday } from '../hooks/useOffToday';
 import { buildAvoidTags, unmappedDiseases, sortKnownAvoidTagsFirst } from '../lib/avoidTags';
 import { distanceMeters } from '@/core/utils/distance';
 import { sponsorFor } from '@/core/lib/sponsor';
@@ -254,7 +255,7 @@ export default function Home() {
   }, [filters.keyword, markersReady, markers, queryClient, regions, emds]);
 
   // 오늘 쉬는 가게. 못 불러와도 목록은 그대로 쓴다
-  const { data: offToday } = useQuery({ queryKey: ['store-board', 'today'], queryFn: RestaurantApi.listOffToday });
+  const { data: offToday } = useOffToday();
 
   // 검색이나 필터를 바꾸면 AI 추천 표시를 풀어 새 조건의 식당이 지도에 보이게 한다
   const lastFilters = useRef(filters);

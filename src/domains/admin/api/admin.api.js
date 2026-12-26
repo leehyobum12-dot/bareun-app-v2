@@ -85,6 +85,14 @@ export const AdminApi = {
     return rpc('admin_watch', {}, '매일 살펴보기를 불러오지 못했습니다.')
   },
 
+  /** 사장님이나 손님 한 사람에게 알린다. 하던 일은 이미 끝났으므로 실패해도 던지지 않고 false를 준다 */
+  async notify(userId, { title, body, deeplink }) {
+    const { error } = await supabase.functions.invoke('send-push', { body: { userIds: [userId], title, body, deeplink } })
+      .catch((e) => ({ error: e }))
+    if (error) console.warn('[AdminApi] 알림 보내기 실패:', error)
+    return !error
+  },
+
   /** 내 기기와 슬랙으로 시험 알림을 보낸다. sent는 받은 기기 수, slack은 ok, failed, off(연결 안 함) */
   async sendTestPush(userId) {
     const { data } = await run(

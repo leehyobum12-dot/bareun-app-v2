@@ -12,6 +12,7 @@ import { useAppState } from '@/shared/hooks/useAppState'
 import { useStamps } from '@/domains/stamps/hooks/useStamps'
 import { distanceMeters } from '@/core/utils/geo'
 import { RestaurantApi } from '@/domains/restaurant/api/restaurant.api'
+import { useOffToday } from '@/domains/restaurant/hooks/useOffToday'
 import { buildAvoidTags } from '@/domains/restaurant/lib/avoidTags'
 import RegionPicker from '@/domains/restaurant/components/RegionPicker'
 import { regionName } from '@/domains/restaurant/lib/regionName'
@@ -59,7 +60,7 @@ export default function Today() {
   const { data: cards, isError: cardsFailed, refetch: refetchCards } = area?.kind === 'saved' ? saved : inRegions
   const isError = cardsFailed || (area?.kind === 'near' && indexFailed && !index.length)
   const refetch = () => (regions || area?.kind === 'saved' ? refetchCards() : refetchIndex())
-  const { data: offToday, isPending: offPending } = useQuery({ queryKey: ['store-board', 'today'], queryFn: RestaurantApi.listOffToday })
+  const { data: offToday, isPending: offPending } = useOffToday()
 
   const pool = useMemo(() => cards?.filter((s) => {
     if (area.kind === 'saved') return !['closed', 'sold_out'].includes(offToday?.[s.id]) && !s.avoid_tags?.some((t) => avoidTags?.includes(t)) // 직접 저장한 곳은 인증 기준으로 거르지 않는다
