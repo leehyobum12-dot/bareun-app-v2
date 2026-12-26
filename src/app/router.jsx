@@ -34,6 +34,7 @@ if (window.location.pathname === '/' || window.location.pathname.startsWith('/r/
   startFirstLoad(queryClient).catch(() => {}) // 실패하면 홈이 다시 받는다
 }
 const Help = lazy(() => import('@/domains/support/pages/Help'))
+const Saved = lazy(() => import('@/domains/stamps/pages/Saved'))
 const Stamps = lazy(() => import('@/domains/stamps/pages/Stamps'))
 const Diary = lazy(() => import('@/domains/stamps/pages/Diary'))
 const Local = lazy(() => import('@/domains/local/pages/Local'))
@@ -277,6 +278,7 @@ const routes = [
         children: [
           { path: '/mypage', element: page(MyPage) },
           { path: '/alerts', element: page(Alerts) },
+          { path: '/saved', element: page(Saved) },
           { path: '/stamps', element: page(Stamps) },
           { path: '/diary', element: page(Diary) },
           { path: '/local/new', element: page(LocalNew) },

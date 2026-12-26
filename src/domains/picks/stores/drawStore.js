@@ -15,6 +15,7 @@ export const useDrawStore = create((set, get) => ({
   list: null, // 아직 한 번도 뽑거나 담지 않았으면 null
   stale: true, // 처음이거나 지역을 바꿔 화면이 새로 뽑아야 하면 true
   seen: new Set(),
+  unpicked: [], // 저장한 식당의 같이 고르기에서 이번 투표에 넣지 않기로 한 번호
   round: 0, // 다시 뽑을 때마다 카드를 새로 나타나게 한다
 
   /** 지역을 바꾸면 새로 뽑는다. 처음 정할 때는 상세에서 담아 둔 식당을 그대로 둔다 */
@@ -30,6 +31,7 @@ export const useDrawStore = create((set, get) => ({
     return next.some((p) => !before.some((b) => b.store.id === p.store.id))
   },
 
+  setUnpicked: (unpicked) => set({ unpicked }),
   toggleKeep: (id) => set((s) => ({ list: s.list.map((p) => (p.store.id === id ? { ...p, keep: !p.keep } : p)) })),
   remove: (id) => set((s) => ({ list: s.list.filter((p) => p.store.id !== id) })),
 
