@@ -42,6 +42,7 @@ const LocalMine = lazy(() => import('@/domains/local/pages/LocalMine'))
 const Today = lazy(() => import('@/domains/picks/pages/Today'))
 const GroupPick = lazy(() => import('@/domains/picks/pages/GroupPick'))
 const MyPage = lazy(() => import('@/domains/account/pages/MyPage'))
+const Alerts = lazy(() => import('@/domains/account/pages/Alerts'))
 const OwnerDashboard = lazy(() => import('@/domains/owner/pages/OwnerDashboard'))
 const AdminDashboard = lazy(() => import('@/domains/admin/pages/AdminDashboard'))
 const AdminGate = lazy(() => import('@/domains/admin/components/AdminGate'))
@@ -274,6 +275,7 @@ const routes = [
         element: <RequireOnboarded />,
         children: [
           { path: '/mypage', element: page(MyPage) },
+          { path: '/alerts', element: page(Alerts) },
           { path: '/stamps', element: page(Stamps) },
           { path: '/local/new', element: page(LocalNew) },
           { path: '/local/mine', element: page(LocalMine) },

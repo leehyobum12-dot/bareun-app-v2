@@ -74,8 +74,10 @@ export function LanguageRow() {
   return (
     <>
       <button type="button" className="mp-menu-row" onClick={() => setOpen(true)} aria-haspopup="dialog">
-        <div><strong>{tr('언어')}</strong><small lang="en">Language</small></div>
-        <span className="lang-row-next" lang={code}><Icon name="globe" size={18} />{name}</span>
+        <Icon name="globe" size={22} />
+        <strong>{tr('언어')}{lang() !== 'en' && <span lang="en"> Language</span>}</strong>
+        <span className="lang-row-next" lang={code}>{name}</span>
+        <Icon name="chevron-right" size={20} className="mp-menu-chev" />
       </button>
       {open && <LanguageSheet onClose={() => setOpen(false)} />}
     </>
