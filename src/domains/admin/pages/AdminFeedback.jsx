@@ -10,6 +10,7 @@ import Button from '@/shared/ui/Button'
 import EmptyState from '@/shared/ui/EmptyState'
 import { useToast } from '@/shared/ui/ToastProvider'
 import AdminPageHead from '../components/AdminPageHead'
+import ClosedEvidence from '../components/ClosedEvidence'
 import { AdminApi } from '../api/admin.api'
 import { timeLabel } from '../lib/usageFormat'
 import './usage.css'
@@ -98,6 +99,7 @@ function Item({ item: f, onDone }) {
           <textarea id={`reply-${f.id}`} className="textarea" rows={3} maxLength={2000} value={reply} onChange={(e) => setReply(e.target.value)} />
           {isPhoneReport(f) ? <PhoneChoice item={f} busy={busy} onSettle={settlePhone} /> : (
             <>
+              {f.kind === 'report' && f.reason === 'closed' && f.restaurant_id && <ClosedEvidence id={f.id} />}
               {HINTS[f.kind] && <p className="tool-hint">{HINTS[f.kind]}</p>}
               <div className="admin-actions">
                 {!inquiry && <Button variant="ghost" block disabled={busy} onClick={() => closeAs('rejected')}>반영하지 않음</Button>}

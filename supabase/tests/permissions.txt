@@ -43,6 +43,7 @@
 회원 기능     public.admin_access_logs(bigint)
 회원 기능     public.admin_add_notice(text,text,timestamp with time zone,timestamp with time zone)
 회원 기능     public.admin_close_feedback(bigint,text,text)
+회원 기능     public.admin_closed_evidence(bigint)
 회원 기능     public.admin_confirm_review(uuid,timestamp with time zone,text,text,text)
 회원 기능     public.admin_decide_local(bigint,boolean,text,boolean)
 회원 기능     public.admin_doc_finished(text)

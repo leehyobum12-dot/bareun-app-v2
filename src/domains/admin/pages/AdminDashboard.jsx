@@ -5,7 +5,8 @@ import { useQuery, useQueryClient } from '@tanstack/react-query'
 import Button from '@/shared/ui/Button'
 import EmptyState from '@/shared/ui/EmptyState'
 import { useToast } from '@/shared/ui/ToastProvider'
-import { AdminApi, pendingQuery, todoQuery } from '../api/admin.api'
+import { AdminApi, pendingQuery, reviewChecksQuery, todoQuery } from '../api/admin.api'
+import { rejectDraft } from '../lib/rejectDrafts'
 import ReviewSummary from '../components/ReviewSummary'
 import ReviewChecks from '../components/ReviewChecks'
 import AdminModal from '../components/AdminModal'
@@ -95,7 +96,8 @@ export default function AdminDashboard() {
   // 반려 모달 열기
   const openRejectModal = (item) => {
     setRejectModal(item)
-    setRejectReason('')
+    // 국세청 조회 결과가 있으면 사유 초안을 채운다. 관리자가 고쳐서 확정한다
+    setRejectReason(rejectDraft(queryClient.getQueryData(reviewChecksQuery(item).queryKey)?.nts_result))
   }
 
   // 반려 처리 (사유 포함)

@@ -253,6 +253,8 @@ Vercel과 다른 점: `assets` 파일은 무료 요청 횟수를 아끼려고 Wo
 
 관리자 도구를 켜는 순서: `supabase/sql/monitoring.sql` 다음에 `supabase/sql/admin_tools.sql`을 실행한 뒤 앱을 배포합니다. 먼저 배포하면 홈은 그대로 나오지만 신고와 관리자 도구가 오류 안내를 냅니다. 기능을 끄는 스위치는 화면뿐 아니라 DB 함수도 막습니다.
 
+사장님 서류의 국세청 조회를 저절로 하려면 `check-business` 함수를 다시 배포한 뒤(`verify_jwt = false`) `supabase/sql/security_watch.sql` 다음에 `supabase/sql/admin_auto_checks.sql`을 실행하고 앱을 배포합니다. 10분마다 새로 들어온 서류만 묻고, 승인과 반려는 관리자가 정합니다.
+
 ### 권한 자동 시험
 
 PR마다 빈 Postgres에 운영과 같은 구조를 만들고, 비회원 · 회원 · 사장님 · 관리자로 직접 요청해 봅니다. 남의 건강 정보나 서류가 보이거나, 확인 없이 부를 수 있는 관리자 기능이 생기면 PR을 합칠 수 없습니다. 이름이 `admin_`으로 시작하는 함수는 저절로 시험합니다.
