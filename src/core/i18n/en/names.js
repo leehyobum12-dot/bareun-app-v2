@@ -15,7 +15,7 @@ export const memo = (fn) => {
 /* ── 동네 ── */
 
 const UNITS = { 시: 'si', 군: 'gun', 구: 'gu', 읍: 'eup', 면: 'myeon', 동: 'dong', 리: 'ri' }
-const AREAS = { '전체 지역': 'All areas', '전체 동네': 'All neighborhoods', 연동: 'Yeon-dong', 전남광주: 'Jeonnam-Gwangju', 세종특별자치시: 'Sejong', 부산광역시: 'Busan', 대구광역시: 'Daegu', 울산광역시: 'Ulsan', 서울특별시: 'Seoul', 인천광역시: 'Incheon', 대전광역시: 'Daejeon' }
+const AREAS = { '전체 지역': 'All areas', '전체 동네': 'All neighborhoods', 연동: 'Yeon-dong', 전남광주: 'Jeonnam-Gwangju', 세종특별자치시: 'Sejong', 부산광역시: 'Busan', 대구: 'Daegu', 대구광역시: 'Daegu', 울산광역시: 'Ulsan', 서울특별시: 'Seoul', 인천광역시: 'Incheon', 대전광역시: 'Daejeon' }
 
 /** 애월읍 Aewol-eup, 하귀2리 Hagwi 2-ri */
 const town = memo((name) => {
