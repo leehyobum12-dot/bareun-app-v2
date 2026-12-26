@@ -92,6 +92,8 @@ export const messages = {
   'AI에게 물어보기': 'Hỏi AI',
   '보내기': 'Gửi',
   '외 {rest}개': '+{rest} khác',
+  '대표 메뉴': 'Món chính',
+  '메뉴와 가격은 바뀔 수 있으니 가게에 확인해 주세요.': 'Món ăn và giá có thể thay đổi, vui lòng hỏi quán.',
   'AI 이용 동의 (선택)': 'Đồng ý dùng AI (tùy chọn)',
   '적어 주신 질문을 AI가 읽고 식당을 골라요. 건강 이야기를 적으시면 그 내용도 함께 전달돼요.': 'AI đọc câu hỏi của bạn và chọn nhà hàng. Nếu bạn nhắc đến sức khỏe, nội dung đó cũng được gửi đi.',
   '보내는 것': 'Nội dung được gửi',

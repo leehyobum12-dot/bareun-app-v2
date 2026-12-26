@@ -400,12 +400,6 @@ html:has(.home) {
   outline: 3px solid var(--brand-600);
   outline-offset: -3px;
 }
-.r-card-menu {
-  margin: 4px 0 0;
-  font-weight: 500;
-  color: var(--ink-700);
-  line-height: 1.4;
-}
 .r-card-addr {
   margin: 2px 0 0;
   font-size: var(--text-sm);
@@ -987,6 +981,67 @@ body:has(.home--chat) .toast-stack {
   flex-wrap: wrap;
   gap: 6px;
 }
+.rd-menu {
+  margin: 20px 0;
+}
+.rd-menu h3 {
+  margin: 0 0 8px;
+  font-size: var(--text-base);
+  font-weight: 700;
+}
+.rd-menu h3 span {
+  color: var(--brand-600);
+}
+.rd-menu ul {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.rd-menu li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+}
+/* 홀수일 때 첫 메뉴가 한 줄을 다 써서 끝에 빈칸이 남지 않는다 */
+.rd-menu li:first-child:nth-last-child(odd) {
+  grid-column: 1 / -1;
+}
+.rd-menu-dish {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: var(--gray-100);
+  color: var(--ink-500);
+}
+.rd-menu-dish .dish {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.rd-menu-name {
+  min-width: 0;
+  font-size: var(--text-sm);
+  font-weight: 600;
+  line-height: 1.35;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+.rd-menu > p {
+  margin: 8px 0 0;
+  font-size: var(--text-xs);
+  color: var(--ink-500);
+  word-break: keep-all;
+}
 .r-card-off {
   background: var(--danger-100);
   color: var(--danger-600);
@@ -1071,6 +1126,7 @@ body:has(.home--chat) .toast-stack {
   flex: 1;
   min-width: 0;
   margin: 0;
+  word-break: keep-all;
   overflow-wrap: anywhere;
 }
 .rd-report {

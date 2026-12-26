@@ -151,3 +151,9 @@ button.ow-back{display:grid;place-items:center;width:44px;height:44px;margin-lef
 .notice-bar .icon{flex:none}
 .notice-bar p{flex:1;min-width:0;margin:0;font-weight:600;word-break:keep-all;overflow-wrap:anywhere}
 .notice-bar button{flex:none;display:grid;place-items:center;width:var(--touch-sm);height:var(--touch-sm);padding:0;border:0;background:none;color:inherit}
+
+/* 목록의 대표 메뉴 이름표 (MenuTags) */
+.menu-tags{display:flex;flex-wrap:wrap;align-items:center;gap:4px;margin-block:4px;font-size:var(--text-sm);line-height:1.35}
+.menu-tag{padding:2px 8px;border:1px solid var(--line-strong);border-radius:8px;color:var(--ink-900);font-weight:500;overflow-wrap:anywhere}
+.menu-rest{color:var(--ink-500)}
+.menu-biz{display:block;font-size:var(--text-sm);color:var(--ink-700)}
