@@ -1,6 +1,6 @@
 // 앱을 처음 열 때 언어를 고르는 화면. 고르는 동안 뒤에서 식당과 지도를 받아 두므로 고른 뒤에는 바로 열린다
 import { useEffect, useRef, useState } from 'react'
-import { languageNeeded, loadEnglish, setLanguage, useLanguage } from '@/core/i18n'
+import { deviceLanguage, LANGUAGES, languageNeeded, loadLanguage, setLanguage, useLanguage } from '@/core/i18n'
 import BrandMark from './BrandMark'
 import Icon from './Icon'
 import { Soban } from './Dish'
@@ -25,7 +25,7 @@ function Chooser() {
 
   useEffect(() => {
     first.current?.focus({ preventScroll: true })
-    loadEnglish().catch(() => {}) // 실패하면 영어를 누를 때 다시 받는다
+    loadLanguage(deviceLanguage()).catch(() => {}) // 고를 것 같은 언어를 미리 받는다. 실패하면 누를 때 다시 받는다
     document.body.style.overflow = 'hidden'
     return () => { document.body.style.overflow = '' }
   }, [])
@@ -50,15 +50,14 @@ function Chooser() {
       <div className="lang-panel">
         <h1 id="lang-title">언어를 골라 주세요<span lang="en">Choose your language</span></h1>
         <div className="lang-choices">
-          <button type="button" ref={first} className="lang-choice" disabled={busy} onClick={() => choose('ko')}>
-            <strong>한국어</strong><Icon name="chevron-right" size={24} />
-          </button>
-          <button type="button" className="lang-choice" lang="en" disabled={busy} onClick={() => choose('en')}>
-            <strong>English</strong><Icon name="chevron-right" size={24} />
-          </button>
+          {LANGUAGES.map(({ code, name }, i) => (
+            <button key={code} type="button" ref={i ? null : first} className="lang-choice" lang={code} disabled={busy} onClick={() => choose(code)}>
+              <strong>{name}</strong><Icon name="chevron-right" size={20} />
+            </button>
+          ))}
         </div>
         {failed
-          ? <p className="lang-note lang-failed" role="alert">영어를 불러오지 못했어요. 인터넷 연결을 확인해 주세요.<br /><span lang="en">We couldn’t load English. Check your connection and try again.</span></p>
+          ? <p className="lang-note lang-failed" role="alert">고른 언어를 불러오지 못했어요. 인터넷 연결을 확인해 주세요.<br /><span lang="en">We couldn’t load this language. Check your connection and try again.</span></p>
           : <p className="lang-note">나중에 언제든 바꿀 수 있어요<br /><span lang="en">You can change this at any time</span></p>}
       </div>
     </div>

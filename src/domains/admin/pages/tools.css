@@ -98,3 +98,5 @@
 .tool-quotes .off q{color:var(--ink-500);text-decoration:line-through}
 .tool-check{display:flex;gap:10px;margin-top:12px;font-size:var(--text-sm);font-weight:600;cursor:pointer}
 .tool-check input{flex:none;width:22px;height:22px;margin:0;accent-color:var(--brand-600)}
+.tool-ip{overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+.tool-ip + .status-tone{flex:none}

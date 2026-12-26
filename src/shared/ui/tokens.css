@@ -39,8 +39,9 @@
   --kakao-bg:#FEE500; --kakao-ink:#191919;
   --google-bg:#E8F0FE; --google-ink:#1765CC;
 
-  --font-display:'Pretendard Variable',Pretendard,-apple-system,sans-serif;
-  --font-body:'Pretendard Variable',Pretendard,-apple-system,sans-serif;
+  /* --cjk는 중국어와 일본어의 기기 글꼴 (language.css) */
+  --font-display:'Pretendard Variable',Pretendard,var(--cjk,-apple-system),sans-serif;
+  --font-body:'Pretendard Variable',Pretendard,var(--cjk,-apple-system),sans-serif;
 
   /* 시니어 사이징 */
   /* 글자 1px. 휴대폰 설정에서 글자를 키우면 rem이 커져 함께 커진다 (index.html의 text-scale이 켠다).

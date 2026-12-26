@@ -5,7 +5,7 @@ import { useQuery, useQueryClient } from '@tanstack/react-query'
 import Button from '@/shared/ui/Button'
 import EmptyState from '@/shared/ui/EmptyState'
 import { useToast } from '@/shared/ui/ToastProvider'
-import { AdminApi, pendingQuery, reviewChecksQuery } from '../api/admin.api'
+import { AdminApi, pendingQuery, reviewChecksQuery, todoQuery } from '../api/admin.api'
 import { rejectDraft } from '../lib/rejectDrafts'
 import ReviewSummary from '../components/ReviewSummary'
 import ReviewChecks from '../components/ReviewChecks'
@@ -43,14 +43,15 @@ export default function AdminDashboard() {
 
   const reload = () => {
     queryClient.invalidateQueries({ queryKey: pendingQuery.queryKey })
+    queryClient.invalidateQueries({ queryKey: todoQuery.queryKey })
     queryClient.invalidateQueries({ queryKey: ['admin', 'insights'] })
   }
   // 진행 중인 목록 조회가 실패했을 때 '심사 없음'으로 보이지 않게 구분한다
   const loadFailed = isError && items.length === 0
 
-  const viewDoc = async (path, title) => {
+  const viewDoc = async (id, path, title) => {
     try {
-      setPreview({ url: await AdminApi.getSignedUrl(path), title })
+      setPreview({ url: await AdminApi.getSignedUrl(id, path), title })
     } catch {
       toast.error('이미지를 불러오지 못했습니다.')
     }
@@ -148,7 +149,7 @@ export default function AdminDashboard() {
         {[...keys].map((key) => {
           const name = CERT_KEY_TO_NAME[key] || key
           return paths[key] ? (
-            <Button key={key} variant="ghost" block size="sm" onClick={() => viewDoc(paths[key], name)}>📎 {name}</Button>
+            <Button key={key} variant="ghost" block size="sm" onClick={() => viewDoc(item.id, paths[key], name)}>📎 {name}</Button>
           ) : (
             <span key={key} className="admin-missing">⚠️ {name}: 증명서 없음 {item.restaurants?.is_verified ? '(공공데이터에 있던 마크일 수 있음)' : '(승인해도 이 마크는 표시되지 않음)'}</span>
           )
@@ -187,7 +188,7 @@ export default function AdminDashboard() {
               {item.reject_reason && <p className="admin-prev">지난 반려 사유: {item.reject_reason}</p>}
 
               {item.biz_reg_url ? (
-                <Button variant="ghost" block onClick={() => viewDoc(item.biz_reg_url, '사업자등록증')} style={{ marginBottom: 8 }}>
+                <Button variant="ghost" block onClick={() => viewDoc(item.id, item.biz_reg_url, '사업자등록증')} style={{ marginBottom: 8 }}>
                   🔍 사업자등록증 확인
                 </Button>
               ) : (
