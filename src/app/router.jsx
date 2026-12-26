@@ -35,6 +35,7 @@ if (window.location.pathname === '/' || window.location.pathname.startsWith('/r/
 }
 const Help = lazy(() => import('@/domains/support/pages/Help'))
 const Stamps = lazy(() => import('@/domains/stamps/pages/Stamps'))
+const Diary = lazy(() => import('@/domains/stamps/pages/Diary'))
 const Local = lazy(() => import('@/domains/local/pages/Local'))
 const LocalDetail = lazy(() => import('@/domains/local/pages/LocalDetail'))
 const LocalNew = lazy(() => import('@/domains/local/pages/LocalNew'))
@@ -277,6 +278,7 @@ const routes = [
           { path: '/mypage', element: page(MyPage) },
           { path: '/alerts', element: page(Alerts) },
           { path: '/stamps', element: page(Stamps) },
+          { path: '/diary', element: page(Diary) },
           { path: '/local/new', element: page(LocalNew) },
           { path: '/local/mine', element: page(LocalMine) },
 

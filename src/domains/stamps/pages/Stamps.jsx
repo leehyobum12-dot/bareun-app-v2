@@ -1,4 +1,4 @@
-// 내 밥도장 (/stamps): 내 등급, 이번 달 목표, 전문 뱃지, 모은 도장, 저장한 식당, 최근 다녀온 곳
+// 내 밥도장 (/stamps): 내 등급, 이번 달 목표, 전문 뱃지, 모은 도장, 밥 일기로 가는 단추, 저장한 식당
 import { useNavigate } from 'react-router-dom'
 import MobileFrame from '@/shared/ui/MobileFrame'
 import EmptyState from '@/shared/ui/EmptyState'
@@ -9,9 +9,7 @@ import { useStamps } from '../hooks/useStamps'
 import GradeCard from '../components/GradeCard'
 import { countStamps, gradeOf, GUIDE, guideBadges, MONTH_GOAL, monthGoal } from '../lib/stamps'
 import '../components/stamps.css'
-import { dayWithYear } from '@/shared/utils/day'
 import { placeName, storeName, tr } from '@/core/i18n'
-import { useConfirm } from '@/shared/ui/ConfirmProvider'
 
 function StoreRow({ store, note, onOpen, action, label, onAction, busy }) {
   const text = (
@@ -45,9 +43,8 @@ function StampGrid({ list }) {
 }
 
 export default function Stamps() {
-  const confirm = useConfirm()
   const navigate = useNavigate()
-  const { data, isError, refetch, busy, save, removeVisit } = useStamps()
+  const { data, isError, refetch, busy, save } = useStamps()
   const openStore = (id) => navigate(`/r/${id}`, { state: { fromApp: true } })
   const stamps = data && countStamps(data)
   const guides = data && guideBadges(data)
@@ -89,6 +86,12 @@ export default function Stamps() {
               <div><dt>{tr('단골 식당')}</dt><dd>{stamps.regulars}</dd></div>
             </dl>
 
+            <button type="button" className="card st-diary" onClick={() => navigate('/diary')}>
+              <Icon name="calendar" size={24} />
+              <span><strong>{tr('밥 일기')}</strong><small>{tr('다녀온 날을 달력으로 보고 한 줄을 남겨요')}</small></span>
+              <Icon name="chevron-right" size={20} />
+            </button>
+
             <section className="card st-guides">
               <h2>{tr('전문 뱃지 · 동네 길잡이')}</h2>
               {guides.length > 0 && <StampGrid list={guides} />}
@@ -113,17 +116,6 @@ export default function Stamps() {
               ) : <p className="stamps-hint">{tr('마음에 드는 식당을 저장하면 인증이나 영업시간이 바뀔 때 알려 드려요.')}</p>}
             </section>
 
-            {data.recent.length > 0 && (
-              <section className="card">
-                <h2>{tr('최근 다녀온 곳')}</h2>
-                <ul className="stamps-stores">
-                  {data.recent.map((v) => (
-                    <StoreRow key={v.id} store={v.store} note={dayWithYear(v.on)} onOpen={openStore} busy={busy} action={tr('지우기')} label={tr('{store_name} {on} 기록 지우기', { store_name: storeName(v.store.store_name), on: dayWithYear(v.on) })}
-                      onAction={async () => (await confirm(tr('이 기록을 지울까요?\n도장, 뱃지, 등급도 그만큼 줄어들 수 있어요.'), { danger: true, confirmLabel: tr('지우기') })) && removeVisit(v.id)} />
-                  ))}
-                </ul>
-              </section>
-            )}
             <p className="stamps-note">{tr('저장과 기록은 나만 볼 수 있어요. 직접 누른 기록이라 방문을 확인한 것은 아니에요.')}</p>
           </>
         )}

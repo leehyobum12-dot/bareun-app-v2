@@ -41,10 +41,19 @@ export function useStamps() {
       () => StampsApi.save(storeId, saved),
       () => toast.success(saved ? tr('저장했어요. 인증이나 영업시간이 바뀌면 알려 드릴게요.') : tr('저장을 풀었어요.')),
     ),
-    visit: (storeId) => {
+    /** 방금 남긴 기록과 새로 이룬 것을 onDone에 넘긴다. 기록은 남았는데 다시 읽지 못했으면 알림만 띄운다 */
+    visit: (storeId, onDone) => {
       const before = query.data
-      start(() => StampsApi.visit(storeId), (after) => toast.success(after ? visitNews(before, after) : tr('다녀온 기록을 남겼어요.')))
+      start(() => StampsApi.visit(storeId), (after) => {
+        queryClient.invalidateQueries({ queryKey: ['diary'] })
+        const made = after?.recent.find((v) => v.store.id === storeId && v.on === after.today)
+        if (made) onDone({ ...made, news: visitNews(before, after) })
+        else toast.success(tr('다녀온 기록을 남겼어요.'))
+      })
     },
-    removeVisit: (id) => start(() => StampsApi.removeVisit(id), () => toast.success(tr('기록을 지웠어요.'))),
+    removeVisit: (id) => start(() => StampsApi.removeVisit(id), () => {
+      queryClient.invalidateQueries({ queryKey: ['diary'] })
+      toast.success(tr('기록을 지웠어요.'))
+    }),
   }
 }

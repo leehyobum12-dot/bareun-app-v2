@@ -1,9 +1,11 @@
 // 가게 상세의 '저장'과 '다녀왔어요', 그리고 이 식당의 단골 도장판
+import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import Button from '@/shared/ui/Button'
 import Icon from '@/shared/ui/Icon'
 import { useStamps } from '../hooks/useStamps'
 import { gradeOf, REGULAR } from '../lib/stamps'
+import DiarySheet from './DiarySheet'
 import './stamps.css'
 import { tr } from '@/core/i18n'
 
@@ -11,6 +13,7 @@ const CELLS = [1, 2, 3]
 
 export default function StoreStamp({ storeId, onJoin }) {
   const { data, isError, refetch, signedIn, busy, save, visit, removeVisit } = useStamps()
+  const [written, setWritten] = useState(null) // 방금 남긴 기록. 있으면 한 줄 적는 창을 연다
   const saved = Boolean(data?.saved.some((s) => s.id === storeId))
   const visits = data?.places.find((p) => p.id === storeId)?.visits ?? 0
   const today = data?.recent.find((v) => v.store.id === storeId && v.on === data.today)
@@ -30,7 +33,7 @@ export default function StoreStamp({ storeId, onJoin }) {
           onClick={() => (signedIn ? save(storeId, !saved) : onJoin())}>
           <Icon name="bookmark" size={20} />{saved ? tr('저장함') : tr('저장')}
         </Button>
-        <Button variant="soft" disabled={waiting || Boolean(today)} onClick={() => (signedIn ? visit(storeId) : onJoin())}>
+        <Button variant="soft" disabled={waiting || Boolean(today)} onClick={() => (signedIn ? visit(storeId, setWritten) : onJoin())}>
           <Icon name="check" size={20} />{today ? tr('오늘 다녀옴') : tr('다녀왔어요')}
         </Button>
       </div>
@@ -58,6 +61,7 @@ export default function StoreStamp({ storeId, onJoin }) {
           )}
         </div>
       )}
+      {written && <DiarySheet entry={written} onClose={() => setWritten(null)} />}
     </section>
   )
 }
