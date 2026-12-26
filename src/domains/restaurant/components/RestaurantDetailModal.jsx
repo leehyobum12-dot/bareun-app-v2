@@ -20,7 +20,7 @@ import DetailHead from './mobile/DetailHead'
 import StoreStamp from '@/domains/stamps/components/StoreStamp'
 import { areaParts } from '../lib/regions'
 import PickAdd from '@/domains/picks/components/PickAdd'
-import { bizName, isEnglish, locale, menuName, originalName, placeName, storeName, tr } from '@/core/i18n'
+import { bizName, isTranslated, locale, menuName, originalName, placeName, storeName, tr } from '@/core/i18n'
 
 const StoreReport = lazy(() => import('@/domains/support/components/StoreReport'))
 
@@ -55,7 +55,7 @@ export default function RestaurantDetailModal({ restaurant: r, onClose, onDirect
   const hasLocation = Boolean(r.lat && r.lng)
   const place = placeName(...areaParts(r), r.emd)
   // 도로명 주소는 택시와 지도 앱에 그대로 보여 줄 수 있게 한국어로 둔다
-  const address = isEnglish() && r.road_name ? <>{place}<span className="name-ko" lang="ko">{r.road_name}</span></> : r.road_name || place
+  const address = isTranslated() && r.road_name ? <>{place}<span className="name-ko" lang="ko">{r.road_name}</span></> : r.road_name || place
 
   const facts = [
     { icon: 'shield', title: tr('공공 지정'), text: official.length ? tr('{official}개 확인', { official: official.length }) : tr('확인된 정보 없음'), tone: official.length ? 'good' : 'none' },
@@ -86,7 +86,7 @@ export default function RestaurantDetailModal({ restaurant: r, onClose, onDirect
                 <h2 id="rd-title" className="rd-title">{storeName(r.store_name)}</h2>
                 {originalName(r.store_name) && <p className="name-ko" lang="ko">{r.store_name}</p>}
                 <p className="rd-sub">{[menuName(r.main_menu), bizName(r.biz_type)].filter(Boolean).join(' · ')}</p>
-                {isEnglish() && r.main_menu && <p className="name-ko" lang="ko">{r.main_menu}</p>}
+                {isTranslated() && r.main_menu && <p className="name-ko" lang="ko">{r.main_menu}</p>}
               </>
             ) : <DetailHead store={r} address={address} />}
 

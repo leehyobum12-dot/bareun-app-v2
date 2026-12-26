@@ -3,7 +3,7 @@ import { useModalA11y } from '@/shared/hooks/useModalA11y'
 import { isUsageOff, setUsageOff } from '@/core/lib/usage'
 import Button from './Button'
 import Icon from '@/shared/ui/Icon'
-import { isEnglish, tr, trLegal } from '@/core/i18n'
+import { isTranslated, tr, trLegal } from '@/core/i18n'
 
 function UsageSwitch() {
   const [on, setOn] = useState(() => !isUsageOff())
@@ -58,7 +58,7 @@ export default function LegalModal({ doc, onClose }) {
           </button>
         </div>
         <div className="legal-body">
-          {isEnglish() && <p className="legal-translated">{tr('영어 번역은 참고용이며, 한국어 원문이 우선합니다.')}</p>}
+          {isTranslated() && <p className="legal-translated">{tr('번역은 참고용이며, 한국어 원문이 우선합니다.')}</p>}
           {doc.sections.map((section, i) => (
             <section key={section.heading || i} className="legal-section">
               {section.heading && <h3>{heading(section.heading)}</h3>}

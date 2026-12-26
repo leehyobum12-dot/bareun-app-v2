@@ -1,0 +1,33 @@
+# PR마다 코드 검사, 테스트, 빌드를 돌린다. main은 이 검사(check)를 통과해야 합칠 수 있다.
+name: 코드 검사
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      # 하나가 실패해도 나머지를 돌려, 고칠 것을 한 번에 본다
+      - name: 코드 검사
+        run: npm run lint
+      - name: 테스트
+        if: ${{ !cancelled() }}
+        run: npm test
+      - name: 빌드
+        if: ${{ !cancelled() }}
+        run: npm run build

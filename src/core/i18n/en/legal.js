@@ -206,6 +206,8 @@ export const legal = {
     'All communication between the app and the server is encrypted, and we neither receive nor store passwords (you log in with Google or Kakao).',
   '개인정보를 다루는 사람을 운영 책임자로 제한합니다.':
     'Only the person responsible for operating the service handles personal information.',
+  '관리자가 회원 정보나 사장님 서류를 열어 보면 언제, 어디서, 누구의 것을 봤는지 기록하고 정기적으로 점검합니다. 이 기록은 고칠 수 없게 2년 동안 보관한 뒤 지우며, 탈퇴한 회원의 것은 회원 번호만 남습니다.':
+    "When an administrator opens member information or owners' documents, we record when, from where and whose information was viewed, and review these records regularly. The records cannot be altered, are kept for 2 years and then deleted. For deleted accounts, only the member number remains.",
   '자동 수집 장치의 설치 · 운영과 거부':
     'Automatic collection and how to refuse it',
   '방문 수를 세기 위해 브라우저 저장소(localStorage)에 임의 번호를 저장합니다. 광고에 쓰거나 다른 회사에 제공하지 않습니다.':
@@ -244,6 +246,8 @@ export const legal = {
     "The items about Choose Together votes apply from the day that feature becomes available.",
   '동네 손맛 추천 관련 항목은 그 기능을 제공하기 시작한 날부터 적용됩니다.':
     'The items on Local Flavors recommendations apply from the day we start offering the feature.',
+  '관리자 조회 기록 관련 항목은 기록을 남기기 시작한 날부터 적용됩니다.':
+    'The part about records of administrator access applies from the day we start keeping them.',
   '신고와 문의 관련 항목은 신고 · 문의 화면을 제공하기 시작한 날부터 적용됩니다.':
     'The items on reports and questions apply from the day we start offering the Report · Ask screen.',
   '사장님의 대표자 이름과 개업일, 국세청 확인 관련 항목은 등록 신청서에서 이 정보를 받기 시작한 날부터 적용됩니다.':
