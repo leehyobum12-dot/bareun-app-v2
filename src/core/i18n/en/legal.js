@@ -82,6 +82,8 @@ export const legal = {
     'For AI chat (optional consent): the questions you write and the chat. They are used only while the answer is being written and are not stored. Only the number of uses per day and the time of your consent are kept.',
   '신고와 문의 이용 시: 고른 항목과 적은 내용. 권리 침해 신고는 답을 받을 연락처를 함께 받습니다. 로그인하고 보낸 문의와 식당 정보 신고는 답변을 전하고 정보 지킴이 도장을 드리기 위해 회원 계정과 연결하며, 권리 침해 신고와 로그인하지 않고 보낸 신고는 계정과 연결하지 않습니다.':
     'For reports and questions: the items you choose and what you write. For reports of rights violations we also receive a contact for our reply. Questions and restaurant info reports sent while logged in are linked to your account so that we can send a reply and give you the Info Keeper stamp. Reports of rights violations and reports sent without logging in are not linked to an account.',
+  '밥 일기에 적을 때(선택): 다녀온 식당마다 고른 느낌과 직접 적은 한 줄 메모. 본인만 볼 수 있으며 사장님이나 다른 회원에게 보이지 않습니다.':
+    'When you write in the meal diary (optional): the feeling you choose and the one-line note you write for each restaurant you visited. Only you can see them. Owners and other members cannot.',
   "식당 저장과 밥도장 이용 시(선택): 저장한 식당, '다녀왔어요'를 누른 식당과 날짜, 정보 지킴이 도장을 받은 때. 회원이 직접 누른 것만 기록하며 기기의 위치와 견주지 않습니다. 사장님이나 다른 회원에게 보이지 않습니다.":
     "For saved restaurants and stamps (optional): the restaurants you save, the restaurants and dates for which you tap 'I ate here', and when you received the Info Keeper stamp. Only what you tap yourself is recorded, and it is not compared with the location of your device. Owners and other members cannot see it.",
   "동네 손맛에 식당을 추천할 때(선택): 추천한 식당, 고른 이유, 한 줄 소개, 추천한 때, '기대와 달랐어요'를 누른 식당. 한 줄 소개와 추천한 달은 이름 없이 모두에게 보이고, 누가 추천했는지는 다른 회원이나 식당에 보이지 않습니다.":
@@ -108,6 +110,8 @@ export const legal = {
     'To compile statistics on visits, return visits, where visitors come from, time spent and how they signed up',
   '사장님 신원 · 인증 서류 심사':
     "To review owners' identity and certification documents",
+  '밥 일기 보여 주기. 느낌과 메모는 광고 상품을 고르거나 통계를 내는 데 쓰지 않습니다.':
+    'Showing your meal diary. Feelings and notes are not used to choose ads or to make statistics.',
   '저장한 식당과 다녀온 기록 보여 주기, 저장한 식당의 인증 · 영업시간 · 영업 여부가 바뀌었을 때 알림, 밥도장 · 뱃지 · 등급 · 이번 달 목표 제공':
     'To show saved restaurants and visits, to notify you when the certification, hours or opening status of a saved restaurant changes, and to provide stamps, badges, levels and monthly goals',
   '동네 손맛에 소개할 식당 고르기와 추천 진행 상황 알리기, 광고나 거짓 추천 거르기(가입한 날과 추천한 날을 견줍니다)':
@@ -126,6 +130,8 @@ export const legal = {
     "In principle, as soon as you ask to delete your account (by doing so on 'My page' in the app), the health and personal information we collected is permanently destroyed without delay and in a way that cannot be recovered from the database.",
   '사장님 서류 사진과 대표자 이름, 개업일은 심사가 끝나면 지웁니다. 사업자등록번호와 심사 결과는 가게 연결을 끊거나 탈퇴할 때까지 보관합니다.':
     "Photos of owners' documents, the representative's name and the opening date are deleted when the review is finished. The business registration number and the result of the review are kept until the restaurant is unlinked or the account is deleted.",
+  '밥 일기의 느낌과 메모는 직접 지우거나 탈퇴할 때까지 보관합니다. 다녀온 기록을 지우면 그 기록의 느낌과 메모도 함께 지웁니다.':
+    'Feelings and notes in the meal diary are kept until you delete them or close your account. When you delete a visit, its feeling and note are deleted too.',
   '저장한 식당과 다녀온 기록은 직접 지우거나 탈퇴할 때까지 보관합니다. 정보 지킴이 도장은 탈퇴할 때까지 보관합니다.':
     'Saved restaurants and visits are kept until you delete them or your account. The Info Keeper stamp is kept until you delete your account.',
   "식당 추천과 '기대와 달랐어요'는 직접 거두거나 탈퇴할 때까지 보관합니다. 거두거나 탈퇴하면 한 줄 소개도 함께 지웁니다.":
@@ -234,6 +240,8 @@ export const legal = {
     'Effective date',
   '이 개인정보처리방침은 {day1}부터 적용됩니다. (이전 시행일: {day2})':
     'This privacy policy applies from {day1}. (Previous effective date: {day2})',
+  '밥 일기 관련 항목은 그 기능을 제공하기 시작한 날부터 적용됩니다.':
+    'The items about the meal diary apply from the day the feature becomes available.',
   '식당 저장과 밥도장 관련 항목은 그 기능을 제공하기 시작한 날부터 적용됩니다.':
     'The items on saved restaurants and stamps apply from the day we start offering the feature.',
   '같이 고르기 투표에 참여할 때(선택): 직접 적은 이름이나 별명, 몇 번째 식당을 골랐는지, 투표한 때, 그 투표에서만 쓰는 임의 번호. 회원 번호와 잇지 않으며, 어느 식당인지는 서버로 보내지 않습니다. 이름과 고른 것은 링크를 가진 사람에게 보입니다.':

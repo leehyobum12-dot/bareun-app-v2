@@ -81,6 +81,8 @@ export const legal = {
     'Khi dùng trò chuyện AI (đồng ý tùy chọn): câu hỏi và nội dung trò chuyện bạn viết. Chỉ dùng trong lúc tạo câu trả lời và không lưu; chúng tôi chỉ lưu số lần dùng mỗi ngày và thời điểm đồng ý.',
   '신고와 문의 이용 시: 고른 항목과 적은 내용. 권리 침해 신고는 답을 받을 연락처를 함께 받습니다. 로그인하고 보낸 문의와 식당 정보 신고는 답변을 전하고 정보 지킴이 도장을 드리기 위해 회원 계정과 연결하며, 권리 침해 신고와 로그인하지 않고 보낸 신고는 계정과 연결하지 않습니다.':
     'Khi gửi báo cáo và câu hỏi: mục bạn chọn và nội dung bạn viết. Báo cáo vi phạm quyền kèm theo liên hệ để nhận trả lời. Câu hỏi và báo cáo thông tin quán gửi khi đã đăng nhập được gắn với tài khoản để trả lời bạn và trao con dấu Người giữ thông tin; báo cáo vi phạm quyền và báo cáo gửi khi chưa đăng nhập không gắn với tài khoản.',
+  '밥 일기에 적을 때(선택): 다녀온 식당마다 고른 느낌과 직접 적은 한 줄 메모. 본인만 볼 수 있으며 사장님이나 다른 회원에게 보이지 않습니다.':
+    'Khi viết nhật ký bữa ăn (tùy chọn): cảm nhận bạn chọn và ghi chú một dòng bạn viết cho mỗi quán đã ghé. Chỉ bạn xem được, chủ quán và thành viên khác không thấy.',
   '식당 저장과 밥도장 이용 시(선택): 저장한 식당, \'다녀왔어요\'를 누른 식당과 날짜, 정보 지킴이 도장을 받은 때. 회원이 직접 누른 것만 기록하며 기기의 위치와 견주지 않습니다. 사장님이나 다른 회원에게 보이지 않습니다.':
     'Khi lưu quán và nhận con dấu bữa ăn (tùy chọn): quán đã lưu, quán và ngày bạn chạm "Tôi đã ăn ở đây", thời điểm nhận con dấu Người giữ thông tin. Chỉ ghi lại những gì bạn tự chạm và không đối chiếu với vị trí thiết bị. Chủ quán và thành viên khác không thấy được.',
   '동네 손맛에 식당을 추천할 때(선택): 추천한 식당, 고른 이유, 한 줄 소개, 추천한 때, \'기대와 달랐어요\'를 누른 식당. 한 줄 소개와 추천한 달은 이름 없이 모두에게 보이고, 누가 추천했는지는 다른 회원이나 식당에 보이지 않습니다.':
@@ -107,6 +109,8 @@ export const legal = {
     'Lập thống kê lượt truy cập, truy cập lại, nguồn truy cập, thời gian dùng và cách đăng ký',
   '사장님 신원 · 인증 서류 심사':
     'Xét duyệt danh tính · giấy chứng nhận của chủ quán',
+  '밥 일기 보여 주기. 느낌과 메모는 광고 상품을 고르거나 통계를 내는 데 쓰지 않습니다.':
+    'Hiển thị nhật ký bữa ăn. Cảm nhận và ghi chú không được dùng để chọn quảng cáo hay làm thống kê.',
   '저장한 식당과 다녀온 기록 보여 주기, 저장한 식당의 인증 · 영업시간 · 영업 여부가 바뀌었을 때 알림, 밥도장 · 뱃지 · 등급 · 이번 달 목표 제공':
     'Hiển thị quán đã lưu và lịch sử ghé ăn, thông báo khi chứng nhận · giờ mở cửa · tình trạng hoạt động của quán đã lưu thay đổi, cung cấp con dấu · huy hiệu · cấp · mục tiêu tháng',
   '동네 손맛에 소개할 식당 고르기와 추천 진행 상황 알리기, 광고나 거짓 추천 거르기(가입한 날과 추천한 날을 견줍니다)':
@@ -125,6 +129,8 @@ export const legal = {
     'Về nguyên tắc, ngay khi người dùng yêu cầu xóa tài khoản (thực hiện ở "Của tôi" trong ứng dụng), thông tin sức khỏe và thông tin cá nhân đã thu thập bị hủy vĩnh viễn khỏi cơ sở dữ liệu, không chậm trễ và không thể khôi phục.',
   '사장님 서류 사진과 대표자 이름, 개업일은 심사가 끝나면 지웁니다. 사업자등록번호와 심사 결과는 가게 연결을 끊거나 탈퇴할 때까지 보관합니다.':
     'Ảnh giấy tờ của chủ quán, tên người đại diện và ngày khai trương bị xóa khi xét duyệt xong. Số đăng ký kinh doanh và kết quả xét duyệt được lưu đến khi gỡ liên kết quán hoặc xóa tài khoản.',
+  '밥 일기의 느낌과 메모는 직접 지우거나 탈퇴할 때까지 보관합니다. 다녀온 기록을 지우면 그 기록의 느낌과 메모도 함께 지웁니다.':
+    'Cảm nhận và ghi chú trong nhật ký bữa ăn được lưu cho đến khi bạn tự xóa hoặc xóa tài khoản. Khi bạn xóa một lần ghé, cảm nhận và ghi chú của lần đó cũng bị xóa.',
   '저장한 식당과 다녀온 기록은 직접 지우거나 탈퇴할 때까지 보관합니다. 정보 지킴이 도장은 탈퇴할 때까지 보관합니다.':
     'Quán đã lưu và lịch sử ghé ăn được lưu đến khi bạn tự xóa hoặc xóa tài khoản. Con dấu Người giữ thông tin được lưu đến khi xóa tài khoản.',
   '식당 추천과 \'기대와 달랐어요\'는 직접 거두거나 탈퇴할 때까지 보관합니다. 거두거나 탈퇴하면 한 줄 소개도 함께 지웁니다.':
@@ -233,6 +239,8 @@ export const legal = {
     'Ngày có hiệu lực',
   '이 개인정보처리방침은 {day1}부터 적용됩니다. (이전 시행일: {day2})':
     'Chính sách này áp dụng từ {day1}. (Ngày hiệu lực trước: {day2})',
+  '밥 일기 관련 항목은 그 기능을 제공하기 시작한 날부터 적용됩니다.':
+    'Các mục về nhật ký bữa ăn áp dụng từ ngày tính năng này bắt đầu được cung cấp.',
   '식당 저장과 밥도장 관련 항목은 그 기능을 제공하기 시작한 날부터 적용됩니다.':
     'Các mục về lưu quán và con dấu bữa ăn áp dụng từ ngày bắt đầu cung cấp tính năng đó.',
   '같이 고르기 투표에 참여할 때(선택): 직접 적은 이름이나 별명, 몇 번째 식당을 골랐는지, 투표한 때, 그 투표에서만 쓰는 임의 번호. 회원 번호와 잇지 않으며, 어느 식당인지는 서버로 보내지 않습니다. 이름과 고른 것은 링크를 가진 사람에게 보입니다.':

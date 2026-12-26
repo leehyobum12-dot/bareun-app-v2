@@ -133,6 +133,7 @@ export default function MyPage() {
                 value={stamps?.saved.length > 0 && <span className="mp-value">{tr('{places}곳', { places: stamps.saved.length })}</span>} />
               <Row icon="soup" label={tr('내 밥도장')} onClick={() => navigate('/stamps')}
                 value={grade?.now && <span className="mp-value">{tr(grade.now.name)}</span>} />
+              <Row icon="calendar" label={tr('밥 일기')} onClick={() => navigate('/diary')} />
               <Row icon="map-pin" label={tr('내가 추천한 식당')} onClick={() => navigate('/local/mine')} />
             </div>
           </section>

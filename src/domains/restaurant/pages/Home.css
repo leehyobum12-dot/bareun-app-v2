@@ -823,7 +823,7 @@ body:has(.home--chat) .toast-stack {
 .dir-overlay {
   position: fixed;
   inset: 0;
-  z-index: 9999;
+  z-index: 1800; /* 확인창(1900)과 알림(2000)보다 아래 */
   display: flex;
   flex-direction: column;
   justify-content: flex-end;

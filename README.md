@@ -28,6 +28,7 @@
 | | 가게 상세(주소 `/r/:storeId`로 바로 열림), 예약하기(가게의 네이버 링크), 길찾기(카카오맵을 열어 가게 위치만 넘김) |
 | | 오늘 여기 어때요(`/today`): 식당 3곳 뽑기. 같이 고르기(`/pick/:id`): 링크를 보내 친구와 투표해 고름 |
 | | 식당 저장 · 다녀온 기록 · 밥도장(`/stamps`): 등급, 동네 길잡이 배지, 이번 달 목표 |
+| | 밥 일기(`/diary`): 다녀온 날의 달력과 목록, 느낌과 한 줄 메모(본인만 봄) |
 | | 동네 손맛(`/local`): 손님이 추천한 식당과 백년가게. 회원 3명의 추천과 관리자 확인을 거쳐 소개 |
 | | AI 채팅: 보고 있는 지역에 맞춘 식당 추천 카드. 병 · 약 · 증상 질문에는 답하지 않는 경계선을 코드로 지킴 |
 | | 마이페이지: 건강 정보 수정, 알림(따로 화면 `/alerts`), 언어(한국어 · 영어 · 중국어 간체 · 번체 · 일본어 · 베트남어), 회원 탈퇴 |
@@ -228,6 +229,8 @@ Vercel과 다른 점: `assets` 파일은 무료 요청 횟수를 아끼려고 Wo
 모니터링(`/admin/status`)을 켜는 순서: `supabase/sql/monitoring.sql`을 실행하고 `monitor` 함수를 배포한 뒤 앱을 배포합니다. DB의 예약 작업이 5분마다 `monitor` 함수를 불러 사이트, 식당 정보, 로그인, AI 채팅을 점검하고, 문제가 생기거나 풀리면 알림을 켠 관리자 기기와 슬랙(`SLACK_WEBHOOK_URL`이 있을 때)으로 알립니다. 알림 글은 `supabase/functions/_shared/alerts.js`에 있고, 지금 움직여야 하는 문제(사이트, 식당 정보, 로그인, 앱 오류)만 휴대폰을 울리고 나머지는 글만 남깁니다. 아침 요약(`_shared/daily.js`)은 `monitor` 함수를 배포한 뒤 `supabase/sql/slack_summary.sql`을 실행하면 매일 오전 9시에 옵니다. `supabase/sql/data_watch.sql`은 식당 자료가 제때 들어오는지, 예약 작업이 도는지, 손님이 갑자기 줄지 않았는지를 매일 살펴보고 모니터링 화면과 아침 요약에 넣습니다 (`monitor`와 `send-push` 함수를 배포한 뒤, 앱을 배포하기 전에 실행). 시험은 `node --test supabase/functions/_shared/*.test.js`로 돌립니다. DB가 통째로 멈춘 경우는 `.github/workflows/uptime.yml`이 30분마다 바깥에서 확인하고, 실패하면 GitHub가 이메일을 보냅니다. 앱 오류와 속도는 이용 기록과 같은 날(`VITE_USAGE_START`)부터 모읍니다.
 
 식당 저장과 밥도장(`/stamps`)을 켜는 순서: `supabase/sql/admin_tools.sql` 다음에 `supabase/sql/member_stamps.sql`, `supabase/sql/stamp_goals.sql`을 차례로 실행한 뒤 앱을 배포합니다. 등급과 이번 달 목표는 다녀온 기록에서 세며, 규칙 시험은 `node --test src/domains/stamps/lib/stamps.test.js`로 돌립니다. 먼저 배포하면 가게 상세와 내 밥도장에 '불러오지 못했어요'가 나옵니다. 저장한 식당의 인증, 영업시간, 공개 여부가 바뀌면 DB의 예약 작업이 매일 오전 9시에 앱 안 알림을 만듭니다(휴대폰 푸시는 아직 보내지 않습니다).
+
+밥 일기(`/diary`)를 켜는 순서: `supabase/sql/stamp_goals.sql` 다음에 `supabase/sql/visit_diary.sql`을 실행한 뒤 앱을 배포합니다. 먼저 배포하면 밥 일기 화면이 오류 안내를 내고 한 줄이 저장되지 않습니다. 느낌과 메모는 다녀온 기록과 같은 줄에 있어 기록을 지우거나 탈퇴하면 함께 지워집니다.
 
 동네 손맛(`/local`, 손님 추천 식당과 백년가게)을 켜는 순서: `supabase/sql/stamp_goals.sql` 다음에 `supabase/sql/local_picks.sql`을 실행하고 앱을 배포한 뒤, 관리자 화면의 '손님 추천'에서 영업 중인 식당 자료(JSON)를 올립니다. 먼저 배포하면 홈은 그대로이고 동네 손맛 화면만 오류 안내를 냅니다. 인증 식당과 표를 따로 써서 지도, 목록, AI 채팅에는 나오지 않습니다. 가입한 지 7일이 지난 회원 3명의 추천과 관리자 확인이 있어야 소개되고, 추천 수는 순서에 영향을 주지 않습니다. 규칙 시험은 `node --test src/domains/local/lib/local.test.js`로 돌립니다.
 

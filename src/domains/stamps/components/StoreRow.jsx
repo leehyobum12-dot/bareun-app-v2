@@ -1,4 +1,4 @@
-// 저장한 식당과 최근 다녀온 곳의 한 줄. children은 맨 앞에 놓인다
+// 저장한 식당의 한 줄. children은 맨 앞에 놓인다
 import Dish from '@/shared/ui/Dish'
 import { storeName, tr } from '@/core/i18n'
 
