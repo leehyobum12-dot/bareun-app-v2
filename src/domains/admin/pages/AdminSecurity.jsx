@@ -7,6 +7,7 @@ import { useToast } from '@/shared/ui/ToastProvider'
 import AccessLogs from '../components/AccessLogs'
 import AdminPageHead from '../components/AdminPageHead'
 import EnrollDevice from '../components/EnrollDevice'
+import SecurityChanges from '../components/SecurityChanges'
 import LogoutOthers from '@/shared/ui/LogoutOthers'
 import { Card } from '../components/UsageParts'
 import { TwoStepApi } from '../api/twoStep.api'
@@ -17,6 +18,7 @@ import { useConfirm } from '@/shared/ui/ConfirmProvider'
 
 const DEVICES = ['admin', 'devices']
 const ACCESS = ['admin', 'logs', 'access']
+const CHANGES = ['admin', 'security']
 const day = (at) => new Date(at).toLocaleDateString('ko-KR', { year: 'numeric', month: 'long', day: 'numeric' })
 
 /** 인증 기기와 다른 곳의 로그인 */
@@ -70,8 +72,9 @@ export default function AdminSecurity() {
   const fetching = useIsFetching({ queryKey }) > 0
   return (
     <>
-      <AdminPageHead title="보안" onRefresh={() => queryClient.invalidateQueries({ queryKey })} refreshing={fetching} />
+      <AdminPageHead title="보안" onRefresh={() => Promise.all([queryKey, CHANGES].map((key) => queryClient.invalidateQueries({ queryKey: key })))} refreshing={fetching} />
       <main className="usage">
+        <SecurityChanges />
         <div className="usage-bar-top">
           <div className="usage-seg" role="group" aria-label="보안 종류">
             <button aria-pressed={!access} onClick={() => setParams({}, { replace: true })}>로그인 관리</button>

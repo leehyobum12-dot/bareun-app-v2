@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { alertText, isUrgent, KINDS, testText } from './alerts.js'
+import { alertText, isUrgent, KINDS, securityText, testText } from './alerts.js'
 
 const incident = { started_at: '2026-12-23T15:45:00Z', ended_at: '2026-12-23T16:50:00Z' }
 const sample = { chat_used: 121, chat_failed: 3, chat_limit: 150, db_bytes: 420 * 1024 * 1024, file_bytes: 100 * 1024 * 1024 }
@@ -36,4 +36,16 @@ test('시험 알림은 지금 상태와 예시를 나눠 보여 준다', () => {
   const at = '2026-12-23T15:40:00Z'
   const text = testText({ checks: ['site', 'data', 'login', 'chat'].map((target) => ({ target, at, ok: target !== 'chat', ms: 180 })), sample, open: [{ kind: 'chat' }] })
   for (const part of ['사이트 정상(0.2초)', 'AI 채팅 실패', 'AI 채팅이 응답하지 않아요', '실제 문제가 아니에요', '> 🔴']) assert.ok(text.includes(part), part)
+})
+test('보안 변화는 급한 것부터 한 글로 묶는다', () => {
+  const at = '2026-12-26T05:00:00Z'
+  const found = securityText([
+    ...Array.from({ length: 7 }, (_, i) => ({ kind: 'member_function', name: `f${i}`, state: 'new', at })),
+    { kind: 'factor', name: '내 <폰>', state: 'gone', at },
+  ])
+  assert.equal(found.ring, true)
+  assert.equal(found.title, '인증 기기가 지워졌어요 (그 밖에 1가지)')
+  for (const part of ['🔴', '내 &lt;폰&gt;', 'f4 외 2개', '12월 26일 오후 2:00', '모르는 일이면']) assert.ok(found.text.includes(part), part)
+  assert.equal(securityText([{ kind: 'policy', name: 'a b', state: 'new', at }]).ring, false)
+  assert.equal(securityText([]), null)
 })

@@ -124,6 +124,13 @@ export const AdminApi = {
   async getAccessLogs(before = null) {
     return rpc('admin_access_logs', { p_before: before }, '개인정보 조회 기록을 불러오지 못했습니다.')
   },
+  /** 보안 자동 점검이 찾은, 아직 확인하지 않은 변화 (supabase/sql/security_watch.sql) */
+  async getSecurity() {
+    return rpc('admin_security', {}, '보안 점검 결과를 불러오지 못했습니다.')
+  },
+  async acceptSecurity(keys) {
+    return rpc('admin_accept_security', { p_keys: keys }, '확인을 저장하지 못했습니다.')
+  },
   async undo(logId) {
     return rpc('admin_undo', { p_log_id: logId }, '되돌리지 못했습니다.')
   },

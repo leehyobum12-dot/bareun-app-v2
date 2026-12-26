@@ -49,6 +49,21 @@ export const KINDS = {
     effect: '아직 문제는 없어요. 가득 차면 가입이나 사진 올리기가 안 될 수 있어요.', todo: '급하지 않아요. 이 메시지를 Claude에게 보여 주고 정리할 것을 찾아 달라고 하세요.',
   },
 }
+/** 보안 자동 점검이 찾은 것 (supabase/sql/security_watch.sql). 제목은 toolNames.js의 SECURITY_KINDS와 같아야 한다 (daily.test.js가 견준다). ring이면 휴대폰을 울린다 */
+export const SECURITY = {
+  enter: { title: '처음 보는 곳에서 관리자 화면에 들어왔어요', ring: true },
+  admin: { title: '관리자 계정이 새로 생겼어요', ring: true },
+  factor: { title: '인증 기기가 새로 등록됐어요', gone: '인증 기기가 지워졌어요', ring: true },
+  open_table: { title: '보호 장치가 없는 DB 표가 생겼어요', ring: true },
+  open_bucket: { title: '누구나 볼 수 있는 파일 보관함이 생겼어요', ring: true },
+  guard: { title: 'DB를 지키는 장치가 바뀌었어요', gone: 'DB를 지키는 장치가 꺼졌어요', ring: true },
+  core: { title: '관리자인지 확인하는 방법이 바뀌었어요', ring: true },
+  anon_table: { title: '로그인하지 않아도 쓸 수 있는 자료가 늘었어요' },
+  anon_function: { title: '로그인하지 않아도 쓸 수 있는 기능이 늘었어요' },
+  member_table: { title: '회원이 쓸 수 있는 자료가 늘었어요' },
+  member_function: { title: '회원이 쓸 수 있는 기능이 늘었어요' },
+  policy: { title: '자료를 볼 수 있는 규칙이 바뀌었어요' },
+}
 const URGENT = ['site', 'data', 'login', 'errors'] // 지금 움직여야 하는 문제
 /** 휴대폰을 울릴 알림인가. 나머지는 소리 없이 글만 남긴다 */
 export const isUrgent = (kind, state) => state === 'started' && URGENT.includes(kind)
@@ -103,6 +118,34 @@ export function alertText(kind, state, facts = {}) {
     ['손님에게', k.effect],
     ['할 일', k.todo],
   ])}\n${link}`
+}
+
+/** 새로 찾은 보안 변화를 한 글로 묶는다. items: security_sweep()의 답. 없으면 null */
+export function securityText(items) {
+  const groups = new Map()
+  for (const { kind, name, state, at } of items) {
+    const k = SECURITY[kind] ?? { title: `보안 설정이 바뀌었어요 (${kind})` }
+    const title = (state === 'gone' && k.gone) || k.title
+    const group = groups.get(title) ?? { ring: !!k.ring, names: [], at }
+    group.names.push(name)
+    groups.set(title, group)
+  }
+  if (!groups.size) return null
+  const rows = [...groups].sort(([, a], [, b]) => b.ring - a.ring)
+  const ring = rows[0][1].ring
+  const some = (names) => names.slice(0, 5).join(', ') + (names.length > 5 ? ` 외 ${count(names.length - 5)}개` : '')
+  // 이름은 사람이 적은 것도 있어 슬랙이 명령으로 읽는 글자를 바꾼다
+  const safe = (text) => text.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;')
+  const title = rows.length > 1 ? `${rows[0][0]} (그 밖에 ${count(rows.length - 1)}가지)` : rows[0][0]
+  return {
+    title, ring,
+    text: `${ring ? '🔴 *[지금]' : '🟡 *[확인]'} ${title}*\n${lines([
+      ['알아챈 때', time(rows[0][1].at)],
+      ...rows.map(([name, group]) => [name, safe(some(group.names))]),
+      ['아는 일이면', `<${SITE}/admin/security|보안 화면>에서 "아는 일이에요"를 누르세요. 방금 Claude와 DB를 고쳤다면 그 일일 수 있어요.`],
+      ['모르는 일이면', '보안 화면에서 "다른 기기 모두 로그아웃"을 누르고, 로그인에 쓰는 구글이나 카카오 비밀번호를 바꾼 뒤, 이 메시지를 Claude에게 보여 주세요.'],
+    ])}`,
+  }
 }
 
 /** 시험 알림. 지금 상태를 실제 값으로 보여 주고, 문제가 생기면 어떻게 오는지 예시를 붙인다 */

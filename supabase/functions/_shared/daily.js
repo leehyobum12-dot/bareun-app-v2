@@ -6,6 +6,7 @@ import { count, KINDS, lasted, SITE } from './alerts.js'
 const DAY = 86_400_000
 /** 급한 순서. [이름, 관리자 화면] */
 const TODO = {
+  security: ['확인할 보안 변화', '/admin/security'],
   rights: ['권리 침해 신고', '/admin/feedback'],
   reviews: ['사장님 서류 심사', '/admin/reviews'],
   inquiries: ['답변을 기다리는 문의', '/admin/feedback'],

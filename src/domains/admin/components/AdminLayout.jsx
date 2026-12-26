@@ -44,6 +44,7 @@ export default function AdminLayout() {
   const { data: status } = useQuery(statusQuery)
   const { data: todo } = useQuery(todoQuery)
   const badges = {
+    '/admin/security': [todo?.security?.n ?? 0, '확인할 변화'],
     '/admin/reviews': [todo?.reviews.n ?? 0, '대기'],
     '/admin/status': [status?.incidents.filter((i) => !i.ended_at).length ?? 0, '문제'],
     '/admin/local': [todo?.local?.n ?? 0, '대기'],
