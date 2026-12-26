@@ -40,7 +40,7 @@ test('번역하지 않은 한국어가 화면에 남지 않는다', () => {
 })
 
 test('상수로 둔 화면 글자에도 영어가 있다', () => {
-  const files = ['domains/onboarding/constants.js', 'domains/auth/lib/memberFeature.js', 'domains/stamps/lib/stamps.js', 'domains/support/lib/feedback.js', 'domains/local/lib/local.js', 'domains/picks/stores/drawStore.js', 'domains/chat/config.js', 'shared/constants/cert.js', 'shared/utils/storeToday.js']
+  const files = ['domains/onboarding/constants.js', 'domains/auth/lib/memberFeature.js', 'domains/stamps/lib/stamps.js', 'domains/stamps/lib/kinds.js', 'domains/support/lib/feedback.js', 'domains/local/lib/local.js', 'domains/picks/stores/drawStore.js', 'domains/chat/config.js', 'shared/constants/cert.js', 'shared/utils/storeToday.js']
   const missing = files.flatMap((file) => [...read(file).replace(/\/\*[\s\S]*?\*\/|\/\/.*$/gm, '').matchAll(new RegExp(LITERAL, 'g'))].map(([s]) => text(s)).filter((key) => HANGUL.test(key) && !messages[key]))
   assert.deepEqual(missing, [])
 })

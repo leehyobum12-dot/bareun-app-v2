@@ -61,7 +61,6 @@
 .pk-top-badge{padding:4px 10px;border-radius:8px;background:var(--sun-200);font-size:var(--text-xs);font-weight:700;color:var(--ink-900)}
 .pk-gone{margin:0;padding:18px 14px;color:var(--ink-500)}
 .pk-name,.pk-manual{display:grid;gap:8px;font-size:var(--text-sm);font-weight:700}
-.pk-add{margin-top:10px}
 
 @media(min-width:768px){
   .pk--wide .pk-in{max-width:960px}

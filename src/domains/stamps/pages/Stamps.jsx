@@ -1,34 +1,17 @@
-// 내 밥도장 (/stamps): 내 등급, 이번 달 목표, 전문 뱃지, 모은 도장, 저장한 식당, 최근 다녀온 곳
+// 내 밥도장 (/stamps): 내 등급, 이번 달 목표, 전문 뱃지, 모은 도장, 최근 다녀온 곳. 저장한 식당은 /saved
 import { useNavigate } from 'react-router-dom'
 import MobileFrame from '@/shared/ui/MobileFrame'
 import EmptyState from '@/shared/ui/EmptyState'
 import Dish from '@/shared/ui/Dish'
 import Icon from '@/shared/ui/Icon'
-import { districtOf } from '@/shared/constants/region'
 import { useStamps } from '../hooks/useStamps'
+import StoreRow from '../components/StoreRow'
 import GradeCard from '../components/GradeCard'
 import { countStamps, gradeOf, GUIDE, guideBadges, MONTH_GOAL, monthGoal } from '../lib/stamps'
 import '../components/stamps.css'
 import { dayWithYear } from '@/shared/utils/day'
-import { placeName, storeName, tr } from '@/core/i18n'
+import { storeName, tr } from '@/core/i18n'
 import { useConfirm } from '@/shared/ui/ConfirmProvider'
-
-function StoreRow({ store, note, onOpen, action, label, onAction, busy }) {
-  const text = (
-    <>
-      <Dish store={store} />
-      <span><strong>{storeName(store.store_name)}</strong><small>{store.shown ? note : tr('{note} · 지금은 볼 수 없는 식당', { note })}</small></span>
-    </>
-  )
-  return (
-    <li>
-      {store.shown
-        ? <button type="button" className="st-open" onClick={() => onOpen(store.id)}>{text}</button>
-        : <div className="st-open st-gone">{text}</div>}
-      <button type="button" className="st-remove" disabled={busy} onClick={onAction} aria-label={label}>{action}</button>
-    </li>
-  )
-}
 
 function StampGrid({ list }) {
   return (
@@ -47,7 +30,7 @@ function StampGrid({ list }) {
 export default function Stamps() {
   const confirm = useConfirm()
   const navigate = useNavigate()
-  const { data, isError, refetch, busy, save, removeVisit } = useStamps()
+  const { data, isError, refetch, busy, removeVisit } = useStamps()
   const openStore = (id) => navigate(`/r/${id}`, { state: { fromApp: true } })
   const stamps = data && countStamps(data)
   const guides = data && guideBadges(data)

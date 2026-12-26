@@ -103,7 +103,7 @@ export default function RestaurantDetailModal({ restaurant: r, onClose, onDirect
 
             {certs.length > 0 && <div className="rd-certs">{certs.map(c => <CertBadge key={c} cert={c} />)}</div>}
 
-            <StoreStamp storeId={r.id} onJoin={onJoin} />
+            <StoreStamp store={r} onJoin={onJoin} />
 
             {/* 상세 필드 — 방어적 렌더링 (없는 필드는 행 자체가 안 보임) */}
             <dl className="rd-list">

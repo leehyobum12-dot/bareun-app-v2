@@ -1,67 +1,115 @@
-// 저장한 식당 (/saved): 단골, 관심, 같이 고르기
-import { useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+// 저장한 식당 (/saved): 단골, 관심, 같이 고르기. 같이 고르기에서는 골라서 바로 투표를 만든다
+import { useNavigate, useSearchParams } from 'react-router-dom'
 import MobileFrame from '@/shared/ui/MobileFrame'
 import Button from '@/shared/ui/Button'
-import Dish from '@/shared/ui/Dish'
+import EmptyState from '@/shared/ui/EmptyState'
 import Icon from '@/shared/ui/Icon'
+import { useAppState } from '@/shared/hooks/useAppState'
+import { useStartPick } from '@/domains/picks/hooks/useStartPick'
 import { MAX_PICKS } from '@/domains/picks/lib/draw'
+import { useDrawStore } from '@/domains/picks/stores/drawStore'
+import { RestaurantApi } from '@/domains/restaurant/api/restaurant.api'
 import { districtOf } from '@/shared/constants/region'
+import StoreRow from '../components/StoreRow'
 import { useStamps } from '../hooks/useStamps'
-import { isIn, KINDS } from '../components/SaveKinds'
+import { KINDS, savedAs } from '../lib/kinds'
 import '../components/stamps.css'
 import { placeName, storeName, tr } from '@/core/i18n'
 
-const ABOUT = {
-  regular: '자주 가는 식당이에요. 인증이나 영업시간이 바뀌면 알려 드려요.',
-  wish: '가 보고 싶은 식당이에요. 인증이나 영업시간이 바뀌면 알려 드려요.',
-  together: '친구와 고를 식당이에요. 2곳에서 5곳을 골라 링크로 보내면 친구가 투표해요.',
-}
-
 export default function Saved() {
   const navigate = useNavigate()
-  const { data } = useStamps()
-  const [tab, setTab] = useState(new URLSearchParams(window.location.search).get('tab') ?? 'regular')
-  const together = data?.saved.filter((s) => s.together) ?? []
-  const [picked, setPicked] = useState(null)
-  const chosen = picked ?? together.slice(0, 3).map((s) => s.id)
-  const list = data?.saved.filter((s) => isIn(s, tab)) ?? []
-  const toggle = (id) => setPicked(chosen.includes(id) ? chosen.filter((c) => c !== id) : [...chosen, id].slice(-MAX_PICKS))
+  const { data, isError, refetch, busy, keep } = useStamps()
+  // 고른 칸을 주소에 두어 상세를 보고 돌아와도 그대로 있다
+  const [params, setParams] = useSearchParams()
+  const kind = KINDS.find((k) => k.key === params.get('tab')) ?? KINDS[0]
+  const list = data ? savedAs(data, kind.key) : []
+  const picking = kind.key === 'together' && list.length > 0
+
+  const off = useAppState().off.group_pick
+  const start = useStartPick()
+  const { unpicked, setUnpicked } = useDrawStore()
+  const open = list.filter((s) => s.shown)
+  const chosen = picking ? open.filter((s) => !unpicked.includes(s.id)).slice(0, MAX_PICKS).map((s) => s.id) : []
+  const toggle = (id) => {
+    const next = chosen.includes(id) ? chosen.filter((c) => c !== id) : [...chosen, id]
+    setUnpicked(open.map((s) => s.id).filter((c) => !next.includes(c)))
+  }
+  const make = () => start.mutate(async () => {
+    const stores = await RestaurantApi.listByIds(chosen)
+    // 목록을 연 뒤에 문을 닫은 식당이 있으면 목록부터 새로 보여 준다
+    if (stores.length < chosen.length) {
+      refetch()
+      throw new Error(tr('지금은 볼 수 없는 식당이 있어요. 다시 골라 주세요.'))
+    }
+    return chosen.map((id) => stores.find((s) => s.id === id))
+  })
 
   return (
     <MobileFrame as="main" wide>
       <div className="stamps sv">
         <div className="stamps-top">
-          <button className="ow-back" onClick={() => navigate(-1)} aria-label={tr('뒤로')}><Icon name="arrow-left" size={24} /></button>
+          <button className="ow-back" onClick={() => (window.history.state?.idx > 0 ? navigate(-1) : navigate('/mypage'))} aria-label={tr('뒤로')}><Icon name="arrow-left" size={24} /></button>
           <h1>{tr('저장한 식당')}</h1>
         </div>
-        <div className="sv-tabs" role="tablist">
-          {KINDS.map(({ key, name }) => (
-            <button key={key} type="button" role="tab" aria-selected={tab === key} onClick={() => setTab(key)}>
-              {tr(name)}<b>{data?.saved.filter((s) => isIn(s, key)).length ?? ''}</b>
-            </button>
-          ))}
-        </div>
-        <p className="sv-about">{tr(ABOUT[tab])}</p>
-        <section className="card">
-          <ul className="stamps-stores">
-            {list.map((s) => {
-              const visits = data.places.find((p) => p.id === s.id)?.visits
-              return (
-                <li key={s.id}>
-                  {tab === 'together' && <button type="button" className="sv-check" role="checkbox" aria-checked={chosen.includes(s.id)} aria-label={storeName(s.store_name)} onClick={() => toggle(s.id)}><i><Icon name="check" size={18} /></i></button>}
-                  <button type="button" className="st-open" onClick={() => navigate(`/r/${s.id}`, { state: { fromApp: true } })}>
-                    <Dish store={s} />
-                    <span><strong>{storeName(s.store_name)}</strong><small>{placeName(districtOf(s), s.emd)}{visits ? ` · ${tr('{visits}번 다녀왔어요', { visits })}` : ''}</small></span>
-                  </button>
-                  <button type="button" className="st-remove">{tab === 'together' ? tr('빼기') : tr('저장 풀기')}</button>
-                </li>
-              )
-            })}
-          </ul>
-        </section>
-        {tab === 'together' && (
-          <div className="sv-foot"><Button size="lg" block disabled={chosen.length < 2}><Icon name="share" size={20} />{tr('{n}곳으로 투표 만들기', { n: chosen.length })}</Button></div>
+
+        {isError && !data ? (
+          <EmptyState title={tr('저장한 식당을 불러오지 못했어요')} description={tr('인터넷 연결을 확인한 뒤 다시 시도해 주세요.')} actionLabel={tr('다시 시도')} onAction={() => refetch()} />
+        ) : !data ? (
+          <p className="stamps-wait" role="status">{tr('불러오는 중이에요.')}</p>
+        ) : (
+          <>
+            <div className="sv-tabs" role="group" aria-label={tr('저장 종류')}>
+              {KINDS.map(({ key, name }) => (
+                <button key={key} type="button" aria-pressed={kind.key === key} onClick={() => setParams({ tab: key }, { replace: true })}>
+                  <span>{tr(name)}</span><b>{savedAs(data, key).length}</b>
+                </button>
+              ))}
+            </div>
+
+            {list.length > 0 ? (
+              <>
+                <p className="sv-about">{tr(kind.about)}</p>
+                <section className="card">
+                  <ul className="stamps-stores">
+                    {list.map((s) => {
+                      const visits = data.places.find((p) => p.id === s.id)?.visits
+                      const name = storeName(s.store_name)
+                      return (
+                        <StoreRow key={s.id} store={s} busy={busy}
+                          note={[placeName(districtOf(s), s.emd), visits && tr('{visits}번 다녀왔어요', { visits })].filter(Boolean).join(' · ')}
+                          onOpen={(id) => navigate(`/r/${id}`, { state: { fromApp: true } })}
+                          action={picking ? tr('빼기') : tr('저장 풀기')}
+                          label={picking ? tr('{store_name} 빼기', { store_name: name }) : tr('{store_name} 저장 풀기', { store_name: name })}
+                          onAction={() => keep(s.id, kind.key, false)}>
+                          {picking && (
+                            <label className="sv-check">
+                              <input type="checkbox" checked={chosen.includes(s.id)} aria-label={tr('{store_name} 투표에 넣기', { store_name: name })}
+                                disabled={!s.shown || (chosen.length >= MAX_PICKS && !chosen.includes(s.id))} onChange={() => toggle(s.id)} />
+                              <i><Icon name="check" size={18} /></i>
+                            </label>
+                          )}
+                        </StoreRow>
+                      )
+                    })}
+                  </ul>
+                </section>
+              </>
+            ) : (
+              <EmptyState title={tr('아직 저장한 식당이 없어요')} description={tr(kind.empty)} actionLabel={tr('식당 찾아보기')} onAction={() => navigate('/')} />
+            )}
+
+            {picking && (
+              <div className="sv-foot">
+                {off !== undefined
+                  ? <p>{off || tr('지금은 같이 고르기를 쓸 수 없어요. 잠시 후 다시 시도해 주세요.')}</p>
+                  : (
+                    <Button size="lg" block disabled={chosen.length < 2 || start.isPending} onClick={make}>
+                      <Icon name="share" size={20} />{chosen.length < 2 ? tr('2곳부터 투표를 만들 수 있어요') : tr('{count}곳으로 투표 만들기', { count: chosen.length })}
+                    </Button>
+                  )}
+              </div>
+            )}
+          </>
         )}
       </div>
     </MobileFrame>
