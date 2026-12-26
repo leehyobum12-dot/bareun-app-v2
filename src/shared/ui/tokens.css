@@ -8,6 +8,9 @@
   /* Sun — 따뜻한 밥상의 노랑 (바탕·강조 면). 글자색으로는 쓰지 않는다 */
   --sun-400:#FFD36B; --sun-200:#FFE7B0; --sun-100:#FFF3D9; --sun-50:#FFF9EC;
 
+  /* Gray — 바탕과 선에 쓰는 따뜻한 회색. 색은 브랜드와 신호에만 남기고 면은 회색으로 둔다 */
+  --gray-50:#FAF9F7; --gray-100:#F3F1EE; --gray-200:#E8E4DF; --gray-300:#D9D3CC;
+
   /* 음식 카드 바탕 */
   --plate-amber:#FFC46B; --plate-butter:#FFE39A; --plate-leaf:#CDE6A0; --plate-peach:#F9C3A6;
 
@@ -16,9 +19,9 @@
   --ink-300:#7F6352; --ink-100:#DCCBBE;
 
   /* Surface */
-  --bg:var(--sun-100); --surface:#FFFFFF; --surface-warm:var(--sun-50);
-  --line:#F2E3C6; --line-strong:#E3CDA6;
-  --skeleton-base:#FBE6BD; --skeleton-shine:#FFF6E2;
+  --bg:var(--gray-100); --surface:#FFFFFF; --surface-warm:var(--gray-50);
+  --line:#ECE8E3; --line-strong:var(--gray-300);
+  --skeleton-base:var(--gray-200); --skeleton-shine:var(--gray-50);
   --neutral-100:#EFEAE4; /* 정보 없음 배지 등 중립 배경 */
   --on-color:#FFFFFF;    /* 브랜드·먹색·신호색 위에 올리는 글자/테두리 */
   --glass:rgba(255,255,255,.18);        /* 어두운 배경 위 반투명 칩·버튼 */
@@ -51,7 +54,7 @@
   --text-xl:calc(22*var(--px)); --text-2xl:calc(26*var(--px)); --text-3xl:calc(32*var(--px));
   --touch-sm:40px; --touch-md:48px; --touch-lg:56px;
 
-  --r-sm:12px; --r-md:18px; --r-lg:26px; --r-xl:32px;
+  --r-sm:10px; --r-md:14px; --r-lg:20px; --r-xl:24px;
   --shadow-1:0 2px 8px rgba(120,60,0,.08);
   --shadow-2:0 6px 18px rgba(120,60,0,.16);
   --shadow-3:0 14px 36px rgba(120,60,0,.22);
@@ -60,6 +63,13 @@
   --shadow-brand:0 6px 18px -6px rgba(198,61,15,.5);
   --shadow-ink:0 6px 18px -6px rgba(30,19,16,.5);
   --ring-brand:0 0 0 3px rgba(232,84,31,.14);      /* 입력창 포커스 링 */
+
+  /* 모션 — 상태가 바뀔 때만 짧게 움직인다. 시간과 곡선은 이 다섯 개만 쓴다 */
+  --dur-fast:.15s;   /* 누름, 색 바뀜 */
+  --dur-base:.2s;    /* 나타남, 테두리·그림자 */
+  --dur-slow:.28s;   /* 시트와 창이 열리고 닫힘 */
+  --ease-out:cubic-bezier(.2,.8,.2,1);     /* 들어올 때 */
+  --ease-standard:cubic-bezier(.4,0,.2,1); /* 바뀔 때 */
 }
 
 *,*::before,*::after{box-sizing:border-box}
@@ -79,14 +89,15 @@ input,select,textarea{font:inherit}
 :focus-visible{outline:3px solid var(--brand-500);outline-offset:2px;border-radius:6px}
 
 /* 모션 */
-@keyframes rise{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
-@keyframes pulse-danger{0%{box-shadow:0 0 0 0 rgba(199,51,37,.35)}100%{box-shadow:0 0 0 9px rgba(199,51,37,0)}}
+@keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+@keyframes sheet-up{from{transform:translateY(100%)}to{transform:none}}
+@keyframes dialog-in{from{opacity:0;transform:scale(.98)}to{opacity:1;transform:none}}
 @keyframes shimmer{0%{background-position:-400px 0}100%{background-position:400px 0}}
 @keyframes gauge{from{width:0}}
-@keyframes pop{0%{transform:scale(.94)}60%{transform:scale(1.03)}100%{transform:none}}
-@keyframes steam{0%{opacity:0;transform:translateY(6px)}40%{opacity:1}100%{opacity:0;transform:translateY(-22px)}}
 @keyframes spin{to{transform:rotate(360deg)}}
-.reveal{animation:rise .5s cubic-bezier(.22,.8,.36,1) both;animation-delay:var(--d,0ms)}
+/* 화면이 열릴 때 한 번 옅게 나타난다. 차례로 떠오르게 하지 않는다 (--d는 더 쓰지 않는다) */
+.reveal{animation:fade var(--dur-base) var(--ease-out) both}
 
 @media(prefers-reduced-motion:reduce){
   *,*::before,*::after{animation-duration:.01ms!important;animation-delay:0ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}

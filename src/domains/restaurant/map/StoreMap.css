@@ -6,7 +6,7 @@
   inset: 0;
 }
 .store-map-canvas {
-  background: #B5DDF5; /* style.js의 바다색. 지도가 그려지기 전에 보인다 */
+  background: var(--gray-100); /* 지도가 그려지기 전에 보인다. 바탕 지도의 땅색과 비슷한 회색 */
   font-family: var(--font-body);
 }
 .store-map-canvas canvas:focus-visible {
@@ -50,7 +50,8 @@
 .store-map .maplibregl-ctrl-attrib {
   margin: 0 0 8px 12px;
   border-radius: 8px;
-  background: rgba(255, 255, 255, .8);
+  background: var(--surface); /* color-mix를 모르는 오래된 휴대폰 */
+  background: color-mix(in srgb, var(--surface) 85%, transparent);
   color: var(--ink-700);
   font: 500 min(var(--text-xs), 14px)/1.5 var(--font-body);
 }
@@ -61,7 +62,8 @@
   border: 5px solid var(--surface);
   border-radius: 50%;
   background: var(--info-600);
-  box-shadow: 0 0 0 12px rgba(28, 102, 165, .16), var(--shadow-2);
+  box-shadow: var(--shadow-2); /* color-mix를 모르는 오래된 휴대폰 */
+  box-shadow: 0 0 0 12px color-mix(in srgb, var(--info-600) 16%, transparent), var(--shadow-2);
 }
 
 /* 확대·축소 단추 위 */
@@ -103,7 +105,7 @@
 .place-marker b {
   color: var(--brand-700);
   font-size: min(var(--text-sm), 17px);
-  font-weight: 800;
+  font-weight: 700;
 }
 @media (hover: hover) {
   .place-marker:hover {

@@ -144,6 +144,6 @@ export const RestaurantApi = {
    * 지도 마커용 경량 조회
    */
   listMarkers({ filters }) {
-    return listAll('id, lat, lng, store_name, biz_type, main_menu, emd', filters, tr('지도 정보를 불러오지 못했습니다.'));
+    return listAll('id, lat, lng, store_name, biz_type, main_menu, emd, est_sodium_mg', filters, tr('지도 정보를 불러오지 못했습니다.'));
   },
 };

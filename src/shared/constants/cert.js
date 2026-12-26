@@ -63,26 +63,28 @@ export const CERT_DESCRIPTIONS = {
 /**
  * [v3.2] 배지별 디자인 토큰 (tokens.css 변수 활용)
  * CertBadge 컴포넌트에서 사용
+ * 인증 배지는 모두 같은 회색으로 둔다. 초록·노랑은 나트륨 신호등(안전·주의)과 겹쳐
+ * '모범음식점'이 경고처럼 읽혔다
  */
 export const CERT_TOKENS = {
   '식품안심업소': { 
-    bg: 'var(--safe-100)', 
-    color: 'var(--safe-600)', 
+    bg: 'var(--gray-100)', 
+    color: 'var(--ink-700)', 
     icon: '🛡️' 
   },
   '모범음식점': { 
-    bg: 'var(--warn-100)', 
-    color: 'var(--warn-600)', 
+    bg: 'var(--gray-100)', 
+    color: 'var(--ink-700)', 
     icon: '🏆' 
   },
   '나트륨 줄이기 실천음식점': { 
-    bg: 'var(--info-100)', 
-    color: 'var(--info-600)', 
+    bg: 'var(--gray-100)', 
+    color: 'var(--ink-700)', 
     icon: '🧂' 
   },
   '안심식당': { 
-    bg: 'var(--brand-50)', 
-    color: 'var(--brand-600)', 
+    bg: 'var(--gray-100)', 
+    color: 'var(--ink-700)', 
     icon: '✅' 
   },
 }

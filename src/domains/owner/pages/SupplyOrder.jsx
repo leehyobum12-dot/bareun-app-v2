@@ -13,6 +13,7 @@ import { cheaperThan, knownPlaces, lastPriceAt } from '../lib/places'
 import { supplyDraft } from '../lib/drafts'
 import './owner.css'
 import './supply.css'
+import { useConfirm } from '@/shared/ui/ConfirmProvider'
 
 const MAX_QTY = 9999
 const toQty = (text) => Math.min(MAX_QTY, Math.round((Number(text) || 0) * 10) / 10)
@@ -113,6 +114,7 @@ function AddItem({ choices, taken, onAdd }) {
 
 /** order가 있으면 고치기, 없으면 새로 적기 */
 export default function SupplyOrder({ store, supply, order, onBack, onDone }) {
+  const confirm = useConfirm()
   const toast = useToast()
   const queryClient = useQueryClient()
   const { items: known, orders, suggested, today, rhythm } = supply
@@ -162,11 +164,11 @@ export default function SupplyOrder({ store, supply, order, onBack, onDone }) {
     if (!form.day || form.day > today || form.day < addDays(today, -730)) return toast.error('발주한 날짜를 확인해 주세요.')
     run(() => SupplyApi.save({ id: form.id, storeId: store.id, day: form.day, items: filled }), '발주를 기록했어요.')
   }
-  const remove = () => {
-    if (window.confirm(`${dayText(order.day)} 발주 기록을 지울까요?\n\n지우면 되돌릴 수 없어요.`)) run(() => SupplyApi.remove(order.id), '기록을 지웠어요.')
+  const remove = async () => {
+    if (await confirm(`${dayText(order.day)} 발주 기록을 지울까요?\n\n지우면 되돌릴 수 없어요.`, { danger: true, confirmLabel: '지우기' })) run(() => SupplyApi.remove(order.id), '기록을 지웠어요.')
   }
-  const discard = () => {
-    if (!window.confirm('적던 내용을 지우고 처음부터 다시 적을까요?')) return
+  const discard = async () => {
+    if (!(await confirm('적던 내용을 지우고 처음부터 다시 적을까요?', { danger: true, confirmLabel: '다시 적기' }))) return
     supplyDraft.clear()
     setChanged(false)
     setForm({ id: newId(), day: today, lines: rhythm.last === today ? [] : suggested.map(lineOf) })

@@ -9,10 +9,12 @@ import { LocalApi } from '../api/local.api'
 import { useLocalChange, useMyLocal } from '../hooks/useLocal'
 import { progressOf } from '../lib/local'
 import { storeName, tr } from '@/core/i18n'
+import { useConfirm } from '@/shared/ui/ConfirmProvider'
 
 const STEPS = ['보냄', '영업 확인', '3명 추천', '소개']
 
 function Pick({ pick, countsFrom }) {
+  const confirm = useConfirm()
   const navigate = useNavigate()
   const toast = useToast()
   const now = progressOf(pick, countsFrom)
@@ -31,7 +33,7 @@ function Pick({ pick, countsFrom }) {
       <div className="lc-mine-foot">
         {pick.state === 'shown' && <Button variant="ghost" onClick={() => navigate(`/local/${pick.store_id}`)}>{tr('소개 화면 보기')}</Button>}
         {now.ask && <Button variant="ghost" onClick={() => navigate('/help')}>{tr('문의하기')}</Button>}
-        <button type="button" className="lc-link" disabled={remove.isPending} aria-label={tr('{store_name} 추천 거두기', { store_name: storeName(pick.store_name) })} onClick={() => window.confirm(tr('이 추천을 거둘까요?\n적어 주신 소개도 함께 지워져요.')) && remove.mutate()}>{tr('추천 거두기')}</button>
+        <button type="button" className="lc-link" disabled={remove.isPending} aria-label={tr('{store_name} 추천 거두기', { store_name: storeName(pick.store_name) })} onClick={async () => (await confirm(tr('이 추천을 거둘까요?\n적어 주신 소개도 함께 지워져요.'), { danger: true, confirmLabel: tr('추천 거두기') })) && remove.mutate()}>{tr('추천 거두기')}</button>
       </div>
     </section>
   )
