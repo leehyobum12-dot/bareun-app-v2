@@ -15,7 +15,7 @@ const SEND_EVERY_MS = 60_000
 const SETTLE_VIEW_MS = 500         // 로그인 화면으로 넘기는 중간 주소는 조회로 세지 않는다
 const INPUTS = ['pointerdown', 'pointermove', 'keydown', 'wheel', 'touchmove', 'scroll']
 
-const SCREENS = { '': 'home', r: 'detail', login: 'login', terms: 'signup', health: 'signup', mypage: 'mypage', owner: 'owner' }
+const SCREENS = { '': 'home', r: 'detail', login: 'login', terms: 'signup', health: 'signup', mypage: 'mypage', alerts: 'mypage', owner: 'owner' }
 
 /** 주소가 어느 화면인지. 가게 번호 같은 뒷부분은 버린다. 관리자 화면은 이용 기록에서 세지 않는다 */
 export const screenOf = (pathname) => {
