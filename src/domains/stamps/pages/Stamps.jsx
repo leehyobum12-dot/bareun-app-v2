@@ -101,18 +101,6 @@ export default function Stamps() {
               {!stamps.total && <p className="stamps-hint">{tr('식당에 다녀온 뒤 가게 상세에서 ‘다녀왔어요’를 누르면 첫 도장을 찍어 드려요.')}</p>}
             </section>
 
-            <section className="card">
-              <h2>{tr('저장한 식당')}{' '}{data.saved.length > 0 && <span>{data.saved.length}</span>}</h2>
-              {data.saved.length ? (
-                <ul className="stamps-stores">
-                  {data.saved.map((s) => (
-                    <StoreRow key={s.id} store={s} note={placeName(districtOf(s), s.emd)} onOpen={openStore} busy={busy}
-                      action={tr('저장 풀기')} label={tr('{store_name} 저장 풀기', { store_name: storeName(s.store_name) })} onAction={() => save(s.id, false)} />
-                  ))}
-                </ul>
-              ) : <p className="stamps-hint">{tr('마음에 드는 식당을 저장하면 인증이나 영업시간이 바뀔 때 알려 드려요.')}</p>}
-            </section>
-
             {data.recent.length > 0 && (
               <section className="card">
                 <h2>{tr('최근 다녀온 곳')}</h2>
