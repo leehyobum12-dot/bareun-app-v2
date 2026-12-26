@@ -9,6 +9,7 @@
     "preview": "vite preview",
     "lint": "oxlint src cloudflare supabase/functions middleware.js vite.config.js",
     "test": "node --test",
+    "test:db": "supabase/tests/run.sh",
     "check": "npm run lint && npm test && npm run build"
   },
   "dependencies": {

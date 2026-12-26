@@ -247,11 +247,21 @@ Vercel과 다른 점: `assets` 파일은 무료 요청 횟수를 아끼려고 Wo
 
 오늘 여기 어때요(`/today`)와 같이 고르기(`/pick/:id`)를 켜는 순서: `supabase/sql/concurrent_actions.sql` 다음에 `supabase/sql/group_picks.sql`을 실행한 뒤 앱을 배포합니다. 먼저 배포하면 식당 뽑기는 되고 투표 만들기만 오류 안내를 냅니다. 어느 식당인지는 링크의 `#` 뒤에만 있고 서버로 보내지 않습니다. '내 주변'에서 고른 식당 번호로 위치가 드러나지 않게 하는 규칙이니, 번호를 DB나 요청에 넣지 마세요. 규칙 시험: `node --test src/domains/picks/lib/picks.test.js`
 
-관리자가 개인정보를 열어 본 기록(접속기록)을 남기려면 `supabase/sql/data_watch.sql` 다음에 `supabase/sql/access_log.sql`을 실행하고, 바로 이어서 앱과 `monitor` 함수를 배포합니다. 관리자도 `profiles`와 `owner_verifications`를 바로 읽지 못하고 기록을 남기는 함수로만 읽으므로, 개인정보를 보여 주는 관리자 화면을 새로 만들 때는 함수 안에서 `record_access`를 부릅니다. 기록은 2년 동안 고치거나 지울 수 없고 `/admin/log?view=access`에서 점검합니다. Supabase 대시보드나 SQL로 직접 본 것은 남지 않습니다.
+관리자가 개인정보를 열어 본 기록(접속기록)을 남기려면 `supabase/sql/data_watch.sql` 다음에 `supabase/sql/access_log.sql`을 실행하고, 바로 이어서 앱과 `monitor` 함수를 배포합니다. 관리자도 `profiles`와 `owner_verifications`를 바로 읽지 못하고 기록을 남기는 함수로만 읽으므로, 개인정보를 보여 주는 관리자 화면을 새로 만들 때는 함수 안에서 `record_access`를 부릅니다. 기록은 2년 동안 고치거나 지울 수 없고 `/admin/security?view=access`에서 점검합니다. Supabase 대시보드나 SQL로 직접 본 것은 남지 않습니다.
 
 보안 자동 점검을 켜려면 `supabase/sql/access_log.sql` 다음에 `supabase/sql/security_watch.sql`을 실행하고, `monitor` 함수와 앱을 배포합니다. `monitor`가 5분마다 `security_sweep`을 불러 처음 보는 곳의 관리자 접속, 관리자 계정과 인증 기기의 변화, 새로 열린 표 · 기능 · 파일 보관함, 꺼진 보호 장치를 찾아 슬랙과 휴대폰으로 알리고, `/admin/security`에서 확인합니다. **DB를 바꾸는 SQL 파일은 `commit` 앞에서 `select public.accept_security();`를 불러** 일부러 바꾼 것을 알려 줍니다. 빠뜨리면 알림이 한 번 옵니다.
 
 관리자 도구를 켜는 순서: `supabase/sql/monitoring.sql` 다음에 `supabase/sql/admin_tools.sql`을 실행한 뒤 앱을 배포합니다. 먼저 배포하면 홈은 그대로 나오지만 신고와 관리자 도구가 오류 안내를 냅니다. 기능을 끄는 스위치는 화면뿐 아니라 DB 함수도 막습니다.
+
+### 권한 자동 시험
+
+PR마다 빈 Postgres에 운영과 같은 구조를 만들고, 비회원 · 회원 · 사장님 · 관리자로 직접 요청해 봅니다. 남의 건강 정보나 서류가 보이거나, 확인 없이 부를 수 있는 관리자 기능이 생기면 PR을 합칠 수 없습니다. 이름이 `admin_`으로 시작하는 함수는 저절로 시험합니다.
+
+- **SQL 파일을 새로 만들면** `supabase/tests/order.txt` 맨 아래(`# schema.sql에 이미` 줄 위)에 이름을 더합니다.
+- **열린 권한이 바뀌면** `npm run test:db -- --update`로 `supabase/tests/permissions.txt`를 새로 적습니다. PR에서 이 파일의 바뀐 줄이 곧 새로 열리거나 닫힌 것입니다.
+- **새 규칙을 만들면** `supabase/tests/roles.sql`에 막혀야 하는 일을 한 줄씩 더합니다.
+- `schema.sql`은 2026년 12월 23일 운영 DB의 구조이고 데이터는 없습니다. 그때 이미 들어 있던 SQL 파일을 고친 것은 시험하지 못하므로, 고칠 때는 새 파일을 만듭니다.
+- 직접 돌리려면 Postgres 16과 PostGIS, pgvector, pg_cron이 필요합니다. 준비하는 명령은 `.github/workflows/ci.yml`에 있습니다.
 
 ## 🎨 디자인
 
