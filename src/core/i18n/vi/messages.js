@@ -271,6 +271,7 @@ export const messages = {
   '식당 목록': 'Danh sách nhà hàng',
   '지도 보기': 'Bản đồ',
   '목록 보기': 'Danh sách',
+  '목록 숨기기': 'Ẩn danh sách',
   '건강 정보 확인 중': 'Đang kiểm tra thông tin sức khỏe',
   '추정 ': 'ước tính ',
   '공공 지정': 'Được chỉ định',

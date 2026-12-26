@@ -276,6 +276,7 @@ export const messages = {
   '식당 목록': 'Restaurant list',
   '지도 보기': 'Map',
   '목록 보기': 'List',
+  '목록 숨기기': 'Hide list',
   '건강 정보 확인 중': 'Checking health info',
   '추정 ': 'est. ',
   '공공 지정': 'Certified',
