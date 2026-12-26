@@ -23,7 +23,7 @@ export const ACTIONS = {
   store_edit: '식당 정보 고침', store_hide: '식당 숨김', store_show: '식당 다시 보임', store_undo: '되돌림', store_phone_hide: '신고된 번호 가림',
   review_approved: '서류 승인', review_rejected: '서류 반려', feedback_done: '신고 · 문의 처리', feedback_rejected: '신고 · 문의 반영 안 함',
   notice_add: '공지 올림', notice_end: '공지 내림', news_hide: '사장님 소식 숨김', news_show: '사장님 소식 다시 보임', switch_on: '기능 켬', switch_off: '기능 끔',
-  local_show: '추천 식당 소개', local_hide: '추천 식당 내림', local_data: '영업 자료 올림', chore: '정기 점검', security_ok: '보안 변화 확인',
+  local_show: '추천 식당 소개', local_hide: '추천 식당 내림', local_auto_show: '추천 식당 저절로 소개', local_auto_hide: '행정처분이 나와 저절로 내림', local_data: '영업 자료 올림', chore: '정기 점검', security_ok: '보안 변화 확인',
 }
 /** 보안 자동 점검이 찾은 것: [새로 생겼을 때, 무슨 뜻인지, 없어졌을 때] (security_watch.sql) */
 export const SECURITY_KINDS = {

@@ -19,6 +19,25 @@ const VIEWS = [['ready', '확인할 곳'], ['gathering', '모으는 중'], ['sho
 const EMPTY = { ready: '확인할 식당이 없어요', gathering: '추천을 모으는 식당이 없어요', shown: '소개 중인 식당이 없어요', hidden: '내린 식당이 없어요' }
 const PENALTY_URL = 'https://www.foodsafetykorea.go.kr/portal/specialinfo/searchInfoCompany.do?menu_grp=MENU_NEW04'
 const CHUNK = 1000
+const CHECK_DAYS = 14 // 조회한 지 이보다 오래되면 결과를 믿지 않는다 (local_auto_check.sql의 admin_decide_local과 같다)
+
+/** 식약처 자료에서 저절로 조회한 결과. clear면 관리자가 따로 찾아볼 필요가 없다 */
+function Penalty({ check, result }) {
+  if (result === 'found') {
+    return (
+      <>
+        <p className="status-tone bad"><Icon name="alert" size={18} />공개된 행정처분이 있어 소개할 수 없어요.</p>
+        <ul className="tool-quotes">
+          {check.records.map((r, i) => <li key={i}><span><strong>{r.type}</strong><small>{[r.on && `${r.on.replaceAll('-', '. ')}. 확정`, r.reason].filter(Boolean).join(' · ')}</small></span></li>)}
+        </ul>
+      </>
+    )
+  }
+  if (result === 'clear') return <p className="status-tone good"><Icon name="check" size={18} />공개된 행정처분이 없어요. {koreaDay(check.at)} 저절로 조회</p>
+  if (result === 'unmatched') return <p className="status-tone warn"><Icon name="alert" size={18} />식약처 자료에서 같은 가게를 찾지 못했어요. 직접 찾아봐 주세요.</p>
+  return <p className="status-tone">행정처분 기록을 아직 조회하지 못했어요. 저절로 다시 조회해요.</p>
+}
+const koreaDay = (at) => dayText(new Date(Date.parse(at) + 9 * 3600_000).toISOString().slice(0, 10))
 
 function Item({ item: s, view, onDone }) {
   const confirm = useConfirm()
@@ -29,6 +48,8 @@ function Item({ item: s, view, onDone }) {
   const again = view === 'ready' && s.status === 'shown'
   const canShow = s.open && !s.certified && (view === 'ready' || (view === 'hidden' && (s.heritage || s.votes.picks >= NEED)))
   const warnings = suspicionsOf(s.picks)
+  // 소개한 뒤 내렸다가 처분이 나온 곳도 결과를 보여 준다. DB를 적용하기 전에는 check가 없다
+  const penalty = s.check?.at && Date.now() - Date.parse(s.check.at) < CHECK_DAYS * 86400_000 ? s.check.result : null
 
   const run = async (work, message) => {
     setBusy(true)
@@ -66,18 +87,19 @@ function Item({ item: s, view, onDone }) {
         </ul>
       )}
 
-      {canShow && (
+      {view !== 'gathering' && s.open && !s.certified && <Penalty check={s.check} result={penalty} />}
+      {canShow && penalty !== 'found' && (
         <>
           <label className="label" htmlFor={`menu-${s.id}`}>대표 메뉴 (선택)</label>
           <input id={`menu-${s.id}`} className="input" maxLength={40} value={menu} placeholder="예) 고기국수" onChange={(e) => setMenu(e.target.value)} />
-          <p className="tool-hint">의심스러우면 소개하지 마세요. 처분이 있어도 소개하지 마세요. <a href={PENALTY_URL} target="_blank" rel="noopener noreferrer">식품안전나라에서 행정처분 찾기</a></p>
-          <label className="tool-check"><input type="checkbox" checked={checked} onChange={(e) => setChecked(e.target.checked)} /><span>가게 이름과 주소로 찾아봤고, 공개된 행정처분이 없었어요.</span></label>
+          <p className="tool-hint">의심스러우면 소개하지 마세요.{penalty !== 'clear' && ' 처분이 있어도 소개하지 마세요. '}{penalty !== 'clear' && <a href={PENALTY_URL} target="_blank" rel="noopener noreferrer">식품안전나라에서 행정처분 찾기</a>}</p>
+          {penalty !== 'clear' && <label className="tool-check"><input type="checkbox" checked={checked} onChange={(e) => setChecked(e.target.checked)} /><span>가게 이름과 주소로 찾아봤고, 공개된 행정처분이 없었어요.</span></label>}
         </>
       )}
       {view !== 'gathering' && (
         <div className="admin-actions">
           {s.status !== 'hidden' && <Button variant="ghost" block disabled={busy} onClick={async () => (await confirm(`${s.store_name}을(를) ${s.status === 'shown' ? '내릴까요?' : '소개하지 않을까요?'}\n내린 곳에서 다시 볼 수 있어요.`)) && run(() => AdminApi.decideLocal(s.id, false), s.status === 'shown' ? '식당을 내렸습니다.' : '소개하지 않기로 했습니다.')}>{s.status === 'shown' ? '내리기' : '소개하지 않음'}</Button>}
-          {canShow && <Button block disabled={busy || !checked} onClick={() => run(() => AdminApi.decideLocal(s.id, true, menu, checked), '동네 손맛에 소개했습니다.')}>{again ? '계속 소개' : '소개하기'}</Button>}
+          {canShow && penalty !== 'found' && <Button block disabled={busy || (penalty !== 'clear' && !checked)} onClick={() => run(() => AdminApi.decideLocal(s.id, true, menu, checked), '동네 손맛에 소개했습니다.')}>{again ? '계속 소개' : '소개하기'}</Button>}
         </div>
       )}
     </article>
