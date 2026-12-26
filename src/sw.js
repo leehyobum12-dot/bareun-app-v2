@@ -163,6 +163,19 @@ registerRoute(
 // - 다음 주소 검색 스크립트는 오래된 것을 붙들고 있으면 주소 검색이 깨질 수 있다
 // 예전 버전이 만든 저장소는 아래 LEGACY_CACHES로 지운다
 
+// 언어 자료: 고른 언어만 받고, 한 번 받으면 연결이 없어도 그 언어로 열린다. 파일 이름에 내용 표시가 있어 낡지 않는다
+registerRoute(
+  ({ url, sameOrigin }) => sameOrigin && url.pathname.startsWith('/assets/lang/'),
+  new CacheFirst({
+    cacheName: 'languages',
+    plugins: [
+      // 지워진 파일 대신 온 첫 화면(HTML)을 저장하지 않는다
+      { cacheWillUpdate: async ({ response }) => (response.ok && response.headers.get('Content-Type')?.includes('javascript') ? response : null) },
+      new ExpirationPlugin({ maxEntries: 12, purgeOnQuotaError: true }),
+    ],
+  })
+)
+
 // ─────────────────────────────────────────────
 // 6. Google Fonts — StaleWhileRevalidate (선택)
 // ─────────────────────────────────────────────

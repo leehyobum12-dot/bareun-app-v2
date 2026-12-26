@@ -116,6 +116,9 @@ Co-Authored-By: Muse <noreply@muse.dev>
   그 위에 기능 PR을 쌓는다
 - 파일 이동·이름 변경만 하는 PR은 내용 변경과 분리한다
   (리뷰 diff가 깨끗해진다)
+- 색·글씨·모양을 바꾸는 공용 파일(`tokens.css`, `components.css`, `shared/ui`)은
+  디자인 PR(`style/…`)에서만 고치고, 디자인 PR은 한 번에 하나만 열어 둔다.
+  자세한 규칙은 [`docs/DESIGN.md`](docs/DESIGN.md)
 
 ### 제목
 
@@ -150,6 +153,9 @@ Co-Authored-By: Muse <noreply@muse.dev>
 
 - [x] `.github/pull_request_template.md` — PR 생성 시 본문 템플릿 자동 적용
 - [x] `CONTRIBUTING.md` — 이 문서
+- [x] `docs/DESIGN.md` — 디자인 규칙과 디자인 PR끼리 충돌하지 않게 일하는 방법
 - [ ] commitlint + husky — 커밋 제목 형식을 커밋 시점에 검사
       (python은 pre-commit의 commit-msg 훅)
-- [ ] CI에서 빌드·린트·테스트를 돌리고, 통과해야 머지 가능하게 설정
+- [x] `.github/workflows/ci.yml` — PR마다 코드 검사·테스트·빌드. main은
+      이 검사(`check`)를 통과해야 머지할 수 있다. 올리기 전에 `npm run check`로
+      똑같이 돌려 볼 수 있다
