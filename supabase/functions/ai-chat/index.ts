@@ -11,6 +11,7 @@
 import { createClient, type SupabaseClient } from '@supabase/supabase-js'
 import { askAi, FreeLimitError } from './ai.ts'
 import { guardQuestion, withoutHealthTalk } from './guard.js'
+import { LIMIT_REPLY } from './languages.js'
 import { askRegion, buildPrompt, pickCandidates, planRegions, readAnswer, readLang, readMessages, readRegions, withoutAvoided } from './logic.js'
 
 const PROVIDERS = ['google', 'kakao']
@@ -25,17 +26,6 @@ const corsHeaders = {
 const json = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: { ...corsHeaders, 'Content-Type': 'application/json' } })
 const say = (reply: string) => json({ reply, picks: [], suggestions: [] })
-
-const LIMIT_REPLY = {
-  ko: {
-    user: '오늘 물어보실 수 있는 횟수를 모두 쓰셨어요. 내일 오전 9시부터 다시 물어보실 수 있어요. 지도와 목록은 그대로 쓰실 수 있어요.',
-    total: '오늘은 질문이 많아 AI 답변을 잠시 쉬어요. 내일 오전 9시부터 다시 물어보실 수 있어요. 지도와 목록은 그대로 쓰실 수 있어요.',
-  },
-  en: {
-    user: 'You have used all your questions for today. You can ask again from 9 a.m. tomorrow (Korea time). The map and list still work.',
-    total: 'AI is resting because there were many questions today. You can ask again from 9 a.m. tomorrow (Korea time). The map and list still work.',
-  },
-}
 
 const limit = (name: string, fallback: number) => {
   const n = Number(Deno.env.get(name))
@@ -63,7 +53,7 @@ Deno.serve(async (req) => {
 
   // 한도를 하나 쓴 뒤 답하지 못한 횟수. 관리자 화면의 실패율에 쓰며, 세지 못해도 응답은 그대로 보낸다
   let countFailure = async () => {}
-  let lang: 'ko' | 'en' = 'ko'
+  let lang: keyof typeof LIMIT_REPLY = 'ko'
 
   try {
     const url = Deno.env.get('SUPABASE_URL')!

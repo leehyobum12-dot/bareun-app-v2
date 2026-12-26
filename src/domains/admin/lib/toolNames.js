@@ -25,6 +25,10 @@ export const ACTIONS = {
   notice_add: '공지 올림', notice_end: '공지 내림', news_hide: '사장님 소식 숨김', news_show: '사장님 소식 다시 보임', switch_on: '기능 켬', switch_off: '기능 끔',
   local_show: '추천 식당 소개', local_hide: '추천 식당 내림', local_data: '영업 자료 올림', chore: '정기 점검',
 }
+/** 개인정보 조회 기록 (access_log) */
+export const ACCESS_ACTIONS = {
+  enter: '관리자 화면에 들어옴', reviews: '심사 목록 봄', review: '대표자 · 확인 내용 봄', doc: '서류 사진 열기', docs_clear: '심사 끝난 서류 지우기', feedback: '신고 · 문의 봄',
+}
 export const UNDOABLE = ['store_edit', 'store_hide', 'store_show']
 
 export const SWITCHES = [
@@ -40,6 +44,7 @@ export const CHORES = [
   { key: 'stores', days: 7, name: '식당 정보 채우기', why: '전화번호나 영업시간이 비어 있는 식당을 몇 곳씩 채우면 손님이 헛걸음하지 않아요.', to: '/admin/places?filter=no_phone', go: '전화번호 없는 식당' },
   { key: 'backup', days: 30, name: '백업 확인', why: '백업하는 PC의 백업 폴더에서 members와 stores에 어제나 오늘 날짜 파일이 있는지 봅니다. 그다음 PowerShell에서 python src/scripts/backup.py check를 실행해 모두 정상인지 확인하세요. 복구 열쇠는 채팅에 붙이지 마세요.' },
   { key: 'admins', days: 30, name: '관리자 계정 확인', why: 'Supabase, Vercel, Cloudflare, GitHub, 카카오, 구글에 두 단계 인증이 켜져 있고 모르는 사람이 없는지 봅니다.' },
+  { key: 'access', days: 30, name: '접속기록 점검', why: '개인정보를 열어 본 기록에 모르는 곳이나 내가 하지 않은 일이 없는지 봅니다. 이상하면 보안에서 다른 기기를 모두 로그아웃하세요. 법에서 정한 점검입니다.', to: '/admin/log?view=access', go: '조회 기록 보기' },
   { key: 'policy', days: 90, name: '처리방침 확인', why: '새로 모으는 정보나 새로 쓰는 회사가 생겼는데 개인정보처리방침에 빠진 것이 없는지 봅니다.' },
 ]
 

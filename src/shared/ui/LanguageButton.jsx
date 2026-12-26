@@ -1,50 +1,83 @@
-// 언어를 바로 바꾸는 단추. 지금 화면이 한국어면 영어로, 영어면 한국어로 바꾼다
-import { useState } from 'react'
-import { isEnglish, setLanguage, tr } from '@/core/i18n'
+// 언어를 바꾸는 단추와, 누르면 열리는 언어 고르기 창
+import { useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
+import { lang, LANGUAGES, setLanguage, tr } from '@/core/i18n'
+import { useModalA11y } from '@/shared/hooks/useModalA11y'
 import { useToast } from './ToastProvider'
 import Icon from './Icon'
 import './language.css'
 
-function useSwitch() {
+const current = () => LANGUAGES.find((l) => l.code === lang())
+// 지금 화면의 말을 몰라도 알아보게 영어를 함께 읽어 준다
+const label = () => (lang() === 'en' ? 'Change language' : `${tr('언어 바꾸기')} (Change language)`)
+
+function LanguageSheet({ onClose }) {
   const toast = useToast()
-  const [busy, setBusy] = useState(false)
-  const change = async () => {
-    setBusy(true)
+  const sheet = useRef(null)
+  const chosen = useRef(null)
+  const [busy, setBusy] = useState(null)
+  useModalA11y(sheet, onClose, { initialFocusRef: chosen })
+
+  const change = async (code) => {
+    if (code === lang()) return onClose()
+    setBusy(code)
     try {
-      await setLanguage(isEnglish() ? 'ko' : 'en') // 바뀌면 화면을 새로 그려 이 단추도 사라진다
+      await setLanguage(code) // 바뀌면 화면을 새로 그려 이 창도 사라진다
     } catch {
-      toast.error(tr('영어를 불러오지 못했어요. 인터넷 연결을 확인한 뒤 다시 시도해 주세요.'))
-      setBusy(false)
+      toast.error(tr('언어를 바꾸지 못했어요. 인터넷 연결을 확인한 뒤 다시 시도해 주세요.'))
+      setBusy(null)
     }
   }
-  return { busy, change }
-}
 
-// 읽을 수 있는 말로 찾도록 바꿀 언어로 적는다
-const NEXT = {
-  ko: { lang: 'en', short: 'EN', name: 'English', label: 'View in English' },
-  en: { lang: 'ko', short: '한국어', name: '한국어', label: '한국어로 보기' },
+  return createPortal(
+    <div className="legal-overlay" onClick={onClose}>
+      <div className="legal-sheet lang-sheet" ref={sheet} tabIndex={-1} role="dialog" aria-modal="true" aria-labelledby="lang-sheet-title" onClick={(e) => e.stopPropagation()}>
+        <div className="legal-head">
+          <h2 id="lang-sheet-title">{tr('언어')}{lang() !== 'en' && <span lang="en"> Language</span>}</h2>
+          <button type="button" className="legal-close" aria-label={tr('닫기')} onClick={onClose}><Icon name="close" size={22} /></button>
+        </div>
+        <ul className="lang-list">
+          {LANGUAGES.map(({ code, name }) => {
+            const on = code === lang()
+            return (
+              <li key={code}>
+                <button type="button" ref={on ? chosen : null} lang={code} aria-pressed={on} aria-busy={busy === code} disabled={busy !== null} onClick={() => change(code)}>
+                  {name}{on && <Icon name="check" size={22} />}
+                </button>
+              </li>
+            )
+          })}
+        </ul>
+      </div>
+    </div>,
+    document.body,
+  )
 }
-const next = () => NEXT[isEnglish() ? 'en' : 'ko']
 
 export default function LanguageButton({ className = '' }) {
-  const { busy, change } = useSwitch()
-  const { lang, short, label } = next()
+  const [open, setOpen] = useState(false)
+  const { code, short } = current()
   return (
-    <button type="button" className={`lang-button ${className}`} lang={lang} disabled={busy} onClick={change} aria-label={label}>
-      <Icon name="globe" size={18} /><span>{short}</span>
-    </button>
+    <>
+      <button type="button" className={`lang-button ${className}`} onClick={() => setOpen(true)} aria-haspopup="dialog" aria-label={label()}>
+        <Icon name="globe" size={18} /><span lang={code}>{short}</span>
+      </button>
+      {open && <LanguageSheet onClose={() => setOpen(false)} />}
+    </>
   )
 }
 
 /** 마이페이지 목록의 한 줄 */
 export function LanguageRow() {
-  const { busy, change } = useSwitch()
-  const { lang, name, label } = next()
+  const [open, setOpen] = useState(false)
+  const { code, name } = current()
   return (
-    <button type="button" className="mp-menu-row" disabled={busy} onClick={change}>
-      <div><strong>{tr('언어')}</strong><small lang={lang}>{label}</small></div>
-      <span className="lang-row-next" lang={lang}><Icon name="globe" size={18} />{name}</span>
-    </button>
+    <>
+      <button type="button" className="mp-menu-row" onClick={() => setOpen(true)} aria-haspopup="dialog">
+        <div><strong>{tr('언어')}</strong><small lang="en">Language</small></div>
+        <span className="lang-row-next" lang={code}><Icon name="globe" size={18} />{name}</span>
+      </button>
+      {open && <LanguageSheet onClose={() => setOpen(false)} />}
+    </>
   )
 }

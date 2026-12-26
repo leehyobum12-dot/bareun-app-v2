@@ -1,8 +1,7 @@
 // src/domains/admin/api/admin.api.js
 
-import { from, rpc, run } from '@/core/lib/api'
+import { rpc, run } from '@/core/lib/api'
 import { supabase } from '@/core/lib/supabase'
-import { CERT_KEY_TO_NAME } from '@/shared/constants/cert'
 
 const NTS_ERRORS = {
   not_ready: '국세청 조회를 쓸 수 없습니다. 공공데이터포털에서 활용신청과 인증키를 확인해 주세요.',
@@ -14,48 +13,21 @@ const NTS_ERRORS = {
 
 export const AdminApi = {
   async getPendingVerifications() {
-    const { data } = await run(
-      from('owner_verifications')
-        .select('*, restaurants ( store_name, road_name, biz_type, phone, certs, lat, lng, is_verified )')
-        .eq('status', 'pending')
-        .order('updated_at', { ascending: true }),
-      '심사 대기 목록을 불러오지 못했습니다.'
-    )
+    // 관리자는 이 표를 바로 읽지 못한다. 누가 봤는지 기록하는 함수로만 읽는다
+    const data = await rpc('admin_reviews', {}, '심사 대기 목록을 불러오지 못했습니다.')
     // 이미 공개된 가게는 사장님이 새로 적은 값(전화번호 등)이 신청서에만 있다. 승인하면 반영될 값으로 보여 준다
     return (data ?? []).map((v) => ({ ...v, restaurants: v.restaurants && { ...v.restaurants, ...v.requested_info } }))
   },
 
-  async getSignedUrl(path) {
+  /** 연다고 먼저 기록해야 저장소가 열린다 (supabase/sql/access_log.sql) */
+  async getSignedUrl(id, path) {
     if (!path) throw new Error('제출된 서류가 없습니다. (사장님이 서류를 다시 제출해야 합니다)')
+    await rpc('admin_open_doc', { p_verification_id: id, p_path: path }, '서류를 열지 못했습니다.')
     const { data } = await run(
       supabase.storage.from('business_docs').createSignedUrl(path, 300),
       '서명된 URL을 생성하지 못했습니다.'
     )
     return data.signedUrl
-  },
-
-  /**
-   * [v3.2 추가] 여러 인증 서류의 Signed URL 일괄 생성
-   */
-  async getSignedUrlsForCerts(certPaths) {
-    if (!certPaths || typeof certPaths !== 'object') return {}
-
-    const result = {}
-    
-    for (const [dbKey, path] of Object.entries(certPaths)) {
-      if (path && typeof path === 'string') {
-        try {
-          const signedUrl = await this.getSignedUrl(path)
-          // DB 키를 한글 이름으로 변환하여 반환
-          const displayName = CERT_KEY_TO_NAME[dbKey] || dbKey
-          result[displayName] = signedUrl
-        } catch (error) {
-          console.warn(`[AdminApi] ${dbKey} Signed URL 생성 실패:`, error)
-        }
-      }
-    }
-
-    return result
   },
 
   /** 국세청 · 전화 · 인증 명단 확인의 상태. missing이 비어야 승인된다 */
@@ -91,13 +63,9 @@ export const AdminApi = {
    * 앞서 지우지 못한 것도 함께 지우므로 심사 화면을 열 때와 처리한 뒤에 부른다.
    */
   async cleanReviewedDocs() {
-    const { data } = await run(
-      from('owner_verifications').select('id, biz_reg_url, cert_paths').neq('status', 'pending').not('biz_reg_url', 'is', null),
-      '지울 서류를 확인하지 못했습니다.'
-    )
-    for (const v of data ?? []) {
-      const paths = [v.biz_reg_url, ...Object.values(v.cert_paths ?? {})].filter(Boolean)
-      await run(supabase.storage.from('business_docs').remove(paths), '심사가 끝난 서류 사진을 지우지 못했습니다.')
+    const done = await rpc('admin_docs_to_clear', {}, '지울 서류를 확인하지 못했습니다.')
+    for (const v of done ?? []) {
+      await run(supabase.storage.from('business_docs').remove(v.paths), '심사가 끝난 서류 사진을 지우지 못했습니다.')
       await rpc('clear_review_docs', { p_verification_id: v.id }, '심사가 끝난 서류 사진을 지우지 못했습니다.')
     }
   },
@@ -151,6 +119,10 @@ export const AdminApi = {
   },
   async getLogs({ store = null, before = null }) {
     return rpc('admin_logs', { p_store: store, p_before: before }, '작업 기록을 불러오지 못했습니다.')
+  },
+  /** 개인정보를 열어 본 기록과 최근 30일 동안 접속한 곳 */
+  async getAccessLogs(before = null) {
+    return rpc('admin_access_logs', { p_before: before }, '개인정보 조회 기록을 불러오지 못했습니다.')
   },
   async undo(logId) {
     return rpc('admin_undo', { p_log_id: logId }, '되돌리지 못했습니다.')
@@ -233,7 +205,7 @@ export const reviewChecksQuery = (item) => ({
   staleTime: 0,
 })
 
-/** 대기 중인 심사. 심사 화면과 메뉴의 숫자가 같은 목록을 쓴다 */
+/** 대기 중인 심사. 부를 때마다 조회 기록이 남으므로 심사 화면에서만 쓴다 (메뉴의 숫자는 todoQuery) */
 export const pendingQuery = {
   queryKey: ['admin', 'pending-verifications'],
   queryFn: AdminApi.getPendingVerifications,

@@ -162,6 +162,7 @@ android/ · ios/      Capacitor 프로젝트
 ```bash
 npm install
 npm run dev
+npm run check   # 코드 검사, 테스트, 빌드 (PR에서 자동으로 도는 것과 같음)
 ```
 
 프로젝트 루트에 `.env.local`을 만들고 아래 값을 넣습니다. 실제 값은 저장소에 올리지 않습니다(`.gitignore`에 있음).
@@ -190,7 +191,7 @@ Edge Function이 쓰는 키는 Supabase Edge Function의 비밀 값(Secrets)에 
 - `market-prices`: `DATA_GO_KR_KEY` (공공데이터포털)
 - `ai-chat`: `CLOUDFLARE_ACCOUNT_ID`, `CLOUDFLARE_API_TOKEN` (Cloudflare Workers AI 무료 요금제). 선택: `AI_CHAT_USER_DAILY_LIMIT`(기본 20), `AI_CHAT_TOTAL_DAILY_LIMIT`(기본 150)
 
-AI 채팅을 켜는 순서: `supabase/sql/ai_chat.sql` 실행, 비밀 값 등록, `ai-chat` 배포, 주소 뒤에 `?ai-test=1`을 붙여 그 탭에서만 시험, `VITE_AI_CHAT_ENABLED=true`로 다시 배포(`.env.production`). 규칙 시험은 `deno test --allow-read supabase/functions/ai-chat/`로 돌립니다. 병, 약, 증상 질문에 답하는 경계선은 `guard.js`에 있고, 놓친 질문은 `guard.questions.js`에 더합니다.
+AI 채팅을 켜는 순서: `supabase/sql/ai_chat.sql` 실행, 비밀 값 등록, `ai-chat` 배포, 주소 뒤에 `?ai-test=1`을 붙여 그 탭에서만 시험, `VITE_AI_CHAT_ENABLED=true`로 다시 배포(`.env.production`). 규칙 시험은 `npm test`로 돌립니다. 병, 약, 증상 질문에 답하는 경계선은 `guard.js`에 있고, 놓친 질문은 `guard.questions.js`에 더합니다.
 
 광고(구글 애드센스)를 켜는 순서:
 
@@ -242,6 +243,8 @@ Vercel과 다른 점: `assets` 파일은 무료 요청 횟수를 아끼려고 Wo
 
 오늘 여기 어때요(`/today`)와 같이 고르기(`/pick/:id`)를 켜는 순서: `supabase/sql/concurrent_actions.sql` 다음에 `supabase/sql/group_picks.sql`을 실행한 뒤 앱을 배포합니다. 먼저 배포하면 식당 뽑기는 되고 투표 만들기만 오류 안내를 냅니다. 어느 식당인지는 링크의 `#` 뒤에만 있고 서버로 보내지 않습니다. '내 주변'에서 고른 식당 번호로 위치가 드러나지 않게 하는 규칙이니, 번호를 DB나 요청에 넣지 마세요. 규칙 시험: `node --test src/domains/picks/lib/picks.test.js`
 
+관리자가 개인정보를 열어 본 기록(접속기록)을 남기려면 `supabase/sql/data_watch.sql` 다음에 `supabase/sql/access_log.sql`을 실행하고, 바로 이어서 앱과 `monitor` 함수를 배포합니다. 관리자도 `profiles`와 `owner_verifications`를 바로 읽지 못하고 기록을 남기는 함수로만 읽으므로, 개인정보를 보여 주는 관리자 화면을 새로 만들 때는 함수 안에서 `record_access`를 부릅니다. 기록은 2년 동안 고치거나 지울 수 없고 `/admin/log?view=access`에서 점검합니다. Supabase 대시보드나 SQL로 직접 본 것은 남지 않습니다.
+
 관리자 도구를 켜는 순서: `supabase/sql/monitoring.sql` 다음에 `supabase/sql/admin_tools.sql`을 실행한 뒤 앱을 배포합니다. 먼저 배포하면 홈은 그대로 나오지만 신고와 관리자 도구가 오류 안내를 냅니다. 기능을 끄는 스위치는 화면뿐 아니라 DB 함수도 막습니다.
 
 ## 🎨 디자인
@@ -250,10 +253,13 @@ Vercel과 다른 점: `assets` 파일은 무료 요청 횟수를 아끼려고 Wo
 
 ## 🌐 언어
 
-기본은 한국어이고, 앱을 처음 열 때 한국어와 영어 가운데 고릅니다. 고른 언어는 그 기기에만 기억하고, 머리말(로그인 전)과 마이페이지에서 바꿀 수 있습니다. 사장님과 관리자 화면은 한국어만 있습니다.
+기본은 한국어이고, 앱을 처음 열 때 한국어, 영어, 중국어 간체, 중국어 번체, 일본어, 베트남어 가운데 고릅니다. 고른 언어는 그 기기에만 기억하고, 머리말(로그인 전)과 마이페이지에서 바꿀 수 있습니다. 언어 자료는 고른 사람만 받습니다. 사장님과 관리자 화면은 한국어만 있습니다.
 
-- 화면 글자는 한국어로 쓰고 `tr('…')`이나 `rich('…')`로 감싼 뒤 `src/core/i18n/en/messages.js`에 영어를 적습니다. 약관은 `en/legal.js`입니다. 빠진 번역은 한국어로 보이고, `node --test src/core/i18n/i18n.test.js`가 찾아 줍니다.
+- 화면 글자는 한국어로 쓰고 `tr('…')`이나 `rich('…')`로 감싼 뒤 `src/core/i18n/`의 언어 폴더(`en`, `zh-CN`, `zh-TW`, `ja`, `vi`)마다 `messages.js`에 번역을 적습니다. 약관은 `legal.js`입니다. 빠진 번역은 한국어로 보이고, `node --test src/core/i18n/i18n.test.js`가 찾아 줍니다.
 - 식당, 메뉴, 동네, 지도 이름은 DB와 지도 자료를 그대로 두고 화면에 그릴 때 `en/names.js`가 바꿉니다. 체인점의 영어 이름과 음식 이름도 여기에 더합니다. 식당 이름은 고유한 말은 소리 나는 대로, 음식과 가게 종류는 뜻으로 옮기고(순희네흑돼지 → Sunhuine Black Pork), 붙여 쓴 이름이 길게 나오면 `SPACED`에 띄어 쓸 자리를 적습니다.
+- 중국어, 일본어, 베트남어의 이름은 `src/core/i18n/names.js`가 같은 방법으로 만듭니다. 낱말은 언어마다 `words.js`에, 한자 지명은 `places.js`에 더합니다. 체인점과 띄어 쓸 자리는 `en/names.js`를 함께 씁니다.
+- AI 답변은 `supabase/functions/ai-chat/`에서 정합니다. 정해 둔 문구는 `languages.js`, 질문에서 음식과 동네를 알아듣는 말은 `keywords.js`, 건강·응급 질문을 알아듣는 말은 `guard.words.js`(한국어와 영어는 `guard.js`)입니다. 고치면 함수를 다시 배포해야 합니다.
+- 언어를 더하려면 `src/core/i18n/index.js`의 `LANGUAGES`에 한 줄, 그 언어 폴더, `ai-chat`의 파일 세 개를 더합니다. 빠진 것은 `i18n.test.js`와 `logic.test.js`가 알려 줍니다.
 - 관리자 공지와 알림 내용은 적은 언어 그대로 나옵니다.
 
 ## 📌 알려진 한계

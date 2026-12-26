@@ -1,6 +1,8 @@
 // AI 채팅의 규칙만 모은 파일. 네트워크와 DB를 쓰지 않아 그대로 시험할 수 있다 (logic.test.js)
 
 import { guardAnswer } from './guard.js'
+import { KEYWORDS } from './keywords.js'
+import { ANSWER_IN, ASK_REGION, LENGTHS } from './languages.js'
 
 const MAX_MESSAGES = 6
 const MAX_QUESTION = 200
@@ -44,7 +46,7 @@ export const MAX_READ = 4000
 const TOO_COMMON = [...Object.values(PROVINCES), '식당', '맛집']
 const WANTS_LOW_SODIUM = /덜 ?짠|덜 ?짜|안 ?짠|짜지 ?않|싱거|싱겁|저염|저나트륨|나트륨|염분/ // 병 이름은 넣지 않는다. 병에 맞춘 추천이 된다 (guard.js)
 
-/** 영어 질문에 나온 말 → 식당 자료에 있는 한국어. 질문 뒤에 붙여 후보를 고를 때만 쓴다 */
+/** 영어 질문에 나온 말 → 식당 자료에 있는 한국어. 질문 뒤에 붙여 후보를 고를 때만 쓴다. 중국어, 일본어, 베트남어는 keywords.js */
 const ENGLISH = [
   [/\bblack (pork|pig)|heukdwaeji/i, '흑돼지'], [/\bpork|samgyeopsal/i, '돼지 삼겹'], [/\bbeef|hanwoo|steak/i, '소고기 한우 스테이크'], [/\bchicken/i, '치킨 삼계탕'],
   [/\b(meat|bbq|barbecue|grill)/i, '고기 구이'], [/\bribs?\b|galbi/i, '갈비'],
@@ -65,7 +67,7 @@ const ENGLISH = [
     jeju: '제주',
   }).map(([en, ko]) => [new RegExp(`\\b${en}`, 'i'), ko]),
 ]
-const withKorean = (q) => [q, ...ENGLISH.filter(([said]) => said.test(q)).map(([, ko]) => ko)].join(' ')
+const withKorean = (q) => [q, ...[...ENGLISH, ...KEYWORDS].filter(([said]) => said.test(q)).map(([, ko]) => ko)].join(' ')
 
 /* ── 어느 지역의 식당을 읽을지 ── */
 
@@ -157,13 +159,13 @@ export function planRegions(index, picked, messages) {
 export function askRegion(index, chosen, lang) {
   const inside = index.filter((r) => chosen.some((c) => c.province === r.province))
   const examples = [...(inside.length ? inside : index)].sort((a, b) => b.count - a.count).slice(0, 3)
-  return lang === 'en'
-    ? { reply: 'Which area are you looking in? Tell me the city or district, or choose an area on the map.', picks: [], suggestions: [] }
-    : { reply: '어느 지역에서 찾으세요? 시·군·구 이름을 알려 주시거나, 지도에서 지역을 골라 주세요.', picks: [], suggestions: examples.map((r) => `${PROVINCES[r.province]} ${r.sigungu}`.slice(0, 30)) }
+  // 눌러서 물을 지역 이름은 한국어 자료 그대로라 한국어로 물을 때만 보여 준다
+  const suggestions = lang === 'ko' ? examples.map((r) => `${PROVINCES[r.province]} ${r.sigungu}`.slice(0, 30)) : []
+  return { reply: ASK_REGION[lang], picks: [], suggestions }
 }
 
 /** 답변할 언어. 모르는 값이면 한국어 */
-export const readLang = (body) => (body?.lang === 'en' ? 'en' : 'ko')
+export const readLang = (body) => (typeof body?.lang === 'string' && Object.hasOwn(ANSWER_IN, body.lang) ? body.lang : 'ko')
 
 /** 클라이언트가 보낸 대화를 검사한다. 잘못된 요청이면 null */
 export function readMessages(body) {
@@ -250,16 +252,6 @@ const RULES = `너는 '바른인증식당' 앱의 식당 안내 도우미다. �
 반드시 이 모양의 JSON만 출력한다.
 {"topic":"food","reply":"...","picks":[{"id":1,"reason":"..."}],"suggestions":["..."]}`
 
-const IN_ENGLISH = `
-
-[답하는 언어]
-손님이 영어로 앱을 쓴다. reply, reason, suggestions를 모두 쉽고 자연스러운 영어로 쓰고 한국어를 섞지 않는다. 음식 이름도 영어로 풀어 쓴다.
-길이는 위의 숫자 대신 reply 240자, reason 70자, suggestions 각 35자 이내로 한다.
-인증 이름은 이렇게 쓴다: 안심식당 Safe Restaurant, 식품안심업소 Hygiene Certified, 나트륨줄이기 Reduced-Sodium Restaurant, 모범음식점 Model Restaurant.`
-
-// 영어는 같은 뜻을 적는 데 글자가 두세 배 든다
-const LENGTHS = { ko: { reply: 300, reason: 60, suggestion: 30 }, en: { reply: 600, reason: 140, suggestion: 60 } }
-
 export const ANSWER_SCHEMA = {
   type: 'object',
   properties: {
@@ -285,7 +277,7 @@ export function buildPrompt(candidates, lang = 'ko', home = []) {
     clean(r.certs, 30), lowSodiumMenu(r) && `덜짠메뉴: ${lowSodiumMenu(r)}`,
   ].filter(Boolean).join('|'))
   const area = home.length ? `\n\n[찾는 지역] ${home.map((r) => `${PROVINCES[r.province]} ${r.sigungu}`).join(', ')}. 손님이 다른 곳을 말하지 않으면 이 지역에서 고른다.` : ''
-  return `${RULES}${lang === 'en' ? IN_ENGLISH : ''}${area}\n\n[식당 목록] 번호|이름|업종|지역|대표 메뉴|인증\n${lines.join('\n')}`
+  return `${RULES}${ANSWER_IN[lang]}${area}\n\n[식당 목록] 번호|이름|업종|지역|대표 메뉴|인증\n${lines.join('\n')}`
 }
 
 /** AI가 준 값을 검사하고 답변 경계선을 넘은 문장을 지운다. 쓸 수 없으면 null */

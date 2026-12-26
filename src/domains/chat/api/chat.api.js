@@ -50,7 +50,7 @@ export const ChatConsentApi = {
 
 /**
  * [계약] ai-chat 함수
- *   요청: { messages: [{ role: 'user'|'assistant', text }], lang: 'ko'|'en', regions: [{ province, sigungu|null }] }
+ *   요청: { messages: [{ role: 'user'|'assistant', text }], lang: 'ko'|'en'|'zh-CN'|'zh-TW'|'ja'|'vi', regions: [{ province, sigungu|null }] }
  *         lang은 답변할 언어, regions는 손님이 보고 있는 지역(chatRegions). 비어 있으면 질문에서 찾고, 거기에도 없으면 되묻는다
  *         건강 정보는 보내지 않는다. 서버가 로그인한 사람의 것을 직접 읽어 식당을 거르고, AI에는 넘기지 않는다.
  *   응답: { reply: string, picks: [{ id, reason }], suggestions: string[] }

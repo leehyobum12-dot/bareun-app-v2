@@ -1,5 +1,5 @@
 // 날짜만 다루는 도구. 날짜는 늘 '2026-12-23' 모양의 한국 날짜다
-import { isEnglish, locale } from '../../core/i18n/index.js'
+import { isTranslated, locale } from '../../core/i18n/index.js'
 
 const DAY = 86400_000
 
@@ -13,8 +13,8 @@ export const dayText = (day, options = { month: 'long', day: 'numeric' }) =>
 /** '2026-12-20'을 '12월 20일'로, '2026-12'를 '12월'로. 올해가 아니면 연도를 붙인다 */
 export function dayWithYear(date, year = new Date().getFullYear()) {
   const [y, m, d] = date.split('-').map(Number)
-  if (isEnglish()) {
-    return new Date(Date.UTC(y, m - 1, d || 1)).toLocaleDateString('en-US', { timeZone: 'UTC', month: 'long', ...(d && { day: 'numeric' }), ...(y !== year && { year: 'numeric' }) })
+  if (isTranslated()) {
+    return new Date(Date.UTC(y, m - 1, d || 1)).toLocaleDateString(locale(), { timeZone: 'UTC', month: 'long', ...(d && { day: 'numeric' }), ...(y !== year && { year: 'numeric' }) })
   }
   return `${y === year ? '' : `${y}년 `}${m}월${d ? ` ${d}일` : ''}`
 }
