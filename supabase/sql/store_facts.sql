@@ -50,14 +50,22 @@ declare
   v_count integer;
 begin
   create temp table found on commit drop as
+  -- 번호로 찾는 것과 이름·주소로 찾는 것을 or로 묶으면 모든 짝을 하나씩 견줘 몇 분이 걸린다
+  with pair as (
+    select c.key, r.id from public.pipeline_candidates c join public.restaurants r on r.id = c.restaurant_id
+    union all
+    select c.key, r.id from public.pipeline_candidates c join public.restaurants r on r.store_name = c.store_name and r.road_name = c.road_name
+     where c.restaurant_id is null
+  )
   select distinct on (r.id) r.id,
          nullif(btrim(c.tour ->> 'hours'), '') as hours, nullif(btrim(c.tour ->> 'closed_days'), '') as closed_days,
          p.prices, case when p.prices is not null then (to_jsonb(c) ->> 'price_date')::date end as price_date,
          public.menu_line(regexp_split_to_array(coalesce(c.tour ->> 'main_menu', ''), ',(?![^(]*\))')
            || array(select jsonb_array_elements_text(case when jsonb_typeof(c.tour -> 'menus') = 'array' then c.tour -> 'menus' else '[]' end))
            || array(select x ->> 'name' from jsonb_array_elements(p.prices) x)) as menu
-    from public.pipeline_candidates c
-    join public.restaurants r on r.id = c.restaurant_id or (c.restaurant_id is null and r.store_name = c.store_name and r.road_name = c.road_name)
+    from pair
+    join public.pipeline_candidates c on c.key = pair.key
+    join public.restaurants r on r.id = pair.id
     cross join lateral (
       -- 수집 저장소가 prices 칸을 만들기 전에도 돌게 한다
       select jsonb_agg(jsonb_build_object('name', btrim(x ->> 'name'), 'price', (x ->> 'price')::integer) order by n) as prices
