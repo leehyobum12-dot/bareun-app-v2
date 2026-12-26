@@ -11,8 +11,8 @@ export const won = (n) => `${Math.round(n).toLocaleString('ko-KR')}원`
 export const squash = (s) => String(s ?? '').replace(/\s+/g, '').toLowerCase()
 /** 띄어쓰기와 대소문자가 달라도 같은 품목으로 본다. 단위가 다르면 다른 품목이다 */
 export const itemKey = ({ name, unit }) => `${squash(name)}|${squash(unit)}`
-/** '15kg 망'의 세는 말은 '망', '1kg'처럼 무게뿐이면 '개' */
-export const counter = (unit) => unit.replace(/\d[\d.,]*\s*(kg|g|ml|l|킬로|그램|리터)?/gi, '').trim() || '개'
+/** '15kg 망'의 세는 말은 '망', '4개 묶음'은 '묶음', '1kg'처럼 양뿐이면 '개' */
+export const counter = (unit) => unit.replace(/\d[\d.,]*\s*(kg|g|ml|l|킬로|그램|리터|[개구입알매]입?(?![가-힣]))?/gi, '').trim() || '개'
 export const orderTotal = (items) => items.reduce((sum, i) => sum + (i.price ?? 0) * i.qty, 0)
 
 const median = (list) => {
