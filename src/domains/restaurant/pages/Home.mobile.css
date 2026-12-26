@@ -8,7 +8,7 @@
   .home {
     --gap: 16px;
     --header-h: calc(56px + env(safe-area-inset-top));
-    --controls-h: 112px;
+    --controls-h: 164px;
   }
   .home--chat {
     --dock-h: calc(64px + env(safe-area-inset-bottom));
@@ -55,6 +55,20 @@
   .home-mypage {
     min-height: 44px;
     font-weight: 600;
+  }
+  .map-stage .foodbar {
+    padding: 8px var(--gap) 0;
+  }
+  .chip-food {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding-left: 6px !important;
+    box-shadow: var(--shadow-1);
+  }
+  .chip-food .dish {
+    width: 32px;
+    height: 32px;
   }
   .map-stage .filterbar > select,
   .map-stage .locate,
@@ -213,6 +227,23 @@
     gap: 4px;
     font-weight: 500;
     color: var(--safe-600);
+  }
+  .m-row-solo,
+  .m-row-chain {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-weight: 600;
+  }
+  .m-row-solo {
+    background: var(--brand-50);
+    color: var(--brand-700);
+  }
+  .m-row-chain {
+    background: var(--neutral-100);
+    color: var(--ink-500);
   }
   .m-row-cert .icon {
     flex: none;

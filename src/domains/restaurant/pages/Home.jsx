@@ -30,7 +30,7 @@ import LegalModal from '@/shared/ui/LegalModal';
 import { PRIVACY_DOC } from '@/shared/legal/termsContent';
 import { DATA_SOURCES_DOC } from '@/shared/legal/dataSources';
 import { openDriveNavigation } from '@/core/utils/openLink';
-import { CERT_FILTERS } from '../constants';
+import { CERT_FILTERS, FOODS, STORE_KINDS } from '../constants';
 import { suggestKeyword } from '../lib/search';
 import { formatDistance } from '../lib/distance';
 import { covers, groupByProvince, PROVINCE_AT_ONCE, PROVINCES, regionAt, regionsAround, shortProvince } from '../lib/regions';
@@ -95,7 +95,7 @@ export default function Home() {
   const toast = useToast();
 
   // [Zustand] 필터 상태 — 컴포넌트 내부에서 호출
-  const { search, emd, bizType, cert, viewMode, recent, setSearch, setEmd, setBizType, setCert, setViewMode, reset } = useFilterStore();
+  const { search, emd, bizType, cert, storeKind, setStoreKind, viewMode, recent, setSearch, setEmd, setBizType, setCert, setViewMode, reset } = useFilterStore();
   const debounced = useDebounce(search, 500);
 
   // 넓은 화면(PC·가로 태블릿)은 목록과 지도를 나란히, 좁은 화면은 지도 위로 목록을 끌어올린다
@@ -131,10 +131,11 @@ export default function Home() {
     emd: emd !== '전체 동네' ? emd : null,
     bizType: bizType !== '전체' ? bizType : null,
     cert,
+    storeKind,
     avoidTags: buildAvoidTags(user?.healthProfile),
     // 영어로 적은 음식·동네·식당 이름은 한국어로 바꿔 찾는다
     keyword: searchKeyword(typed, knownStores(queryClient, regions)) || null,
-  }), [regions, emd, bizType, cert, typed, queryClient, user?.healthProfile]);
+  }), [regions, emd, bizType, cert, storeKind, typed, queryClient, user?.healthProfile]);
 
   /*
    * [TanStack Query] 식당 목록 — 무한 스크롤
@@ -407,6 +408,14 @@ export default function Home() {
         {search && <button className="search-clear" onClick={() => setSearch('')} aria-label={tr('지우기')}><Icon name="close" size={14} strokeWidth={2.6} /></button>}
       </div>
 
+      {!national && (
+        <nav className="scroll-x foodbar" aria-label={tr('음식')}>
+          {FOODS.map(({ name, dish }) => (
+            <button key={name} className={`chip chip-food ${bizType === name ? 'on' : ''}`} aria-pressed={bizType === name}
+              onClick={() => setBizType(bizType === name ? '전체' : name)}><Dish kind={dish} />{tr(name)}</button>
+          ))}
+        </nav>
+      )}
       <div className="scroll-x filterbar">
         <button type="button" className="locate on" aria-haspopup="dialog" aria-label={tr('보는 지역: {place}. 바꾸기', { place: scopeName })} onClick={() => openPicker()}>
           <Icon name={scope?.kind === 'near' ? 'locate' : nationwide || spot ? 'map' : 'map-pin'} size={18} />
@@ -419,15 +428,16 @@ export default function Home() {
           </select>
         )}
         {!national && <>
+        <nav className="chips-row" aria-label={tr('가게 종류')}>
+          {STORE_KINDS.map(({ label, value, icon }) => (
+            <button key={value} className={`chip chip-cert ${storeKind === value ? 'on' : ''}`} aria-pressed={storeKind === value}
+              onClick={() => setStoreKind(storeKind === value ? null : value)}><Icon name={icon} size={16} />{tr(label)}</button>
+          ))}
+        </nav>
         <nav className="chips-row" aria-label={tr('인증')}>
           {CERT_FILTERS.map(({ label, value }) => (
             <button key={value} className={`chip chip-cert ${cert === value ? 'on' : ''}`} aria-pressed={cert === value}
               onClick={() => setCert(cert === value ? null : value)}><Icon name="shield" size={16} />{tr(label)}</button>
-          ))}
-        </nav>
-        <nav className="chips-row" aria-label={tr('업종')}>
-          {BIZ_TYPE.map(t => (
-            <button key={t} className={`chip ${bizType === t ? 'on' : ''}`} aria-pressed={bizType === t} onClick={() => setBizType(t)}>{t === '전체' ? tr('모든 업종') : bizName(t)}</button>
           ))}
         </nav>
         </>}
@@ -477,7 +487,7 @@ export default function Home() {
   );
   const StoreItem = wide ? RestaurantCard : StoreRow; // PC와 휴대폰은 목록 모양이 다르다
   const inSight = Boolean(shownArea) && (shownArea.spot || !spot); // '이 지도에 있는 식당'처럼 전체의 일부를 보는 중
-  const filtered = Boolean(filters.keyword || filters.emd || filters.bizType || filters.cert);
+  const filtered = Boolean(filters.keyword || filters.emd || filters.bizType || filters.cert || filters.storeKind);
   // 맞는 식당이 없을 때: 고칠 수 있는 말, 전국, 다른 지역 순으로 다음 할 일을 권한다
   const noMatch = filters.keyword ? (
     <EmptyState title={tr('\'{keyword}\' 검색 결과가 없어요', { keyword: typed })}

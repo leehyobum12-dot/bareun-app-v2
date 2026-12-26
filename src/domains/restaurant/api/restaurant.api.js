@@ -28,7 +28,9 @@ function regionConditions(regions) {
 function applySearchFilters(q, filters) {
   if (filters.regions) q = q.or(regionConditions(filters.regions));
   if (filters.emd) q = q.eq('emd', filters.emd);
-  if (filters.bizType === ETC_BIZ) {
+  if (filters.storeKind) q = q.eq('store_kind', filters.storeKind);
+  if (filters.bizType) q = q.eq('food_kind', filters.bizType);
+  else if (filters.bizType === ETC_BIZ) {
     NAMED_BIZ_TYPES.forEach((t) => { q = q.not('biz_type', 'like', containsPattern(t)); });
   } else if (filters.bizType) {
     q = q.like('biz_type', containsPattern(filters.bizType));

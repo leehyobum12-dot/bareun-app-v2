@@ -1,6 +1,15 @@
 export const PAGE_SIZE = 20
 
 /** 홈의 인증 버튼. value는 DB의 certs에 적힌 이름 */
+export const FOODS = [
+  { name: '밥·백반', dish: 'rice' }, { name: '국밥·탕·면', dish: 'soup' }, { name: '고기', dish: 'meat' }, { name: '회·해산물', dish: 'fish' },
+  { name: '중식', dish: 'jajang' }, { name: '일식', dish: 'sushi' }, { name: '양식·아시안', dish: 'pasta' }, { name: '분식', dish: 'snack' },
+  { name: '치킨·피자·버거', dish: 'chicken' }, { name: '카페·빵', dish: 'cafe' },
+];
+export const STORE_KINDS = [
+  { label: '개인 식당', value: 'solo', icon: 'store' },
+  { label: '체인점', value: 'chain', icon: 'dashboard' },
+];
 export const CERT_FILTERS = [
   { label: '안심식당', value: '안심식당' },
   { label: '식품안심업소', value: '식품안심업소' },

@@ -22,6 +22,7 @@ export const useFilterStore = create((set, get) => ({
   search: '',
   emd: '전체 동네',
   bizType: '전체',
+  storeKind: null, // 'solo'(개인 식당) | 'chain'(체인점)
   cert: null, // 고른 인증 (CERT_FILTERS의 value). 없으면 모든 인증
   // 홈 화면 보기 방식: 'map'(지도, 기본) | 'list'(목록) | 'hidden'(목록을 숨긴 지도). 상세 갔다 와도 유지
   viewMode: 'map',
@@ -43,6 +44,7 @@ export const useFilterStore = create((set, get) => ({
   setSearch: (v) => set({ search: v }),
   setEmd: (v) => set({ emd: v }),
   setBizType: (v) => set({ bizType: v }),
+  setStoreKind: (v) => set({ storeKind: v }),
   setCert: (v) => set({ cert: v }),
   reset: () => set({ search: '', emd: '전체 동네', bizType: '전체', cert: null }),
 }))
