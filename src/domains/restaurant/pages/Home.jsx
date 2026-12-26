@@ -49,7 +49,7 @@ import { ProvinceRows, WhereToEat, WidenNear } from '../components/ScopeCards';
 import RestaurantCard from '../components/RestaurantCard';
 import StoreRow from '../components/mobile/StoreRow';
 import RestaurantDetailModal from '../components/RestaurantDetailModal';
-import { bizName, isEnglish, locale, menuName, placeName, rich, searchKeyword, storeName, tr } from '@/core/i18n';
+import { bizName, isTranslated, locale, menuName, placeName, rich, searchKeyword, storeName, tr } from '@/core/i18n';
 
 const loadStoreMap = () => import('../map/StoreMap');
 const StoreMap = lazy(loadStoreMap);
@@ -248,7 +248,7 @@ export default function Home() {
 
   // 검색 결과가 없으면 비슷한 메뉴나 동네를 권한다
   const suggestion = useMemo(() => {
-    if (!filters.keyword || isEnglish() || !markersReady || markers.length) return null; // 권하는 말이 한국어라 영어 화면에는 맞지 않는다
+    if (!filters.keyword || isTranslated() || !markersReady || markers.length) return null; // 권하는 말이 한국어라 다른 언어 화면에는 맞지 않는다
     return suggestKeyword(filters.keyword, knownStores(queryClient, regions) ?? [], emds);
   }, [filters.keyword, markersReady, markers, queryClient, regions, emds]);
 

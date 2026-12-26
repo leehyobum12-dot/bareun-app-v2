@@ -5,7 +5,7 @@ import { useQuery } from '@tanstack/react-query'
 import BrandMark from '@/shared/ui/BrandMark'
 import Icon from '@/shared/ui/Icon'
 import MobileFrame from '@/shared/ui/MobileFrame'
-import { pendingQuery, statusQuery, todoQuery } from '../api/admin.api'
+import { statusQuery, todoQuery } from '../api/admin.api'
 import '../pages/admin.css'
 
 const MENU = [
@@ -35,11 +35,10 @@ export default function AdminLayout() {
   const navigate = useNavigate()
   const { pathname } = useLocation()
   const navRef = useRef(null)
-  const { data: pending = [] } = useQuery(pendingQuery)
   const { data: status } = useQuery(statusQuery)
   const { data: todo } = useQuery(todoQuery)
   const badges = {
-    '/admin/reviews': [pending.length, '대기'],
+    '/admin/reviews': [todo?.reviews.n ?? 0, '대기'],
     '/admin/status': [status?.incidents.filter((i) => !i.ended_at).length ?? 0, '문제'],
     '/admin/local': [todo?.local?.n ?? 0, '대기'],
     '/admin/feedback': [todo ? todo.reports.n + todo.rights.n + todo.inquiries.n : 0, '대기'],

@@ -347,5 +347,5 @@ export default function AppRouter() {
   useEffect(() => router.subscribe(showLanguage), []) // 사장님·관리자 화면은 늘 한국어다
 
   // 언어를 바꾸면 모든 글자를 새로 그린다. 받아 둔 식당 자료는 그대로 쓴다
-  return <RouterProvider key={language === 'en' ? 'en' : 'ko'} router={router} />
+  return <RouterProvider key={language ?? 'ko'} router={router} />
 }
