@@ -152,4 +152,6 @@ Co-Authored-By: Muse <noreply@muse.dev>
 - [x] `CONTRIBUTING.md` — 이 문서
 - [ ] commitlint + husky — 커밋 제목 형식을 커밋 시점에 검사
       (python은 pre-commit의 commit-msg 훅)
-- [ ] CI에서 빌드·린트·테스트를 돌리고, 통과해야 머지 가능하게 설정
+- [x] `.github/workflows/ci.yml` — PR마다 코드 검사·테스트·빌드. main은
+      이 검사(`check`)를 통과해야 머지할 수 있다. 올리기 전에 `npm run check`로
+      똑같이 돌려 볼 수 있다

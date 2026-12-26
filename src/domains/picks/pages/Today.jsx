@@ -1,5 +1,5 @@
 // 오늘 여기 어때요 (/today): 인증 식당 3곳을 골라 주고, 그대로 친구에게 보내 투표한다
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { useMutation, useQuery } from '@tanstack/react-query'
 import Button from '@/shared/ui/Button'
@@ -26,7 +26,7 @@ import { DRAW_SIZE, isDrawable } from '../lib/draw'
 import { poolQuery } from '../lib/pool'
 import { useDrawStore } from '../stores/drawStore'
 import { useDrawArea } from '../hooks/useDrawArea'
-import { placeName, storeName, tr } from '@/core/i18n'
+import { storeName, tr } from '@/core/i18n'
 
 const NEAR_METERS = 3000
 const FEW = 3 // 시·군·구가 이보다 많은 시·도는 고르는 창에서만 고른다

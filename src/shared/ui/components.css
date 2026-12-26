@@ -6,8 +6,8 @@
 .btn:disabled{opacity:.45;cursor:not-allowed;transform:none}
 .btn-primary{background:var(--brand-600);color:var(--on-color)}
 .btn-primary:hover:not(:disabled){background:var(--brand-700)}
-.btn-soft{background:var(--gray-100);color:var(--ink-900)}
-.btn-soft:hover:not(:disabled){background:var(--gray-200)}
+.btn-soft{background:var(--gray-200);color:var(--ink-900)}
+.btn-soft:hover:not(:disabled){background:var(--gray-300)}
 .btn-dark{background:var(--ink-900);color:var(--on-color)}
 .btn-ghost{background:var(--surface);color:var(--ink-700);border:1.5px solid var(--line-strong)}
 .btn-ghost:hover{border-color:var(--brand-500);color:var(--brand-600)}

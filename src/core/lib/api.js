@@ -2,7 +2,7 @@
 // 모든 DB 에러는 여기서 한국어 AppError로 변환됩니다
 
 import { supabase } from './supabase'
-import { isEnglish, tr } from '@/core/i18n'
+import { isTranslated, tr } from '@/core/i18n'
 
 /* ──────────────────────────────────────────────
    AppError
@@ -38,10 +38,10 @@ const MESSAGE_MAP = [
 /* ──────────────────────────────────────────────
    [A-1 수정] toAppError export 추가
    ────────────────────────────────────────────── */
-/** 서버가 쓴 한국어 안내. 영어 화면에서 번역이 없으면 알아볼 수 있는 말로 바꾼다 */
+/** 서버가 쓴 한국어 안내. 다른 언어 화면에서 번역이 없으면 알아볼 수 있는 말로 바꾼다 */
 const koreanMessage = (message) => {
   const text = tr(message)
-  return isEnglish() && /[가-힣]/.test(text) ? tr('요청을 처리하지 못했습니다. 잠시 후 다시 시도해 주세요.') : text
+  return isTranslated() && /[가-힣]/.test(text) ? tr('요청을 처리하지 못했습니다. 잠시 후 다시 시도해 주세요.') : text
 }
 
 export function toAppError(error, fallback) {

@@ -8,9 +8,9 @@
 .lang-panel{padding:32px 24px calc(28px + env(safe-area-inset-bottom));background:var(--bg);border-radius:var(--r-xl) var(--r-xl) 0 0}
 .lang-panel h1{margin:0 0 24px;font-size:var(--text-2xl);font-weight:700;letter-spacing:-.03em;line-height:1.3}
 .lang-panel h1 span{display:block;margin-top:4px;color:var(--ink-500);font-size:var(--text-base);font-weight:600;letter-spacing:0}
-.lang-choices{display:flex;flex-direction:column;gap:12px}
-.lang-choice{display:flex;align-items:center;justify-content:space-between;min-height:68px;padding:12px 20px 12px 24px;
-  border:2px solid var(--line-strong);border-radius:var(--r-md);background:var(--surface);color:var(--ink-900);font-size:var(--text-lg);
+.lang-choices{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.lang-choice{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:64px;padding:10px 12px 10px 18px;
+  border:2px solid var(--line-strong);border-radius:var(--r-md);background:var(--surface);color:var(--ink-900);font-size:var(--text-base);
   text-align:left;transition:transform var(--dur-fast) var(--ease-standard),border-color var(--dur-fast) var(--ease-standard)}
 .lang-choice:hover{border-color:var(--brand-400)}
 .lang-choice:active{transform:scale(.98)}
@@ -18,13 +18,13 @@
 .lang-choice .icon{flex:none;color:var(--brand-600)}
 .lang-note{margin:20px 0 0;color:var(--ink-500);font-size:var(--text-sm);line-height:1.6;text-align:center;word-break:keep-all}
 .lang-failed{color:var(--danger-600)}
-/* 낮은 화면(iPhone SE)에서도 두 단추가 한눈에 들어오게 */
+/* 낮은 화면(iPhone SE)에서도 단추가 모두 한눈에 들어오게 */
 @media(max-height:620px) and (orientation:portrait){
   .lang-hero{gap:12px;padding-block:calc(16px + env(safe-area-inset-top)) 16px}
   .lang-soban{width:24dvh}
   .lang-panel{padding-top:24px}
   .lang-panel h1{margin-bottom:16px}
-  .lang-choice{min-height:60px}
+  .lang-choice{min-height:56px;padding-left:14px;white-space:nowrap}
   .lang-note{margin-top:14px}
 }
 @media(min-width:600px) and (max-width:1023px){
@@ -43,7 +43,26 @@
 .lang-button:hover{background:var(--gray-100)}
 .lang-row-next{display:inline-flex;align-items:center;gap:6px;flex:none;color:var(--brand-700);font-size:var(--text-sm);font-weight:700}
 
-/* 영어로 볼 때 곁들이는 한국어 이름 */
+.lang-sheet h2 span{color:var(--ink-500);font-size:var(--text-base);font-weight:600}
+.lang-list{display:flex;flex-direction:column;gap:8px;margin:0;padding:0 0 env(safe-area-inset-bottom);overflow-y:auto;list-style:none}
+.lang-list button{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:var(--touch-lg);padding:10px 18px;border:2px solid var(--line-strong);
+  border-radius:var(--r-md);background:var(--surface);color:var(--ink-900);font-size:var(--text-base);font-weight:700;text-align:left}
+.lang-list button:hover{border-color:var(--brand-400)}
+.lang-list button[aria-pressed=true]{border-color:var(--brand-600);background:var(--brand-50);color:var(--brand-700)}
+.lang-list .icon{flex:none}
+@media(min-width:600px){
+  .legal-overlay:has(.lang-sheet){align-items:center}
+  .lang-sheet{max-width:420px;border-radius:var(--r-lg)}
+}
+
+/* 한자와 가나는 낱말 사이를 띄우지 않으므로 글자마다 줄을 바꾼다(한국어 이름은 그대로). 글꼴은 그 언어의 기기 글꼴을 쓴다 */
+:is(:lang(zh),:lang(ja)){word-break:normal!important;line-break:strict}
+:lang(zh-CN){--cjk:'PingFang SC','Microsoft YaHei','Noto Sans SC','Noto Sans CJK SC'}
+:lang(zh-TW){--cjk:'PingFang TC','Microsoft JhengHei','Noto Sans TC','Noto Sans CJK TC'}
+:lang(ja){--cjk:'Hiragino Sans','Yu Gothic UI','Noto Sans JP','Noto Sans CJK JP'}
+.lang-choice,.lang-list button,.lang-button span,.lang-row-next{font-family:'Pretendard Variable',Pretendard,var(--cjk,-apple-system),sans-serif}
+
+/* 다른 언어로 볼 때 곁들이는 한국어 이름 */
 .name-ko{margin:2px 0 0;color:var(--ink-500);font-size:var(--text-sm);font-weight:500;line-height:1.4}
 strong .name-ko,h3 .name-ko,span.name-ko{display:block}
 .legal-translated{margin:0;padding:12px 14px;border-radius:var(--r-sm);background:var(--info-50);color:var(--info-900);font-size:var(--text-sm)}
