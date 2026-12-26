@@ -7,25 +7,14 @@ import SodiumBadge from '@/shared/ui/SodiumBadge';
 import { areaParts } from '../lib/regions';
 import { parseCerts } from '@/shared/utils/certs';
 import { OFF_LABEL } from '@/shared/utils/storeToday';
-import { dishKind } from '@/shared/utils/dish';
 import { hasAvoidTagInfo } from '../lib/avoidTags';
 import { menuName, originalName, placeName, storeName, tr } from '@/core/i18n';
 import { formatDistance } from '../lib/distance';
 
-// 음식 그림이 잘 보이는 바탕색. 같은 종류의 음식은 늘 같은 색이다
-const PLATE = {
-  salad: 'leaf', fish: 'leaf', sushi: 'leaf',
-  meat: 'peach', snack: 'peach', cafe: 'peach',
-  porridge: 'butter', noodle: 'butter', pasta: 'butter',
-};
-
-export default function RestaurantCard({ restaurant: r, off = null, index = 0, showDistance, healthFilterActive, onOpen, onDirections }) {
+export default function RestaurantCard({ restaurant: r, off = null, showDistance, healthFilterActive, onOpen, onDirections }) {
   const hasLocation = Boolean(r.lat && r.lng);
   return (
-    <article
-      className={`card card-hover r-card r-card--${PLATE[dishKind(r)] ?? 'amber'} reveal`}
-      style={{ '--d': `${Math.min(index, 8) * 45}ms` }}
-    >
+    <article className="card card-hover r-card">
       <Dish store={r} className="r-card-dish" />
 
       {/* 이름 버튼이 카드 전체를 덮어 어디를 눌러도 상세가 열린다 */}

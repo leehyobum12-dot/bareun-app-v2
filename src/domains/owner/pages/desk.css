@@ -1,8 +1,8 @@
 /* 사장님 라운지: 오늘 영업, 소식, 챙길 날짜, 메뉴 노트 */
 .desk-wait{height:150px;border-radius:var(--r-lg)}
 .desk-card{padding:18px;display:flex;flex-direction:column;gap:14px}
-.desk-card h2{margin:0;font-size:var(--text-base);font-weight:800}
-.desk-card h3{margin:0;font-size:var(--text-lg);font-weight:800;line-height:1.35;word-break:keep-all}
+.desk-card h2{margin:0;font-size:var(--text-base);font-weight:700}
+.desk-card h3{margin:0;font-size:var(--text-lg);font-weight:700;line-height:1.35;word-break:keep-all}
 .desk-card .field-hint,.desk-card .field-error{margin:0;word-break:keep-all;overflow-wrap:anywhere}
 .desk-card label{display:block;min-width:0}
 .desk-card input[type=date]{min-width:0;padding:0 12px}
@@ -43,7 +43,7 @@
 .desk-more span{min-width:0}
 .desk-more small{display:block;color:var(--ink-500);font-size:var(--text-sm);word-break:keep-all}
 .desk-more .icon{flex:none;color:var(--ink-300)}
-.ow-group{margin:10px 0;font-size:var(--text-base);font-weight:800}
+.ow-group{margin:10px 0;font-size:var(--text-base);font-weight:700}
 
 .menu-item{padding:12px 16px}
 .menu-item-top{display:flex;align-items:center;gap:8px}

@@ -92,7 +92,7 @@
     margin-top: 4px;
     padding: 8px 12px 8px 10px;
     border-radius: 16px;
-    background: var(--sun-50);
+    background: var(--gray-50);
     box-shadow: none;
   }
   .today-dish {
@@ -141,7 +141,7 @@
     width: 60px;
     padding: 4px;
     border-radius: 14px;
-    background: var(--sun-100);
+    background: var(--gray-100);
   }
   .m-row-dish .dish {
     width: 100%;
@@ -282,7 +282,7 @@
   .rd-close {
     top: 10px;
     right: 10px;
-    background: var(--sun-100);
+    background: var(--gray-100);
     box-shadow: none;
   }
   .m-detail-head {

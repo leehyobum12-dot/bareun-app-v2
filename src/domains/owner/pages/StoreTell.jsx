@@ -11,6 +11,7 @@ import { useDeskSave } from '../hooks/useDesk'
 import './owner.css'
 import './supply.css'
 import './desk.css'
+import { useConfirm } from '@/shared/ui/ConfirmProvider'
 
 const STATUS = [[null, '평소대로'], ['closed', '쉬어요'], ['sold_out', '재료가 떨어졌어요'], ['hours', '시간이 달라요']]
 const NOTE = {
@@ -92,8 +93,9 @@ function NewsForm({ store }) {
 }
 
 export default function StoreTell({ store, desk, onBack }) {
+  const confirm = useConfirm()
   const { busy, save } = useDeskSave(store.id)
-  const remove = (news) => window.confirm('이 소식을 지울까요?\n\n지우면 되돌릴 수 없어요.') && save(() => DeskApi.removeNews(news.id), '소식을 지웠어요.')
+  const remove = async (news) => (await confirm('이 소식을 지울까요?\n\n지우면 되돌릴 수 없어요.', { danger: true, confirmLabel: '지우기' })) && save(() => DeskApi.removeNews(news.id), '소식을 지웠어요.')
   return (
     <OwnerPage title="손님에게 알리기" onBack={onBack}>
       <TodayForm key={JSON.stringify(desk.today)} store={store} notice={desk.today} />

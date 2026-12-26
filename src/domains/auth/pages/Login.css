@@ -4,17 +4,17 @@
   padding:calc(24px + env(safe-area-inset-top)) 28px 28px}
 .login-hero{position:relative}
 .login-lang{position:absolute;top:calc(14px + env(safe-area-inset-top));right:16px}
-.login-brand{display:flex;align-items:center;gap:10px;margin:0;font-size:var(--text-xl);font-weight:800;letter-spacing:-.02em}
+.login-brand{display:flex;align-items:center;gap:10px;margin:0;font-size:var(--text-xl);font-weight:700;letter-spacing:-.02em}
 /* 다른 언어의 긴 이름이 언어 단추와 겹치지 않게 왼쪽에 놓는다 */
 @media(max-width:1023px){:root:not(:lang(ko)) .login-brand{align-self:stretch;padding-right:88px}}
 @media(max-width:359px){:root:not(:lang(ko)) .login-brand{font-size:var(--text-base);white-space:nowrap}}
-.login-soban{width:min(260px,32dvh);animation:pop .6s cubic-bezier(.22,.8,.36,1) both}
+.login-soban{width:min(260px,32dvh)}
 .login-panel{padding:32px 24px calc(24px + env(safe-area-inset-bottom));background:var(--bg);border-radius:var(--r-xl) var(--r-xl) 0 0}
-.login-title{margin:0 0 10px;font-size:var(--text-3xl);font-weight:800;letter-spacing:-.03em;line-height:1.25}
+.login-title{margin:0 0 10px;font-size:var(--text-3xl);font-weight:700;letter-spacing:-.03em;line-height:1.25}
 .login-sub{margin:0 0 24px;color:var(--ink-700);line-height:1.6;word-break:keep-all}
 .login-actions{display:flex;flex-direction:column;gap:12px;margin-bottom:18px}
 .oauth{display:flex;align-items:center;justify-content:center;gap:10px;min-height:var(--touch-lg);
-  border:0;border-radius:999px;font-weight:700;transition:transform .15s}
+  border:0;border-radius:999px;font-weight:700;transition:transform var(--dur-fast) var(--ease-standard)}
 .oauth:active{transform:scale(.97)}
 .oauth-ic{display:grid}
 .oauth-kakao{background:var(--kakao-bg);color:var(--kakao-ink)}

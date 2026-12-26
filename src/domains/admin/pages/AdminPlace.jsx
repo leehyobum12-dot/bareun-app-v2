@@ -21,6 +21,7 @@ import '@/domains/owner/pages/owner.css'
 import './usage.css'
 import './status.css'
 import './tools.css'
+import { useConfirm } from '@/shared/ui/ConfirmProvider'
 
 const TEXTS = ['store_name', 'biz_type', 'phone', 'naver_url', 'closed_days', 'main_menu']
 const PLACE = ['road_name', 'lot_num', 'region', 'si', 'emd', 'lat', 'lng']
@@ -169,13 +170,14 @@ function HideModal({ store, onClose, onDone }) {
 
 /** 사장님이 올린 소식. 신고가 오거나 문제가 있는 소식만 손님 화면에서 숨긴다 */
 function NewsCard({ storeId }) {
+  const confirm = useConfirm()
   const toast = useToast()
   const queryClient = useQueryClient()
   const [busy, setBusy] = useState(false)
   const { data = [] } = useQuery({ queryKey: ['admin', 'news', storeId], queryFn: () => AdminApi.getStoreNews(storeId) })
   if (!data.length) return null
   const toggle = async (n) => {
-    if (!n.hidden && !window.confirm('이 소식을 손님 화면에서 숨길까요?\n\n사장님 화면에는 숨겨졌다고 보여요.')) return
+    if (!n.hidden && !(await confirm('이 소식을 손님 화면에서 숨길까요?\n\n사장님 화면에는 숨겨졌다고 보여요.', { confirmLabel: '숨기기' }))) return
     setBusy(true)
     try {
       await AdminApi.hideNews(n.id, !n.hidden)
@@ -203,6 +205,7 @@ function NewsCard({ storeId }) {
 }
 
 export default function AdminPlace() {
+  const confirm = useConfirm()
   const { storeId } = useParams()
   const navigate = useNavigate()
   const toast = useToast()
@@ -224,7 +227,7 @@ export default function AdminPlace() {
     const msg = data.store.is_verified
       ? '손님 화면에 다시 보이게 할까요?'
       : `아직 공개 확인이 안 된 식당입니다.\n인증(${parseCerts(data.store.certs).join(', ') || '없음'})이 지금도 유효한지 확인하셨나요?`
-    if (!window.confirm(msg)) return
+    if (!(await confirm(msg))) return
     setShowing(true)
     try {
       await AdminApi.showStore(Number(storeId), true, null)

@@ -21,10 +21,12 @@ import { DATA_SOURCES_DOC } from '@/shared/legal/dataSources'
 import './account.css'
 import './account.mobile.css'
 import { locale, tr, trLegal } from '@/core/i18n'
+import { useConfirm } from '@/shared/ui/ConfirmProvider'
 
 const STAGE_LABEL = { stage1: '1단계', stage2: '2단계', grade1: '1등급', grade2: '2등급' }
 
 export default function MyPage() {
+  const confirm = useConfirm()
   const { user, logout, refresh } = useAuth()
   const toast = useToast()
   const navigate = useNavigate()
@@ -78,7 +80,7 @@ export default function MyPage() {
 
   /* 건강 정보를 새로 받지 않는 동안에도 전에 넣은 것은 언제든 지울 수 있어야 한다 */
   const clearHealth = async () => {
-    if (!window.confirm(tr('저장된 건강 정보를 모두 지울까요?\n지금은 다시 넣을 수 없어요.'))) return
+    if (!(await confirm(tr('저장된 건강 정보를 모두 지울까요?\n지금은 다시 넣을 수 없어요.'), { danger: true, confirmLabel: tr('지우기') }))) return
     setClearing(true)
     try {
       await OnboardingApi.saveHealthProfile(user.id, { diseases: [], stages: {} })
@@ -91,9 +93,9 @@ export default function MyPage() {
     const msg = isOwner
       ? tr('정말 탈퇴하시겠습니까?\n사장님으로 등록하신 모든 서류가 파기되고 가게 소유권이 초기화됩니다.\n\n이 작업은 되돌릴 수 없습니다.')
       : tr('정말 탈퇴하시겠습니까?\n저장된 정보와 프로필이 영구 삭제됩니다.\n\n이 작업은 되돌릴 수 없습니다.')
-    if (!window.confirm(msg)) return
+    if (!(await confirm(msg, { danger: true }))) return
 
-    if (!window.confirm(tr('마지막 확인: 정말로 탈퇴하시겠습니까?'))) return
+    if (!(await confirm(tr('마지막 확인: 정말로 탈퇴하시겠습니까?'), { danger: true }))) return
     setWithdrawing(true)
 
     try {

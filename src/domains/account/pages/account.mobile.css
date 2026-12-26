@@ -12,7 +12,7 @@
   .mp-profile-body h2{margin:0;padding-right:84px;font-size:var(--text-lg);font-weight:700;line-height:1.35;overflow-wrap:anywhere}
   .mp-profile-body p{margin:0 0 6px;line-height:1.4}
   .mp-provider{padding:3px 10px;font-weight:600}
-  button.mp-alarm-toggle{top:10px;right:10px;min-height:44px;background:var(--sun-100);font-weight:600}
+  button.mp-alarm-toggle{top:10px;right:10px;min-height:44px;background:var(--gray-100);font-weight:600}
 
   .mp-section{padding:16px}
   .mp-section-cta{padding:0}

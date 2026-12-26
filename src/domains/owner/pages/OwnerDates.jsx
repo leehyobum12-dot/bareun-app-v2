@@ -12,11 +12,13 @@ import { EVERY, KINDS } from '../lib/ownerDates'
 import './owner.css'
 import './supply.css'
 import './desk.css'
+import { useConfirm } from '@/shared/ui/ConfirmProvider'
 
 const start = (kind, today) => ({ id: newId(), kind: kind.key, title: kind.title, due: kind.due?.(today) ?? '', every: kind.every })
 
 /** date가 있으면 고치기 */
 export function OwnerDateForm({ store, date, onBack }) {
+  const confirm = useConfirm()
   const today = todayKst()
   const { busy, save } = useDeskSave(store.id)
   const [form, setForm] = useState(() => date ?? start(KINDS[0], today))
@@ -27,7 +29,7 @@ export function OwnerDateForm({ store, date, onBack }) {
     if (await save(() => DeskApi.saveDate(store.id, form), '챙길 날짜를 적어 뒀어요.')) onBack()
   }
   const remove = async () => {
-    if (window.confirm(`‘${date.title}’을(를) 지울까요?`) && await save(() => DeskApi.removeDate(date.id), '지웠어요.')) onBack()
+    if (await confirm(`‘${date.title}’을(를) 지울까요?`, { danger: true, confirmLabel: '지우기' }) && await save(() => DeskApi.removeDate(date.id), '지웠어요.')) onBack()
   }
   return (
     <OwnerPage title={date ? '챙길 날짜 고치기' : '챙길 날짜 더하기'} onBack={onBack}>

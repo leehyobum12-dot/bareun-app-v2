@@ -532,6 +532,7 @@ export const messages = {
   '{title} 닫기': 'Đóng {title}',
   '번역은 참고용이며, 한국어 원문이 우선합니다.': 'Bản dịch tiếng Việt chỉ để tham khảo, bản gốc tiếng Hàn được ưu tiên.',
   '확인': 'OK',
+  '취소': 'Hủy',
   '공지 닫기': 'Đóng thông báo',
   '광고': 'Quảng cáo',
   '<b>광고</b> · 이 상품을 구매하시면 바른인증식당이 쿠팡에서 수수료를 받습니다.': '<b>Quảng cáo</b> · Khi bạn mua sản phẩm này, Quán ăn Bareun nhận hoa hồng từ Coupang.',

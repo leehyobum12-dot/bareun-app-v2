@@ -11,16 +11,18 @@ import { TwoStepApi } from '../api/twoStep.api'
 import './usage.css'
 import './status.css'
 import './tools.css'
+import { useConfirm } from '@/shared/ui/ConfirmProvider'
 
 const day = (at) => new Date(at).toLocaleDateString('ko-KR', { year: 'numeric', month: 'long', day: 'numeric' })
 
 export default function AdminSecurity() {
+  const confirm = useConfirm()
   const { data, isError, isFetching, dataUpdatedAt, refetch } = useQuery({ queryKey: ['admin', 'devices'], queryFn: TwoStepApi.devices, staleTime: 0 })
   const [adding, setAdding] = useState(false)
   const toast = useToast()
 
   const remove = async (d) => {
-    if (!window.confirm(`${d.friendly_name}를 지울까요?\n이 기기의 번호로는 더 들어올 수 없습니다.`)) return
+    if (!(await confirm(`${d.friendly_name}를 지울까요?\n이 기기의 번호로는 더 들어올 수 없습니다.`, { danger: true, confirmLabel: '지우기' }))) return
     try {
       await TwoStepApi.remove(d.id)
       toast.success('기기를 지웠습니다.')

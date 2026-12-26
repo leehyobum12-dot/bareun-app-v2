@@ -11,6 +11,7 @@ import { countStamps, gradeOf, GUIDE, guideBadges, MONTH_GOAL, monthGoal } from 
 import '../components/stamps.css'
 import { dayWithYear } from '@/shared/utils/day'
 import { placeName, storeName, tr } from '@/core/i18n'
+import { useConfirm } from '@/shared/ui/ConfirmProvider'
 
 function StoreRow({ store, note, onOpen, action, label, onAction, busy }) {
   const text = (
@@ -44,6 +45,7 @@ function StampGrid({ list }) {
 }
 
 export default function Stamps() {
+  const confirm = useConfirm()
   const navigate = useNavigate()
   const { data, isError, refetch, busy, save, removeVisit } = useStamps()
   const openStore = (id) => navigate(`/r/${id}`, { state: { fromApp: true } })
@@ -117,7 +119,7 @@ export default function Stamps() {
                 <ul className="stamps-stores">
                   {data.recent.map((v) => (
                     <StoreRow key={v.id} store={v.store} note={dayWithYear(v.on)} onOpen={openStore} busy={busy} action={tr('지우기')} label={tr('{store_name} {on} 기록 지우기', { store_name: storeName(v.store.store_name), on: dayWithYear(v.on) })}
-                      onAction={() => window.confirm(tr('이 기록을 지울까요?\n도장, 뱃지, 등급도 그만큼 줄어들 수 있어요.')) && removeVisit(v.id)} />
+                      onAction={async () => (await confirm(tr('이 기록을 지울까요?\n도장, 뱃지, 등급도 그만큼 줄어들 수 있어요.'), { danger: true, confirmLabel: tr('지우기') })) && removeVisit(v.id)} />
                   ))}
                 </ul>
               </section>

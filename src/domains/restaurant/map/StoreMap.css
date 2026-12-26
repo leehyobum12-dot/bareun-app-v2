@@ -103,7 +103,7 @@
 .place-marker b {
   color: var(--brand-700);
   font-size: min(var(--text-sm), 17px);
-  font-weight: 800;
+  font-weight: 700;
 }
 /* 자리가 좁을 때: 이름만 */
 .place-marker.small {
