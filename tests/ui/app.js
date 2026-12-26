@@ -121,7 +121,7 @@ export const test = base.extend({
   db: [async ({ context, baseURL }, run) => {
     const db = newServer()
     await context.route((url) => url.origin !== baseURL && url.protocol.startsWith('http'), (route) =>
-      route.request().url().startsWith(SERVER) ? answer(route, db) : route.abort()) // 글꼴 같은 바깥 자료는 받지 않는다
+      new URL(route.request().url()).origin === SERVER ? answer(route, db) : route.abort()) // 글꼴 같은 바깥 자료는 받지 않는다
     await context.addInitScript(() => {
       localStorage.lang ??= 'ko'
       localStorage['home-scope'] ??= JSON.stringify({ scope: { kind: 'region', province: '제주특별자치도', sigungu: null }, recent: [] })
