@@ -5,6 +5,7 @@ import 'maplibre-gl/dist/maplibre-gl.css';
 import Icon from '@/shared/ui/Icon';
 import { fontsReady, workerUrl } from './preload';
 import { loadTile } from './tiles';
+import { spread } from './spread';
 import { mapStyle } from './style';
 import { addImages } from './images';
 import { addStoreLayers, CLUSTER, PIN, PIN_ON, selectStore, showAllNames, showCircle, STORES, toGeoJSON } from './storeLayers';
@@ -15,6 +16,7 @@ setWorkerUrl(workerUrl);
 addProtocol('store-map', loadTile);
 
 const KOREA = [[125.75, 33.1], [129.75, 38.3]];
+const MAINLAND = [127.75, 36.4];
 const PAN_LIMIT = [[119, 22], [137, 42]]; // 남쪽은 휴대폰 아래 칸이 지도를 반쯤 가려도 제주가 그 위로 올라올 만큼 둔다
 const MIN_ZOOM = 4.8;
 const MAX_ZOOM = 18.5;
@@ -45,7 +47,7 @@ function boxAround([lat, lng], radius) {
  * fit: 식당이 바뀌면 모두 보이게 맞춘다. fitKey가 그대로면 손님이 움직인 지도는 건드리지 않는다
  * start: 식당을 받기 전에 보여 줄 범위 [[서, 남], [동, 북]]. 없으면 전국
  * position, radius: 내 위치와 찾는 거리(m). 그 원이 보이게 맞춘다
- * places: 전국을 볼 때 식당 대신 놓는 시·도 이름표 [{ key, name, count, at }]
+ * places: 전국을 볼 때 식당 대신 놓는 시·도 이름표 [{ key, name, count, weight, at }]
  * padding: 지도를 가린 검색창과 목록의 크기 { top, right, bottom, left }
  * onView(ids, view): 지도를 움직여 보이는 식당이 바뀜(가운데에서 가까운 순). 전체에 맞춘 상태면 null
  *   view는 보고 있는 곳 { center: [위도, 경도], radius(m), zoom }
@@ -169,16 +171,42 @@ export default function StoreMap({ stores, start, places, selectedId, position, 
   useEffect(() => {
     if (!map || !places) return;
     const { top, right, bottom, left } = latest.current.padding;
-    map.fitBounds(KOREA, { padding: { top, right, bottom, left }, animate: false }, { fitted: true });
+    const view = map.cameraForBounds(KOREA, { padding: { top, right, bottom, left } });
+    // 작은 휴대폰에서는 전국이 다 들어가지 않는다. 그대로 맞추면 제주만 남으니 육지를 가운데에 둔다
+    if (view?.zoom >= MIN_ZOOM) map.jumpTo(view, { fitted: true });
+    else map.easeTo({ center: MAINLAND, zoom: MIN_ZOOM, offset: [0, (top - bottom) / 2], animate: false }, { fitted: true });
     const markers = places.map(({ key, name, count, at: [lat, lng] }) => {
       const el = document.createElement('button');
       el.type = 'button';
       el.className = 'place-marker';
+      el.setAttribute('aria-label', `${name} ${count}`); // 자리가 좁아 개수를 숨겨도 읽어 준다
       el.append(name, Object.assign(document.createElement('b'), { textContent: count }));
       el.addEventListener('click', () => latest.current.onPlace(key));
       return new Marker({ element: el }).setLngLat([lng, lat]).addTo(map);
     });
-    return () => markers.forEach((m) => m.remove());
+    const measure = (small) => markers.map((marker) => {
+      const el = marker.getElement();
+      el.classList.toggle('small', small);
+      return [el.offsetWidth, el.offsetHeight];
+    });
+    const [full, small] = [measure(false), measure(true)];
+    // 서로 가리지 않게 놓는다. 확대할수록 제자리로 돌아온다
+    const arrange = () => {
+      const { clientWidth, clientHeight } = map.getContainer();
+      const { cover = 0, coverTop = 0 } = latest.current.padding;
+      const result = spread(markers.map((marker, i) => {
+        const { x, y } = map.project(marker.getLngLat());
+        return { x, y, full: full[i], small: small[i], weight: places[i].weight };
+      }), { left: 4, top: coverTop + 4, right: clientWidth - 4, bottom: clientHeight - cover - 4 });
+      markers.forEach((marker, i) => {
+        marker.getElement().classList.toggle('small', result.small);
+        marker.getElement().hidden = !result.offsets[i];
+        marker.setOffset(result.offsets[i] ?? [0, 0]);
+      });
+    };
+    arrange();
+    map.on('zoomend', arrange);
+    return () => { map.off('zoomend', arrange); markers.forEach((m) => m.remove()); };
   }, [map, places]);
 
   const step = (delta) => map?.easeTo({ zoom: Math.round(map.getZoom() + delta), duration: 250 });
