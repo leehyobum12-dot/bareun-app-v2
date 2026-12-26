@@ -1,5 +1,4 @@
 // src/domains/admin/pages/AdminDashboard.jsx
-import { supabase } from '@/core/lib/supabase'
 import { useCallback, useEffect, useState } from 'react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import Button from '@/shared/ui/Button'
@@ -76,14 +75,12 @@ export default function AdminDashboard() {
       cleanDocs()
 
       if (item.owner_id) {
-        await supabase.functions.invoke('send-push', {
-          body: {
-            userIds: [item.owner_id],
-            title: '가게 승인 완료 🎉',
-            body: '바른인증식당에 가게가 등록되었습니다.',
-            deeplink: '/owner',
-          },
-        }).catch(() => { })
+        const told = await AdminApi.notify(item.owner_id, {
+          title: '가게 승인 완료 🎉',
+          body: '바른인증식당에 가게가 등록되었습니다.',
+          deeplink: '/owner',
+        })
+        if (!told) toast.error('승인은 됐지만 사장님에게 알림을 보내지 못했습니다. 전화로 알려 주세요.')
       }
     } catch (e) {
       toast.error(e.message)
@@ -118,14 +115,12 @@ export default function AdminDashboard() {
       cleanDocs()
 
       if (rejectModal.owner_id) {
-        await supabase.functions.invoke('send-push', {
-          body: {
-            userIds: [rejectModal.owner_id],
-            title: '가게 심사 반려',
-            body: `제출하신 서류가 반려되었습니다.\n사유: ${rejectReason}`,
-            deeplink: '/owner',
-          },
-        }).catch(() => { })
+        const told = await AdminApi.notify(rejectModal.owner_id, {
+          title: '가게 심사 반려',
+          body: `제출하신 서류가 반려되었습니다.\n사유: ${rejectReason}`,
+          deeplink: '/owner',
+        })
+        if (!told) toast.error('반려는 됐지만 사장님에게 알림을 보내지 못했습니다. 전화로 알려 주세요.')
       }
     } catch (e) {
       toast.error(e.message)
