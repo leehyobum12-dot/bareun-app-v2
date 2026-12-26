@@ -20,8 +20,8 @@
   .admin-side{position:relative;padding-inline:0}
   .admin-brand{padding-inline:20px}
   .admin-groups{display:grid;grid-template-columns:repeat(5,1fr);padding-inline:12px;border-bottom:1px solid var(--line-strong)}
-  .admin-nav .admin-groups a{justify-content:center;gap:4px;padding:0 4px;border-radius:0}
-  .admin-nav .admin-groups a[aria-current]{color:var(--ink-900);box-shadow:inset 0 -3px var(--ink-900)}
+  .admin-nav .admin-groups a{justify-content:center;gap:4px;padding:3px 4px 0;border-bottom:3px solid transparent;border-radius:0}
+  .admin-nav .admin-groups a[aria-current]{color:var(--ink-900);border-color:var(--ink-900)}
   .admin-menu{display:none}
   .admin-menu.here{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;padding:8px 20px 0;scroll-padding-inline:20px}
   .admin-menu::-webkit-scrollbar{display:none}
