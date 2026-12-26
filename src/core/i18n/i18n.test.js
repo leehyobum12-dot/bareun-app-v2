@@ -90,6 +90,7 @@ test('로마자 표기법을 따른다', () => {
 test('동네, 식당, 메뉴, 업종, 지도 이름', () => {
   assert.equal(placeName('애월읍'), 'Aewol-eup')
   assert.equal(placeName('하귀2리'), 'Hagwi 2-ri')
+  assert.equal(placeName('대구'), 'Daegu') // 이름이 '구'로 끝나는 시
   assert.equal(storeName('교촌치킨서귀포1호점'), 'Kyochon Chicken Seogwipo No. 1 Branch')
   assert.equal(storeName('(주)우진해장국'), 'Ujin Hangover Soup')
   assert.equal(storeName('순희네흑돼지'), 'Sunhuine Black Pork')
