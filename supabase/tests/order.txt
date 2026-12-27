@@ -46,3 +46,4 @@ member_control
 # usage_stats
 collect_watch
 owner_team
+owner_calendar

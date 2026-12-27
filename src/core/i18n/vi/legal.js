@@ -433,4 +433,12 @@ export const legal = {
   '직원의 근무 시간과 급여 셈, 재고 확인, 가계부 보여 주기. 광고 상품을 고르는 데는 쓰지 않습니다.': 'Tính giờ làm và lương của nhân viên, kiểm tra hàng tồn, hiển thị sổ thu chi. Không dùng để chọn sản phẩm quảng cáo.',
   '직원, 재고, 가계부 기록은 직접 지우거나 가게 연결을 끊거나 탈퇴할 때까지 보관합니다.': 'Ghi chép về nhân viên, hàng tồn và sổ thu chi được lưu đến khi bạn tự xóa, ngắt liên kết quán hoặc xóa tài khoản.',
   '사장님 라운지의 직원, 재고, 가계부 관련 항목은 그 화면을 제공하기 시작한 날부터 적용됩니다.': 'Các mục về nhân viên, hàng tồn và sổ thu chi trong khu dành cho chủ quán áp dụng từ ngày bắt đầu cung cấp các màn hình đó.',
+  '사장님 라운지의 근태 달력 · 내 일정 이용 시(선택): 사장님이 적은 직원의 근무 예정, 휴일, 휴가, 병가, 결근 표시(병명과 까닭은 받지 않음), 사장님 본인의 일정(날짜, 시간, 내용). 다른 사장님, 손님, 직원에게 보이지 않습니다.':
+    "Khi dùng lịch chấm công và Lịch của tôi trong khu dành cho chủ quán (tùy chọn): ngày dự kiến làm, ngày nghỉ, nghỉ phép, nghỉ ốm, vắng mặt mà chủ quán ghi cho nhân viên (không thu thập tên bệnh hay lý do) và lịch cá nhân của chủ quán (ngày, giờ, nội dung). Chủ quán khác, khách và nhân viên không nhìn thấy.",
+  '직원 근태 달력과 사장님 개인 일정 보여 주기. 광고 상품을 고르는 데는 쓰지 않습니다.':
+    "Hiển thị lịch chấm công của nhân viên và lịch cá nhân của chủ quán. Không dùng để chọn sản phẩm quảng cáo.",
+  '근태 표시와 사장님 일정은 직접 지우거나 가게 연결을 끊거나 탈퇴할 때까지 보관합니다.':
+    "Đánh dấu chấm công và lịch của chủ quán được lưu cho đến khi bạn tự xóa, ngắt kết nối quán hoặc xóa tài khoản.",
+  '사장님 라운지의 근태 달력과 내 일정 관련 항목은 그 화면을 제공하기 시작한 날부터 적용됩니다.':
+    "Các mục về lịch chấm công và Lịch của tôi trong khu dành cho chủ quán được áp dụng từ ngày các màn hình đó được cung cấp.",
 }
