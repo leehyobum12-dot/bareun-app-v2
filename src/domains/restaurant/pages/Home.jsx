@@ -722,7 +722,7 @@ export default function Home() {
           sponsor={sponsor}
           onClose={closeSheet}
           onDirections={openDirections}
-          onJoin={() => navigate('/login', { state: { feature: 'save', storeId: detail.id } })}
+          onJoin={(feature = 'save') => navigate('/login', { state: { feature, storeId: detail.id } })}
         />
       )}
     </MobileFrame>

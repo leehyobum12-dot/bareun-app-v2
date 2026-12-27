@@ -107,7 +107,7 @@ export default function RestaurantDetailModal({ restaurant: r, onClose, onDirect
 
             {certs.length > 0 && <div className="rd-certs">{certs.map(c => <CertBadge key={c} cert={c} />)}</div>}
 
-            <MenuBoard store={r} facts={publicFacts} />
+            <MenuBoard store={r} facts={publicFacts} onJoin={onJoin} />
 
             <StoreStamp store={r} onJoin={onJoin} />
 

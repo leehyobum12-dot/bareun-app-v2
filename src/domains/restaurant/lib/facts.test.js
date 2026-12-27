@@ -22,4 +22,6 @@ test('대표 메뉴에 가격을 붙인다', () => {
   const prices = [{ name: '칼 국수', price: 7000 }, { name: '김밥', price: 3000 }, { name: '김밥', price: 3500 }]
   assert.deepEqual(menuPrices(['칼국수', '만두'], prices), [{ name: '칼국수', price: 7000 }, { name: '만두', price: null }, { name: '김밥', price: 3000 }])
   assert.deepEqual(menuPrices(['만두'], null), [{ name: '만두', price: null }])
+  assert.deepEqual(menuPrices(['칼국수', '김밥', '만두'], prices, [{ name: '칼국수', price: 8000, people: 2 }, { name: '김밥', price: 4000, people: 1 }, { name: '만두', price: 5000, people: 1 }, { name: '수제비', price: 7500, people: 1 }]),
+    [{ name: '칼국수', price: 8000, people: 2 }, { name: '김밥', price: 3000 }, { name: '만두', price: 5000, people: 1 }, { name: '수제비', price: 7500, people: 1 }])
 })

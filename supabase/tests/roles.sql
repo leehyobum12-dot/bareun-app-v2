@@ -94,7 +94,7 @@ select t.sees('admin1', '번호를 넣지 않은 관리자는 관리자가 아�
 -- 2. 앱에 열지 않은 표는 회원도 읽지 못한다
 select t.blocked(who, '내부 표 ' || relname, format('select * from public.%I', relname), 'permission denied')
   from pg_class, (values ('anon'), ('other')) w (who)
- where relnamespace = 'public'::regnamespace and relkind = 'r' and relname in ('admin_log', 'access_log', 'admin_activity', 'security_items', 'feedback', 'monitor_checks', 'pipeline_candidates', 'store_facts', 'saved_stores', 'visits', 'owner_checks');
+ where relnamespace = 'public'::regnamespace and relkind = 'r' and relname in ('admin_log', 'access_log', 'admin_activity', 'security_items', 'feedback', 'monitor_checks', 'pipeline_candidates', 'store_facts', 'menu_tips', 'saved_stores', 'visits', 'owner_checks');
 select t.blocked('anon', '표 ' || relname, format('select * from public.%I', relname), 'permission denied')
   from pg_class where relnamespace = 'public'::regnamespace and relname in ('profiles', 'user_health', 'notifications', 'device_tokens', 'owner_verifications', 'ai_chat_consents');
 
@@ -142,6 +142,36 @@ select t.blocked(who, '남의 가게에 발주 저장', $$select public.save_sup
        t.blocked(who, '남의 가게 소식 쓰기', $$select public.add_store_news('70000000-0000-4000-8000-000000000003', 2, '가짜 소식')$$),
        t.blocked(who, '남의 가게 닫기', $$select public.disconnect_store(2, 'close')$$)
   from (values ('other'), ('admin')) w (who);
+
+-- 손님이 알려 준 메뉴와 가격. 두 사람이 같으면 people이 2가 된다
+create function t.tip(tips text, store int default 1) returns text language sql as $$ select format('select public.tell_menu(%s, %L)', store, tips) $$;
+select t.blocked('anon', '메뉴 알려 주기', t.tip('[{"name": "고기국수", "price": 9000}]'), 'permission denied');
+select t.allowed('member', '메뉴 알려 주기', t.tip('[{"name": "고기국수", "price": 9000}, {"name": "비빔국수", "price": 8000}]'));
+select t.sees('anon', '한 사람이 알려 준 가격', $$select public.store_board(1) #>> '{facts,tips,0,people}'$$, '1');
+select t.sees('anon', '남이 알려 준 것이 내 것으로 보이지 않음', $$select public.store_board(1) #>> '{facts,my_tips}'$$, null);
+select t.sees('member', '내가 알려 준 가격', $$select public.store_board(1) #>> '{facts,my_tips,0,price}'$$, '9000');
+select t.allowed('other', '띄어 쓴 같은 메뉴', t.tip('[{"name": "고기 국수", "price": 9000}]')), t.allowed('owner', '한 사람만 다른 가격', t.tip('[{"name": "고기국수", "price": 12000}]'));
+select t.sees('anon', '두 사람이 같으면 그 가격', $$select (public.store_board(1) #> '{facts,tips,0}') - 'name'$$, '{"price": 9000, "people": 2}');
+select t.allowed('other', '내가 알려 준 것 지우기', t.tip('[{"name": "고기국수", "price": null}]'));
+select t.sees('member', '남이 지워도 내 것은 그대로', $$select jsonb_array_length(public.store_board(1) #> '{facts,my_tips}')$$, '2');
+select t.blocked('other', '메뉴에 적을 수 없는 것: ' || tips, t.tip(tips), because) from (values
+  ('[]', '적어 주세요'), ('{}', '적어 주세요'), ('null', '적어 주세요'), ('[{"name": "", "price": 9000}]', '20자'), ('[{"name": "010-1234-5678", "price": 9000}]', '한국어나 영어'), ('[{"name": "a.com", "price": 9000}]', '한국어나 영어'),
+  ('[{"name": "<b>국수</b>", "price": 9000}]', '한국어나 영어'), ('[{"name": "당뇨 완치 밥상", "price": 9000}]', '병을'), ('[{"name": "국수", "price": 10}]', '가격'), ('[{"name": "국수", "price": "9천"}]', '가격'),
+  ('[{"name": "국수", "price": 990001}]', '가격')) v (tips, because);
+select t.blocked('other', '숨긴 식당의 메뉴', t.tip('[{"name": "국수", "price": 9000}]', 3), '찾을 수 없');
+select t.blocked('other', '한 번에 13개', t.tip((select jsonb_agg(jsonb_build_object('name', '국수' || i, 'price', 9000)) from generate_series(1, 13) i)::text), '적어 주세요');
+insert into public.menu_tips (restaurant_id, user_id, name, name_key, price) select 2, t.id('other'), '국수' || i, '국수' || i, 9000 from generate_series(1, 20) i;
+select t.blocked('other', '한 식당에 21개', t.tip('[{"name": "만두", "price": 9000}]', 2), '20개까지'), t.allowed('other', '알려 준 가격 고치기', t.tip('[{"name": "국수 1", "price": 9500}]', 2));
+insert into public.restaurants (id, store_name, region, road_name, lat, lng, is_verified, is_closed) overriding system value select 200 + i, '식당' || i, '제주시', '제주시 ' || i, 33.4, 126.3, true, false from generate_series(1, 10) i;
+insert into public.menu_tips (restaurant_id, user_id, name, name_key, price) select 200 + i, t.id('owner'), '국수', '국수', 9000 from generate_series(1, 9) i;
+select t.blocked('owner', '하루에 11곳', t.tip('[{"name": "국수", "price": 9000}]', 210), '10곳까지');
+update public.menu_tips set told_at = now() - interval '2 years' where restaurant_id = 201;
+select t.sees('anon', '오래된 가격은 보이지 않음', $$select public.store_board(201) #>> '{facts,tips}'$$, null);
+select t.allowed('admin', '알려 준 메뉴 숨기기', format('select public.admin_hide_menu_tip(%s, true)', (select id from public.menu_tips where price = 12000)));
+select t.sees('admin', '알려 준 사람은 관리자에게도 보이지 않음', $$select public.admin_menu_tips(1) #> '{0}' ? 'user_id'$$, 'false');
+select t.sees('anon', '숨긴 가격은 보이지 않음', $$select public.store_board(1) #>> '{facts,tips}' like '%12000%'$$, 'false');
+insert into public.store_facts (restaurant_id, off) values (1, true);
+select t.sees('anon', '내려 달라고 한 식당', $$select public.store_board(1) ->> 'facts'$$, '{"off": true}'), t.blocked('member', '내려 달라고 한 식당의 메뉴', t.tip('[{"name": "국수", "price": 9000}]'), '찾을 수 없');
 
 -- 7-1. 로그인한 곳: 관리자는 자기 로그인만 보고 끊는다
 select t.sees('admin', '로그인한 곳 두 군데', 'select jsonb_array_length(public.admin_sessions())', '2');
