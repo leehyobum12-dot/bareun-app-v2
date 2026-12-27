@@ -176,6 +176,10 @@ select t.sees('anon', '내려 달라고 한 식당', $$select public.store_board
 -- 7-1. 로그인한 곳: 관리자는 자기 로그인만 보고 끊는다
 select t.sees('admin', '로그인한 곳 두 군데', 'select jsonb_array_length(public.admin_sessions())', '2');
 select t.sees('admin', '지금 쓰는 곳이 맨 위', 'select public.admin_sessions() -> 0 ->> ''current''', 'true');
+-- 문제 예측은 관리자만 보고, 값이 하나도 없는 새 DB에서도 열린다
+select t.blocked('member', '문제 예측', 'select public.admin_risks()');
+select t.blocked('admin1', '인증 번호 없이 문제 예측', 'select public.admin_risks()');
+select t.sees('admin', '문제 예측의 가장 큰 표 세 개', 'select jsonb_array_length(public.admin_risks() -> ''tables'')', '3');
 select t.blocked('admin', '지금 쓰는 곳을 끊기', format('select public.admin_end_session(%L)', '5' || substr(t.id('admin')::text, 2)), '지금 쓰는');
 select t.sees('admin', '회원의 로그인은 끊지 못함', format('select public.admin_end_session(%L)', '5' || substr(t.id('member')::text, 2)), 'false');
 select t.ok('회원의 로그인이 남아 있음', exists (select 1 from auth.sessions where user_id = t.id('member')));
@@ -189,6 +193,12 @@ update public.restaurants set is_closed = true where id = 1;
 select t.sees('anon', '다시 세기 전에는 세어 둔 수', 'select public.store_regions() -> 0 ->> ''count''', '2');
 select public.refresh_regions();
 select t.sees('anon', '다시 센 뒤의 수', 'select public.store_regions() -> 0 ->> ''count''', '1');
+
+-- 7-2. 점검 사이에 DB가 다시 켜진 것을 남긴다. 켜지기 전의 점검 기록이 있을 때 한 번만
+insert into public.monitor_checks (at, target, ok, ms) values (pg_postmaster_start_time() - interval '1 minute', 'site', true, 1);
+insert into public.monitor_checks (at, target, ok, ms) values (now(), 'site', true, 1);
+insert into public.monitor_checks (at, target, ok, ms) values (now() + interval '1 second', 'site', true, 1);
+select t.ok('DB가 다시 켜진 기록은 한 줄', (select count(*) = 1 and bool_and(ended_at is not null) from public.monitor_incidents where kind = 'restart'));
 
 -- 8. 비회원 요청은 앱에서 온 것만 받는다
 do $$
