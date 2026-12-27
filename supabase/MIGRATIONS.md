@@ -4,7 +4,7 @@
 
 ## 지금 상태 (2026-12-27 기준)
 
-- 운영 DB(`bareun-app-prod`)의 마이그레이션 기록에는 2026-12-22부터 적용한 39개가 있고, 하루에도 몇 개씩 늘어난다. 7월부터 만든 처음 표(`restaurants`, `profiles` 등)는 기록이 없다.
+- 운영 DB(`bareun-app-prod`)의 마이그레이션 기록에는 2026-12-22부터 적용한 것이 있고(12-26에 39개, 12-27에 50개), PR이 합쳐질 때마다 늘어난다. 기록 이름은 `supabase/sql`의 파일 이름과 같고, 한 파일을 나눠 적용하면 `store_kinds_in_steps`처럼 이름이 하나 더 생긴다. 7월부터 만든 처음 표(`restaurants`, `profiles` 등)는 기록이 없다.
 - 저장소에는 `supabase/migrations`가 없고, `supabase/sql`의 파일을 운영에 적용해 왔다.
 - PR마다 도는 권한 시험(`supabase/tests`)은 12월 23일 구조를 뜬 `schema.sql` 위에 `order.txt` 순서대로 `supabase/sql` 파일을 실행해 시험용 DB를 만든다. 운영 DB를 그대로 다시 만드는 것은 아니다.
 - 그래서 운영 DB에 무엇이 들어 있는지는 아직 운영 DB에만 정확히 남아 있다.
@@ -40,7 +40,7 @@ npx supabase migration repair --status reverted <REMOTE 칸의 번호를 모두,
 select string_agg(version, ' ' order by version) from supabase_migrations.schema_migrations;
 ```
 
-1단계 백업과 2단계 사이에 다른 DB 변경이 들어오지 않게, 열린 PR의 SQL을 운영에 적용하는 일은 기준선을 마칠 때까지 멈춘다.
+1단계 백업부터 4단계 확인까지는 운영 DB에 SQL을 적용하지 않는다. 그사이에 기록이 하나라도 생기면 3단계의 기준선에 들어가지 않거나 2단계에서 지우지 못해 기록이 어긋난다. 실행하기 전에 다른 작업 창(Claude 작업 포함)에도 그동안 SQL을 적용하지 말라고 알리고, 끝나면 다시 적용해도 된다고 알린다. 기준선을 마친 뒤 적용한 SQL은 새 마이그레이션 파일로 저장소에 남긴다.
 
 ### 3. 지금 구조를 기준선으로 받기
 
