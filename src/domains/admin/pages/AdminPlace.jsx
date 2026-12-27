@@ -12,6 +12,7 @@ import Icon from '@/shared/ui/Icon'
 import { useToast } from '@/shared/ui/ToastProvider'
 import { parseCerts } from '@/shared/utils/certs'
 import AdminModal from '../components/AdminModal'
+import MenuTips from '../components/MenuTips'
 import LogList from '../components/LogList'
 import StoreState from '../components/StoreState'
 import { Card } from '../components/UsageParts'
@@ -277,6 +278,7 @@ export default function AdminPlace() {
               </Card>
             )}
             <NewsCard storeId={store.id} />
+            <MenuTips storeId={store.id} />
             <Card title="정보 고치기"><EditForm key={dataUpdatedAt} store={store} owned={data.owned} onSaved={reload} /></Card>
             <Card title="이 식당의 작업 기록"><LogList store={store.id} /></Card>
           </>

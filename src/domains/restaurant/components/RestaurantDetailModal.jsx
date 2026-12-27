@@ -143,7 +143,7 @@ export default function RestaurantDetailModal({ restaurant: r, onClose, onDirect
               />
             )}
 
-            <MenuBoard store={r} facts={publicFacts} />
+            <MenuBoard store={r} facts={publicFacts} onJoin={onJoin} />
 
             <StoreStamp store={r} onJoin={onJoin} />
 
