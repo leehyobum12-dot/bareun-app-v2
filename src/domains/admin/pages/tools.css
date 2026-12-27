@@ -115,3 +115,13 @@
 .status-list .security-names li{padding:2px 0;border:0}
 .security-row strong{word-break:keep-all}
 .security-row .btn{flex:none;white-space:nowrap}
+.tool-members{margin:4px 0 0;padding:0;list-style:none}
+.tool-members li{display:flex;align-items:center;gap:12px;padding:12px 0}
+.tool-members li + li{border-top:1px solid var(--line)}
+.tool-members li > span{flex:1;min-width:0}
+.tool-members strong{display:flex;align-items:center;flex-wrap:wrap;gap:8px;font-size:var(--text-base);overflow-wrap:anywhere}
+.tool-members small{display:block;font-size:var(--text-xs);line-height:1.6;color:var(--ink-500);word-break:keep-all;overflow-wrap:anywhere}
+.tool-members small.tool-reports{font-weight:700;color:var(--danger-600)}
+.tool-members .btn{flex-shrink:0;white-space:nowrap}
+.tool-item .tool-same{display:block;min-height:var(--touch-sm);font-size:var(--text-xs)}
+.tool-days{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}

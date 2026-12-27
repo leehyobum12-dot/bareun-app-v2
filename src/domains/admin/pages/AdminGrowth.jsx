@@ -12,15 +12,16 @@ function Growth({ data, days }) {
   const prevLabel = prevLabelOf(days)
   const reasons = (kind) => data.reasons.filter((r) => r.kind === kind)
     .map((r) => ({ key: r.key, name: REASON_NAMES[r.key] ?? r.key, count: r.count }))
-  const prevKnown = prev.guests + prev.signups > 0
+  const prevKnown = prev.guests > 0 // 방문 기록이 없는 기간은 전환율을 셈할 수 없다
 
   return (
     <>
       <div className="usage-tiles usage-scores">
         <Score main icon="user-plus" label="새 가입" value={now.signups} unit="명" prev={prev.signups} prevLabel={prevLabel} />
         <Score icon="users" label="비회원 방문자" value={now.guests} unit="명" prev={prev.guests} prevLabel={prevLabel} />
-        <Score icon="check" label="가입 전환율" value={conversion(now)} unit="%" points prev={prevKnown ? conversion(prev) : null} prevLabel={prevLabel}
-          note="비회원 방문자 중 가입한 비율" />
+        <Score icon="check" label="가입 전환율" value={conversion(now)} unit="%" text={now.guests > 0 ? undefined : '기록 없음'} points
+          prev={now.guests > 0 && prevKnown ? conversion(prev) : null} prevLabel={prevLabel}
+          note={now.guests > 0 ? '비회원 방문자 중 가입한 비율' : '방문 기록이 쌓이면 나와요'} />
         <Score icon="user" label="전체 회원" value={data.service.members} unit="명" note={`사장님 ${count(data.service.owners)}명`} />
       </div>
       {data.returning.map(({ window, people, returned }) => (

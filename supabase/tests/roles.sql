@@ -190,6 +190,32 @@ select t.sees('anon', '다시 세기 전에는 세어 둔 수', 'select public.s
 select public.refresh_regions();
 select t.sees('anon', '다시 센 뒤의 수', 'select public.store_regions() -> 0 ->> ''count''', '1');
 
+-- 7-3. 회원 관리: 관리자만 회원을 보고 멈춘다. 멈춘 회원의 글은 어느 길로도 들어가지 않는다
+select t.blocked(who, '회원 목록', 'select public.admin_members()'),
+       t.blocked(who, '회원 멈추기', format('select public.admin_block_member(%L, %L)', t.id('other'), '장난 글'))
+  from (values ('member'), ('owner'), ('admin1')) w (who);
+select t.sees('admin', '회원 찾기', $$select public.admin_members('other@') ->> 'total'$$, '1');
+select t.sees('admin', '% 기호는 글자로 찾는다', $$select public.admin_members('%') ->> 'total'$$, '0');
+select t.ok('회원 목록을 본 것이 접속기록에 남음', exists (select 1 from public.access_log where action = 'members' and t.id('other') = any (subjects)));
+select t.blocked('admin', '관리자 멈추기', format('select public.admin_block_member(%L, %L)', t.id('admin'), '장난 글'), '관리자');
+select t.blocked('admin', '사유 없이 멈추기', format('select public.admin_block_member(%L, %L)', t.id('other'), ' '), '사유');
+select t.blocked('admin', '없는 기간', format('select public.admin_block_member(%L, %L, 3)', t.id('other'), '장난 글'), '기간');
+select t.allowed('admin', '회원 멈추기', format('select public.admin_block_member(%L, %L, 7)', t.id('other'), '장난 글'));
+select t.sees('admin', '멈춘 회원만 보기', $$select public.admin_members('', true) #>> '{rows,0,reason}'$$, '장난 글');
+select t.blocked('other', '멈춘 회원의 메뉴 알려 주기', t.tip('[{"name": "국수", "price": 9000}]', 4), '제한된');
+select t.blocked('other', '멈춘 회원의 식당 신고', $$select public.send_feedback('report', 'closed', '문을 닫았어요', 2)$$, '제한된');
+select t.allowed('other', '멈춘 회원의 문의', $$select public.send_feedback('inquiry', 'use', '왜 막혔나요')$$);
+select t.allowed('member', '다른 회원은 그대로', $$select public.send_feedback('report', 'closed', '문을 닫았어요', 2)$$);
+select t.sees('admin', '식당 이름으로 신고 찾기', $$select public.admin_feedback(true, null, 'report', '사장님') #>> '{0,same_store}'$$, '1');
+select t.sees('admin', '맞지 않는 말로는 나오지 않음', $$select jsonb_array_length(public.admin_feedback(true, null, null, '없는말'))$$, '0');
+update public.member_blocks set until = now() - interval '1 minute' where user_id = t.id('other');
+select t.allowed('other', '기간이 지나면 다시 씀', $$select public.send_feedback('report', 'closed', '문을 닫았어요', 2)$$);
+select t.allowed('admin', '다시 멈추기', format('select public.admin_block_member(%L, %L)', t.id('owner'), '거짓 정보'));
+select t.blocked('owner', '멈춘 사장님의 가게 소식', $$select public.add_store_news('70000000-0000-4000-8000-000000000004', 2, '소식')$$, '제한된');
+select t.blocked('owner', '멈춘 사장님이 식당 고치기', $$update public.restaurants set main_menu = '국수' where id = 2$$, '제한된');
+select t.allowed('admin', '멈춤 풀기', format('select public.admin_unblock_member(%L)', t.id('owner')));
+select t.allowed('owner', '풀린 뒤 가게 소식', $$select public.add_store_news('70000000-0000-4000-8000-000000000005', 2, '소식')$$);
+
 -- 8. 비회원 요청은 앱에서 온 것만 받는다
 do $$
 declare

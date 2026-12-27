@@ -25,6 +25,7 @@ const MENU = [
     { to: '/admin/local', icon: 'soup', name: '손님 추천' },
   ] },
   { group: '손님', items: [
+    { to: '/admin/members', icon: 'users', name: '회원' },
     { to: '/admin/feedback', icon: 'flag', name: '신고 · 문의' },
     { to: '/admin/notices', icon: 'megaphone', name: '공지 · 기능' },
   ] },

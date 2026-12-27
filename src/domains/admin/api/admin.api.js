@@ -158,8 +158,17 @@ export const AdminApi = {
   },
 
   /* ── 신고와 문의 ── */
-  async getFeedback({ open, before = null }) {
-    return rpc('admin_feedback', { p_open: open, p_before: before }, '신고와 문의를 불러오지 못했습니다.')
+  async getFeedback({ open, before = null, kind = null, query = '', store = null }) {
+    return rpc('admin_feedback', { p_open: open, p_before: before, p_kind: kind, p_query: query || null, p_store: store }, '신고와 문의를 불러오지 못했습니다.')
+  },
+  async findMembers({ query, blocked, page }) {
+    return rpc('admin_members', { p_query: query, p_blocked: blocked, p_page: page }, '회원 목록을 불러오지 못했습니다.')
+  },
+  async blockMember(id, reason, days) {
+    return rpc('admin_block_member', { p_user: id, p_reason: reason, p_days: days }, '이용을 멈추지 못했습니다.')
+  },
+  async unblockMember(id) {
+    return rpc('admin_unblock_member', { p_user: id }, '풀지 못했습니다.')
   },
   async closeFeedback(id, status, reply) {
     return rpc('admin_close_feedback', { p_id: id, p_status: status, p_reply: reply }, '처리하지 못했습니다.')
