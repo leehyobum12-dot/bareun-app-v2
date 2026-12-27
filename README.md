@@ -235,7 +235,7 @@ Vercel과 다른 점: `assets` 파일은 무료 요청 횟수를 아끼려고 Wo
 
 동네 손맛(`/local`, 손님 추천 식당과 백년가게)을 켜는 순서: `supabase/sql/stamp_goals.sql` 다음에 `supabase/sql/local_picks.sql`을 실행하고 앱을 배포한 뒤, 관리자 화면의 '손님 추천'에서 영업 중인 식당 자료(JSON)를 올립니다. 먼저 배포하면 홈은 그대로이고 동네 손맛 화면만 오류 안내를 냅니다. 인증 식당과 표를 따로 써서 지도, 목록, AI 채팅에는 나오지 않습니다. 가입한 지 7일이 지난 회원 3명의 추천(백년가게는 지정)과 행정처분 조회를 거쳐야 소개되고, 추천 수는 순서에 영향을 주지 않습니다. 규칙 시험은 `node --test src/domains/local/lib/local.test.js`로 돌립니다.
 
-동네 손맛의 행정처분 조회와 소개를 저절로 하는 순서: 식품안전나라에서 [I2500](https://www.foodsafetykorea.go.kr/api/openApiInfo.do?menu_grp=MENU_GRP31&menu_no=661&show_cnt=10&start_idx=1&svc_no=I2500)과 [I2630](https://www.foodsafetykorea.go.kr/api/openApiInfo.do?menu_grp=MENU_GRP31&menu_no=661&show_cnt=10&start_idx=1&svc_no=I2630)을 이용신청하고, 인증키를 Edge Function 비밀 값 `FOODSAFETY_KEY`에 넣고, `check-penalties`를 배포한 뒤 `supabase/sql/store_facts.sql` 다음에 `supabase/sql/local_auto_check.sql`을 실행합니다. 처분이 없고 광고로 의심되지 않으면 바로 소개하고, 소개한 뒤에도 일주일마다 다시 조회해 처분이 나오면 내립니다. 처분이 있거나, 의심되거나, 식약처 자료에서 같은 가게를 찾지 못한 곳만 관리자 화면에 남습니다. 규칙 시험: `node --test supabase/functions/check-penalties/logic.test.js`
+동네 손맛의 행정처분 조회와 소개를 저절로 하는 순서: 식품안전나라에서 [I2500](https://www.foodsafetykorea.go.kr/api/openApiInfo.do?menu_grp=MENU_GRP31&menu_no=661&show_cnt=10&start_idx=1&svc_no=I2500)과 [I2630](https://www.foodsafetykorea.go.kr/api/openApiInfo.do?menu_grp=MENU_GRP31&menu_no=661&show_cnt=10&start_idx=1&svc_no=I2630)을 이용신청하고, 인증키를 Edge Function 비밀 값 `FOODSAFETY_KEY`에 넣고, `check-penalties`를 배포한 뒤 `supabase/sql/store_facts.sql` 다음에 `supabase/sql/local_auto_check.sql`을 실행합니다. 처분이 없고 광고로 의심되지 않으면 바로 소개하고, 소개한 뒤에도 일주일마다 다시 조회해 처분이 나오면 내립니다. 처분이 있거나, 의심되거나, 식약처 자료에서 같은 가게를 찾지 못한 곳만 관리자 화면에 남습니다. 저절로 소개한 식당의 대표 메뉴는 `supabase/sql/local_menu.sql`을 실행한 뒤 관리자 화면 '손님 추천'의 '소개 중'에서 적습니다. 규칙 시험: `node --test supabase/functions/check-penalties/logic.test.js`
 
 사장님이 저장하는 값과 서류를 DB에서도 검사하려면 `supabase/sql/local_picks.sql` 다음에 `supabase/sql/owner_input_checks.sql`을 실행하고, 앱과 `delete-account` 함수를 배포합니다. 서류 없이 7일이 지난 가게 연동은 매일 오전 4시 20분에 풀립니다. 전화번호 규칙은 `src/core/security/validators.js`와 DB의 `is_store_phone`이 같아야 합니다. 규칙 시험: `node --test src/core/utils/formatters.test.js`
 
@@ -257,9 +257,21 @@ Vercel과 다른 점: `assets` 파일은 무료 요청 횟수를 아끼려고 Wo
 
 사장님 서류의 국세청 조회를 저절로 하려면 `check-business` 함수를 다시 배포한 뒤(`verify_jwt = false`) `supabase/sql/security_watch.sql` 다음에 `supabase/sql/admin_auto_checks.sql`을 실행하고 앱을 배포합니다. 10분마다 새로 들어온 서류만 묻고, 승인과 반려는 관리자가 정합니다.
 
-홈의 음식 종류와 개인 식당 · 체인점 구분을 켜려면 `supabase/sql/local_auto_check.sql` 다음에 `supabase/sql/store_kinds.sql`을 실행합니다. **앱보다 DB가 먼저입니다**(앱이 새 칸 `food_kind`, `store_kind`를 읽습니다). 그 뒤로는 매일 밤 11시 50분에 새 식당까지 다시 나눕니다. 공정거래위원회 가맹정보(data.go.kr 15125467)를 쓰려면 `chain-brands`를 배포해 한 번 부르고, SQL 파일 끝의 월 1회 예약을 켭니다. 잘못 나뉜 가게는 `store_brands`에 그 이름을 적어 고칩니다(개인 식당이면 `chain = false`). 규칙 시험: `node --test supabase/functions/chain-brands/logic.test.js`
+홈의 음식 종류와 개인 식당 · 체인점 구분을 켜려면 `supabase/sql/# usage_stats.sql` 다음에 `supabase/sql/store_kinds.sql`을 실행합니다. **앱보다 DB가 먼저입니다**(앱이 새 칸 `food_kind`, `store_kind`를 읽습니다). 그 뒤로는 매일 밤 11시 50분에 새 식당까지 다시 나눕니다. 공정거래위원회 가맹정보(data.go.kr 15125467)를 쓰려면 `chain-brands`를 배포해 한 번 부르고, SQL 파일 끝의 월 1회 예약을 켭니다. 잘못 나뉜 가게는 `store_brands`에 그 이름을 적어 고칩니다(개인 식당이면 `chain = false`). 규칙 시험: `node --test supabase/functions/chain-brands/logic.test.js`
 
 공공 자료의 대표 메뉴 · 가격 · 영업시간을 식당에 붙이려면 `supabase/sql/admin_auto_checks.sql` 다음에 `supabase/sql/store_facts.sql`을 실행하고, `select public.fill_store_facts();`로 한 번 채웁니다. 그 뒤로는 매일 밤 11시 30분에 새로 모인 것만 채웁니다. 자료는 수집 저장소가 `pipeline_candidates`에 모아 둔 것이고, 사장님이나 관리자가 적은 값이 늘 먼저입니다. 사장님이 내려 달라고 하면 `store_facts`의 `off`를 켭니다. 앱과 어느 쪽을 먼저 해도 됩니다.
+
+홈의 지역 목록을 빠르게 하려면 `supabase/sql/region_cache.sql`을 `supabase/sql/store_facts.sql` 다음에 실행합니다. 지역별 식당 수를 10분마다 세어 두고 앱은 그 값을 읽으므로, 식당을 넣거나 숨기면 지역 목록의 숫자는 늦어도 10분 뒤에 바뀝니다. 바로 바꾸려면 `select public.refresh_regions();`를 실행합니다.
+
+관리자 보안 화면의 "로그인한 곳"은 `supabase/sql/admin_sessions.sql`을 먼저 실행하고 앱을 배포합니다. 순서가 바뀌면 목록만 비고, 모두 로그아웃은 그대로 쓸 수 있습니다.
+
+### 화면 자동 시험
+
+`npm run test:ui`는 앱을 빌드해 비회원, 회원, 사장님, 관리자의 주요 화면을 휴대폰과 PC 크기로 눌러 봅니다. PR마다 저절로 돌고, 실패하면 합칠 수 없습니다. 운영 서버에는 연결하지 않고 `tests/ui/app.js`의 시험용 답을 씁니다. 처음 한 번은 `npx playwright install chromium`이 필요합니다.
+
+- 앱이 새 서버 기능을 부르면 `tests/ui/app.js`에 답을 더합니다. 빠뜨리면 시험이 그 이름을 알려 줍니다.
+- 화면 오류가 나거나 내용이 옆으로 넘쳐도 실패합니다.
+- 카카오와 구글 로그인, 인증 번호 확인, 푸시 알림은 이 시험으로 확인할 수 없습니다.
 
 ### 권한 자동 시험
 

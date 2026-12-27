@@ -139,6 +139,13 @@ export const AdminApi = {
   async acceptSecurity(keys) {
     return rpc('admin_accept_security', { p_keys: keys }, '확인을 저장하지 못했습니다.')
   },
+  /** 내 계정이 로그인되어 있는 곳 (supabase/sql/admin_sessions.sql) */
+  async getSessions() {
+    return rpc('admin_sessions', {}, '로그인한 곳을 불러오지 못했습니다.')
+  },
+  async endSession(id) {
+    return rpc('admin_end_session', { p_id: id }, '로그아웃하지 못했습니다.')
+  },
   async undo(logId) {
     return rpc('admin_undo', { p_log_id: logId }, '되돌리지 못했습니다.')
   },
@@ -165,6 +172,10 @@ export const AdminApi = {
   },
   async decideLocal(id, show, menu, checked) {
     return rpc('admin_decide_local', { p_id: id, p_show: show, p_menu: menu, p_checked: checked }, '처리하지 못했습니다.')
+  },
+  /** 소개 중인 식당의 대표 메뉴. 비우면 지운다 (supabase/sql/local_menu.sql) */
+  async setLocalMenu(id, menu) {
+    return rpc('admin_set_local_menu', { p_id: id, p_menu: menu }, '대표 메뉴를 저장하지 못했습니다.')
   },
   async hideLocalLine(id, hidden) {
     return rpc('admin_hide_local_line', { p_id: id, p_hidden: hidden }, '처리하지 못했습니다.')

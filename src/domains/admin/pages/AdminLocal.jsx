@@ -63,6 +63,17 @@ function Item({ item: s, view, onDone }) {
     setBusy(false)
   }
 
+  const saveMenu = (e) => {
+    e.preventDefault()
+    run(() => AdminApi.setLocalMenu(s.id, menu), menu.trim() ? '대표 메뉴를 저장했습니다.' : '대표 메뉴를 지웠습니다.')
+  }
+  const menuField = (
+    <>
+      <label className="label" htmlFor={`menu-${s.id}`}>대표 메뉴 (선택)</label>
+      <input id={`menu-${s.id}`} className="input" maxLength={40} value={menu} placeholder="예) 고기국수" onChange={(e) => setMenu(e.target.value)} />
+    </>
+  )
+
   return (
     <article className="usage-card tool-item">
       <div className="tool-item-head">
@@ -88,10 +99,16 @@ function Item({ item: s, view, onDone }) {
       )}
 
       {view !== 'gathering' && s.open && !s.certified && <Penalty check={s.check} result={penalty} />}
+      {view === 'shown' && (
+        <form onSubmit={saveMenu}>
+          {menuField}
+          <p className="tool-hint">비워 두면 손님에게 {s.biz_type ? `'${s.biz_type}'처럼 ` : ''}업종만 보여요.</p>
+          <div className="admin-actions"><Button type="submit" block disabled={busy || menu.trim() === (s.main_menu ?? '')}>메뉴 저장</Button></div>
+        </form>
+      )}
       {canShow && penalty !== 'found' && (
         <>
-          <label className="label" htmlFor={`menu-${s.id}`}>대표 메뉴 (선택)</label>
-          <input id={`menu-${s.id}`} className="input" maxLength={40} value={menu} placeholder="예) 고기국수" onChange={(e) => setMenu(e.target.value)} />
+          {menuField}
           <p className="tool-hint">의심스러우면 소개하지 마세요.{penalty !== 'clear' && ' 처분이 있어도 소개하지 마세요. '}{penalty !== 'clear' && <a href={PENALTY_URL} target="_blank" rel="noopener noreferrer">식품안전나라에서 행정처분 찾기</a>}</p>
           {penalty !== 'clear' && <label className="tool-check"><input type="checkbox" checked={checked} onChange={(e) => setChecked(e.target.checked)} /><span>가게 이름과 주소로 찾아봤고, 공개된 행정처분이 없었어요.</span></label>}
         </>

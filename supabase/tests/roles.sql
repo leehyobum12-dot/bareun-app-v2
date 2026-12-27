@@ -143,6 +143,23 @@ select t.blocked(who, '남의 가게에 발주 저장', $$select public.save_sup
        t.blocked(who, '남의 가게 닫기', $$select public.disconnect_store(2, 'close')$$)
   from (values ('other'), ('admin')) w (who);
 
+-- 7-1. 로그인한 곳: 관리자는 자기 로그인만 보고 끊는다
+select t.sees('admin', '로그인한 곳 두 군데', 'select jsonb_array_length(public.admin_sessions())', '2');
+select t.sees('admin', '지금 쓰는 곳이 맨 위', 'select public.admin_sessions() -> 0 ->> ''current''', 'true');
+select t.blocked('admin', '지금 쓰는 곳을 끊기', format('select public.admin_end_session(%L)', '5' || substr(t.id('admin')::text, 2)), '지금 쓰는');
+select t.sees('admin', '회원의 로그인은 끊지 못함', format('select public.admin_end_session(%L)', '5' || substr(t.id('member')::text, 2)), 'false');
+select t.ok('회원의 로그인이 남아 있음', exists (select 1 from auth.sessions where user_id = t.id('member')));
+select t.sees('admin', '휴대폰의 로그인 끊기', 'select public.admin_end_session(''6a000000-0000-4000-8000-000000000001'')', 'true');
+
+-- 7-2. 지역별 식당 수는 미리 세어 둔 것을 준다
+update public.restaurants set province = '제주특별자치도', sigungu = '제주시' where id in (1, 2);
+select public.refresh_regions();
+select t.sees('anon', '지역별 식당 수', 'select public.store_regions() -> 0 ->> ''count''', '2');
+update public.restaurants set is_closed = true where id = 1;
+select t.sees('anon', '다시 세기 전에는 세어 둔 수', 'select public.store_regions() -> 0 ->> ''count''', '2');
+select public.refresh_regions();
+select t.sees('anon', '다시 센 뒤의 수', 'select public.store_regions() -> 0 ->> ''count''', '1');
+
 -- 8. 비회원 요청은 앱에서 온 것만 받는다
 do $$
 declare
