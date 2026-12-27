@@ -15,32 +15,6 @@
     color: var(--ink-900)
 }
 
-.ow-header-actions {
-    display: flex;
-    gap: 10px;
-    align-items: center
-}
-
-.ow-mode {
-    border: 0;
-    background: var(--bg);
-    color: var(--ink-700);
-    padding: 8px 14px;
-    border-radius: 999px;
-    font-size: var(--text-xs);
-    font-weight: 700
-}
-
-.ow-logout {
-    border: 0;
-    background: none;
-    color: var(--ink-700);
-    font-size: var(--text-sm);
-    font-weight: 600;
-    min-height: var(--touch-sm);
-    white-space: nowrap
-}
-
 .ow-subheader {
     display: flex;
     align-items: center;
@@ -108,6 +82,11 @@
     border-radius: var(--r-md)
 }
 
+.ow-banner > .icon {
+    flex: none;
+    color: var(--ink-700)
+}
+
 .ow-banner>span {
     font-size: 20px
 }
@@ -152,33 +131,7 @@
     color: var(--info-600)
 }
 
-/* 가게 카드 (라운지 미리보기·가게 찾기 결과)
-   홈의 r-card는 Home.css에 있어 /owner로 바로 들어오면 적용되지 않는다 */
-.ow-store {
-    padding: 18px
-}
-
-.ow-store-top {
-    display: flex;
-    gap: 14px
-}
-
-.ow-store-emoji {
-    display: grid;
-    place-items: center;
-    flex: none;
-    width: 56px;
-    height: 56px;
-    border-radius: var(--r-md);
-    background: var(--brand-50);
-    font-size: 30px
-}
-
-.ow-store-body {
-    flex: 1;
-    min-width: 0
-}
-
+/* 가게 카드 */
 .ow-store-name {
     display: flex;
     align-items: flex-start;
@@ -207,18 +160,18 @@
 
 .ow-store-addr,
 .ow-store-menu {
-    margin: 6px 0 0;
+    display: flex;
+    gap: 6px;
+    margin: 8px 0 0;
     font-size: var(--text-sm);
-    color: var(--ink-500)
+    line-height: 1.5;
+    color: var(--ink-700)
 }
 
-.ow-store-foot {
-    display: flex;
-    align-items: flex-end;
-    justify-content: space-between;
-    flex-wrap: wrap;
-    gap: 8px;
-    margin-top: 14px
+.ow-store :is(.ow-store-addr, .ow-store-menu) .icon {
+    flex: none;
+    margin-top: 3px;
+    color: var(--ink-500)
 }
 
 .ow-store-badges {
@@ -232,55 +185,6 @@
 .ow-reject-reason {
     white-space: pre-line;
     font-weight: 700
-}
-
-.ow-actions {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 12px
-}
-
-.ow-action {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 8px;
-    padding: 18px 10px;
-    border: 0;
-    border-radius: var(--r-lg);
-    background: var(--surface);
-    box-shadow: var(--shadow-1);
-    color: var(--ink-900);
-    font-size: var(--text-sm);
-    font-weight: 700;
-    word-break: keep-all;
-    transition: transform var(--dur-fast) var(--ease-standard)
-}
-
-.ow-action .icon {
-    color: var(--brand-600)
-}
-
-.ow-action span {
-    font-size: 26px;
-    line-height: 1
-}
-
-.ow-action:active {
-    transform: scale(.96)
-}
-
-.ow-action.locked {
-    background: var(--line);
-    box-shadow: none;
-    color: var(--ink-300)
-}
-
-.ow-store-caption {
-    margin: 0 0 14px;
-    font-size: var(--text-sm);
-    font-weight: 700;
-    color: var(--ink-500)
 }
 
 .ow-section {
@@ -380,6 +284,7 @@
 }
 
 .ow-addrbox p {
+    margin: 0;
     font-size: var(--text-sm);
     font-weight: 700;
     color: var(--ink-700)
@@ -436,7 +341,7 @@
     border-top: 2px dashed var(--line)
 }
 
-.ow-danger h3 {
+.ow-danger h2 {
     font-size: var(--text-sm);
     font-weight: 700;
     color: var(--ink-300);
@@ -694,4 +599,135 @@
   font-weight: 700;
   text-decoration: underline;
   text-underline-offset: 3px;
+}
+
+/* ── 라운지: 관리자 화면의 틀(admin.css)과 카드(usage.css)를 함께 쓴다 ── */
+.owner-body {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.ow-page {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+.owner .card {
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  box-shadow: none;
+}
+.owner .desk-card, .owner .sup-card {
+  padding: 20px;
+}
+.owner .ow-banner {
+  margin: 0;
+}
+.ow-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+.admin-head .ow-title .ow-back {
+  flex: none;
+  min-width: 44px;
+  min-height: 44px;
+  margin-left: -12px;
+  border: 0;
+  background: none;
+}
+.ow-title p {
+  margin: 2px 0 0;
+  font-size: var(--text-sm);
+  color: var(--ink-500);
+  word-break: keep-all;
+}
+.admin-head .ow-title h1 {
+  overflow-wrap: anywhere;
+}
+.owner .admin-head .btn {
+  border: 0;
+  background: var(--brand-600);
+  color: var(--on-color);
+  font-size: var(--text-sm);
+}
+.ow-stack {
+  display: contents;
+}
+.ow-main > .usage-tiles, .ow-stack > :is(.ow-supply, .ow-supply-wait, .ow-today, .desk-wait, .ow-soon) {
+  order: -1;
+}
+.owner .usage-card > :is(.desk-dates, .sup-market) {
+  margin-top: 12px;
+}
+.ow-later {
+  margin: 0;
+  padding-left: 20px;
+  font-size: var(--text-sm);
+  line-height: 1.8;
+  color: var(--ink-700);
+}
+.ow-form {
+  padding: 24px;
+}
+.owner-out {
+  display: flex;
+  gap: 4px;
+}
+@media (max-width: 767px) {
+  .owner .ow-main {
+    padding-top: 16px;
+  }
+  .owner-out {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+  }
+  .owner-out .admin-guest {
+    position: static;
+  }
+  .owner-out .admin-guest:last-child {
+    padding: 0 10px;
+    background: none;
+  }
+  .owner-out .admin-guest:last-child span, .owner-out .admin-guest:first-child .icon {
+    display: none;
+  }
+}
+@media (min-width: 768px) {
+  .owner .ow-main {
+    gap: 20px;
+    padding: 20px 28px 40px;
+  }
+  /* 입력 칸과 목록은 읽기 좋은 폭으로 */
+  .owner .ow-main:not(.ow-cols) > :is(.ow-form, .desk-card, .ow-danger, .btn, .sup-lines, .sup-add) {
+    width: 100%;
+    max-width: 680px;
+  }
+  .owner-out {
+    flex-direction: column;
+    margin-top: auto;
+  }
+  .owner-out .admin-guest {
+    margin: 0;
+  }
+}
+@media (min-width: 1000px) {
+  .ow-cols {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+  }
+  .ow-stack {
+    display: grid;
+    gap: inherit;
+    min-width: 0;
+  }
+  .ow-main > .usage-tiles {
+    order: 0;
+  }
+  .ow-cols > :is(.usage-tiles, .ow-banner, .empty) {
+    grid-column: 1 / -1;
+  }
 }

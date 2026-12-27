@@ -92,3 +92,8 @@ export function lastPriceAt(item, place, orders) {
   }
   return found?.price ?? null
 }
+
+/** 산 곳을 견줘 더 싼 곳을 찾은 품목. 단위만 다른 같은 품목은 결과가 같으니 한 번만 남긴다 */
+export const cheaperPlaces = (items, orders, today) =>
+  [...new Map(items.map((item) => ({ item, ...comparePlaces(item, orders, today) }))
+    .filter((c) => c.best).map((c) => [`${c.item.name}|${c.per}|${c.best.place}`, c])).values()]

@@ -12,7 +12,7 @@ export default function TodayCard({ storeId, desk, onTell }) {
   if (isLoading) return <div className="skeleton desk-wait" role="status" aria-label="오늘 영업을 불러오는 중" />
   if (isError) {
     return (
-      <section className="card desk-card">
+      <section className="card desk-card ow-today">
         <p className="field-hint">오늘 영업과 챙길 날짜를 불러오지 못했어요.</p>
         <Button variant="ghost" block onClick={() => refetch()}>다시 시도</Button>
       </section>
@@ -21,7 +21,7 @@ export default function TodayCard({ storeId, desk, onTell }) {
   const now = notice && notice.from <= today
   const set = (status, message) => save(() => DeskApi.setToday(storeId, { status }), message)
   return (
-    <section className="card desk-card reveal" aria-label="오늘 영업">
+    <section className="card desk-card ow-today" aria-label="오늘 영업">
       <div className="desk-today">
         <span className={`desk-dot ${now ? notice.status : 'open'}`} aria-hidden="true" />
         <div>
