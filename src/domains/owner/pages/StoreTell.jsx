@@ -92,12 +92,12 @@ function NewsForm({ store }) {
   )
 }
 
-export default function StoreTell({ store, desk, onBack }) {
+export default function StoreTell({ store, desk }) {
   const confirm = useConfirm()
   const { busy, save } = useDeskSave(store.id)
   const remove = async (news) => (await confirm('이 소식을 지울까요?\n\n지우면 되돌릴 수 없어요.', { danger: true, confirmLabel: '지우기' })) && save(() => DeskApi.removeNews(news.id), '소식을 지웠어요.')
   return (
-    <OwnerPage title="손님에게 알리기" onBack={onBack}>
+    <OwnerPage title="손님에게 알리기" cols>
       <TodayForm key={JSON.stringify(desk.today)} store={store} notice={desk.today} />
       <NewsForm store={store} />
       {desk.news.length > 0 && (

@@ -1,0 +1,63 @@
+// 사장님 라운지 공용 틀: 관리자 화면과 같은 메뉴와 본문
+import { useNavigate } from 'react-router-dom'
+import Icon from '@/shared/ui/Icon'
+import MobileFrame from '@/shared/ui/MobileFrame'
+import NoticeBar from '@/shared/ui/NoticeBar'
+import SideNav from '@/domains/admin/components/SideNav'
+import { useAuth } from '@/domains/auth'
+import '@/domains/admin/pages/admin.css'
+import '@/domains/admin/pages/usage.css'
+import '../pages/owner.css'
+import '../pages/supply.css'
+import '../pages/desk.css'
+
+// 메뉴마다 그 안에서 여는 화면(within)도 같은 메뉴로 본다
+const MENU = [
+  { group: '오늘', items: [
+    { view: 'dashboard', icon: 'dashboard', name: '한눈에 보기' },
+    { view: 'dates', within: ['date'], icon: 'calendar', name: '챙길 날짜' },
+  ] },
+  { group: '발주', items: [
+    { view: 'order', icon: 'clipboard-list', name: '발주 기록하기' },
+    { view: 'orders', within: ['item'], icon: 'history', name: '발주 내역' },
+    { view: 'prices', icon: 'tag', name: '시세와 상품' },
+  ] },
+  { group: '메뉴', items: [
+    { view: 'menus', within: ['menu-note'], icon: 'soup', name: '메뉴 노트' },
+    { view: 'menu', icon: 'utensils', name: '메뉴·영양소 관리' },
+  ] },
+  { group: '가게', items: [
+    { view: 'tell', icon: 'megaphone', name: '손님에게 알리기' },
+    { view: 'edit', icon: 'store', name: '가게 정보 수정' },
+  ] },
+]
+
+/** view: 지금 화면. locked: 승인 전이라 첫 화면만 쓴다. urgent: 7일 안에 챙길 날짜 수 */
+export default function OwnerLayout({ view, locked, urgent = 0, children }) {
+  const navigate = useNavigate()
+  const { logout } = useAuth()
+  const groups = (locked ? [{ ...MENU[0], items: MENU[0].items.slice(0, 1) }] : MENU).map(({ group, items }) => ({
+    group,
+    items: items.map((item) => ({
+      ...item, key: item.view, to: '/owner', state: { view: item.view },
+      active: item.view === view || Boolean(item.within?.includes(view)),
+      badge: item.view === 'dates' ? [urgent, '곧 챙길 날짜'] : undefined,
+    })),
+  }))
+  return (
+    <MobileFrame wide>
+      <div className="admin owner">
+        <SideNav title="사장님 라운지" label="사장님 메뉴" groups={groups}>
+          <div className="owner-out">
+            <button className="admin-guest" onClick={() => navigate('/')}><Icon name="map" size={20} />손님 모드</button>
+            <button className="admin-guest" onClick={logout} aria-label="로그아웃"><Icon name="log-out" size={20} /><span>로그아웃</span></button>
+          </div>
+        </SideNav>
+        <div className="owner-body">
+          <NoticeBar />
+          {children}
+        </div>
+      </div>
+    </MobileFrame>
+  )
+}

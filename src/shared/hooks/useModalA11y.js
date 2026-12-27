@@ -68,7 +68,7 @@ export function useModalA11y(containerRef, onClose, { initialFocusRef, visible =
     (initialFocusRef?.current || getFocusable(container)[0] || container).focus();
   }, [visible, containerRef, initialFocusRef]);
 
-  // Esc 닫기 + Tab 가두기. 창이 보이자마자 누른 Esc도 놓치지 않게 화면에 그리기 전에 붙인다
+  // Esc 닫기 + Tab 가두기. 창이 그려지는 순간부터 키를 받는다(useEffect는 느린 기기에서 늦게 붙어 Esc를 놓친다)
   useLayoutEffect(() => {
     const container = containerRef.current;
     const me = {};

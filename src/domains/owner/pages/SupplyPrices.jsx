@@ -1,41 +1,32 @@
 // 시세와 상품. 공공 시세와 광고는 칸을 나눠, 광고 상품이 시세보다 싸다고 읽히지 않게 한다
-import MobileFrame from '@/shared/ui/MobileFrame'
 import Button from '@/shared/ui/Button'
-import Icon from '@/shared/ui/Icon'
 import ShopSlot from '@/shared/ui/ShopSlot'
 import { useAuth } from '@/domains/auth'
 import { sponsorFor } from '@/core/lib/sponsor'
 import { OWNER_SHOP_PRODUCTS } from '@/core/config/shop'
+import OwnerPage from '../components/OwnerPage'
 import { useMarketPrices, useRetailPrices } from '../hooks/useSupply'
 import { dayText } from '@/shared/utils/day'
-import { counter, findMarket, trendOf, won } from '../lib/supply'
-import { comparePlaces } from '../lib/places'
+import { counter, marketOf, trendOf, won } from '../lib/supply'
+import { cheaperPlaces } from '../lib/places'
 import { againstRetail, findRetail, retailTag } from '../lib/retail'
 import './owner.css'
 import './supply.css'
 
-export default function SupplyPrices({ supply, onItem, onBack }) {
+export default function SupplyPrices({ supply, onItem }) {
   const { user } = useAuth()
   const { data: prices = [], isLoading, isError, refetch } = useMarketPrices()
   const retail = useRetailPrices()
-  const mine = supply.items.map((item) => ({ ...item, market: findMarket(item.name, prices) }))
-  const matched = [...new Map(mine.filter((i) => i.market).map((i) => [i.market.item + i.market.variety, i])).values()]
+  const matched = marketOf(supply.items, prices)
   const day = matched.map((i) => i.market.day).sort().at(-1)
   const mart = supply.items.map((item) => ({ item, found: findRetail(item.name, retail.data ?? []) })).filter((m) => m.found)
   const martDay = mart.map((m) => m.found.day).sort().at(-1)
-  const bought = mine.filter((i) => i.last && i.history.filter((h) => h.price).length > 1)
-  // 단위만 다른 같은 품목은 비교 결과가 같으니 한 번만 보여 준다
-  const cheaper = [...new Map(supply.items.map((item) => ({ item, ...comparePlaces(item, supply.orders, supply.today) }))
-    .filter((c) => c.best).map((c) => [`${c.item.name}|${c.per}|${c.best.place}`, c])).values()]
+  const bought = supply.items.filter((i) => i.last && i.history.filter((h) => h.price).length > 1)
+  const cheaper = cheaperPlaces(supply.items, supply.orders, supply.today)
   const showShop = OWNER_SHOP_PRODUCTS.length > 0 && sponsorFor(user) === 'shop'
 
   return (
-    <MobileFrame>
-      <header className="ow-subheader">
-        <button className="ow-back" onClick={onBack} aria-label="뒤로"><Icon name="arrow-left" size={24} /></button>
-        <h1>시세와 상품</h1>
-      </header>
-      <main className="ow-main">
+    <OwnerPage title="시세와 상품" cols>
         <section className="card sup-card">
           <h2>어디가 더 쌌을까요?</h2>
           {cheaper.length > 0 ? (
@@ -129,7 +120,6 @@ export default function SupplyPrices({ supply, onItem, onBack }) {
             <p className="field-hint sup-shop-note">모든 사장님에게 같은 상품이 보여요. 발주 기록으로 고르지 않아요.</p>
           </section>
         )}
-      </main>
-    </MobileFrame>
+    </OwnerPage>
   )
 }
