@@ -10,7 +10,7 @@
 .home {
   --gap: 20px;
   --header-h: calc(68px + env(safe-area-inset-top));
-  --controls-h: 126px; /* 지도 위 검색·필터 높이 */
+  --controls-h: 180px; /* 지도 위 검색·필터 높이 */
   --dock-h: env(safe-area-inset-bottom); /* AI 입력창 높이. 채팅을 끄면 아래 여백만 남는다 */
 }
 .home--chat {
@@ -281,6 +281,42 @@
 }
 .locate.on .locate-more {
   color: inherit;
+}
+.foodbar {
+  align-items: center;
+  margin-top: 6px;
+  padding: 6px var(--gap) 0;
+}
+.chip.chip-food {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 14px 0 6px;
+}
+.chip-food .dish {
+  width: 30px;
+  height: 30px;
+}
+/* 개인 식당은 이름표, 체인점은 글자만 */
+.kind-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: var(--text-xs);
+  font-weight: 600;
+  color: var(--ink-500);
+}
+.kind-solo {
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--neutral-100);
+  color: var(--ink-900);
+}
+.kind-solo .icon {
+  flex: none;
+}
+.rd-sub .kind-tag {
+  margin-left: 8px;
 }
 .chips-row {
   display: flex;
@@ -1279,6 +1315,7 @@ body:has(.home--chat) .toast-stack {
     z-index: 5;
     margin-top: -28px;
   }
+  .home--split .foodbar,
   .home--split .filterbar {
     flex-wrap: wrap;
     margin-top: 10px;
@@ -1361,10 +1398,12 @@ body:has(.home--chat) .toast-stack {
     height: 44px;
     margin-right: 0;
   }
+  .map-stage .foodbar,
   .map-stage .filterbar {
     flex: 1;
     min-width: 0;
     margin: 0;
+    padding-block: 8px;
     padding-left: 10px;
   }
   .dir-card {

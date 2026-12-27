@@ -23,6 +23,7 @@ local_menu
 local_speed
 region_cache
 admin_sessions
+store_kinds
 menu_tips
 
 # schema.sql에 이미 들어 있어 다시 실행하지 않는 것
