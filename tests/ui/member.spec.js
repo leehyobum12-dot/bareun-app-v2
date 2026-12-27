@@ -45,7 +45,7 @@ test('회원은 관리자 화면에 들어가지 못한다', async ({ page, sign
 test('사장님이 가게를 찾아 서류를 낸다', async ({ page, signIn, db }) => {
   await signIn()
   await page.goto('/owner')
-  const search = page.getByRole('searchbox')
+  const search = page.getByRole('combobox', { name: '가게 이름이나 주소' })
   await search.fill('애월갈치')
   await search.press('Enter')
   await page.locator(':is(.dfind-list, .mfind-list) button').first().click()
