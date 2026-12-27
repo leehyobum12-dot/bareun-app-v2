@@ -440,4 +440,12 @@ export const legal = {
   '손님이 알려 준 영업시간과 쉬는 날 보여 주기, 몇 사람이 같게 알려 줬는지 세기, 장난으로 누른 것 거르기': 'Showing opening hours and closing days shared by guests, counting how many people shared the same answer, and filtering out made-up entries',
   '알려 준 영업시간과 쉬는 날은 직접 지우거나 탈퇴할 때까지 보관하며, 1년이 지난 것은 보여 주지 않습니다.': 'Opening hours and closing days you share are kept until you delete them or close your account. Entries older than one year are not shown.',
   '영업시간과 쉬는 날 알려 주기 관련 항목은 그 기능을 제공하기 시작한 날부터 적용됩니다.': 'The items on sharing opening hours and closing days apply from the day we start offering the feature.',
+  '사장님 라운지의 근태 달력 · 내 일정 이용 시(선택): 사장님이 적은 직원의 근무 예정, 휴일, 휴가, 병가, 결근 표시(병명과 까닭은 받지 않음), 사장님 본인의 일정(날짜, 시간, 내용). 다른 사장님, 손님, 직원에게 보이지 않습니다.':
+    "When using the attendance calendar and My Schedule in the owner lounge (optional): planned work days, days off, leave, sick leave and absences the owner records for staff (no illness names or reasons are collected), and the owner's own schedule (date, time, description). Not visible to other owners, customers or staff.",
+  '직원 근태 달력과 사장님 개인 일정 보여 주기. 광고 상품을 고르는 데는 쓰지 않습니다.':
+    "Showing the staff attendance calendar and the owner's personal schedule. Not used to choose advertised products.",
+  '근태 표시와 사장님 일정은 직접 지우거나 가게 연결을 끊거나 탈퇴할 때까지 보관합니다.':
+    "Attendance marks and the owner's schedule are kept until you delete them, disconnect the store or close your account.",
+  '사장님 라운지의 근태 달력과 내 일정 관련 항목은 그 화면을 제공하기 시작한 날부터 적용됩니다.':
+    "The items on the attendance calendar and My Schedule in the owner lounge apply from the day those screens become available.",
 }

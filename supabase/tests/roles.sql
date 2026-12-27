@@ -179,6 +179,19 @@ select t.sees('member', '남이 지워도 내 것은 그대로', $$select public
 select t.blocked('other', '받지 않는 값: ' || args, t.hour(args), '확인해 주세요')
   from (values ($$'11시~21시'$$), ($$'25:00~26:00'$$), ($$'11:00~11:00'$$), ($$null, '21'$$), ($$null, '11'$$), ($$null, '0123456'$$), ($$null, '월'$$)) v (args);
 
+-- 근태 표시와 사장님 일정
+select t.allowed('owner', '근태 표시', $$select public.save_owner_mark('71000000-0000-4000-8000-000000000001', (now() at time zone 'Asia/Seoul')::date + 3, 'leave')$$);
+select t.allowed('owner', '내 일정 저장', $$select public.save_owner_event('72000000-0000-4000-8000-000000000001', 2, (now() at time zone 'Asia/Seoul')::date + 1, '15:00', '세무 상담')$$);
+select t.sees('owner', '내 근태와 일정', $$select concat_ws(' ', c #>> '{marks,0,kind}', c #>> '{events,0,title}') from public.my_store_calendar(2) c$$, 'leave 세무 상담');
+select t.sees(who, '남의 근태와 일정은 비어 있음', $$select concat_ws(' ', jsonb_array_length(c -> 'marks'), jsonb_array_length(c -> 'events')) from public.my_store_calendar(2) c$$, '0 0')
+  from (values ('other')) w (who);
+select t.blocked(who, '남의 직원 근태 적기', $$select public.save_owner_mark('71000000-0000-4000-8000-000000000001', current_date, 'off')$$),
+       t.blocked(who, '남의 가게에 일정 넣기', $$select public.save_owner_event('72000000-0000-4000-8000-000000000009', 2, current_date, null, '가짜')$$)
+  from (values ('anon'), ('other')) w (who);
+select t.allowed('other', '남의 일정 지우기는 아무 일도 없음', $$select public.delete_owner_event('72000000-0000-4000-8000-000000000001')$$);
+select t.sees('owner', '일정이 남아 있음', $$select jsonb_array_length(c -> 'events') from public.my_store_calendar(2) c$$, '1');
+select t.blocked('owner', '근태 표를 바로 읽기', 'select * from public.owner_marks', 'permission denied'), t.blocked('owner', '일정 표를 바로 읽기', 'select * from public.owner_events', 'permission denied');
+
 -- 손님이 알려 준 메뉴와 가격. 두 사람이 같으면 people이 2가 된다
 create function t.tip(tips text, store int default 1) returns text language sql as $$ select format('select public.tell_menu(%s, %L)', store, tips) $$;
 select t.blocked('anon', '메뉴 알려 주기', t.tip('[{"name": "고기국수", "price": 9000}]'), 'permission denied');
