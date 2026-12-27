@@ -3,14 +3,13 @@
 import { useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
-import MobileFrame from '@/shared/ui/MobileFrame'
 import Button from '@/shared/ui/Button'
 import SodiumBadge from '@/shared/ui/SodiumBadge'
 import { useToast } from '@/shared/ui/ToastProvider'
 import { AVOID_TAG_OPTIONS } from '@/shared/constants/tag'
+import OwnerPage from '../components/OwnerPage'
 import { OwnerApi } from '../api/owner.api'
 import { menuSchema } from '../schemas/storeSchemas'
-import Icon from '@/shared/ui/Icon'
 import './owner.css'
 
 export default function MenuManager({ store, suggested = null, onBack, onSaved }) {
@@ -67,18 +66,8 @@ export default function MenuManager({ store, suggested = null, onBack, onSaved }
   }
 
   return (
-    <MobileFrame>
-      <header className="ow-subheader">
-        <button className="ow-back" onClick={onBack} aria-label="뒤로"><Icon name="arrow-left" size={24} /></button>
-        <h1>메뉴·영양소 관리</h1>
-      </header>
-      <main className="ow-main">
-        <h2 className="ow-greet reveal">가장 자신 있는 건강 메뉴<br />1가지를 소개해 주세요</h2>
-        <p className="ow-greet-sub reveal" style={{ '--d': '40ms' }}>
-          나트륨 수치와 뱃지는 건강을 생각하는 손님의 선택에 큰 도움이 됩니다.
-        </p>
-
-        <form onSubmit={handleSubmit(onSubmit)} className="card reveal" style={{ '--d': '80ms', padding: 24 }}>
+    <OwnerPage title="메뉴·영양소 관리" sub="가장 자신 있는 메뉴 한 가지를 소개해 주세요. 나트륨 수치와 주의 재료는 손님이 가게를 고를 때 큰 도움이 돼요.">
+        <form onSubmit={handleSubmit(onSubmit)} className="card ow-form">
           <div className="field">
             <label className="label" htmlFor="main_menu">대표 메뉴 이름 <span className="req">*</span></label>
             <input id="main_menu" className="input" placeholder="예) 전복 해물 뚝배기"
@@ -115,7 +104,6 @@ export default function MenuManager({ store, suggested = null, onBack, onSaved }
             {busy ? '저장 중…' : '메뉴 정보 저장하기'}
           </Button>
         </form>
-      </main>
-    </MobileFrame>
+    </OwnerPage>
   )
 }

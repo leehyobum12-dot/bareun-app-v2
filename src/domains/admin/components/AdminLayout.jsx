@@ -1,11 +1,11 @@
-// 관리자 화면 공용 틀: 태블릿·PC는 왼쪽 사이드바, 휴대폰은 위에서 묶음을 고르고 그 안의 메뉴를 고른다
-import { Suspense, useEffect, useRef } from 'react'
-import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
+// 관리자 화면 공용 틀: 메뉴와 본문
+import { Suspense, useEffect } from 'react'
+import { Outlet, useLocation, useNavigate } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
-import BrandMark from '@/shared/ui/BrandMark'
 import Icon from '@/shared/ui/Icon'
 import MobileFrame from '@/shared/ui/MobileFrame'
 import { statusQuery, todoQuery } from '../api/admin.api'
+import SideNav from './SideNav'
 import '../pages/admin.css'
 
 const MENU = [
@@ -40,7 +40,6 @@ const isAt = (pathname, { to, end }) => pathname === to || (!end && pathname.sta
 export default function AdminLayout() {
   const navigate = useNavigate()
   const { pathname } = useLocation()
-  const navRef = useRef(null)
   const { data: status } = useQuery(statusQuery)
   const { data: todo } = useQuery(todoQuery)
   const badges = {
@@ -50,42 +49,16 @@ export default function AdminLayout() {
     '/admin/local': [todo?.local?.n ?? 0, '대기'],
     '/admin/feedback': [todo ? todo.reports.n + todo.rights.n + todo.inquiries.n : 0, '대기'],
   }
-  const waiting = (items) => items.reduce((sum, { to }) => sum + (badges[to]?.[0] ?? 0), 0)
-  const here = MENU.find(({ items }) => items.some((item) => isAt(pathname, item)))?.group
+  const groups = MENU.map(({ group, items }) => ({
+    group, items: items.map((item) => ({ ...item, key: item.to, active: isAt(pathname, item), badge: badges[item.to] })),
+  }))
   useEffect(() => { window.scrollTo(0, 0) }, [pathname])
-  // 휴대폰에서 지금 메뉴가 화면 밖에 있으면 보이게 옮긴다. 숫자가 늦게 붙어 자리가 밀려도 다시 맞춘다
-  const shown = Object.values(badges).map(([n]) => n).join()
-  useEffect(() => {
-    navRef.current?.querySelector('.active')?.scrollIntoView({ block: 'nearest', inline: 'nearest' })
-  }, [pathname, shown])
   return (
     <MobileFrame wide>
       <div className="admin">
-        <aside className="admin-side">
-          <p className="admin-brand"><BrandMark size={32} /><span>바른인증식당<small>관리자 센터</small></span></p>
-          <nav ref={navRef} className="admin-nav" aria-label="관리자 메뉴">
-            <div className="admin-groups">
-              {MENU.map(({ group, items }) => (
-                <Link key={group} to={items[0].to} aria-current={group === here || undefined}>
-                  {group}
-                  {waiting(items) > 0 && <b aria-label={`확인할 것 ${waiting(items)}건`}>{waiting(items)}</b>}
-                </Link>
-              ))}
-            </div>
-            {MENU.map(({ group, items }) => (
-              <div key={group} className={group === here ? 'admin-menu here' : 'admin-menu'}>
-                <p>{group}</p>
-                {items.map(({ to, end, icon, name }) => (
-                  <NavLink key={to} to={to} end={end}>
-                    <Icon name={icon} size={20} />{name}
-                    {badges[to]?.[0] > 0 && <b aria-label={`${badges[to][1]} ${badges[to][0]}건`}>{badges[to][0]}</b>}
-                  </NavLink>
-                ))}
-              </div>
-            ))}
-          </nav>
+        <SideNav title="관리자 센터" label="관리자 메뉴" groups={groups}>
           <button className="admin-guest" onClick={() => navigate('/?guest=1')}><Icon name="map" size={20} />손님 모드</button>
-        </aside>
+        </SideNav>
         <div className="admin-page">
           <Suspense fallback={<div className="ow-loading">불러오는 중…</div>}><Outlet /></Suspense>
         </div>

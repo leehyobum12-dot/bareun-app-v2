@@ -1,11 +1,11 @@
 // 발주 기록하기와 고치기
 import { useEffect, useRef, useState } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
-import MobileFrame from '@/shared/ui/MobileFrame'
 import Button from '@/shared/ui/Button'
 import Icon from '@/shared/ui/Icon'
 import { newId } from '@/shared/utils/id'
 import { useToast } from '@/shared/ui/ToastProvider'
+import OwnerPage from '../components/OwnerPage'
 import { SupplyApi } from '../api/supply.api'
 import { addDays, dayText } from '@/shared/utils/day'
 import { counter, itemKey, orderTotal, won } from '../lib/supply'
@@ -175,12 +175,15 @@ export default function SupplyOrder({ store, supply, order, onBack, onDone }) {
   }
 
   return (
-    <MobileFrame>
-      <header className="ow-subheader">
-        <button className="ow-back" onClick={onBack} aria-label="뒤로"><Icon name="arrow-left" size={24} /></button>
-        <h1>{order ? '발주 기록 고치기' : '발주 기록하기'}</h1>
-      </header>
-      <main className="ow-main sup-main">
+    <OwnerPage title={order ? '발주 기록 고치기' : '발주 기록하기'} onBack={onBack} className="sup-main" foot={(
+      <>
+        <p>
+          <span>품목 {filled.length}개{noPrice > 0 && filled.length > 0 && `, 가격 없는 ${noPrice}개 빼고`}</span>
+          <strong>{won(orderTotal(filled))}</strong>
+        </p>
+        <Button size="lg" block onClick={save} disabled={busy || !filled.length}>{busy ? '저장 중…' : '기록 저장'}</Button>
+      </>
+    )}>
         <div className="sup-day">
           <label htmlFor="sup-day">발주한 날</label>
           <input id="sup-day" type="date" className="input" value={form.day} max={today} min={addDays(today, -730)}
@@ -218,16 +221,6 @@ export default function SupplyOrder({ store, supply, order, onBack, onDone }) {
         {order && <Button variant="danger-ghost" block onClick={remove} disabled={busy}><Icon name="trash" />이 기록 지우기</Button>}
         {!order && changed && <Button variant="ghost" block onClick={discard} disabled={busy}>처음부터 다시 적기</Button>}
         <p className="field-hint">이 기록은 사장님만 볼 수 있어요. 실제 주문은 거래처에 따로 해 주세요.</p>
-      </main>
-      <footer className="sup-foot">
-        <div className="sup-foot-in">
-          <p>
-            <span>품목 {filled.length}개{noPrice > 0 && filled.length > 0 && `, 가격 없는 ${noPrice}개 빼고`}</span>
-            <strong>{won(orderTotal(filled))}</strong>
-          </p>
-          <Button size="lg" block onClick={save} disabled={busy || !filled.length}>{busy ? '저장 중…' : '기록 저장'}</Button>
-        </div>
-      </footer>
-    </MobileFrame>
+    </OwnerPage>
   )
 }

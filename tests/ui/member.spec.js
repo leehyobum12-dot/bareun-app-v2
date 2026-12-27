@@ -61,7 +61,10 @@ test('사장님이 메뉴를 고친다', async ({ page, signIn, db }) => {
   await signIn({ user_type: 'owner' })
   db.tables.restaurants[1].owner_id = ME
   await page.goto('/owner')
-  await page.getByText('메뉴·영양소 관리').click()
+  const menu = page.getByText('메뉴·영양소 관리')
+  await expect(menu).toBeAttached()
+  if (!(await menu.isVisible())) await page.getByRole('link', { name: '메뉴', exact: true }).click() // 휴대폰은 묶음을 먼저 고른다
+  await menu.click()
   await page.locator('input[name=est_sodium_mg]').fill('700')
   await page.getByRole('button', { name: '메뉴 정보 저장하기' }).click()
   await expect(page.getByText('반영되었습니다').first()).toBeVisible()
