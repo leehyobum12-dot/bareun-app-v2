@@ -13,6 +13,20 @@ test('가입할 때 약관에 동의해야 넘어간다', async ({ page, signIn,
   expect(db.tables.profiles[0].terms_agreed).toBe(true)
 })
 
+test('상세에서 오늘 소식과 내 방문 기록을 본다', async ({ page, signIn, db }) => {
+  await signIn()
+  const [store] = db.tables.restaurants
+  const today = new Date().toLocaleDateString('sv-SE', { timeZone: 'Asia/Seoul' })
+  const place = { ...store, visits: 2 }
+  db.rpc.store_board = () => ({ today: { day: today, status: 'sold_out', note: '내일 다시 열어요' }, news: [] })
+  db.rpc.my_stamps = () => ({ today, keeper: false, saved: [{ ...store, kind: 'wish' }], places: [place], recent: [{ id: 1, on: today, store }], together: [] })
+  await page.goto('/r/1')
+  await expect(page.getByText('오늘 준비한 재료가 떨어졌어요')).toBeVisible()
+  await expect(page.getByRole('button', { name: '관심' })).toHaveAttribute('aria-pressed', 'true')
+  await expect(page.getByRole('button', { name: '오늘 다녀옴' })).toBeDisabled()
+  await expect(page.getByText('2번 다녀왔어요')).toBeVisible()
+})
+
 test('마이페이지에서 로그아웃한다', async ({ page, signIn }) => {
   await signIn()
   await page.goto('/mypage')

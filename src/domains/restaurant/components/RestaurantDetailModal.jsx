@@ -19,8 +19,10 @@ import StoreBoard from './StoreBoard'
 import MenuBoard from './MenuBoard'
 import FactRow from './FactRow'
 import DetailHead from './mobile/DetailHead'
+import DetailFacts from './mobile/DetailFacts'
 import StoreStamp from '@/domains/stamps/components/StoreStamp'
 import { areaParts } from '../lib/regions'
+import { factLines } from '../lib/facts'
 import { useStoreBoard } from '../hooks/useStoreBoard'
 import { bizName, isTranslated, locale, originalName, placeName, storeName, tr } from '@/core/i18n'
 
@@ -60,11 +62,37 @@ export default function RestaurantDetailModal({ restaurant: r, onClose, onDirect
   // 도로명 주소는 택시와 지도 앱에 그대로 보여 줄 수 있게 한국어로 둔다
   const address = isTranslated() && r.road_name ? <>{place}<span className="name-ko" lang="ko">{r.road_name}</span></> : r.road_name || place
 
+  const sodiumTone = { 'na-safe': 'good', 'na-danger': 'warn' }[level?.cls] ?? 'none'
+  const showFit = HEALTH_INPUT_ENABLED || diseases?.length > 0
   const facts = [
     { icon: 'shield', title: tr('공공 지정'), text: official.length ? tr('{official}개 확인', { official: official.length }) : tr('확인된 정보 없음'), tone: official.length ? 'good' : 'none' },
-    { icon: 'drop', title: level ? tr('나트륨 {label}', { label: tr(level.label) }) : tr('나트륨'), text: sodiumText ?? tr('정보 없음'), tone: { 'na-safe': 'good', 'na-danger': 'warn' }[level?.cls] ?? 'none' },
-    ...(HEALTH_INPUT_ENABLED || diseases?.length ? [{ icon: 'heart', title: tr('내 건강 조건'), text: fit.text, tone: fit.tone }] : []),
+    { icon: 'drop', title: level ? tr('나트륨 {label}', { label: tr(level.label) }) : tr('나트륨'), text: sodiumText ?? tr('정보 없음'), tone: sodiumTone },
+    ...(showFit ? [{ icon: 'heart', title: tr('내 건강 조건'), text: fit.text, tone: fit.tone }] : []),
   ]
+
+  const sodiumLine = level && `${sodiumText} · ${tr('하루 권고량의 약 {percent}%', { percent: sodiumDailyPercent(r.est_sodium_mg) })}${r.is_measurable ? tr(' (실측)') : tr(' (공공데이터 추정치로 실제와 다를 수 있어요)')}`
+  const phone = r.phone && (telHref
+    ? <a className="rd-tel" href={telHref} onClick={() => recordAction('call')} aria-label={tr('{store_name}에 전화 걸기 {phone}', { store_name: storeName(r.store_name), phone: r.phone })}>{r.phone}</a>
+    : r.phone)
+  const hasHours = r.open_time || r.closed_days || factLines(publicFacts?.hours).length > 0 || factLines(publicFacts?.closed_days).length > 0
+  const hours = hasHours && (
+    <>
+      {r.open_time && (
+        <div className="rd-row"><dt>{tr('영업시간')}</dt><dd>{r.open_time.slice(0, 5)} ~ {r.close_time?.slice(0, 5)}</dd></div>
+      )}
+      {r.closed_days && (
+        <div className="rd-row"><dt>{tr('휴무')}</dt><dd>{tr(r.closed_days)}</dd></div>
+      )}
+      {/* 가게가 적은 시간이 없을 때만 공공 자료를 보여 준다 */}
+      {!r.open_time && <FactRow title={tr('영업시간')} text={publicFacts?.hours} note={tr('한국관광공사 자료예요. 가기 전에 전화로 확인해 주세요.')} />}
+      {!r.open_time && !r.closed_days && <FactRow title={tr('휴무')} text={publicFacts?.closed_days} />}
+    </>
+  )
+
+  // 예약 주소가 없는 가게는 전화번호·영업시간을 찾아볼 수 있게 지도 검색으로 잇는다
+  const second = isSafeUrl(r.naver_url)
+    ? { icon: 'calendar', name: tr('예약하기'), open: () => { recordAction('reserve'); openExternalLink(r.naver_url) } }
+    : { icon: 'search', name: tr('카카오맵'), open: () => { recordAction('kakaomap'); openPlaceSearch(`${areaParts(r).join(' ')} ${r.store_name}`.trim()) } }
 
   return (
     <div className={`dir-overlay rd-overlay ${show ? 'open' : ''}`} onClick={handleClose}>
@@ -94,53 +122,49 @@ export default function RestaurantDetailModal({ restaurant: r, onClose, onDirect
 
             <StoreBoard storeId={r.id} onReport={() => setReporting('news')} />
 
-            <ul className="rd-facts" style={{ '--facts': facts.length }}>
-              {facts.map((f) => (
-                <li key={f.icon} className={`rd-fact rd-fact--${f.tone}`}>
-                  <span className="rd-fact-ic"><Icon name={f.icon} size={22} /></span>
-                  <strong>{f.title}</strong>
-                  <span>{f.text}</span>
-                </li>
-              ))}
-            </ul>
-
-            {certs.length > 0 && <div className="rd-certs">{certs.map(c => <CertBadge key={c} cert={c} />)}</div>}
+            {wide ? (
+              <>
+                <ul className="rd-facts" style={{ '--facts': facts.length }}>
+                  {facts.map((f) => (
+                    <li key={f.icon} className={`rd-fact rd-fact--${f.tone}`}>
+                      <span className="rd-fact-ic"><Icon name={f.icon} size={22} /></span>
+                      <strong>{f.title}</strong>
+                      <span>{f.text}</span>
+                    </li>
+                  ))}
+                </ul>
+                {certs.length > 0 && <div className="rd-certs">{certs.map(c => <CertBadge key={c} cert={c} />)}</div>}
+              </>
+            ) : (
+              <DetailFacts
+                certs={certs} official={official} address={address} phone={phone} hours={hours}
+                sodium={level && { title: tr('나트륨 {label}', { label: tr(level.label) }), text: sodiumLine }} sodiumTone={sodiumTone}
+                fit={showFit ? fit : null}
+              />
+            )}
 
             <MenuBoard store={r} facts={publicFacts} />
 
             <StoreStamp store={r} onJoin={onJoin} />
 
-            {/* 상세 필드 — 방어적 렌더링 (없는 필드는 행 자체가 안 보임) */}
-            <dl className="rd-list">
-              {level && (
-                <div className="rd-row">
-                  <dt>{tr('나트륨')}</dt>
-                  <dd>{`${sodiumText} · ${tr('하루 권고량의 약 {percent}%', { percent: sodiumDailyPercent(r.est_sodium_mg) })}${r.is_measurable ? tr(' (실측)') : tr(' (공공데이터 추정치로 실제와 다를 수 있어요)')}`}</dd>
-                </div>
-              )}
-              {address && <div className="rd-row"><dt>{tr('주소')}</dt><dd>{address}</dd></div>}
-              {r.phone && (
-                <div className="rd-row">
-                  <dt>{tr('연락처')}</dt>
-                  <dd>
-                    {telHref
-                      ? <a className="rd-tel" href={telHref} onClick={() => recordAction('call')} aria-label={tr('{store_name}에 전화 걸기 {phone}', { store_name: storeName(r.store_name), phone: r.phone })}>{r.phone}</a>
-                      : r.phone}
-                  </dd>
-                </div>
-              )}
-              {r.open_time && (
-                <div className="rd-row"><dt>{tr('영업시간')}</dt><dd>{r.open_time.slice(0, 5)} ~ {r.close_time?.slice(0, 5)}</dd></div>
-              )}
-              {r.closed_days && (
-                <div className="rd-row"><dt>{tr('휴무')}</dt><dd>{tr(r.closed_days)}</dd></div>
-              )}
-              {/* 가게가 적은 시간이 없을 때만 공공 자료를 보여 준다 */}
-              {!r.open_time && <FactRow title={tr('영업시간')} text={publicFacts?.hours} note={tr('한국관광공사 자료예요. 가기 전에 전화로 확인해 주세요.')} />}
-              {!r.open_time && !r.closed_days && <FactRow title={tr('휴무')} text={publicFacts?.closed_days} />}
-            </dl>
-
-            <button type="button" className="rd-report" onClick={() => setReporting(true)}><Icon name="flag" size={18} />{tr('정보가 달라요')}</button>
+            {wide ? (
+              <>
+                {/* 상세 필드 — 방어적 렌더링 (없는 필드는 행 자체가 안 보임) */}
+                <dl className="rd-list">
+                  {level && <div className="rd-row"><dt>{tr('나트륨')}</dt><dd>{sodiumLine}</dd></div>}
+                  {address && <div className="rd-row"><dt>{tr('주소')}</dt><dd>{address}</dd></div>}
+                  {phone && <div className="rd-row"><dt>{tr('연락처')}</dt><dd>{phone}</dd></div>}
+                  {hours}
+                </dl>
+                <button type="button" className="rd-report" onClick={() => setReporting(true)}><Icon name="flag" size={18} />{tr('정보가 달라요')}</button>
+              </>
+            ) : (
+              // 자주 쓰지 않는 일은 조용한 줄로 둬서 아래 '길찾기' 하나만 눈에 띄게 한다
+              <div className="m-links">
+                <button type="button" onClick={second.open}><Icon name={second.icon} size={22} /><span>{second.name}</span><Icon name="chevron-right" size={18} /></button>
+                <button type="button" onClick={() => setReporting(true)}><Icon name="flag" size={22} /><span>{tr('정보가 달라요')}</span><Icon name="chevron-right" size={18} /></button>
+              </div>
+            )}
             <p className="rd-note">{tr('음식 그림은 메뉴에 맞춰 고른 그림이에요. 의학적 조언이 아니니 식단은 의료진과 상의해 주세요.')}</p>
             {/* 식당 정보를 다 본 뒤에만 나온다. 아래 버튼을 누르려다 광고를 누르지 않게 간격을 둔다 */}
             {sponsor === 'google' && <SponsorSlot slot={SPONSOR_SLOT_DETAIL} className="rd-sponsor" />}
@@ -149,12 +173,7 @@ export default function RestaurantDetailModal({ restaurant: r, onClose, onDirect
         </div>
 
         <div className="rd-actions">
-          {isSafeUrl(r.naver_url) ? (
-            <Button variant="soft" size="lg" onClick={() => { recordAction('reserve'); openExternalLink(r.naver_url) }}><Icon name="calendar" size={20} />{tr('예약하기')}</Button>
-          ) : (
-            // 예약 주소가 없는 가게는 전화번호·영업시간을 찾아볼 수 있게 지도 검색으로 잇는다
-            <Button variant="soft" size="lg" onClick={() => { recordAction('kakaomap'); openPlaceSearch(`${areaParts(r).join(' ')} ${r.store_name}`.trim()) }}><Icon name="search" size={20} />{tr('카카오맵')}</Button>
-          )}
+          {wide && <Button variant="soft" size="lg" onClick={second.open}><Icon name={second.icon} size={20} />{second.name}</Button>}
           <Button size="lg" disabled={!hasLocation} onClick={() => hasLocation && onDirections(r)}>
             <Icon name="navigation" size={20} />{tr('길찾기')}
           </Button>

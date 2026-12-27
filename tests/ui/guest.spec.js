@@ -34,6 +34,19 @@ test('식당 상세를 열고 닫는다', async ({ page }) => {
   await expect(page).toHaveURL(/\/$/)
 })
 
+test('상세에서 지정의 뜻을 펼쳐 보고 틀린 정보를 알린다', async ({ page }, { project }) => {
+  await page.goto('/r/1')
+  await expect(page.locator('.rd-body')).toContainText('나트륨 줄이기 실천음식점')
+  if (project.name === '휴대폰') {
+    await expect(page.locator('.rd-actions button')).toHaveCount(1) // 큰 단추는 길찾기 하나
+    await page.getByRole('button', { name: '공공 지정 2개를 확인했어요' }).click()
+    await expect(page.getByText('나트륨 줄이기에 참여해 지정받은 곳이에요.')).toBeVisible()
+  }
+  await expect(page.getByRole('button', { name: '카카오맵' })).toBeVisible()
+  await page.getByRole('button', { name: '정보가 달라요' }).click()
+  await expect(page.getByRole('dialog')).toHaveCount(2)
+})
+
 test('없는 식당 주소는 안내한다', async ({ page }) => {
   await page.goto('/r/99999')
   await expect(page.getByText('식당을 찾을 수 없습니다.').first()).toBeVisible()
