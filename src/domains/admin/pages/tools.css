@@ -62,6 +62,16 @@
 .tool-item > .tool-hint{margin-bottom:0}
 .tool-item .label{margin-top:16px}
 .tool-item .admin-actions{margin-top:12px}
+.tool-menus{margin-top:16px;padding-top:16px;border-top:1px solid var(--line)}
+.tool-menus-head{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+.tool-menus ul{margin:8px 0 0;padding:0;list-style:none}
+.tool-menus li{display:flex;align-items:center;gap:8px;padding:10px 0;border-bottom:1px solid var(--line)}
+.tool-menus li > b{flex:1;min-width:0;overflow-wrap:anywhere}
+.tool-menus li > .btn{flex:none}
+.tool-menus > .btn{margin-top:12px}
+.tool-menu-form{flex:1;min-width:0}
+.tool-menu-form .label{margin-top:4px}
+.tool-menus > .tool-menu-form{margin-top:12px}
 .tool-phone{margin-top:14px;padding-top:14px;border-top:1px solid var(--line)}
 .tool-phone p{margin:0;font-size:var(--text-sm);line-height:1.6;word-break:keep-all}
 .tool-phone .tool-hint{margin-top:4px;font-size:var(--text-xs)}
