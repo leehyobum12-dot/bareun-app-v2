@@ -1,4 +1,4 @@
-// 손님에게 알리기: 평소와 다른 영업과 가게 소식
+// 손님에게 알리기: 평소와 다른 영업, 행사, 가게 소식
 import { useState } from 'react'
 import Button from '@/shared/ui/Button'
 import Icon from '@/shared/ui/Icon'
@@ -8,6 +8,7 @@ import { noticeText } from '@/shared/utils/storeToday'
 import OwnerPage from '../components/OwnerPage'
 import { DeskApi } from '../api/desk.api'
 import { useDeskSave } from '../hooks/useDesk'
+import EventSection from '../components/EventSection'
 import './owner.css'
 import './supply.css'
 import './desk.css'
@@ -99,6 +100,7 @@ export default function StoreTell({ store, desk }) {
   return (
     <OwnerPage title="손님에게 알리기" cols>
       <TodayForm key={JSON.stringify(desk.today)} store={store} notice={desk.today} />
+      <EventSection store={store} />
       <NewsForm store={store} />
       {desk.news.length > 0 && (
         <section className="card desk-card">
