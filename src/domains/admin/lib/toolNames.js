@@ -22,7 +22,7 @@ export function fieldText(key, value) {
 export const ACTIONS = {
   store_edit: '식당 정보 고침', store_hide: '식당 숨김', store_show: '식당 다시 보임', store_undo: '되돌림', store_phone_hide: '신고된 번호 가림',
   review_approved: '서류 승인', review_rejected: '서류 반려', feedback_done: '신고 · 문의 처리', feedback_rejected: '신고 · 문의 반영 안 함',
-  notice_add: '공지 올림', notice_end: '공지 내림', news_hide: '사장님 소식 숨김', news_show: '사장님 소식 다시 보임', tip_hide: '손님이 알려 준 메뉴 숨김', tip_show: '손님이 알려 준 메뉴 다시 보임', switch_on: '기능 켬', switch_off: '기능 끔',
+  notice_add: '공지 올림', notice_end: '공지 내림', news_hide: '사장님 소식 숨김', news_show: '사장님 소식 다시 보임', event_hide: '사장님 행사 숨김', event_show: '사장님 행사 다시 보임', tip_hide: '손님이 알려 준 메뉴 숨김', tip_show: '손님이 알려 준 메뉴 다시 보임', switch_on: '기능 켬', switch_off: '기능 끔',
   local_show: '추천 식당 소개', local_hide: '추천 식당 내림', local_auto_show: '추천 식당 저절로 소개', local_auto_hide: '행정처분이 나와 저절로 내림', local_menu: '추천 식당 대표 메뉴 고침', local_data: '영업 자료 올림', chore: '정기 점검', security_ok: '보안 변화 확인', session_end: '다른 곳 로그아웃',
   member_block: '회원 이용 멈춤', member_unblock: '회원 이용 풀기',
 }
