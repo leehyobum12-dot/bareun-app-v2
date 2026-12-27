@@ -19,6 +19,7 @@ import StoreBoard from './StoreBoard'
 import MenuBoard from './MenuBoard'
 import FactRow from './FactRow'
 import DetailHead from './mobile/DetailHead'
+import KindTag from './KindTag'
 import StoreStamp from '@/domains/stamps/components/StoreStamp'
 import { areaParts } from '../lib/regions'
 import { useStoreBoard } from '../hooks/useStoreBoard'
@@ -88,7 +89,7 @@ export default function RestaurantDetailModal({ restaurant: r, onClose, onDirect
               <>
                 <h2 id="rd-title" className="rd-title">{storeName(r.store_name)}</h2>
                 {originalName(r.store_name) && <p className="name-ko" lang="ko">{r.store_name}</p>}
-                {r.biz_type && <p className="rd-sub">{bizName(r.biz_type)}</p>}
+                {(r.biz_type || r.store_kind) && <p className="rd-sub">{bizName(r.biz_type)}<KindTag store={r} /></p>}
               </>
             ) : <DetailHead store={r} />}
 

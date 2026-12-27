@@ -355,6 +355,12 @@ export const legal = {
     'Chúng tôi chỉ hiển thị số trùng khớp ở ít nhất hai trong ba nguồn: thông tin Nhà hàng an tâm (Bộ Nông nghiệp, Thực phẩm và Nông thôn), thông tin cấp phép nhà hàng (Bộ Hành chính và An toàn) và thông tin du lịch tiếng Hàn (Tổng cục Du lịch Hàn Quốc). Số do chủ quán hoặc quản trị viên trực tiếp xác nhận được hiển thị nguyên như vậy.',
   '번호를 고치거나 지우고 싶은 사장님은 식당 화면의 \'정보가 달라요\'로 알려 주세요. 로그인하지 않아도 보낼 수 있습니다.':
     'Chủ quán muốn sửa hoặc xóa số, hãy báo qua "Thông tin chưa đúng" ở trang quán. Không cần đăng nhập vẫn gửi được.',
+  '음식 종류, 개인 식당과 체인점':
+    "Loại món, quán độc lập và chuỗi",
+  '식당 이름과 대표 메뉴로 음식 종류를 나누고, 여러 지역에 지점이 있거나 공정거래위원회 가맹정보에 등록된 브랜드의 지점은 체인점으로 적었습니다. 확실하지 않은 곳에는 적지 않습니다.':
+    "Chúng tôi phân loại theo tên quán và món chính. Chi nhánh của thương hiệu có ở nhiều khu vực, hoặc đã đăng ký trong dữ liệu nhượng quyền của Ủy ban Thương mại Công bằng Hàn Quốc, được ghi là chuỗi. Khi chưa chắc chắn, chúng tôi không ghi.",
+  '잘못 나뉜 곳은 식당 화면의 \'정보가 달라요\'로 알려 주세요.':
+    "Nếu quán bị phân loại sai, hãy báo qua 'Thông tin chưa đúng' trên màn hình của quán.",
   '대표 메뉴, 가격, 영업시간':
     "Món chính, giá và giờ mở cửa",
   '한국관광공사 국문 관광정보(대표 메뉴, 영업시간, 휴무)와 행정안전부 착한가격업소 현황(메뉴와 가격)에서 이름과 주소가 같은 식당의 것을 보여드립니다. 사장님이나 관리자가 적은 정보가 있으면 그것을 먼저 보여드립니다.':

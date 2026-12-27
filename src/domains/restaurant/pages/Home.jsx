@@ -17,7 +17,6 @@ import { CHAT_ENABLED, ChatDock, ChatDockLocked, ChatDockOff, ChatPanel, chatReg
 import { recordAction } from '@/core/lib/usage';
 import { useDebounce } from '@/shared/hooks/useDebounce';
 import { useMediaQuery, WIDE_SCREEN } from '@/shared/hooks/useMediaQuery';
-import { BIZ_TYPE } from '@/shared/constants/tag';
 import { MAX_ROWS, RestaurantApi } from '../api/restaurant.api';
 import { useOffToday } from '../hooks/useOffToday';
 import { buildAvoidTags, unmappedDiseases, sortKnownAvoidTagsFirst } from '../lib/avoidTags';
@@ -51,7 +50,7 @@ import { ProvinceRows, WhereToEat, WidenNear } from '../components/ScopeCards';
 import RestaurantCard from '../components/RestaurantCard';
 import StoreRow from '../components/mobile/StoreRow';
 import RestaurantDetailModal from '../components/RestaurantDetailModal';
-import { bizName, isTranslated, locale, menuName, placeName, rich, searchKeyword, storeName, tr } from '@/core/i18n';
+import { isTranslated, locale, menuName, placeName, rich, searchKeyword, storeName, tr } from '@/core/i18n';
 
 const loadStoreMap = () => import('../map/StoreMap');
 const StoreMap = lazy(loadStoreMap);
@@ -95,7 +94,7 @@ export default function Home() {
   const toast = useToast();
 
   // [Zustand] 필터 상태 — 컴포넌트 내부에서 호출
-  const { search, emd, bizType, cert, storeKind, setStoreKind, viewMode, recent, setSearch, setEmd, setBizType, setCert, setViewMode, reset } = useFilterStore();
+  const { search, emd, food, storeKind, cert, viewMode, recent, setSearch, setEmd, setFood, setStoreKind, setCert, setViewMode, reset } = useFilterStore();
   const debounced = useDebounce(search, 500);
 
   // 넓은 화면(PC·가로 태블릿)은 목록과 지도를 나란히, 좁은 화면은 지도 위로 목록을 끌어올린다
@@ -129,13 +128,13 @@ export default function Home() {
   const filters = useMemo(() => ({
     regions: regions ?? null,
     emd: emd !== '전체 동네' ? emd : null,
-    bizType: bizType !== '전체' ? bizType : null,
-    cert,
+    food,
     storeKind,
+    cert,
     avoidTags: buildAvoidTags(user?.healthProfile),
     // 영어로 적은 음식·동네·식당 이름은 한국어로 바꿔 찾는다
     keyword: searchKeyword(typed, knownStores(queryClient, regions)) || null,
-  }), [regions, emd, bizType, cert, storeKind, typed, queryClient, user?.healthProfile]);
+  }), [regions, emd, food, storeKind, cert, typed, queryClient, user?.healthProfile]);
 
   /*
    * [TanStack Query] 식당 목록 — 무한 스크롤
@@ -399,7 +398,7 @@ export default function Home() {
     : shownArea ? tr('이 지도에')
     : filters.avoidTags ? tr('건강 필터 식당') : tr('{place} 식당', { place: scopeName });
 
-  // 검색·지역·업종 — 휴대폰에서는 지도 위에 떠 있고, 넓은 화면에서는 목록 위에 놓인다
+  // 검색·음식·지역·조건 — 휴대폰에서는 지도 위에 떠 있고, 넓은 화면에서는 목록 위에 놓인다
   const controls = (
     <div className="home-controls">
       <div className="search">
@@ -411,8 +410,8 @@ export default function Home() {
       {!national && (
         <nav className="scroll-x foodbar" aria-label={tr('음식')}>
           {FOODS.map(({ name, dish }) => (
-            <button key={name} className={`chip chip-food ${bizType === name ? 'on' : ''}`} aria-pressed={bizType === name}
-              onClick={() => setBizType(bizType === name ? '전체' : name)}><Dish kind={dish} />{tr(name)}</button>
+            <button key={name} className={`chip chip-food ${food === name ? 'on' : ''}`} aria-pressed={food === name}
+              onClick={() => setFood(food === name ? null : name)}><Dish kind={dish} />{tr(name)}</button>
           ))}
         </nav>
       )}
@@ -487,7 +486,7 @@ export default function Home() {
   );
   const StoreItem = wide ? RestaurantCard : StoreRow; // PC와 휴대폰은 목록 모양이 다르다
   const inSight = Boolean(shownArea) && (shownArea.spot || !spot); // '이 지도에 있는 식당'처럼 전체의 일부를 보는 중
-  const filtered = Boolean(filters.keyword || filters.emd || filters.bizType || filters.cert || filters.storeKind);
+  const filtered = Boolean(filters.keyword || filters.emd || filters.food || filters.storeKind || filters.cert);
   // 맞는 식당이 없을 때: 고칠 수 있는 말, 전국, 다른 지역 순으로 다음 할 일을 권한다
   const noMatch = filters.keyword ? (
     <EmptyState title={tr('\'{keyword}\' 검색 결과가 없어요', { keyword: typed })}
@@ -574,7 +573,7 @@ export default function Home() {
   // 좌표가 없는 식당은 지도에 놓을 수 없다
   const mapStores = useMemo(() => (mapPicks ?? markers).filter((m) => m.lat && m.lng), [mapPicks, markers]);
   // 식당을 찾는 중에는 찾은 결과만 보이게 오늘의 밥상을 접는다
-  const searching = Boolean(filters.keyword || filters.emd || filters.bizType || filters.cert);
+  const searching = Boolean(filters.keyword || filters.emd || filters.food || filters.storeKind || filters.cert);
   const showToday = !wide && !short && !searching && Boolean(today) && markers.length > 0;
   const asking = !wide && !scope;
   const peek = asking ? ASK_HEIGHT : showToday ? PEEK_TITLE + todayHeight() + 16 : PEEK_TITLE;

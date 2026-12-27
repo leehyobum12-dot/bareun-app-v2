@@ -27,6 +27,10 @@
     height: max(48px, 2.4em);
     padding: 0 16px;
   }
+  .map-stage .foodbar {
+    margin-top: 0;
+    padding-block: 8px 0;
+  }
   .map-stage .filterbar {
     margin-top: 0;
     padding-block: 8px;
@@ -56,26 +60,15 @@
     min-height: 44px;
     font-weight: 600;
   }
-  .map-stage .foodbar {
-    padding: 8px var(--gap) 0;
-  }
-  .chip-food {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    padding-left: 6px !important;
-    box-shadow: var(--shadow-1);
-  }
-  .chip-food .dish {
-    width: 32px;
-    height: 32px;
-  }
   .map-stage .filterbar > select,
   .map-stage .locate,
   .map-stage .chip {
     min-height: 44px;
     padding-inline: 14px;
     font-weight: 600;
+  }
+  .map-stage .chip-food {
+    padding-inline-start: 8px;
   }
   /* 결과 없음 안내와 확대 단추가 겹치지 않게 */
   .map-stage:has(.map-notice) .map-zoom {
@@ -227,23 +220,6 @@
     gap: 4px;
     font-weight: 500;
     color: var(--safe-600);
-  }
-  .m-row-solo,
-  .m-row-chain {
-    display: inline-flex;
-    align-items: center;
-    gap: 4px;
-    padding: 2px 8px;
-    border-radius: 999px;
-    font-weight: 600;
-  }
-  .m-row-solo {
-    background: var(--brand-50);
-    color: var(--brand-700);
-  }
-  .m-row-chain {
-    background: var(--neutral-100);
-    color: var(--ink-500);
   }
   .m-row-cert .icon {
     flex: none;
