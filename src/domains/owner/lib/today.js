@@ -5,7 +5,7 @@ import { categoryName } from './team.js'
 
 const STALE = 10 // 센 지 이만큼 지나면 다시 세어 보라고 한다
 
-export function todayBook({ orders, ledger, shifts, pays, stock, staff }, today) {
+export function todayBook({ orders, ledger, shifts, pays, stock, staff, events = [] }, today) {
   const bought = orders.filter((o) => o.day === today)
   const entries = ledger.filter((e) => e.day === today)
   const worked = shifts.filter((s) => s.day === today)
@@ -19,6 +19,7 @@ export function todayBook({ orders, ledger, shifts, pays, stock, staff }, today)
     ...worked.map((s) => ({ key: s.id, tag: '근무', title: nameOf(s.staff), sub: `${s.start} ~ ${s.end}`, view: 'staffer', target: s.staff })),
     ...entries.map((e) => ({ key: e.id, tag: e.kind === 'sales' ? '매출' : '지출', title: categoryName[e.category], sub: won(e.amount), view: 'ledger' })),
     ...stock.filter((s) => s.day === today).map((s) => ({ key: s.key, tag: '재고', title: s.name, sub: `${s.qty} 남음`, view: 'stock' })),
+    ...events.filter((e) => e.day === today).map((e) => ({ key: e.id, tag: '일정', title: e.title, sub: e.at ?? '', view: 'schedule' })),
   ]
   return { sales: sales.length ? sum(sales, (e) => e.amount) : null, spent, workers: new Set(worked.map((s) => s.staff)).size, done }
 }

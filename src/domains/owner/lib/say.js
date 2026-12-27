@@ -141,9 +141,16 @@ function moneyLines(clause, words, type) {
   return rows
 }
 
+/** 나눌 곳이 없는 말. 할 일처럼 들리면(todo) 사장님 '내 일정'에 적을지 먼저 권한다 */
+function todoOf(text, body, day, today) {
+  const ahead = /모레/.test(body) ? 2 : /내일/.test(body) ? 1 : 0
+  const title = body.replace(/(?:^|\s)(?:내일|모레)(?=\s|$)/g, ' ').trim().slice(0, 40)
+  return { text, title, day: ahead ? addDays(today, ahead) : day, todo: ahead > 0 || /해야|야 ?해|야 ?돼|할 ?것|예정|예약/.test(body) }
+}
+
 /**
  * staff: 직원(그만둔 사람 제외), known: 아는 품목 [{name, unit, low}], today: '2026-12-28'
- * 돌려주는 것: { items: [{type, day, text, ...}], other: ['알아듣지 못한 말'] }
+ * 돌려주는 것: { items: [{type, day, text, ...}], other: [{text, title, day, todo}] }
  */
 export function readSay(text, { staff = [], known = [], today }) {
   const items = []
@@ -174,7 +181,7 @@ export function readSay(text, { staff = [], known = [], today }) {
       }
     }
     if (found.length) items.push(...found.map((item) => ({ ...item, day: item.type === 'stock' ? today : day, text: clause })))
-    else other.push(clause)
+    else other.push(todoOf(clause, body, day, today))
   }
   return { items, other }
 }

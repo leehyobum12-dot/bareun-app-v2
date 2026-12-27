@@ -19,7 +19,8 @@ test('시안의 문장을 발주, 근무, 못 알아들은 말로 나눈다', ()
   assert.deepEqual(items.map((i) => i.type), ['buy', 'shift'])
   assert.deepEqual([items[0].name, items[0].unit, items[0].qty, items[0].total], ['양파', '15kg 망', 2, 30000])
   assert.deepEqual([items[1].start, items[1].end, items[1].rest, items[1].filled], ['11:00', '16:00', 30, ['끝']])
-  assert.deepEqual(other, ['냉장고 문 고쳐야 해'])
+  assert.deepEqual(other, [{ text: '냉장고 문 고쳐야 해', title: '냉장고 문 고쳐야 해', day: today, todo: true }])
+  assert.deepEqual(read('내일 가스 점검 예약').other, [{ text: '내일 가스 점검 예약', title: '가스 점검 예약', day: '2026-12-29', todo: true }])
 })
 
 test('여러 가지를 한 번에 사면 품목마다 나눈다', () => {

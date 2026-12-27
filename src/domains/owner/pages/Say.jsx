@@ -5,7 +5,7 @@ import { useNavigate } from 'react-router-dom'
 import { useQueryClient } from '@tanstack/react-query'
 import Button from '@/shared/ui/Button'
 import { useToast } from '@/shared/ui/ToastProvider'
-import { dayText } from '@/shared/utils/day'
+import { addDays, dayText } from '@/shared/utils/day'
 import { newId } from '@/shared/utils/id'
 import OwnerPage from '../components/OwnerPage'
 import { SupplyApi } from '../api/supply.api'
@@ -44,6 +44,7 @@ const ready = (f) => {
   if (f.type === 'shift') return Boolean(f.start && f.end && f.start !== f.end)
   if (f.type === 'buy') return Boolean(f.name.trim() && f.unit.trim() && toQty(f.qty) > 0)
   if (f.type === 'stock') return Boolean(f.name.trim() && f.unit.trim() && f.qty !== '')
+  if (f.type === 'event') return Boolean(f.title.trim() && f.day)
   return Number(f.amount) > 0
 }
 
@@ -126,6 +127,10 @@ async function saveAll(storeId, forms, { team, supply }) {
     await TeamApi.saveEntry(storeId, { id: f.id, day: f.day, category: f.category, amount: Number(f.amount), memo: f.memo })
     undo.push(() => TeamApi.removeEntry(f.id))
   }
+  for (const f of forms.filter((x) => x.type === 'event')) {
+    await TeamApi.saveEvent(storeId, { id: f.id, day: f.day, at: null, title: f.title.trim() })
+    undo.push(() => TeamApi.removeEvent(f.id))
+  }
   return undo
 }
 
@@ -150,7 +155,7 @@ export default function Say({ store, supply, team }) {
     // 같은 날 산 것은 발주 한 건이 된다. 품목을 빼도 번호가 바뀌지 않게 여기서 정한다
     const orders = {}
     const forms = read.items.map((item) => toForm(item, team.shifts)).map((f) => (f.type === 'buy' ? { ...f, orderId: (orders[f.day] ??= newId()) } : f))
-    setResult({ forms, other: read.other })
+    setResult({ forms, other: read.other.map((o) => ({ ...o, id: newId(), on: o.todo })) })
     window.scrollTo(0, 0)
   }
   const run = async (work) => {
@@ -158,9 +163,10 @@ export default function Say({ store, supply, team }) {
     try { await work() } catch (e) { toast.error(e.message) } finally { await refresh(); setBusy(false) }
   }
   const save = () => run(async () => {
-    const undo = await saveAll(store.id, result.forms, { team, supply })
+    const all = [...result.forms, ...result.other.filter((o) => o.on).map((o) => ({ ...o, type: 'event' }))]
+    const undo = await saveAll(store.id, all, { team, supply })
     sayDraft.clear()
-    setSaved({ count: result.forms.length, undo })
+    setSaved({ count: all.length, undo })
   })
   const undo = () => run(async () => {
     for (const back of saved.undo) await back()
@@ -205,11 +211,14 @@ export default function Say({ store, supply, team }) {
   }
 
   const { forms, other } = result
+  const events = other.filter((o) => o.on).map((o) => ({ ...o, type: 'event' }))
+  const count = forms.length + events.length
+  const putOther = (id, patch) => setResult((r) => ({ ...r, other: r.other.map((o) => (o.id === id ? { ...o, ...patch } : o)) }))
   const put = (id, patch) => setResult((r) => ({ ...r, forms: r.forms.map((f) => (f.id === id ? { ...f, ...patch } : f)) }))
   const drop = (id) => setResult((r) => (r.forms.length === 1 ? null : { ...r, forms: r.forms.filter((f) => f.id !== id) }))
   return (
     <OwnerPage title="확인해 주세요" sub="저장을 눌러야 적혀요" onBack={() => setResult(null)} foot={(
-      <Button size="lg" block disabled={busy || !forms.every(ready)} onClick={save}>{busy ? '저장 중…' : `${forms.length}건 저장하기`}</Button>
+      <Button size="lg" block disabled={busy || ![...forms, ...events].every(ready)} onClick={save}>{busy ? '저장 중…' : `${count}건 저장하기`}</Button>
     )}>
       {forms.map((form) => (
         <section key={form.id} className="card desk-card" aria-label={`${TAG[form.type]}: ${form.text}`}>
@@ -225,9 +234,20 @@ export default function Say({ store, supply, team }) {
       ))}
       {other.length > 0 && (
         <section className="card desk-card say-other">
-          <h2>이 말은 적지 않았어요</h2>
-          <ul>{other.map((line, i) => <li key={i}>“{line}”</li>)}</ul>
-          <p className="field-hint">필요하면 저장한 뒤에 메뉴에서 직접 적어 주세요.</p>
+          <h2>어디에 적을까요?</h2>
+          <p className="field-hint">발주·재고·근무·매출로 나누지 못한 말이에요. 켠 것만 내 일정에 적어요.</p>
+          {other.map((o) => (
+            <div key={o.id} className="say-todo">
+              <p>“{o.text}”</p>
+              <label className="team-check"><input type="checkbox" checked={o.on} onChange={(e) => putOther(o.id, { on: e.target.checked })} />내 일정에 적기</label>
+              {o.on && (
+                <div className="say-fields two">
+                  <Field label="내용" value={o.title} maxLength={40} onChange={(e) => putOther(o.id, { title: e.target.value })} />
+                  <Field label="날짜" type="date" value={o.day} min={addDays(today, -366)} max={addDays(today, 730)} onChange={(e) => putOther(o.id, { day: e.target.value })} />
+                </div>
+              )}
+            </div>
+          ))}
         </section>
       )}
     </OwnerPage>

@@ -296,7 +296,7 @@ export default function OwnerDashboard() {
           onOrder={(id) => openSupply('order', id)} onItem={(key) => openSupply('item', key)} />
       )
     }
-    return <OwnerHome store={store} supply={supply} desk={desk} team={team} locked={locked} banner={banner} onOpen={openSupply} />
+    return <OwnerHome store={store} supply={supply} desk={desk} team={team} calendar={calendar} locked={locked} banner={banner} onOpen={openSupply} />
   }
 
   // 지난 발주를 고치는 화면은 '발주 내역' 메뉴에 든다

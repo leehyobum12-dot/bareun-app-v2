@@ -32,14 +32,14 @@ function Scores({ book, short, counted }) {
   )
 }
 
-function Approved({ store, supply, desk, team, onOpen }) {
+function Approved({ store, supply, desk, team, calendar, onOpen }) {
   const { data: prices = [] } = useMarketPrices()
   const soon = soonDates(desk.dates, supply.today)
   const months = monthlyTotals(supply.orders, supply.today)
   const cheaper = cheaperPlaces(supply.items, supply.orders, supply.today)
   const market = marketOf(supply.items, prices)
   const ready = !supply.isLoading && !supply.isError && !team.isLoading && !team.isError
-  const data = { ...team, orders: supply.orders }
+  const data = { ...team, orders: supply.orders, events: calendar.events }
   const book = todayBook(data, supply.today)
   const short = stockRows(team.stock, supply.items, supply.orders).filter((r) => r.status === 'out' || r.status === 'low')
   return (
@@ -98,11 +98,11 @@ function Approved({ store, supply, desk, team, onOpen }) {
 }
 
 /** banner: 심사 중이거나 반려됐을 때의 안내 */
-export default function OwnerHome({ store, supply, desk, locked, banner, onOpen, team }) {
+export default function OwnerHome({ store, supply, desk, locked, banner, onOpen, team, calendar }) {
   return (
     <OwnerPage title={store.store_name} sub={dayText(todayKst(), { month: 'long', day: 'numeric', weekday: 'long' })} cols>
       {banner}
-      {!locked && <Approved store={store} supply={supply} desk={desk} team={team} onOpen={onOpen} />}
+      {!locked && <Approved store={store} supply={supply} desk={desk} team={team} calendar={calendar} onOpen={onOpen} />}
       {locked && (
         <section className="card desk-card">
           <h2>승인되면 쓸 수 있어요</h2>
