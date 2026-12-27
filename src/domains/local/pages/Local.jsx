@@ -70,7 +70,7 @@ export default function Local() {
           <ul>
             <li><Icon name="check" size={18} />{tr('광고비를 받지 않아요. 돈을 내고 들어오거나 위로 올라올 수 없어요.')}</li>
             <li><Icon name="check" size={18} />{tr('추천이 많다고 먼저 보여 주지 않아요. 순서는 날마다 바뀌어요.')}</li>
-            <li><Icon name="check" size={18} />{tr('가입한 지 7일이 지난 서로 다른 손님 3명이 추천하거나 백년가게로 지정된 곳만, 관리자가 확인한 뒤 소개해요.')}</li>
+            <li><Icon name="check" size={18} />{tr('가입한 지 7일이 지난 서로 다른 손님 3명이 추천하거나 백년가게로 지정된 곳만, 행정처분 기록을 조회한 뒤 소개해요.')}</li>
           </ul>
         </section>
       </div>

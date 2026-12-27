@@ -10,7 +10,7 @@
 .home {
   --gap: 20px;
   --header-h: calc(68px + env(safe-area-inset-top));
-  --controls-h: 126px; /* 지도 위 검색·필터 높이 */
+  --controls-h: 180px; /* 지도 위 검색·필터 높이 */
   --dock-h: env(safe-area-inset-bottom); /* AI 입력창 높이. 채팅을 끄면 아래 여백만 남는다 */
 }
 .home--chat {
@@ -281,6 +281,42 @@
 }
 .locate.on .locate-more {
   color: inherit;
+}
+.foodbar {
+  align-items: center;
+  margin-top: 6px;
+  padding: 6px var(--gap) 0;
+}
+.chip.chip-food {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 14px 0 6px;
+}
+.chip-food .dish {
+  width: 30px;
+  height: 30px;
+}
+/* 개인 식당은 이름표, 체인점은 글자만 */
+.kind-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: var(--text-xs);
+  font-weight: 600;
+  color: var(--ink-500);
+}
+.kind-solo {
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--neutral-100);
+  color: var(--ink-900);
+}
+.kind-solo .icon {
+  flex: none;
+}
+.rd-sub .kind-tag {
+  margin-left: 8px;
 }
 .chips-row {
   display: flex;
@@ -904,14 +940,6 @@ body:has(.home--chat) .toast-stack {
   color: var(--ink-900);
   box-shadow: var(--shadow-1);
 }
-.rd-hero {
-  padding: 20px 0 34px;
-  background: var(--sun-400);
-}
-.rd-hero .soban {
-  width: min(210px, 30dvh);
-  margin: 0 auto;
-}
 .rd-body {
   position: relative;
   margin-top: -24px;
@@ -931,55 +959,6 @@ body:has(.home--chat) .toast-stack {
   margin: 2px 0 0;
   color: var(--ink-500);
   font-weight: 600;
-}
-.rd-facts {
-  display: grid;
-  grid-template-columns: repeat(var(--facts, 3), minmax(0, 1fr));
-  gap: 8px;
-  margin: 18px 0 14px;
-  padding: 0;
-  list-style: none;
-}
-.rd-fact {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 2px;
-  padding: 14px 6px;
-  border-radius: var(--r-md);
-  background: var(--gray-50);
-  font-size: var(--text-xs);
-  line-height: 1.4;
-  text-align: center;
-  color: var(--ink-700);
-  word-break: keep-all;
-}
-.rd-fact strong {
-  font-size: var(--text-sm);
-  color: var(--ink-900);
-}
-.rd-fact-ic {
-  display: grid;
-  place-items: center;
-  width: 42px;
-  height: 42px;
-  margin-bottom: 4px;
-  border-radius: 50%;
-  background: var(--neutral-100);
-  color: var(--ink-500);
-}
-.rd-fact--good .rd-fact-ic {
-  background: var(--safe-100);
-  color: var(--safe-600);
-}
-.rd-fact--warn .rd-fact-ic {
-  background: var(--danger-100);
-  color: var(--danger-600);
-}
-.rd-certs {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
 }
 .rd-menu {
   margin: 20px 0;
@@ -1279,6 +1258,7 @@ body:has(.home--chat) .toast-stack {
     z-index: 5;
     margin-top: -28px;
   }
+  .home--split .foodbar,
   .home--split .filterbar {
     flex-wrap: wrap;
     margin-top: 10px;
@@ -1295,35 +1275,19 @@ body:has(.home--chat) .toast-stack {
     border-radius: var(--r-xl);
     overflow: hidden;
   }
-  /* 상세는 목록 자리에 놓여 지도에서 위치를 함께 볼 수 있다 */
-  .rd-overlay {
-    flex-direction: row;
-    align-items: stretch;
-    justify-content: flex-start;
-  }
-  .rd-overlay.open {
-    background: rgba(20, 12, 8, .28);
-  }
-  .rd-overlay .rd-card {
-    width: clamp(440px, 40vw, 520px);
-    max-width: none;
-    max-height: none;
-    border-radius: 0 var(--r-xl) var(--r-xl) 0;
-    transform: translateX(-100%);
-  }
-  .rd-overlay.open .rd-card {
-    transform: none;
-  }
-  .rd-hero .soban {
-    width: min(260px, 32dvh);
-  }
 }
 @media (min-width: 1440px) {
   .home--split {
-    --list-w: 760px;
+    --list-w: 560px;
   }
   .home--split .feed {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+/* 노트북에서 이렇게 넓히면 지도가 절반도 안 남는다 */
+@media (min-width: 1920px) {
+  .home--split {
+    --list-w: 760px;
   }
 }
 
@@ -1361,10 +1325,12 @@ body:has(.home--chat) .toast-stack {
     height: 44px;
     margin-right: 0;
   }
+  .map-stage .foodbar,
   .map-stage .filterbar {
     flex: 1;
     min-width: 0;
     margin: 0;
+    padding-block: 8px;
     padding-left: 10px;
   }
   .dir-card {

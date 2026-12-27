@@ -56,12 +56,14 @@ const AdminStores = lazy(() => import('@/domains/admin/pages/AdminStores'))
 const AdminTodo = lazy(() => import('@/domains/admin/pages/AdminTodo'))
 const AdminPlaces = lazy(() => import('@/domains/admin/pages/AdminPlaces'))
 const AdminPlace = lazy(() => import('@/domains/admin/pages/AdminPlace'))
+const AdminMembers = lazy(() => import('@/domains/admin/pages/AdminMembers'))
 const AdminFeedback = lazy(() => import('@/domains/admin/pages/AdminFeedback'))
 const AdminLocal = lazy(() => import('@/domains/admin/pages/AdminLocal'))
 const AdminNotices = lazy(() => import('@/domains/admin/pages/AdminNotices'))
 const AdminSecurity = lazy(() => import('@/domains/admin/pages/AdminSecurity'))
 const AdminLog = lazy(() => import('@/domains/admin/pages/AdminLog'))
 const AdminStatus = lazy(() => import('@/domains/admin/pages/AdminStatus'))
+const AdminRisks = lazy(() => import('@/domains/admin/pages/AdminRisks'))
 const AdminUsage = lazy(() => import('@/domains/admin/pages/AdminUsage'))
 
 /* ── 공통 UI ── */
@@ -308,11 +310,13 @@ const routes = [
                   { path: 'todo', element: <AdminTodo /> },
                   { path: 'places', element: <AdminPlaces /> },
                   { path: 'places/:storeId', element: <AdminPlace /> },
+                  { path: 'members', element: <AdminMembers /> },
                   { path: 'feedback', element: <AdminFeedback /> },
                   { path: 'local', element: <AdminLocal /> },
                   { path: 'notices', element: <AdminNotices /> },
                   { path: 'log', element: <AdminLog /> },
                   { path: 'security', element: <AdminSecurity /> },
+                  { path: 'risks', element: <AdminRisks /> },
                   { path: 'status', element: <AdminStatus /> },
                   { path: 'reviews', element: <AdminDashboard /> },
                 ],

@@ -79,6 +79,8 @@ button.ow-back{display:grid;place-items:center;width:44px;height:44px;margin-lef
 .confirm-card:focus{outline:none}
 .confirm-card h2{margin:0;font-size:var(--text-lg);font-weight:700;line-height:1.45;color:var(--ink-900)}
 .confirm-card p{margin:8px 0 0;font-size:var(--text-sm);line-height:1.6;color:var(--ink-500);white-space:pre-line}
+/* 휴대폰: 확인창의 단추가 아래에 있으므로, 그동안 알림은 위에 띄워 단추를 가리지 않는다 */
+@media(max-width:1023px){body:has(.confirm-overlay) .toast-stack{top:calc(16px + env(safe-area-inset-top));bottom:auto}}
 .confirm-actions{display:flex;gap:8px;margin-top:24px}
 .confirm-actions .btn{flex:1}
 @media(min-width:1024px){

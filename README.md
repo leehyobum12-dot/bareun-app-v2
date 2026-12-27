@@ -39,6 +39,7 @@
 | | 전체 성과(`/admin`): 방문 → 가게 상세 → 길찾기 · 전화로 이어지는 흐름, 유입 경로, 방문 참여도, 문의 · Meta 광고비 자리(연결 전) |
 | | 이용 분석(`/admin/usage`): 방문자 · 방문 · 화면 조회 · 실제 사용 시간, 유입 경로, 많이 본 화면 · 가게, 기기, 시간대를 오늘 · 7일 · 30일 · 90일로 보고 이전 기간과 비교, 관심 있는 지역 |
 | | 가입 · 재방문(`/admin/growth`), AI 채팅 이용량과 실패율(`/admin/chat`), 심사 처리 시간(`/admin/reviews`), 식당 정보 채움률(`/admin/stores`) |
+| | 문제 예측(`/admin/risks`): 저장 공간이 며칠 뒤 차는지, 느려지는 요청, 손님이 늘면 먼저 막히는 것, 상황별 할 일 |
 | | 모니터링(`/admin/status`): 서비스 상태, 앱 오류, 화면 속도, 사용량, 문제가 생기면 알림 |
 | | 할 일(`/admin/todo`): 기다리는 신고 · 문의 · 심사와 서비스 문제, 정기 점검 |
 | | 식당 관리(`/admin/places`): 찾기, 고치기, 숨기기와 다시 보이기. 모두 작업 기록(`/admin/log`)에 남고 되돌릴 수 있음 |
@@ -83,7 +84,7 @@ src/
 │  ├─ owner/         사장님 (가게 찾기 · 등록 · 수정, 메뉴 관리, 라운지 · 발주)
 │  └─ admin/         관리자 (통계, 인증 심사, 식당 관리, 신고 · 문의, 모니터링)
 └─ sw.js           서비스 워커
-supabase/functions/  Edge Functions: delete-account, send-push, ai-chat, monitor, market-prices, retail-prices, check-business
+supabase/functions/  Edge Functions: delete-account, send-push, ai-chat, monitor, market-prices, retail-prices, check-business, chain-brands
 cloudflare/          Cloudflare Workers (보안 헤더 · 봇 차단 · 광고 정책)
 tools/map/           지도 자료 만들기
 docs/DESIGN.md       디자인 규칙 (색 · 글씨 · 모양 · 움직임, 충돌 없이 고치는 방법)
@@ -229,11 +230,15 @@ Vercel과 다른 점: `assets` 파일은 무료 요청 횟수를 아끼려고 Wo
 
 모니터링(`/admin/status`)을 켜는 순서: `supabase/sql/monitoring.sql`을 실행하고 `monitor` 함수를 배포한 뒤 앱을 배포합니다. DB의 예약 작업이 5분마다 `monitor` 함수를 불러 사이트, 식당 정보, 로그인, AI 채팅을 점검하고, 문제가 생기거나 풀리면 알림을 켠 관리자 기기와 슬랙(`SLACK_WEBHOOK_URL`이 있을 때)으로 알립니다. 알림 글은 `supabase/functions/_shared/alerts.js`에 있고, 지금 움직여야 하는 문제(사이트, 식당 정보, 로그인, 앱 오류)만 휴대폰을 울리고 나머지는 글만 남깁니다. 아침 요약(`_shared/daily.js`)은 `monitor` 함수를 배포한 뒤 `supabase/sql/slack_summary.sql`을 실행하면 매일 오전 9시에 옵니다. `supabase/sql/data_watch.sql`은 식당 자료가 제때 들어오는지, 예약 작업이 도는지, 손님이 갑자기 줄지 않았는지를 매일 살펴보고 모니터링 화면과 아침 요약에 넣습니다 (`monitor`와 `send-push` 함수를 배포한 뒤, 앱을 배포하기 전에 실행). 시험은 `node --test supabase/functions/_shared/*.test.js`로 돌립니다. DB가 통째로 멈춘 경우는 `.github/workflows/uptime.yml`이 30분마다 바깥에서 확인하고, 실패하면 GitHub가 이메일을 보냅니다. 앱 오류와 속도는 이용 기록과 같은 날(`VITE_USAGE_START`)부터 모읍니다.
 
+문제 예측(`/admin/risks`)은 `supabase/sql/risk_forecast.sql`을 실행한 뒤 앱을 배포합니다. DB는 숫자만 세고, 무료 요금제의 한도와 어림에 쓴 값(방문 한 번에 받는 자료 등)은 `src/domains/admin/lib/risks.js`에 있습니다. 요금제나 호스팅을 바꾸거나 첫 화면이 받는 양이 달라지면 그 값도 고칩니다.
+
 식당 저장과 밥도장(`/stamps`)을 켜는 순서: `supabase/sql/admin_tools.sql` 다음에 `supabase/sql/member_stamps.sql`, `supabase/sql/stamp_goals.sql`을 차례로 실행한 뒤 앱을 배포합니다. 등급과 이번 달 목표는 다녀온 기록에서 세며, 규칙 시험은 `node --test src/domains/stamps/lib/stamps.test.js`로 돌립니다. 먼저 배포하면 가게 상세와 내 밥도장에 '불러오지 못했어요'가 나옵니다. 저장한 식당의 인증, 영업시간, 공개 여부가 바뀌면 DB의 예약 작업이 매일 오전 9시에 앱 안 알림을 만듭니다(휴대폰 푸시는 아직 보내지 않습니다).
 
 밥 일기(`/diary`)를 켜는 순서: `supabase/sql/stamp_goals.sql` 다음에 `supabase/sql/visit_diary.sql`을 실행한 뒤 앱을 배포합니다. 먼저 배포하면 밥 일기 화면이 오류 안내를 내고 한 줄이 저장되지 않습니다. 느낌과 메모는 다녀온 기록과 같은 줄에 있어 기록을 지우거나 탈퇴하면 함께 지워집니다.
 
-동네 손맛(`/local`, 손님 추천 식당과 백년가게)을 켜는 순서: `supabase/sql/stamp_goals.sql` 다음에 `supabase/sql/local_picks.sql`을 실행하고 앱을 배포한 뒤, 관리자 화면의 '손님 추천'에서 영업 중인 식당 자료(JSON)를 올립니다. 먼저 배포하면 홈은 그대로이고 동네 손맛 화면만 오류 안내를 냅니다. 인증 식당과 표를 따로 써서 지도, 목록, AI 채팅에는 나오지 않습니다. 가입한 지 7일이 지난 회원 3명의 추천과 관리자 확인이 있어야 소개되고, 추천 수는 순서에 영향을 주지 않습니다. 규칙 시험은 `node --test src/domains/local/lib/local.test.js`로 돌립니다.
+동네 손맛(`/local`, 손님 추천 식당과 백년가게)을 켜는 순서: `supabase/sql/stamp_goals.sql` 다음에 `supabase/sql/local_picks.sql`을 실행하고 앱을 배포한 뒤, 관리자 화면의 '손님 추천'에서 영업 중인 식당 자료(JSON)를 올립니다. 먼저 배포하면 홈은 그대로이고 동네 손맛 화면만 오류 안내를 냅니다. 인증 식당과 표를 따로 써서 지도, 목록, AI 채팅에는 나오지 않습니다. 가입한 지 7일이 지난 회원 3명의 추천(백년가게는 지정)과 행정처분 조회를 거쳐야 소개되고, 추천 수는 순서에 영향을 주지 않습니다. 규칙 시험은 `node --test src/domains/local/lib/local.test.js`로 돌립니다.
+
+동네 손맛의 행정처분 조회와 소개를 저절로 하는 순서: 식품안전나라에서 [I2500](https://www.foodsafetykorea.go.kr/api/openApiInfo.do?menu_grp=MENU_GRP31&menu_no=661&show_cnt=10&start_idx=1&svc_no=I2500)과 [I2630](https://www.foodsafetykorea.go.kr/api/openApiInfo.do?menu_grp=MENU_GRP31&menu_no=661&show_cnt=10&start_idx=1&svc_no=I2630)을 이용신청하고, 인증키를 Edge Function 비밀 값 `FOODSAFETY_KEY`에 넣고, `check-penalties`를 배포한 뒤 `supabase/sql/store_facts.sql` 다음에 `supabase/sql/local_auto_check.sql`을 실행합니다. 처분이 없고 광고로 의심되지 않으면 바로 소개하고, 소개한 뒤에도 일주일마다 다시 조회해 처분이 나오면 내립니다. 처분이 있거나, 의심되거나, 식약처 자료에서 같은 가게를 찾지 못한 곳만 관리자 화면에 남습니다. 저절로 소개한 식당의 대표 메뉴는 `supabase/sql/local_menu.sql`을 실행한 뒤 관리자 화면 '손님 추천'의 '소개 중'에서 적습니다. 규칙 시험: `node --test supabase/functions/check-penalties/logic.test.js`
 
 사장님이 저장하는 값과 서류를 DB에서도 검사하려면 `supabase/sql/local_picks.sql` 다음에 `supabase/sql/owner_input_checks.sql`을 실행하고, 앱과 `delete-account` 함수를 배포합니다. 서류 없이 7일이 지난 가게 연동은 매일 오전 4시 20분에 풀립니다. 전화번호 규칙은 `src/core/security/validators.js`와 DB의 `is_store_phone`이 같아야 합니다. 규칙 시험: `node --test src/core/utils/formatters.test.js`
 
@@ -255,7 +260,25 @@ Vercel과 다른 점: `assets` 파일은 무료 요청 횟수를 아끼려고 Wo
 
 사장님 서류의 국세청 조회를 저절로 하려면 `check-business` 함수를 다시 배포한 뒤(`verify_jwt = false`) `supabase/sql/security_watch.sql` 다음에 `supabase/sql/admin_auto_checks.sql`을 실행하고 앱을 배포합니다. 10분마다 새로 들어온 서류만 묻고, 승인과 반려는 관리자가 정합니다.
 
+홈의 음식 종류와 개인 식당 · 체인점 구분을 켜려면 `supabase/sql/admin_sessions.sql` 다음에 `supabase/sql/store_kinds.sql`을 실행합니다. **앱보다 DB가 먼저입니다**(앱이 새 칸 `food_kind`, `store_kind`를 읽습니다). 그 뒤로는 매일 밤 11시 50분에 새 식당까지 다시 나눕니다. 공정거래위원회 가맹정보(data.go.kr 15125467)를 쓰려면 `chain-brands`를 배포해 한 번 부르고, SQL 파일 끝의 월 1회 예약을 켭니다. 잘못 나뉜 가게는 `store_brands`에 그 이름을 적어 고칩니다(개인 식당이면 `chain = false`). 규칙 시험: `node --test supabase/functions/chain-brands/logic.test.js`
+
 공공 자료의 대표 메뉴 · 가격 · 영업시간을 식당에 붙이려면 `supabase/sql/admin_auto_checks.sql` 다음에 `supabase/sql/store_facts.sql`을 실행하고, `select public.fill_store_facts();`로 한 번 채웁니다. 그 뒤로는 매일 밤 11시 30분에 새로 모인 것만 채웁니다. 자료는 수집 저장소가 `pipeline_candidates`에 모아 둔 것이고, 사장님이나 관리자가 적은 값이 늘 먼저입니다. 사장님이 내려 달라고 하면 `store_facts`의 `off`를 켭니다. 앱과 어느 쪽을 먼저 해도 됩니다.
+
+손님이 메뉴와 가격을 알려 주게 하려면 앱을 배포하기 전에 `supabase/sql/admin_sessions.sql` 다음에 `supabase/sql/menu_tips.sql`을 실행합니다. 한 사람만 알려 준 가격에는 '확인 전'이 붙고, 두 사람이 같은 가격을 알려 주면 사라집니다. 틀렸거나 장난인 것은 관리자 화면 '신고 · 문의'의 맨 아래나 식당 관리에서 숨깁니다. 장난이 몰리면 '메뉴와 가격 받기'를 끕니다.
+
+홈의 지역 목록을 빠르게 하려면 `supabase/sql/region_cache.sql`을 `supabase/sql/store_facts.sql` 다음에 실행합니다. 지역별 식당 수를 10분마다 세어 두고 앱은 그 값을 읽으므로, 식당을 넣거나 숨기면 지역 목록의 숫자는 늦어도 10분 뒤에 바뀝니다. 바로 바꾸려면 `select public.refresh_regions();`를 실행합니다.
+
+관리자 보안 화면의 "로그인한 곳"은 `supabase/sql/admin_sessions.sql`을 먼저 실행하고 앱을 배포합니다. 순서가 바뀌면 목록만 비고, 모두 로그아웃은 그대로 쓸 수 있습니다.
+
+관리자 "회원" 화면(글쓰기 멈추기)과 신고 · 문의 찾기는 `supabase/sql/menu_tips.sql` 다음에 `supabase/sql/member_control.sql`을 실행하고 앱을 배포합니다. 앱이 먼저면 회원 화면과 신고 · 문의 목록이 열리지 않습니다.
+
+### 화면 자동 시험
+
+`npm run test:ui`는 앱을 빌드해 비회원, 회원, 사장님, 관리자의 주요 화면을 휴대폰과 PC 크기로 눌러 봅니다. PR마다 저절로 돌고, 실패하면 합칠 수 없습니다. 운영 서버에는 연결하지 않고 `tests/ui/app.js`의 시험용 답을 씁니다. 처음 한 번은 `npx playwright install chromium`이 필요합니다.
+
+- 앱이 새 서버 기능을 부르면 `tests/ui/app.js`에 답을 더합니다. 빠뜨리면 시험이 그 이름을 알려 줍니다.
+- 화면 오류가 나거나 내용이 옆으로 넘쳐도 실패합니다.
+- 카카오와 구글 로그인, 인증 번호 확인, 푸시 알림은 이 시험으로 확인할 수 없습니다.
 
 ### 권한 자동 시험
 

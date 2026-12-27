@@ -1,5 +1,6 @@
 // 신고 · 문의: 손님이 보낸 것을 확인하고 답한다
 import { useState } from 'react'
+import { useDebounce } from '@/shared/hooks/useDebounce'
 import { Link } from 'react-router-dom'
 import { useInfiniteQuery, useQueryClient } from '@tanstack/react-query'
 import { isPhone } from '@/core/security/validators'
@@ -7,9 +8,11 @@ import { formatPhoneNumber } from '@/core/utils/formatters'
 import { isPhoneReport, KIND_NAMES, newPhoneIn, reasonName, STATUS_NAMES } from '@/domains/support/lib/feedback'
 import Button from '@/shared/ui/Button'
 import EmptyState from '@/shared/ui/EmptyState'
+import Icon from '@/shared/ui/Icon'
 import { useToast } from '@/shared/ui/ToastProvider'
 import AdminPageHead from '../components/AdminPageHead'
 import ClosedEvidence from '../components/ClosedEvidence'
+import MenuTips from '../components/MenuTips'
 import { AdminApi } from '../api/admin.api'
 import { timeLabel } from '../lib/usageFormat'
 import './usage.css'
@@ -52,7 +55,7 @@ function PhoneChoice({ item: f, busy, onSettle }) {
   )
 }
 
-function Item({ item: f, onDone }) {
+function Item({ item: f, onDone, onStore }) {
   const toast = useToast()
   const [reply, setReply] = useState('')
   const [busy, setBusy] = useState(false)
@@ -88,7 +91,8 @@ function Item({ item: f, onDone }) {
         <strong>{reasonName(f.kind, f.reason)}</strong>
         {!open && <span className={`status-tone ${f.status === 'done' ? 'good' : 'none'}`}>{STATUS_NAMES[f.status]}</span>}
       </div>
-      {f.store_name && <p><Link to={`/admin/places/${f.restaurant_id}`}>{f.store_name}</Link>{f.is_closed && ' (숨긴 식당)'}</p>}
+      {f.store_name && <p><Link to={`/admin/places/${f.restaurant_id}`}>{f.store_name}</Link>{f.is_closed && ' (숨긴 식당)'}
+        {onStore && f.same_store > 1 && <button type="button" className="tool-link tool-same" onClick={() => onStore({ id: f.restaurant_id, name: f.store_name })}>이 식당 {f.same_store}건 모아 보기</button>}</p>}
       {f.body && <p className="tool-body">{f.body}</p>}
       {f.contact && <p className="tool-contact">연락처: {f.contact}</p>}
       <small>{timeLabel(f.created_at)} · {f.nickname ?? (f.kind === 'rights' ? '연락처로 답하기' : '비회원')}</small>
@@ -115,9 +119,14 @@ function Item({ item: f, onDone }) {
 export default function AdminFeedback() {
   const queryClient = useQueryClient()
   const [open, setOpen] = useState(true)
+  const [kind, setKind] = useState(null)
+  const [text, setText] = useState('')
+  const query = useDebounce(text.trim(), 400)
+  const [store, setStore] = useState(null)
+  const narrowed = Boolean(kind || query || store)
   const { data, isError, error, isFetching, dataUpdatedAt, refetch, hasNextPage, fetchNextPage, isFetchingNextPage } = useInfiniteQuery({
-    queryKey: ['admin', 'feedback', open],
-    queryFn: ({ pageParam }) => AdminApi.getFeedback({ open, before: pageParam }),
+    queryKey: ['admin', 'feedback', open, kind, query, store?.id ?? null],
+    queryFn: ({ pageParam }) => AdminApi.getFeedback({ open, before: pageParam, kind, query, store: store?.id ?? null }),
     initialPageParam: null,
     getNextPageParam: (last) => (last.length === PAGE ? last.at(-1).id : undefined),
     staleTime: 0,
@@ -133,16 +142,29 @@ export default function AdminFeedback() {
             <button aria-pressed={!open} onClick={() => setOpen(false)}>처리한 것</button>
           </div>
         </div>
+        <div className="tool-search">
+          <Icon name="search" size={20} />
+          <input className="input" value={text} onChange={(e) => setText(e.target.value)} maxLength={50} enterKeyHint="search"
+            placeholder="식당 이름, 내용, 보낸 사람" aria-label="신고와 문의 찾기" />
+        </div>
+        <div className="scroll-x tool-filters" role="group" aria-label="종류">
+          {[[null, '전체'], ...Object.entries(KIND_NAMES)].map(([key, name]) => (
+            <button key={name} type="button" className={`chip ${kind === key ? 'on' : ''}`} aria-pressed={kind === key} onClick={() => setKind(key)}>{name}</button>
+          ))}
+          {store && <button type="button" className="chip on" onClick={() => setStore(null)}>{store.name}만 보는 중 · 해제</button>}
+        </div>
         {isError && !data ? (
           <EmptyState title="신고와 문의를 불러오지 못했어요" description={error.message} actionLabel="다시 시도" onAction={() => refetch()} />
         ) : !items ? <div className="ow-loading">불러오는 중…</div> : !items.length ? (
-          <EmptyState title={open ? '처리할 신고와 문의가 없어요' : '처리한 기록이 없어요'} description="손님이 식당 상세나 마이페이지에서 보내면 여기에 나와요." />
+          <EmptyState title={narrowed ? '맞는 신고와 문의가 없어요' : open ? '처리할 신고와 문의가 없어요' : '처리한 기록이 없어요'}
+            description={narrowed ? '다른 말로 찾거나 조건을 바꿔 보세요.' : '손님이 식당 상세나 마이페이지에서 보내면 여기에 나와요.'} />
         ) : (
           <div className="tool-items">
-            {items.map((f) => <Item key={f.id} item={f} onDone={() => queryClient.invalidateQueries({ queryKey: ['admin'] })} />)}
+            {items.map((f) => <Item key={f.id} item={f} onStore={store ? null : setStore} onDone={() => queryClient.invalidateQueries({ queryKey: ['admin'] })} />)}
           </div>
         )}
         {hasNextPage && <Button variant="ghost" block disabled={isFetchingNextPage} onClick={() => fetchNextPage()}>{isFetchingNextPage ? '불러오는 중…' : '더 보기'}</Button>}
+        <MenuTips />
       </main>
     </>
   )

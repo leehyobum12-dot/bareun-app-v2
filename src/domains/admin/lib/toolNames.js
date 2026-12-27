@@ -22,8 +22,9 @@ export function fieldText(key, value) {
 export const ACTIONS = {
   store_edit: '식당 정보 고침', store_hide: '식당 숨김', store_show: '식당 다시 보임', store_undo: '되돌림', store_phone_hide: '신고된 번호 가림',
   review_approved: '서류 승인', review_rejected: '서류 반려', feedback_done: '신고 · 문의 처리', feedback_rejected: '신고 · 문의 반영 안 함',
-  notice_add: '공지 올림', notice_end: '공지 내림', news_hide: '사장님 소식 숨김', news_show: '사장님 소식 다시 보임', switch_on: '기능 켬', switch_off: '기능 끔',
-  local_show: '추천 식당 소개', local_hide: '추천 식당 내림', local_data: '영업 자료 올림', chore: '정기 점검', security_ok: '보안 변화 확인',
+  notice_add: '공지 올림', notice_end: '공지 내림', news_hide: '사장님 소식 숨김', news_show: '사장님 소식 다시 보임', tip_hide: '손님이 알려 준 메뉴 숨김', tip_show: '손님이 알려 준 메뉴 다시 보임', switch_on: '기능 켬', switch_off: '기능 끔',
+  local_show: '추천 식당 소개', local_hide: '추천 식당 내림', local_auto_show: '추천 식당 저절로 소개', local_auto_hide: '행정처분이 나와 저절로 내림', local_menu: '추천 식당 대표 메뉴 고침', local_data: '영업 자료 올림', chore: '정기 점검', security_ok: '보안 변화 확인', session_end: '다른 곳 로그아웃',
+  member_block: '회원 이용 멈춤', member_unblock: '회원 이용 풀기',
 }
 /** 보안 자동 점검이 찾은 것: [새로 생겼을 때, 무슨 뜻인지, 없어졌을 때] (security_watch.sql) */
 export const SECURITY_KINDS = {
@@ -42,7 +43,7 @@ export const SECURITY_KINDS = {
 }
 /** 개인정보 조회 기록 (access_log) */
 export const ACCESS_ACTIONS = {
-  enter: '관리자 화면에 들어옴', reviews: '심사 목록 봄', review: '대표자 · 확인 내용 봄', doc: '서류 사진 열기', docs_clear: '심사 끝난 서류 지우기', feedback: '신고 · 문의 봄',
+  enter: '관리자 화면에 들어옴', reviews: '심사 목록 봄', review: '대표자 · 확인 내용 봄', doc: '서류 사진 열기', docs_clear: '심사 끝난 서류 지우기', feedback: '신고 · 문의 봄', members: '회원 목록 봄',
 }
 export const UNDOABLE = ['store_edit', 'store_hide', 'store_show']
 
@@ -50,6 +51,7 @@ export const SWITCHES = [
   ['chat', 'AI 채팅', '무료 한도를 다 썼거나 답이 이상할 때 끕니다. 지도와 목록은 그대로 쓸 수 있어요.'],
   ['owner', '가게 등록 신청', '심사할 사람이 없을 때 새 신청을 잠시 막습니다. 이미 받은 신청은 그대로 남아요.'],
   ['local', '식당 추천 받기', '광고로 의심되는 추천이 몰릴 때 잠시 막습니다. 이미 소개한 식당은 그대로 보여요.'],
+  ['menu_tip', '메뉴와 가격 받기', '장난으로 적은 메뉴가 몰릴 때 잠시 막습니다. 이미 받은 것은 그대로 보여요.'],
   ['group_pick', '같이 고르기', '투표를 장난으로 많이 만들 때 잠시 막습니다. 이미 만든 투표는 결과만 볼 수 있어요.'],
   ['feedback', '신고 · 문의', '장난 신고가 몰릴 때 잠시 막습니다.'],
 ]

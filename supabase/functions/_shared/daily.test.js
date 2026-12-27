@@ -50,12 +50,12 @@ test('평소와 다른 것은 처리할 일에 적고 울린다', () => {
     watch: {
       stores: { ...watch.stores, shown: 24000, dropped: true },
       sources: [{ ...watch.sources[0], at: '2026-12-12T12:00:00Z', late: true }],
-      jobs: [{ key: 'a', name: '도매 시세 받기', at: null, state: 'failed' }, { key: 'b', name: '아침 요약 보내기', at: null, state: 'stopped' }],
+      jobs: [{ key: 'a', name: '도매 시세 받기', at: null, state: 'failed' }, { key: 'b', name: '아침 요약 보내기', at: null, state: 'stopped' }, { key: 'pc-collect', name: 'PC 식당 수집', at: null, state: 'failed', note: '실패: 안심식당' }],
       behaviour: [{ key: 'visitors', name: '이용자', unit: '명', days: 14, yesterday: 19, usual: 40, state: 'low' }],
     },
   }, now)
   assert.equal(ring, true)
-  for (const part of ['처리할 일 5가지', '줄었어요> (24,733곳 → 24,000곳)', '도매 시세 받기> (마지막 실행 실패)', '아침 요약 보내기> (멈춤)',
+  for (const part of ['처리할 일 6가지', '줄었어요> (24,733곳 → 24,000곳)', '도매 시세 받기> (마지막 실행 실패)', '아침 요약 보내기> (멈춤)', 'PC 식당 수집> (실패: 안심식당)',
     '인증 식당 명단> (12일 전 자료, 수집하는', '평소 40명 → 어제 19명']) assert.ok(text.includes(part), part)
   assert.doesNotMatch(text, /줄어듦|undefined|null|NaN/)
 })

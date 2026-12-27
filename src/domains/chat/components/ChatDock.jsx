@@ -49,7 +49,7 @@ export default function ChatDock({ onOpen }) {
           maxLength={MAX_QUESTION}
           enterKeyHint="send"
           autoComplete="off"
-          placeholder={messages.length ? tr('이어서 물어보세요') : tr('무엇을 드시고 싶으세요?')}
+          placeholder={messages.length ? tr('이어서 물어보세요') : tr('AI에게 질문해 식당을 추천받아 보세요')}
           aria-label={tr('AI에게 물어보기')}
         />
         <button type="submit" className="chat-send" disabled={pending} aria-label={tr('보내기')}>

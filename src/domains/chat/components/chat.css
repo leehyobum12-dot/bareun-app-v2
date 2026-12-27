@@ -5,7 +5,9 @@
   border-radius:999px;background:var(--gray-100)}
 .chat-field:focus-within{outline:3px solid var(--brand-500)}
 .chat-field input{flex:1;min-width:0;height:100%;border:0;outline:0;background:none;color:var(--ink-900)}
-.chat-field input::placeholder{color:var(--ink-500);opacity:1}
+.chat-field input{text-overflow:ellipsis}
+.chat-field input::placeholder{font-size:var(--text-sm);color:var(--ink-500);opacity:1}
+@media(max-width:379px){.chat-field input::placeholder{font-size:var(--text-xs)}}
 .chat-send{display:grid;place-items:center;flex:none;width:42px;height:42px;padding:0;border:0;border-radius:50%;
   background:var(--brand-600);color:var(--on-color)}
 .chat-send:disabled{opacity:.45}

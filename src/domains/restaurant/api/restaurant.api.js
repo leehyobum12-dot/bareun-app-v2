@@ -2,7 +2,6 @@
 
 import { from, rpc, run } from '@/core/lib/api';
 import { PAGE_SIZE, RESTAURANT_PUBLIC_COLUMNS } from '../constants';
-import { ETC_BIZ, NAMED_BIZ_TYPES } from '../lib/bizType';
 import { searchColumns, searchWords } from '../lib/search';
 import { containsPattern, orIlikePattern, orArrayLiteral } from '@/shared/utils/postgrestSearch';
 import { tr } from '@/core/i18n';
@@ -22,17 +21,14 @@ function regionConditions(regions) {
 }
 
 /**
- * 지역·업종·인증·회피 태그·키워드 필터 공통 적용.
+ * 지역·음식·가게 종류·인증·회피 태그·키워드 필터 공통 적용.
  * 사용자 입력은 LIKE 와일드카드와 or() 구분자로 해석되지 않게 이스케이프한다.
  */
 function applySearchFilters(q, filters) {
   if (filters.regions) q = q.or(regionConditions(filters.regions));
   if (filters.emd) q = q.eq('emd', filters.emd);
-  if (filters.bizType === ETC_BIZ) {
-    NAMED_BIZ_TYPES.forEach((t) => { q = q.not('biz_type', 'like', containsPattern(t)); });
-  } else if (filters.bizType) {
-    q = q.like('biz_type', containsPattern(filters.bizType));
-  }
+  if (filters.food) q = q.eq('food_kind', filters.food);
+  if (filters.storeKind) q = q.eq('store_kind', filters.storeKind);
   if (filters.cert) q = q.ilike('certs', containsPattern(filters.cert));
   if (filters.avoidTags?.length) {
     q = q.or(`avoid_tags.is.null,avoid_tags.not.ov.${orArrayLiteral(filters.avoidTags)}`);
@@ -135,8 +131,10 @@ export const RestaurantApi = {
     return data ?? [];
   },
 
-  /** 사장님이 알린 오늘 영업과 최근 소식, 공공 자료의 영업시간과 가격 */
+  /** 사장님이 알린 오늘 영업과 최근 소식, 공공 자료의 영업시간과 가격, 손님이 알려 준 메뉴 */
   getBoard: (id) => rpc('store_board', { p_store: id }, tr('가게 소식을 불러오지 못했습니다.')),
+  /** 손님이 메뉴와 가격 알려 주기. [{ name, price }], price가 null이면 내가 알려 준 것을 지운다 */
+  tellMenu: (id, tips) => rpc('tell_menu', { p_store: id, p_tips: tips }, tr('메뉴와 가격을 저장하지 못했습니다. 잠시 후 다시 시도해 주세요.')),
   /** 오늘 쉬거나 재료가 떨어진 가게. { 식당 번호: 'closed' | 'sold_out' | 'hours' } */
   listOffToday: () => rpc('stores_off_today', undefined, tr('오늘 쉬는 가게를 불러오지 못했습니다.')),
 

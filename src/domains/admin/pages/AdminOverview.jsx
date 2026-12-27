@@ -1,5 +1,6 @@
 // src/domains/admin/pages/AdminOverview.jsx — 전체 성과: 손님이 식당까지 가는지 한눈에
 import InsightsPage from '../components/InsightsPage'
+import RiskBanner from '../components/RiskBanner'
 import { Card, Facts, More, prevLabelOf, Score, Steps } from '../components/UsageParts'
 import { Donut } from '../components/UsageCharts'
 import { ACTION_NAMES, count, groupSources, percent, topWithRest } from '../lib/usageFormat'
@@ -20,6 +21,7 @@ function Overview({ data, days }) {
 
   return (
     <>
+      <RiskBanner />
       <div className="usage-tiles usage-scores">
         <Score main icon="navigation" label="식당에 가려고 누른 방문" value={now.action_visits} unit="회" prev={prev.action_visits} prevLabel={prevLabel} note={share(now.action_visits)} />
         <Score icon="users" label="방문" value={now.visits} unit="회" prev={prev.visits} prevLabel={prevLabel} note={`방문자 ${count(now.visitors)}명`} />

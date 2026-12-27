@@ -4,7 +4,7 @@ import { PAGE_SIZE } from '../constants';
 import { readScope } from './savedScope';
 
 /** 아무 조건도 고르지 않은 상태. regions는 볼 지역들이고, null이면 전국이다 */
-export const NO_FILTERS = { regions: null, emd: null, bizType: null, cert: null, avoidTags: null, keyword: null };
+export const NO_FILTERS = { regions: null, emd: null, food: null, storeKind: null, cert: null, avoidTags: null, keyword: null };
 
 /** 고른 지역의 목록을 20곳씩 */
 export const storesQuery = (filters) => ({

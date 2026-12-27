@@ -1,0 +1,109 @@
+// 로그인하지 않은 손님
+import { cards, expect, openList, test } from './app.js'
+
+test('홈에서 식당을 찾는다', async ({ page, db }) => {
+  await page.goto('/')
+  await openList(page)
+  await expect(cards(page)).toHaveCount(4)
+  await page.getByRole('textbox', { name: '식당 검색' }).fill('갈치')
+  await expect(cards(page).filter({ hasText: '애월갈치' })).toBeVisible()
+  await expect(cards(page).filter({ hasText: '한라면옥' })).toHaveCount(0)
+  await page.getByRole('textbox', { name: '식당 검색' }).fill('없는식당이름')
+  await expect(page.getByText('검색 결과가 없어요').first()).toBeVisible()
+  expect(db.called('store_regions').length).toBeGreaterThan(0)
+})
+
+test('지역을 바꾼다', async ({ page }) => {
+  await page.goto('/')
+  await openList(page)
+  await page.locator('.locate').click()
+  await page.getByRole('dialog').getByRole('button', { name: /서귀포시/ }).click()
+  await expect(page.locator('.locate')).toContainText('서귀포시')
+  await openList(page)
+  await expect(cards(page)).toHaveCount(1)
+  await expect(cards(page)).toContainText('서귀밥상')
+})
+
+test('음식과 개인 식당·체인점을 겹쳐 고른다', async ({ page }) => {
+  await page.goto('/')
+  const chip = (name) => page.locator('.home-controls').getByRole('button', { name, exact: true })
+  await chip('국밥·탕·면').click()
+  await openList(page)
+  await expect(cards(page)).toHaveCount(2)
+  await expect(cards(page).filter({ hasText: '바른국밥' })).toContainText('체인점')
+  // 확실하지 않은 가게에는 이름표가 없다
+  await expect(cards(page).filter({ hasText: '한라면옥' }).locator('.kind-tag')).toHaveCount(0)
+  await chip('체인점').click()
+  await expect(cards(page)).toHaveCount(1)
+  await chip('개인 식당').click()
+  await expect(chip('체인점')).toHaveAttribute('aria-pressed', 'false')
+  await expect(cards(page)).toHaveCount(0)
+  await chip('국밥·탕·면').click()
+  await expect(cards(page).first()).toContainText('개인 식당')
+})
+
+test('식당 상세를 열고 닫는다', async ({ page }) => {
+  await page.goto('/')
+  await openList(page)
+  await cards(page).filter({ hasText: '애월갈치' }).locator(':is(.r-card-link, .m-row-link)').click()
+  await expect(page).toHaveURL(/\/r\/2$/)
+  await expect(page.locator('.rd-scroll')).toContainText('갈치조림')
+  await page.keyboard.press('Escape')
+  await expect(page).toHaveURL(/\/$/)
+})
+
+test('상세에서 지정의 뜻을 펼쳐 보고 틀린 정보를 알린다', async ({ page }, { project }) => {
+  await page.goto('/r/1')
+  await expect(page.locator('.rd-scroll')).toContainText('나트륨 줄이기 실천음식점')
+  if (project.name === '휴대폰') {
+    await expect(page.locator('.rd-actions button')).toHaveCount(1) // 큰 단추는 길찾기 하나
+    await page.getByRole('button', { name: '공공 지정 2개를 확인했어요' }).click()
+    await expect(page.getByText('나트륨 줄이기에 참여해 지정받은 곳이에요.')).toBeVisible()
+  }
+  await expect(page.getByRole('button', { name: '카카오맵' })).toBeVisible()
+  await page.getByRole('button', { name: '정보가 달라요' }).click()
+  await expect(page.getByRole('dialog')).toHaveCount(2)
+})
+
+test('없는 식당 주소는 안내한다', async ({ page }) => {
+  await page.goto('/r/99999')
+  await expect(page.getByText('식당을 찾을 수 없습니다.').first()).toBeVisible()
+})
+
+test('회원만 쓰는 화면은 로그인으로 보낸다', async ({ page }) => {
+  await page.goto('/mypage')
+  await expect(page).toHaveURL(/\/login$/)
+  await expect(page.getByRole('button', { name: /카카오로 시작하기/ })).toBeVisible()
+  await page.goto('/admin')
+  await expect(page).not.toHaveURL(/\/admin/)
+})
+
+test('식당을 받지 못하면 없다고 하지 않고 실패했다고 알린다', async ({ page, db }) => {
+  db.fail.add('restaurants')
+  await page.goto('/')
+  await openList(page)
+  await expect(page.locator('.toast.error').first()).toBeVisible({ timeout: 20_000 })
+  await expect(page.getByText('조건에 맞는 식당이 없어요')).toHaveCount(0)
+})
+
+test('처음 온 손님은 언어를 고른다', async ({ page, context }) => {
+  await context.addInitScript(() => { if (!sessionStorage.asked) { sessionStorage.asked = '1'; localStorage.removeItem('lang') } })
+  await page.goto('/')
+  await page.locator('.lang-gate').getByRole('button', { name: /English/ }).click()
+  await expect(page.getByRole('button', { name: 'Log in' })).toBeVisible()
+  await expect(page).toHaveTitle('Bareun Certified Restaurants')
+})
+
+test('PC는 상세를 연 채 머리말과 지도를 쓴다', async ({ page }, { project }) => {
+  test.skip(project.name !== 'PC', '휴대폰 상세는 화면을 덮는 창이다')
+  await page.goto('/')
+  await cards(page).filter({ hasText: '애월갈치' }).locator('.r-card-link').click()
+  const panel = page.getByRole('dialog', { name: '애월갈치' })
+  await expect(panel.locator('.d-top').getByRole('button', { name: '단골' })).toBeVisible()
+  await expect(panel.locator('.rd-actions button')).toHaveText(['길찾기', '다녀왔어요'])
+  await page.getByRole('button', { name: '확대' }).click()
+  await page.getByRole('button', { name: '로그인' }).click({ trial: true })
+  // 다른 식당으로 바꿔 봐도 닫으면 바로 목록으로 돌아간다
+  await panel.getByRole('button', { name: '애월갈치 상세 닫기' }).click()
+  await expect(page).toHaveURL(/\/$/)
+})

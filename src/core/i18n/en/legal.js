@@ -34,6 +34,14 @@ export const legal = {
     "1. Anyone can report content that violates their rights (copyright, portrait rights and so on) on the 'Report · Ask' screen of the app. If restaurant information is wrong, you can report it with 'Report wrong info' on the restaurant page without logging in. You can also report either by email to leehyobum12@gmail.com; please say which restaurant and which content you mean.",
   '2. 회사는 내용을 확인해 고치거나 지우고, 연락처를 남긴 분에게 결과를 알립니다. 확인하는 동안 그 내용을 잠시 가릴 수 있습니다.':
     '2. The Company checks the content, corrects or deletes it, and tells the result to those who left their contact. The content may be hidden for a while during the check.',
+  "제6조 (이용 제한)":
+    "Article 6 (Restrictions on use)",
+  "1. 회사는 거짓 신고, 광고나 장난 글, 남의 권리를 침해하는 내용을 올리는 등 서비스를 해치는 회원의 글쓰기를 일정 기간 또는 계속 제한할 수 있습니다. 제한된 회원이 글을 올리려고 하면 제한된 사실을 알립니다. 식당 보기와 저장, 문의, 탈퇴는 그대로 할 수 있습니다.":
+    "1. The Company may restrict posting, for a period or permanently, by members who harm the Service, for example by filing false reports, posting advertising or prank content, or posting content that violates others' rights. A restricted member is told of the restriction when trying to post. Viewing and saving restaurants, sending inquiries and deleting the account remain available.",
+  "2. 제한에 이의가 있으면 '신고 · 문의'의 문의로 알릴 수 있으며, 회사는 확인한 뒤 결과를 알립니다.":
+    "2. If you disagree with a restriction, you can tell us with an inquiry on 'Report · Ask'. The Company reviews it and tells you the result.",
+  "글쓰기를 제한한 경우(해당 회원만): 제한한 사유, 기간, 제한한 때. 제한을 풀거나 탈퇴하면 지웁니다.":
+    "If posting is restricted (that member only): the reason, the period and when it was restricted. It is deleted when the restriction is lifted or the account is deleted.",
   '바른인증식당 위치기반서비스 이용약관':
     'Bareun Certified Restaurants Location Service Terms',
   '본 약관은 회사가 제공하는 위치기반서비스에 대해 회사와 개인위치정보주체(이하 "사용자") 간의 권리·의무 및 책임 사항을 규정함을 목적으로 합니다.':
@@ -356,6 +364,12 @@ export const legal = {
     'We show a number only when at least two of these sources agree: Safe Restaurant data (Ministry of Agriculture, Food and Rural Affairs), restaurant licence data (Ministry of the Interior and Safety), and Korea Tourism Organization data. Numbers entered by the owner or checked by an administrator are shown as they are.',
   '번호를 고치거나 지우고 싶은 사장님은 식당 화면의 \'정보가 달라요\'로 알려 주세요. 로그인하지 않아도 보낼 수 있습니다.':
     "Owners who want a number corrected or removed can tell us with 'Report wrong info' on the restaurant screen. You don't need to log in.",
+  '음식 종류, 개인 식당과 체인점':
+    "Food type, independent and chain restaurants",
+  '식당 이름과 대표 메뉴로 음식 종류를 나누고, 여러 지역에 지점이 있거나 공정거래위원회 가맹정보에 등록된 브랜드의 지점은 체인점으로 적었습니다. 확실하지 않은 곳에는 적지 않습니다.':
+    "We sort restaurants by name and main dishes. Branches of brands found in several regions, or registered in the Korea Fair Trade Commission's franchise data, are marked as chains. Nothing is shown when we are not sure.",
+  '잘못 나뉜 곳은 식당 화면의 \'정보가 달라요\'로 알려 주세요.':
+    "If a restaurant is sorted wrongly, tell us with 'Report wrong info' on its screen.",
   '대표 메뉴, 가격, 영업시간':
     "Main dishes, prices and hours",
   '한국관광공사 국문 관광정보(대표 메뉴, 영업시간, 휴무)와 행정안전부 착한가격업소 현황(메뉴와 가격)에서 이름과 주소가 같은 식당의 것을 보여드립니다. 사장님이나 관리자가 적은 정보가 있으면 그것을 먼저 보여드립니다.':
@@ -402,4 +416,12 @@ export const legal = {
     'If you have a serious illness or a life-threatening allergy, always check with the restaurant before you eat, and talk to a medical professional about dietary restrictions.',
   '무엇을 드실지는 이용자가 정합니다. 회사는 고의 또는 중대한 과실이 없는 한 그 결과에 대해 책임을 지지 않습니다.':
     'You decide what you eat. Unless the Company acted with intent or gross negligence, it is not liable for the result.',
+  '식당의 메뉴와 가격을 알려 줄 때(선택): 식당, 메뉴 이름, 가격, 알려 준 때. 메뉴와 가격은 이름 없이 모두에게 보이고, 누가 알려 줬는지는 다른 회원이나 식당에 보이지 않습니다.':
+    "When you share a restaurant's dishes and prices (optional): the restaurant, dish names, prices, and when you shared them. Dishes and prices are shown to everyone without your name. Other members and restaurants cannot see who shared them.",
+  '손님이 알려 준 메뉴와 가격 보여 주기, 몇 사람이 같은 가격을 알려 줬는지 세기, 장난으로 적은 것 거르기':
+    'Showing dishes and prices shared by guests, counting how many people shared the same price, and filtering out made-up entries',
+  '알려 준 메뉴와 가격은 직접 지우거나 탈퇴할 때까지 보관하며, 1년이 지난 가격은 보여 주지 않습니다.':
+    'Dishes and prices you share are kept until you delete them or close your account. Prices older than one year are not shown.',
+  '메뉴와 가격 알려 주기 관련 항목은 그 기능을 제공하기 시작한 날부터 적용됩니다.':
+    'The items on sharing dishes and prices apply from the day we start offering the feature.',
 }

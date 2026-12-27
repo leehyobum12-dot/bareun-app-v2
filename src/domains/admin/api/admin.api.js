@@ -2,6 +2,8 @@
 
 import { rpc, run } from '@/core/lib/api'
 import { supabase } from '@/core/lib/supabase'
+import { ON_CLOUDFLARE } from '@/core/config/env'
+import { findRisks } from '../lib/risks'
 
 const NTS_ERRORS = {
   not_ready: '국세청 조회를 쓸 수 없습니다. 공공데이터포털에서 활용신청과 인증키를 확인해 주세요.',
@@ -85,6 +87,11 @@ export const AdminApi = {
     return rpc('admin_watch', {}, '매일 살펴보기를 불러오지 못했습니다.')
   },
 
+  /** 곧 막힐 수 있는 것의 지금 숫자 (supabase/sql/risk_forecast.sql) */
+  async getRisks() {
+    return rpc('admin_risks', {}, '문제 예측에 쓸 숫자를 불러오지 못했습니다.')
+  },
+
   /** 사장님이나 손님 한 사람에게 알린다. 하던 일은 이미 끝났으므로 실패해도 던지지 않고 false를 준다 */
   async notify(userId, { title, body, deeplink }) {
     const { error } = await supabase.functions.invoke('send-push', { body: { userIds: [userId], title, body, deeplink } })
@@ -111,6 +118,13 @@ export const AdminApi = {
   },
   async getStore(id) {
     return rpc('admin_store', { p_id: id }, '식당을 불러오지 못했습니다.')
+  },
+  /** 손님이 알려 준 메뉴와 가격 최근 30개. 식당 번호가 없으면 모든 식당 (supabase/sql/menu_tips.sql) */
+  async getMenuTips(id = null) {
+    return rpc('admin_menu_tips', { p_store: id }, '손님이 알려 준 메뉴를 불러오지 못했습니다.')
+  },
+  async hideMenuTip(id, hidden) {
+    return rpc('admin_hide_menu_tip', { p_id: id, p_hidden: hidden }, '바꾸지 못했습니다. 잠시 후 다시 시도해 주세요.')
   },
   async getStoreNews(id) {
     return rpc('admin_store_news', { p_store: id }, '사장님 소식을 불러오지 못했습니다.')
@@ -139,13 +153,29 @@ export const AdminApi = {
   async acceptSecurity(keys) {
     return rpc('admin_accept_security', { p_keys: keys }, '확인을 저장하지 못했습니다.')
   },
+  /** 내 계정이 로그인되어 있는 곳 (supabase/sql/admin_sessions.sql) */
+  async getSessions() {
+    return rpc('admin_sessions', {}, '로그인한 곳을 불러오지 못했습니다.')
+  },
+  async endSession(id) {
+    return rpc('admin_end_session', { p_id: id }, '로그아웃하지 못했습니다.')
+  },
   async undo(logId) {
     return rpc('admin_undo', { p_log_id: logId }, '되돌리지 못했습니다.')
   },
 
   /* ── 신고와 문의 ── */
-  async getFeedback({ open, before = null }) {
-    return rpc('admin_feedback', { p_open: open, p_before: before }, '신고와 문의를 불러오지 못했습니다.')
+  async getFeedback({ open, before = null, kind = null, query = '', store = null }) {
+    return rpc('admin_feedback', { p_open: open, p_before: before, p_kind: kind, p_query: query || null, p_store: store }, '신고와 문의를 불러오지 못했습니다.')
+  },
+  async findMembers({ query, blocked, page }) {
+    return rpc('admin_members', { p_query: query, p_blocked: blocked, p_page: page }, '회원 목록을 불러오지 못했습니다.')
+  },
+  async blockMember(id, reason, days) {
+    return rpc('admin_block_member', { p_user: id, p_reason: reason, p_days: days }, '이용을 멈추지 못했습니다.')
+  },
+  async unblockMember(id) {
+    return rpc('admin_unblock_member', { p_user: id }, '풀지 못했습니다.')
   },
   async closeFeedback(id, status, reply) {
     return rpc('admin_close_feedback', { p_id: id, p_status: status, p_reply: reply }, '처리하지 못했습니다.')
@@ -165,6 +195,10 @@ export const AdminApi = {
   },
   async decideLocal(id, show, menu, checked) {
     return rpc('admin_decide_local', { p_id: id, p_show: show, p_menu: menu, p_checked: checked }, '처리하지 못했습니다.')
+  },
+  /** 소개 중인 식당의 대표 메뉴. 비우면 지운다 (supabase/sql/local_menu.sql) */
+  async setLocalMenu(id, menu) {
+    return rpc('admin_set_local_menu', { p_id: id, p_menu: menu }, '대표 메뉴를 저장하지 못했습니다.')
   },
   async hideLocalLine(id, hidden) {
     return rpc('admin_hide_local_line', { p_id: id, p_hidden: hidden }, '처리하지 못했습니다.')
@@ -241,6 +275,13 @@ export const statusQuery = {
 
 /** 하루 단위로 바뀌는 값이라 자주 읽지 않는다 */
 export const watchQuery = { queryKey: ['admin', 'watch'], queryFn: AdminApi.getWatch, staleTime: 5 * 60_000 }
+
+/** 문제 예측 화면, 첫 화면과 할 일의 알림이 함께 쓴다. DB에 부담을 주지 않게 화면을 옮길 때마다 다시 읽지 않는다 */
+export const risksQuery = {
+  queryKey: ['admin', 'risks'],
+  queryFn: async () => findRisks(await AdminApi.getRisks(), { onCloudflare: ON_CLOUDFLARE }),
+  staleTime: 10 * 60_000,
+}
 
 /** 여러 통계 화면이 같은 결과를 나눠 쓴다. 새 기간을 받는 동안 이전 숫자가 보이므로 어느 기간인지 함께 담는다 */
 export const insightsQuery = (days) => ({

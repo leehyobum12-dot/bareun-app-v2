@@ -2,6 +2,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import Button from '@/shared/ui/Button'
+import Icon from '@/shared/ui/Icon'
 import EmptyState from '@/shared/ui/EmptyState'
 import { useToast } from '@/shared/ui/ToastProvider'
 import { AdminApi, pendingQuery, reviewChecksQuery, todoQuery } from '../api/admin.api'
@@ -13,7 +14,11 @@ import AdminPageHead from '../components/AdminPageHead'
 import { CERT_KEY_TO_NAME, CERT_NAME_TO_KEY } from '@/shared/constants/cert'
 import { parseCerts } from '@/shared/utils/certs'
 import './admin.css'
+import './tools.css'
 import { useConfirm } from '@/shared/ui/ConfirmProvider'
+
+const PAGE = 20 // 신청이 많아도 한 번에 다 그리지 않는다. 카드마다 확인 조회가 따라간다
+const plain = (v) => String(v ?? '').toLowerCase().replace(/[\s-]/g, '')
 
 /* 서류 이미지: 불러오는 중·실패를 알려 준다 (실패하면 빈 창만 보이던 문제) */
 function DocPreview({ url, title }) {
@@ -47,6 +52,13 @@ export default function AdminDashboard() {
     queryClient.invalidateQueries({ queryKey: todoQuery.queryKey })
     queryClient.invalidateQueries({ queryKey: ['admin', 'insights'] })
   }
+  const [text, setText] = useState('')
+  const [shown, setShown] = useState(PAGE)
+  const word = plain(text)
+  const found = word
+    ? items.filter((item) => plain(`${item.restaurants?.store_name} ${item.restaurants?.road_name} ${item.biz_reg_number}`).includes(word))
+    : items
+
   // 진행 중인 목록 조회가 실패했을 때 '심사 없음'으로 보이지 않게 구분한다
   const loadFailed = isError && items.length === 0
 
@@ -169,8 +181,16 @@ export default function AdminDashboard() {
         ) : items.length === 0 ? (
           <EmptyState title="대기 중인 심사가 없어요" description="모든 서류가 처리되었습니다." />
         ) : (
-          items.map((item, i) => (
-            <article key={item.id} className="card reveal" style={{ '--d': `${i * 50}ms`, padding: 20 }}>
+          <>
+          <div className="tool-search">
+            <Icon name="search" size={20} />
+            <input className="input" value={text} onChange={(e) => { setText(e.target.value); setShown(PAGE) }} maxLength={50} enterKeyHint="search"
+              placeholder="가게 이름, 주소, 사업자번호" aria-label="심사 신청 찾기" />
+          </div>
+          <p className="tool-hint" role="status">{word ? `${found.length}건 찾음` : `모두 ${items.length}건`}</p>
+          {!found.length && <EmptyState title="맞는 신청이 없어요" description="다른 말로 찾아 보세요." />}
+          {found.slice(0, shown).map((item, i) => (
+            <article key={item.id} className="card reveal" style={{ '--d': `${(i % PAGE) * 50}ms`, padding: 20 }}>
               <div className="admin-item-head">
                 <span className="admin-new">{!item.biz_reg_url ? '작성 중' : item.reject_reason ? '재제출' : '신규 접수'}</span>
                 <span className="admin-date">{new Date(item.updated_at ?? item.created_at).toLocaleDateString('ko-KR')}</span>
@@ -218,7 +238,9 @@ export default function AdminDashboard() {
               {lacksCert(item) && <p className="admin-hint">인증 증명서가 없어 승인할 수 없습니다. 반려하고 증명서를 요청해 주세요.</p>}
               {item.biz_reg_url && !lacksCert(item) && !readyIds[item.id] && <p className="admin-hint">세 가지 확인을 모두 마치면 승인할 수 있습니다.</p>}
             </article>
-          ))
+          ))}
+          {found.length > shown && <Button variant="ghost" block onClick={() => setShown(shown + PAGE)}>{Math.min(PAGE, found.length - shown)}건 더 보기</Button>}
+          </>
         )}
       </main>
 

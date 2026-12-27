@@ -27,15 +27,16 @@ export function Change({ now, prev, prevLabel, lowerIsBetter, points }) {
   )
 }
 
-export const Card = ({ title, sub, wide, action, children }) => (
-  <section className={`usage-card ${wide ? 'usage-wide' : ''}`}>
+export const Card = ({ title, sub, wide, action, className = '', children }) => (
+  <section className={`usage-card ${wide ? 'usage-wide' : ''} ${className}`}>
     <div className="usage-card-head"><h2>{title}</h2>{action}</div>
     {sub && <p className="usage-sub">{sub}</p>}
     {children}
   </section>
 )
 
-export const More = ({ to, children }) => <Link className="usage-more" to={to}>{children}<Icon name="chevron-right" size={16} /></Link>
+// state를 주는 곳은 주소가 같아도 방문 기록을 새로 쌓는다
+export const More = ({ to, state, children }) => <Link className="usage-more" to={to} state={state} replace={state ? false : undefined}>{children}<Icon name="chevron-right" size={16} /></Link>
 
 /** 화면 맨 위의 큰 숫자. text를 주면 숫자 대신 그 글자를 보여 준다. 이전 값이 0이면 비율을 낼 수 없어 비교를 뺀다 */
 export function Score({ icon, label, value, unit, text, main, note, prev, points, prevLabel }) {
