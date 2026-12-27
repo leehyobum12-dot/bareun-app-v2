@@ -8,7 +8,9 @@ import { loadTile } from './tiles';
 import { spread } from './spread';
 import { mapStyle } from './style';
 import { addImages } from './images';
-import { addStoreLayers, CLUSTER, PIN, PIN_ON, selectStore, showAllNames, showCircle, STORES, toGeoJSON } from './storeLayers';
+import { canRise, raise, rememberFlat, wantsFlat } from './buildings';
+import { showRoute } from '@/domains/route/map/routeLayers';
+import { addStoreLayers, CLUSTER, hideStores, PIN, PIN_ON, selectStore, showAllNames, showCircle, STORES, toGeoJSON } from './storeLayers';
 import './StoreMap.css';
 import { tr } from '@/core/i18n';
 
@@ -49,20 +51,24 @@ function boxAround([lat, lng], radius) {
  * position, radius: 내 위치와 찾는 거리(m). 그 원이 보이게 맞춘다
  * places: 전국을 볼 때 식당 대신 놓는 시·도 이름표 [{ key, name, count, weight, at }]
  * padding: 지도를 가린 검색창과 목록의 크기 { top, right, bottom, left }
+ * route: 길찾기 { store(가려는 식당), goal, start, line, mode, steps, sights, picking, focus(크게 볼 자리) }. 좌표는 [경도, 위도]. 없으면 null
+ * onPick([경도, 위도]): 출발할 곳을 고름
  * bottom: 지도 단추와 출처 표시를 띄울 높이(px)
  * onView(ids, view): 지도를 움직여 보이는 식당이 바뀜(가운데에서 가까운 순). 전체에 맞춘 상태면 null
  *   view는 보고 있는 곳 { center: [위도, 경도], radius(m), zoom }
  * onSpot(ids): 같은 자리에 겹친 식당들을 누름
  */
-export default function StoreMap({ stores, start, places, selectedId, position, radius, fit, fitKey, padding, bottom, allNames, locating, onLocate, onOpen, onPlace, onView, onSpot, onUnavailable }) {
+export default function StoreMap({ stores, start, places, selectedId, position, radius, fit, fitKey, padding, bottom, allNames, locating, route = null, onPick, onLocate, onOpen, onPlace, onView, onSpot, onUnavailable }) {
   const box = useRef(null);
   const [map, setMap] = useState(null); // 식당 층까지 준비된 지도
   const [zoom, setZoom] = useState(null);
+  const [flat, setFlat] = useState(wantsFlat);
+  const [canTilt, setCanTilt] = useState(false); // 입체와 평면을 바꿀 수 있는 곳인지
   const moved = useRef(false); // 손님이 지도를 움직였는지
   const fitted = useRef(null); // 마지막으로 맞춘 fitKey
   const latest = useRef({});
   latest.current = {
-    stores, padding, onOpen, onPlace, onSpot, onUnavailable,
+    stores, padding, route, onPick, onOpen, onPlace, onSpot, onUnavailable,
     onView: (ids, view) => { moved.current = ids !== null; onView(ids, view); },
   };
 
@@ -150,20 +156,54 @@ export default function StoreMap({ stores, start, places, selectedId, position, 
     if (map && fit && !position && stores.length && !moved.current) fitAll();
   }, [padding]); // eslint-disable-line react-hooks/exhaustive-deps
 
+  // 확대하면 건물이 서고, 멀어지면 눕는다
   useEffect(() => {
-    if (!map || !position) return;
-    const [lat, lng] = position;
-    const el = document.createElement('div');
-    el.className = 'me-marker';
-    el.setAttribute('role', 'img');
-    el.setAttribute('aria-label', tr('내 위치'));
-    const marker = new Marker({ element: el }).setLngLat([lng, lat]).addTo(map);
-    return () => { marker.remove(); };
-  }, [map, position]);
+    if (!map) return;
+    const update = () => { raise(map, flat); setCanTilt(canRise(map)); };
+    // moveend 안에서 바로 기울이면 지도의 남은 moveend와 서로를 끝없이 불러 화면이 멈춘다. 이동이 다 끝난 뒤에 한다
+    let timer;
+    const later = () => { clearTimeout(timer); timer = setTimeout(update); };
+    update();
+    map.on('moveend', later);
+    return () => { clearTimeout(timer); map.off('moveend', later); };
+  }, [map, flat]);
+
+  useEffect(() => (map && position && !route ? placeDot(map, [position[1], position[0]], tr('내 위치')) : undefined), [map, position, route]);
+
+  // ── 길찾기 ── 보던 자리를 기억했다가 닫을 때 돌아간다
+  const routing = Boolean(route);
+  useEffect(() => {
+    if (!map || !routing) return;
+    const before = { center: map.getCenter(), zoom: map.getZoom() };
+    hideStores(map, true);
+    return () => {
+      if (!map.style) return; // 지도가 먼저 지워졌다
+      hideStores(map, false);
+      showRoute(map, null);
+      map.jumpTo(before, { resized: true });
+    };
+  }, [map, routing]);
+  const { store: goalStore, line, mode, steps, sights, start: from, goal, picking, focus } = route ?? {};
+  useEffect(() => {
+    if (map && routing) showRoute(map, { store: goalStore, line, mode, steps, sights, start: from, goal });
+  }, [map, routing, goalStore, line, mode, steps, sights, from, goal]);
+  useEffect(() => (map && from ? placeDot(map, from, tr('출발')) : undefined), [map, from]);
+  const { top, right, bottom: under, left } = padding;
+  useEffect(() => {
+    if (!map || !routing || focus) return;
+    const bounds = new LngLatBounds(goal, goal);
+    for (const point of picking ? [] : [from, ...(line ?? [])]) if (point) bounds.extend(point);
+    const alone = picking || !from;
+    // 핀은 그 자리 위로 서고 이름은 아래에 적혀서 위아래를 더 비운다
+    map.fitBounds(bounds, { padding: { top: top + 64, right: right + 16, bottom: under + 32, left: left + 16 }, maxZoom: alone ? 13 : 16.5, duration: 600 }, { resized: true });
+  }, [map, routing, line, from, goal, picking, focus, top, right, under, left]);
+  useEffect(() => {
+    if (map && focus) map.easeTo({ center: focus, zoom: 17, offset: [(left - right) / 2, (top - under) / 2], duration: 600 }, { resized: true });
+  }, [map, focus, top, right, under, left]);
   useEffect(() => {
     if (!map) return;
     showCircle(map, position, radius);
-    if (!position || fit) return;
+    if (!position || fit || latest.current.route) return;
     const { top, right, bottom, left } = latest.current.padding;
     map.fitBounds(boxAround(position, radius), { padding: { top, right, bottom, left }, duration: 900 });
   }, [map, position, radius, fit]);
@@ -214,7 +254,10 @@ export default function StoreMap({ stores, start, places, selectedId, position, 
   return (
     <div className="store-map" style={{ '--map-bottom': `${bottom}px` }}>
       <div ref={box} className="store-map-canvas" data-ready={map ? '' : undefined} />
-      <button type="button" className="map-locate" aria-label={tr('내 주변 식당 보기')} disabled={locating} onClick={onLocate}><Icon name="locate" size={24} /></button>
+      {canTilt && (
+        <button type="button" className="map-tilt" aria-label={flat ? tr('입체로 보기') : tr('평면으로 보기')} onClick={() => { rememberFlat(!flat); setFlat(!flat); }}>{flat ? '3D' : '2D'}</button>
+      )}
+      <button type="button" className="map-locate" hidden={routing} aria-label={tr('내 주변 식당 보기')} disabled={locating} onClick={onLocate}><Icon name="locate" size={24} /></button>
       <div className="map-zoom">
         <button type="button" aria-label={tr('확대')} disabled={zoom >= MAX_ZOOM} onClick={() => step(1)}><Icon name="plus" size={22} /></button>
         <button type="button" aria-label={tr('축소')} disabled={zoom !== null && zoom <= MIN_ZOOM} onClick={() => step(-1)}><Icon name="minus" size={22} /></button>
@@ -223,10 +266,24 @@ export default function StoreMap({ stores, start, places, selectedId, position, 
   );
 }
 
+/** 파란 점을 놓고, 지우는 함수를 돌려준다 */
+function placeDot(map, at, label) {
+  const el = document.createElement('div');
+  el.className = 'me-marker';
+  el.setAttribute('role', 'img');
+  el.setAttribute('aria-label', label);
+  const marker = new Marker({ element: el }).setLngLat(at).addTo(map);
+  return () => { marker.remove(); };
+}
+
 function listen(map, latest) {
   const at = (id) => latest.current.stores.find((s) => String(s.id) === id);
 
-  map.on('click', async ({ point: { x, y } }) => {
+  map.on('click', async ({ point: { x, y }, lngLat }) => {
+    if (latest.current.route) {
+      if (latest.current.route.picking) latest.current.onPick([lngLat.lng, lngLat.lat]);
+      return;
+    }
     const [hit] = map.queryRenderedFeatures([[x - TAP_SLOP, y - TAP_SLOP], [x + TAP_SLOP, y + TAP_SLOP]], { layers: [PIN_ON, PIN, CLUSTER] });
     if (!hit) return;
     if (hit.properties.cluster) {
@@ -247,7 +304,7 @@ function listen(map, latest) {
 
   map.on('moveend', (e) => {
     if (e.fitted) return latest.current.onView(null);
-    if (e.resized) return;
+    if (e.resized || latest.current.route) return;
     tellView(map, latest);
   });
 }
@@ -258,10 +315,10 @@ function tellView(map, latest) {
   const { clientWidth, clientHeight } = map.getContainer();
   const cover = padding.cover ?? 0;
   // 검색창과 접힌 목록에 가려진 곳은 보이지 않는 것으로 본다
-  const inView = new LngLatBounds(
-    map.unproject([0, clientHeight - cover]),
-    map.unproject([clientWidth, padding.coverTop ?? 0]),
-  );
+  const above = padding.coverTop ?? 0;
+  const inView = new LngLatBounds();
+  // 지도를 기울이면 위쪽이 더 넓게 보이므로 네 귀퉁이를 모두 담는다
+  for (const x of [0, clientWidth]) for (const y of [above, clientHeight - cover]) inView.extend(map.unproject([x, y]));
   const center = inView.getCenter();
   const narrow = Math.cos((center.lat * Math.PI) / 180);
   const far = (s) => ((s.lng - center.lng) * narrow) ** 2 + (s.lat - center.lat) ** 2;

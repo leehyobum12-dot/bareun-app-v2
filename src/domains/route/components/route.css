@@ -1,0 +1,196 @@
+/* domains/route/components/route.css — 휴대폰과 PC의 길찾기 화면이 같이 쓰는 모양. 배치는 mobile/, desktop/에 둔다 */
+.rt h2,
+.rt h3,
+.rt p {
+  margin: 0;
+}
+.rt-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.rt-head h2 {
+  min-width: 0;
+  font-size: var(--text-lg);
+  font-weight: 700;
+  line-height: 1.35;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+.rt-head h2:focus {
+  outline: none;
+}
+.rt-close {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: var(--touch-md);
+  height: var(--touch-md);
+  margin-right: -12px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ink-500);
+}
+.rt-modes {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.rt-modes button {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 2px 6px;
+  min-height: var(--touch-md);
+  padding: 4px 10px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--gray-100);
+  color: var(--ink-700);
+  font-size: var(--text-sm);
+  font-weight: 600;
+}
+.rt-modes button b {
+  font-weight: 700;
+}
+.rt-modes [aria-pressed='true'] {
+  background: var(--brand-600);
+  color: var(--on-color);
+}
+.rt-start {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: var(--text-sm);
+  color: var(--ink-700);
+}
+.rt-start span {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+.rt-start .icon {
+  flex: none;
+  color: var(--ink-500);
+}
+.rt-start button {
+  flex: none;
+  min-height: var(--touch-md);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--brand-700);
+  font-weight: 600;
+}
+.rt-note {
+  color: var(--ink-700);
+  font-size: var(--text-sm);
+  word-break: keep-all;
+}
+.rt-note b {
+  font-weight: 600;
+  color: var(--ink-900);
+}
+.rt-note .btn {
+  margin-top: 8px;
+}
+.rt-sum p {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  line-height: 1.25;
+}
+.rt-sum strong {
+  font-size: var(--text-2xl);
+  font-weight: 700;
+}
+.rt-sum span {
+  font-weight: 600;
+  color: var(--ink-700);
+}
+.rt-sum small {
+  color: var(--ink-500);
+  font-size: var(--text-xs);
+}
+.rt-steps {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.rt-steps button {
+  display: flex;
+  gap: 14px;
+  width: 100%;
+  min-height: var(--touch-lg);
+  padding: 12px 8px;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  background: none;
+  color: inherit;
+  line-height: 1.4;
+  text-align: left;
+  word-break: keep-all;
+}
+.rt-steps [aria-pressed='true'] {
+  background: var(--brand-50);
+}
+.rt-steps .icon {
+  flex: none;
+  margin-top: 1px;
+  color: var(--brand-600);
+}
+.rt-steps strong {
+  display: block;
+  font-weight: 600;
+}
+.rt-steps em {
+  margin-left: 8px;
+  color: var(--ink-700);
+  font-style: normal;
+  font-weight: 500;
+}
+.rt-steps small {
+  display: block;
+  color: var(--ink-500);
+  font-size: var(--text-sm);
+}
+.rt-sights {
+  margin-top: 20px;
+}
+.rt-sights h3 {
+  font-size: var(--text-sm);
+  font-weight: 700;
+}
+.rt-sights ul {
+  margin: 4px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.rt-sights li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 0;
+}
+.rt-sights .icon {
+  flex: none;
+  color: var(--ink-500);
+}
+.rt-sights span {
+  min-width: 0;
+}
+.rt-sights small {
+  margin-left: auto;
+  color: var(--ink-500);
+  font-size: var(--text-sm);
+}
+@media (hover: hover) {
+  .rt-steps button:hover {
+    background: var(--gray-50);
+  }
+}

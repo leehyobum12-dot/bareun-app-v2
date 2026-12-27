@@ -66,7 +66,7 @@ def rows(kind, everywhere=False):
     west, south, east, north = BOX.bounds
     here = (side("xmin") < east) & (side("xmax") > west) & (side("ymin") < north) & (side("ymax") > south)
     source = ds.dataset(f"{work}/{kind}.parquet")
-    wanted = [c for c in ("geometry", "subtype", "class", "names", "routes", "elevation", "region") if c in source.schema.names]
+    wanted = [c for c in ("geometry", "subtype", "class", "names", "routes", "elevation", "region", "height", "num_floors") if c in source.schema.names]
     for batch in source.to_batches(columns=wanted, filter=None if everywhere else here):
         for row in batch.to_pylist():
             yield row, wkb.loads(row["geometry"]), row["subtype"], row["class"], korean_name(row)
@@ -200,9 +200,18 @@ for (rank, minzoom, name, ref), parts in roads.items():
     for part in getattr(line, "geoms", [line]):
         add("road", part, minzoom, k=rank, name=name, ref=ref)
 
+FLOOR = 3.3  # 층 높이(m). 높이는 모르고 층수만 알 때 쓴다
+
+
+def tall(row):
+    """건물 높이(m). 자료에 없으면 None이고, 화면이 낮은 건물로 그린다(style.js)"""
+    height = row.get("height") or (row.get("num_floors") or 0) * FLOOR
+    return round(height) or None
+
+
 BUILDING_POI = {"education": "school", "medical": "hospital", "civic": "civic"}
 for row, shape, subtype, kind, name in rows("building"):
-    add("bld", shape, 13 if km2(shape) > 0.002 else 14)
+    add("bld", shape, 13 if km2(shape) > 0.002 else 14, h=tall(row))
     if name:
         poi = BUILDING_POI.get(subtype, "bld")
         add("poi", shape.representative_point(), 14, name=name, k=poi, r=4 if poi == "bld" else 3)

@@ -25,7 +25,7 @@
 | | 지도: 필터에 맞는 식당을 지도에 핀으로 표시. 전국 시·도 그림과 지역별 상세 지도(MapLibre, 자체 지도 자료) |
 | | 내 위치: 반경 3km 안의 식당과 거리 표시. 위치를 쓰지 않을 때 목록은 20곳씩 무한 스크롤 |
 | | 식당 카드: 나트륨 배지(한 끼 700mg 이하 낮음 · 1,500mg 이하 보통 · 그 이상 높음, `src/shared/utils/sodium.js`)와 국가 인증 배지 4종(식품안심업소 · 모범음식점 · 나트륨 줄이기 실천음식점 · 안심식당) |
-| | 가게 상세(주소 `/r/:storeId`로 바로 열림), 예약하기(가게의 네이버 링크), 길찾기(카카오맵을 열어 가게 위치만 넘김) |
+| | 가게 상세(주소 `/r/:storeId`로 바로 열림), 예약하기(가게의 네이버 링크), 길찾기(제주는 앱 안에서 자동차와 도보 경로, 걸리는 시간, 꺾는 곳, 가게 근처 건물을 보여 줌. 다른 지역과 음성 안내는 카카오맵을 열어 가게 위치만 넘김) |
 | | 오늘 여기 어때요(`/today`): 식당 3곳 뽑기. 같이 고르기(`/pick/:id`): 링크를 보내 친구와 투표해 고름 |
 | | 식당 저장 · 다녀온 기록 · 밥도장(`/stamps`): 등급, 동네 길잡이 배지, 이번 달 목표 |
 | | 밥 일기(`/diary`): 다녀온 날의 달력과 목록, 느낌과 한 줄 메모(본인만 봄) |
@@ -56,7 +56,7 @@
 | Frontend | React 18, Vite 6, vite-plugin-pwa, React Router 7, TanStack Query 5, Zustand 5, React Hook Form 7 + Zod 4, MapLibre GL 6 (홈 지도 · Overture Maps 자료), Leaflet 1.9 (사장님 위치 정하기 · OpenStreetMap 타일) |
 | Backend (BaaS) | Supabase — PostgreSQL (PostGIS), Auth, RPC, Storage, Edge Functions (Deno) |
 | 인증 | Supabase Auth OAuth (Kakao · Google) |
-| 외부 API (앱) | Kakao 우편번호 서비스, 카카오맵 링크(길찾기) |
+| 외부 API (앱) | Kakao 우편번호 서비스, 카카오맵 링크(앱 밖 길찾기) |
 | 데이터 수집 (별도 저장소) | Python 3.11+, Pydantic 2, httpx · asyncio, pandas, Prefect 3, spaCy, 공공데이터포털 API, 한국관광공사 TourAPI, Naver Geocoding |
 | 배포 | 운영은 Vercel (GitHub `main`에 합치면 운영 배포). Cloudflare Workers로 옮길 준비를 마쳤고 PR마다 미리보기를 만듦 (`wrangler.jsonc`, `cloudflare/`) |
 | 모니터링 | Sentry(운영 DSN 연결 전), 자체 모니터링(`monitor` Edge Function), 슬랙 알림 |
@@ -74,7 +74,8 @@ src/
 ├─ domains/        도메인 단위 수직 슬라이스
 │  ├─ auth/          로그인
 │  ├─ onboarding/    약관 · 건강 정보
-│  ├─ restaurant/    홈 (검색 · 필터 · 지도 · 상세 · 길찾기)
+│  ├─ restaurant/    홈 (검색 · 필터 · 지도 · 상세)
+│  ├─ route/         앱 안 길찾기 (경로 계산 · 꺾는 곳 안내, 지금은 제주만)
 │  ├─ picks/         오늘 여기 어때요 · 같이 고르기
 │  ├─ stamps/        식당 저장 · 밥도장
 │  ├─ local/         동네 손맛 (손님 추천 식당)
@@ -93,7 +94,7 @@ android/ · ios/      Capacitor 프로젝트
 
 ## 🔐 설계에서 신경 쓴 점
 
-- **현재 위치는 기기 안에서만**: 근처 식당(기본 3,000m)과 거리는 기기에서 계산하고, 좌표를 우리 서버나 길찾기 서비스로 보내지 않습니다. 식당은 시·군·구 단위로만 요청합니다. 지금 있는 시·군·구를 기기에서 알아내 그곳과 이웃을 통째로 받고, 가까운 식당의 번호처럼 시·군·구보다 자세한 것은 요청에 넣지 않습니다(`src/domains/restaurant/lib/regions.js`). 위치를 받던 서버 함수(`get_nearby_restaurants`, `directions-proxy`)는 지웠습니다(`supabase/sql/remove_location_api.sql`). 좌표를 서버로 보내는 기능을 다시 넣으려면 위치기반서비스 신고와 약관부터 확인해야 합니다.
+- **현재 위치는 기기 안에서만**: 근처 식당(기본 3,000m)과 거리, 앱 안 길찾기의 경로는 기기에서 계산하고, 좌표를 우리 서버나 길찾기 서비스로 보내지 않습니다. 식당은 시·군·구 단위로만 요청합니다. 지금 있는 시·군·구를 기기에서 알아내 그곳과 이웃을 통째로 받고, 가까운 식당의 번호처럼 시·군·구보다 자세한 것은 요청에 넣지 않습니다(`src/domains/restaurant/lib/regions.js`). 위치를 받던 서버 함수(`get_nearby_restaurants`, `directions-proxy`)는 지웠습니다(`supabase/sql/remove_location_api.sql`). 좌표를 서버로 보내는 기능을 다시 넣으려면 위치기반서비스 신고와 약관부터 확인해야 합니다.
 - **가게 좌표는 사장님이 직접**: 주소를 고르면 앱에 있는 같은 길이나 같은 동네의 식당 근처에서 지도를 열고(`src/domains/owner/lib/startPoint.js`), 사장님이 지도에서 핀을 맞춘 위치만 저장합니다. 카카오·네이버·구글의 좌표는 약관상 저장할 수 없어 쓰지 않습니다.
 - **손님에게 보여 줄 컬럼만 조회**: 손님용 조회는 공개 컬럼 목록(`RESTAURANT_PUBLIC_COLUMNS`)만 가져오고, `owner_id` · `is_verified` · `is_closed` 같은 내부 컬럼은 넣지 않습니다.
 - **보는 것은 누구나, 쓰는 것은 회원만**: 지도 · 목록 · 가게 상세 · 길찾기는 로그인 없이 볼 수 있습니다. AI 채팅 · 건강 정보 · 알림 · 가게 등록은 로그인 → 약관 → 건강 정보(건너뛰기 가능)를 마친 회원만 씁니다. 화면의 라우터 가드와 별개로 DB 규칙(RLS)도 비회원에게는 공개 식당의 공개 컬럼만 돌려줍니다(`supabase/sql/public_browse.sql`). 관리자 화면은 역할 계층(관리자 ⊃ 사장님 ⊃ 이용자)으로 검사하고, 로그인 방식도 허용 목록(카카오 · 구글)으로 검사합니다.

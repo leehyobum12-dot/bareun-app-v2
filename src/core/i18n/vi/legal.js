@@ -49,14 +49,14 @@ export const legal = {
     'Điều 2 (Cách thu thập và sử dụng thông tin vị trí)',
   '1. 사용자가 \'내 주변에서 찾기\'나 \'내 주변 식당 보기\'를 누르고 기기의 위치 권한을 허용하면, 앱이 기기에서 현재 위치를 한 번 읽습니다. 마지막으로 내 주변을 본 기기에서는 다음에 앱을 열 때도 한 번 읽으며, 지역을 고르거나 위치 권한을 끄면 읽지 않습니다.':
     '1. Khi Người dùng chạm "Tìm gần tôi" hoặc "Xem quán gần tôi" và cho phép thiết bị dùng vị trí, ứng dụng đọc vị trí hiện tại từ thiết bị một lần. Trên thiết bị lần cuối xem quán ở gần, ứng dụng cũng đọc một lần khi mở lại lần sau; nếu chọn khu vực hoặc tắt quyền vị trí thì ứng dụng không đọc.',
-  '2. 현재 위치는 반경 3km(사용자가 넓히면 최대 10km) 안의 식당을 찾고 거리를 계산하는 데만 쓰며, 이 계산은 사용자의 기기 안에서 합니다. 식당 정보는 시·군·구 단위로 묶어 받으므로, 서버는 어느 시·군·구의 식당을 요청했는지만 알 수 있습니다.':
-    '2. Vị trí hiện tại chỉ dùng để tìm nhà hàng trong bán kính 3km (tối đa 10km nếu Người dùng mở rộng) và tính khoảng cách, việc tính toán diễn ra trong thiết bị của Người dùng. Thông tin nhà hàng được nhận theo nhóm quận, huyện, nên máy chủ chỉ biết Người dùng đã yêu cầu nhà hàng của quận, huyện nào.',
+  '2. 현재 위치는 반경 3km(사용자가 넓히면 최대 10km) 안의 식당을 찾고 거리와 가는 길을 계산하는 데만 쓰며, 이 계산은 사용자의 기기 안에서 합니다. 식당 정보는 시·군·구 단위로 묶어 받으므로, 서버는 어느 시·군·구의 식당을 요청했는지만 알 수 있습니다.':
+    '2. Vị trí hiện tại chỉ dùng để tìm nhà hàng trong bán kính 3km (tối đa 10km nếu Người dùng mở rộng) và tính khoảng cách, đường đi, việc tính toán diễn ra trong thiết bị của Người dùng. Thông tin nhà hàng được nhận theo nhóm quận, huyện, nên máy chủ chỉ biết Người dùng đã yêu cầu nhà hàng của quận, huyện nào.',
   '3. 회사는 현재 위치 좌표를 회사의 서버로 보내거나 저장하지 않으며, 제3자에게 제공하지 않습니다. 지역을 고르거나 앱을 닫으면 사라집니다.':
     '3. Công ty không gửi hay lưu tọa độ vị trí hiện tại trên máy chủ của Công ty và không cung cấp cho bên thứ ba. Tọa độ biến mất khi chọn khu vực hoặc đóng ứng dụng.',
   '4. 홈 지도는 앱과 같은 서버에서 받습니다. 내 위치로 지도를 옮기면 그 주변(가로세로 약 8km) 지도 파일을 요청하지만, 현재 위치 좌표는 보내지 않습니다. 사장님이 가게 위치를 정하는 지도는 OpenStreetMap에서 받으며, 이때 IP 주소와 화면에 보이는 지도 범위가 OpenStreetMap에 전달됩니다.':
     '4. Bản đồ ở trang chính được tải từ cùng máy chủ với ứng dụng. Khi chuyển bản đồ đến vị trí của bạn, ứng dụng yêu cầu tệp bản đồ của vùng xung quanh (khoảng 8km mỗi chiều) nhưng không gửi tọa độ vị trí hiện tại. Bản đồ để chủ quán đặt vị trí quán được tải từ OpenStreetMap; khi đó địa chỉ IP và phạm vi bản đồ trên màn hình được chuyển đến OpenStreetMap.',
-  '5. \'길찾기\'를 누르면 카카오맵이 열리고 가게의 이름과 위치만 넘깁니다. 카카오맵에서 현재 위치를 쓰는 것은 카카오의 약관을 따릅니다.':
-    '5. Khi chạm "Chỉ đường", KakaoMap mở ra và chỉ nhận tên cùng vị trí của quán. Việc dùng vị trí hiện tại trong KakaoMap tuân theo điều khoản của Kakao.',
+  '5. 제주도의 식당에서 \'길찾기\'를 누르면 앱이 기기에서 현재 위치를 한 번 읽어 경로를 계산합니다. 계산은 사용자의 기기 안에서 하며, 길찾기를 닫으면 현재 위치는 사라집니다. 그 밖의 지역에서 \'길찾기\'를 누르거나 \'카카오맵으로 안내\'를 누르면 카카오맵이 열리고 가게의 이름과 위치만 넘깁니다. 카카오맵에서 현재 위치를 쓰는 것은 카카오의 약관을 따릅니다.':
+    '5. Khi bạn nhấn \'Chỉ đường\' ở một quán trên đảo Jeju, ứng dụng đọc vị trí hiện tại một lần trên thiết bị để tính đường đi. Việc tính toán diễn ra trên thiết bị của bạn và vị trí sẽ bị xóa khi bạn đóng phần chỉ đường. Khi nhấn \'Chỉ đường\' ở khu vực khác hoặc nhấn \'Dẫn đường bằng KakaoMap\', KakaoMap sẽ mở và chỉ nhận tên cùng vị trí của quán. Việc KakaoMap sử dụng vị trí hiện tại tuân theo điều khoản của Kakao.',
   '제3조 (개인위치정보주체의 권리)':
     'Điều 3 (Quyền của chủ thể thông tin vị trí cá nhân)',
   '사용자는 기기의 설정이나 브라우저 권한 설정을 통해 언제든지 위치 정보 이용에 대한 동의를 철회할 수 있으며, 위치 권한을 허용하지 않더라도 직접 지역(예: 제주시, 서귀포시 등)을 선택하여 기본 서비스를 이용할 수 있습니다.':
@@ -101,8 +101,8 @@ export const legal = {
     'Thu thập dưới dạng lịch sử sử dụng: số ngẫu nhiên tạo trên thiết bị, thời điểm truy cập, nguồn truy cập (tên trang), loại thiết bị, có phải thành viên không, loại màn hình đã xem và thời gian dùng, số lần chạm nút chỉ đường · gọi điện · KakaoMap · đặt chỗ. Lượt xem từng quán và tính năng nào khiến bạn đăng nhập · đăng ký chỉ được tính tổng theo ngày, không gắn với lượt truy cập. Tên, email, số thành viên, thông tin sức khỏe, vị trí và từ khóa tìm kiếm không được đưa vào.',
   '오류와 속도 기록으로 모으는 것: 앱 오류의 종류와 난 화면, 앱 버전, 첫 화면이 보이기까지 걸린 시간. 계정이나 방문과 연결하지 않고 횟수만 셉니다. \'이용 기록 남기기\'를 끄면 모으지 않습니다.':
     'Thu thập dưới dạng ghi chép lỗi và tốc độ: loại lỗi và màn hình xảy ra lỗi, phiên bản ứng dụng, thời gian đến khi màn hình đầu tiên hiện ra. Chỉ đếm số lần, không gắn với tài khoản hay lượt truy cập. Không thu thập nếu bạn tắt "Ghi lại cách tôi dùng ứng dụng".',
-  '현재 위치는 기기 안에서 가까운 식당을 찾는 데만 쓰며, 회사의 서버로 보내거나 저장하지 않습니다.':
-    'Vị trí hiện tại chỉ dùng trong thiết bị để tìm quán ở gần, không gửi hay lưu trên máy chủ của Công ty.',
+  '현재 위치는 기기 안에서 가까운 식당과 가는 길을 찾는 데만 쓰며, 회사의 서버로 보내거나 저장하지 않습니다.':
+    'Vị trí hiện tại chỉ dùng trong thiết bị để tìm quán ở gần và đường đến đó, không gửi hay lưu trên máy chủ của Công ty.',
   '만 14세 미만은 가입할 수 없으며, 만 14세 미만의 개인정보를 모으지 않습니다.':
     'Người dưới 14 tuổi không thể đăng ký và chúng tôi không thu thập thông tin cá nhân của người dưới 14 tuổi.',
   '개인정보의 수집 및 이용 목적':
@@ -421,6 +421,8 @@ export const legal = {
     'Hiển thị món và giá do khách báo, đếm số người báo cùng giá và lọc nội dung bịa',
   '알려 준 메뉴와 가격은 직접 지우거나 탈퇴할 때까지 보관하며, 1년이 지난 가격은 보여 주지 않습니다.':
     'Món và giá bạn báo được lưu cho đến khi bạn tự xóa hoặc xóa tài khoản. Giá quá một năm sẽ không hiển thị.',
+  '앱 안 길찾기 관련 항목은 그 기능을 제공하기 시작한 날부터 적용됩니다.':
+    'Các mục liên quan đến chỉ đường trong ứng dụng áp dụng từ ngày bắt đầu cung cấp chức năng này.',
   '메뉴와 가격 알려 주기 관련 항목은 그 기능을 제공하기 시작한 날부터 적용됩니다.':
     'Các mục về báo món và giá áp dụng từ ngày bắt đầu cung cấp tính năng đó.',
 }

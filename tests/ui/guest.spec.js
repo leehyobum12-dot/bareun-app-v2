@@ -65,6 +65,28 @@ test('상세에서 지정의 뜻을 펼쳐 보고 틀린 정보를 알린다', a
   await expect(page.getByRole('dialog')).toHaveCount(2)
 })
 
+test('앱 안에서 가는 길을 찾고 입체 지도를 평면으로 바꾼다', async ({ page, context }) => {
+  await context.grantPermissions(['geolocation'])
+  await context.setGeolocation({ latitude: 33.4632, longitude: 126.3105, accuracy: 10 })
+  await page.goto('/r/2')
+  await page.locator('.rd-actions').getByRole('button', { name: '길찾기' }).click()
+  await expect(page.getByRole('heading', { name: '애월갈치 가는 길' })).toBeVisible()
+  await expect(page.locator('.map-locate')).toBeHidden()
+  const car = page.getByRole('button', { name: /^자동차 .*분/ })
+  const walk = page.getByRole('button', { name: /^도보 .*분/ })
+  await expect(car).toHaveAttribute('aria-pressed', 'true')
+  await walk.click()
+  await expect(walk).toHaveAttribute('aria-pressed', 'true')
+  await expect(page.getByText('보통 걸음으로 걸을 때의 예상 시간이에요.')).toBeVisible()
+  const open = page.getByRole('button', { name: '꺾는 곳 보기' }) // 휴대폰은 눌러야 펼쳐진다
+  if (await open.count()) await open.click()
+  await page.getByRole('button', { name: /^출발/ }).click()
+  await page.getByRole('button', { name: '평면으로 보기' }).click()
+  await expect(page.getByRole('button', { name: '입체로 보기' })).toBeVisible()
+  await page.getByRole('button', { name: '길찾기 닫기' }).click()
+  await expect(page.locator('.rd-scroll')).toContainText('갈치조림')
+})
+
 test('없는 식당 주소는 안내한다', async ({ page }) => {
   await page.goto('/r/99999')
   await expect(page.getByText('식당을 찾을 수 없습니다.').first()).toBeVisible()

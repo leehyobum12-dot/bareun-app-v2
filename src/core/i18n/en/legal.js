@@ -50,14 +50,14 @@ export const legal = {
     'Article 2 (How location information is collected and used)',
   "1. 사용자가 '내 주변에서 찾기'나 '내 주변 식당 보기'를 누르고 기기의 위치 권한을 허용하면, 앱이 기기에서 현재 위치를 한 번 읽습니다. 마지막으로 내 주변을 본 기기에서는 다음에 앱을 열 때도 한 번 읽으며, 지역을 고르거나 위치 권한을 끄면 읽지 않습니다.":
     "1. When the User taps 'Search near me' or 'See restaurants near me' and allows location access on the device, the app reads the current location from the device once. If the User last viewed restaurants nearby, the app also reads it once the next time it is opened on that device. It is not read after the User chooses an area or turns off location access.",
-  "2. 현재 위치는 반경 3km(사용자가 넓히면 최대 10km) 안의 식당을 찾고 거리를 계산하는 데만 쓰며, 이 계산은 사용자의 기기 안에서 합니다. 식당 정보는 시·군·구 단위로 묶어 받으므로, 서버는 어느 시·군·구의 식당을 요청했는지만 알 수 있습니다.":
-    "2. The current location is used only to find restaurants within 3 km (up to 10 km if the User widens the search) and to calculate distances, and this is done on the User's device. Restaurant information is received in groups by city, county or district, so the server can only know which city, county or district was requested.",
+  "2. 현재 위치는 반경 3km(사용자가 넓히면 최대 10km) 안의 식당을 찾고 거리와 가는 길을 계산하는 데만 쓰며, 이 계산은 사용자의 기기 안에서 합니다. 식당 정보는 시·군·구 단위로 묶어 받으므로, 서버는 어느 시·군·구의 식당을 요청했는지만 알 수 있습니다.":
+    "2. The current location is used only to find restaurants within 3 km (up to 10 km if the User widens the search) and to calculate distances and routes, and this is done on the User's device. Restaurant information is received in groups by city, county or district, so the server can only know which city, county or district was requested.",
   "3. 회사는 현재 위치 좌표를 회사의 서버로 보내거나 저장하지 않으며, 제3자에게 제공하지 않습니다. 지역을 고르거나 앱을 닫으면 사라집니다.":
     "3. The Company does not send the coordinates of the current location to its servers, store them, or provide them to third parties. They are gone when the User chooses an area or closes the app.",
   '4. 홈 지도는 앱과 같은 서버에서 받습니다. 내 위치로 지도를 옮기면 그 주변(가로세로 약 8km) 지도 파일을 요청하지만, 현재 위치 좌표는 보내지 않습니다. 사장님이 가게 위치를 정하는 지도는 OpenStreetMap에서 받으며, 이때 IP 주소와 화면에 보이는 지도 범위가 OpenStreetMap에 전달됩니다.':
     "4. The home map is served from the same server as the app. When the map moves to your location, the app requests the map file of the surrounding area (about 8 km by 8 km) but does not send the coordinates of your current location. The map owners use to set their restaurant's location comes from OpenStreetMap, which then receives the IP address and the map area on the screen.",
-  "5. '길찾기'를 누르면 카카오맵이 열리고 가게의 이름과 위치만 넘깁니다. 카카오맵에서 현재 위치를 쓰는 것은 카카오의 약관을 따릅니다.":
-    "5. When you tap 'Directions', KakaoMap opens and only the name and location of the restaurant are passed on. Use of your current location in KakaoMap is subject to Kakao's terms.",
+  '5. 제주도의 식당에서 \'길찾기\'를 누르면 앱이 기기에서 현재 위치를 한 번 읽어 경로를 계산합니다. 계산은 사용자의 기기 안에서 하며, 길찾기를 닫으면 현재 위치는 사라집니다. 그 밖의 지역에서 \'길찾기\'를 누르거나 \'카카오맵으로 안내\'를 누르면 카카오맵이 열리고 가게의 이름과 위치만 넘깁니다. 카카오맵에서 현재 위치를 쓰는 것은 카카오의 약관을 따릅니다.':
+    '5. When you tap \'Directions\' for a restaurant on Jeju Island, the app reads your current location once and calculates the route. The calculation is done on your device, and your location is discarded when you close the directions. Tapping \'Directions\' in other areas, or \'Navigate in KakaoMap\', opens KakaoMap and passes only the restaurant\'s name and location. KakaoMap\'s use of your current location follows Kakao\'s terms.',
   '제3조 (개인위치정보주체의 권리)':
     'Article 3 (Rights of the person whose location is used)',
   '사용자는 기기의 설정이나 브라우저 권한 설정을 통해 언제든지 위치 정보 이용에 대한 동의를 철회할 수 있으며, 위치 권한을 허용하지 않더라도 직접 지역(예: 제주시, 서귀포시 등)을 선택하여 기본 서비스를 이용할 수 있습니다.':
@@ -102,8 +102,8 @@ export const legal = {
     'Collected as records of use: a random number created on the device, time of visit, where you came from (site name), device type, whether you are a member, the types of screens you viewed and the time spent, and how many times you tapped the directions, call, KakaoMap and booking buttons. Views per restaurant and which feature led you to log in or sign up are counted only as daily totals and are not linked to a visit. Names, emails, member numbers, health information, location and search words are not included.',
   "오류와 속도 기록으로 모으는 것: 앱 오류의 종류와 난 화면, 앱 버전, 첫 화면이 보이기까지 걸린 시간. 계정이나 방문과 연결하지 않고 횟수만 셉니다. '이용 기록 남기기'를 끄면 모으지 않습니다.":
     "Collected as error and speed records: the type of app error and the screen where it happened, the app version, and the time until the first screen appeared. They are only counted and are not linked to an account or a visit. They are not collected if you turn off 'Record how I use the app'.",
-  '현재 위치는 기기 안에서 가까운 식당을 찾는 데만 쓰며, 회사의 서버로 보내거나 저장하지 않습니다.':
-    "Your current location is used only on your device to find nearby restaurants. It is not sent to or stored on the Company's servers.",
+  '현재 위치는 기기 안에서 가까운 식당과 가는 길을 찾는 데만 쓰며, 회사의 서버로 보내거나 저장하지 않습니다.':
+    "Your current location is used only on your device to find nearby restaurants and the way there. It is not sent to or stored on the Company's servers.",
   '만 14세 미만은 가입할 수 없으며, 만 14세 미만의 개인정보를 모으지 않습니다.':
     'Children under 14 cannot sign up, and we do not collect personal information of children under 14.',
   '개인정보의 수집 및 이용 목적':
@@ -422,6 +422,8 @@ export const legal = {
     'Showing dishes and prices shared by guests, counting how many people shared the same price, and filtering out made-up entries',
   '알려 준 메뉴와 가격은 직접 지우거나 탈퇴할 때까지 보관하며, 1년이 지난 가격은 보여 주지 않습니다.':
     'Dishes and prices you share are kept until you delete them or close your account. Prices older than one year are not shown.',
+  '앱 안 길찾기 관련 항목은 그 기능을 제공하기 시작한 날부터 적용됩니다.':
+    'Items related to in-app directions apply from the day the feature is first offered.',
   '메뉴와 가격 알려 주기 관련 항목은 그 기능을 제공하기 시작한 날부터 적용됩니다.':
     'The items on sharing dishes and prices apply from the day we start offering the feature.',
 }
