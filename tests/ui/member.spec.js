@@ -70,3 +70,18 @@ test('사장님이 메뉴를 고친다', async ({ page, signIn, db }) => {
   await expect(page.getByText('반영되었습니다').first()).toBeVisible()
   expect(db.tables.restaurants[1].est_sodium_mg).toBe(700)
 })
+
+test('손님이 메뉴와 가격을 알려 준다', async ({ page, signIn, db }) => {
+  await signIn()
+  db.tables.restaurants[0].main_menu = null
+  const facts = { tips: null, my_tips: null }
+  db.rpc.store_board = () => ({ today: null, news: [], facts })
+  db.rpc.tell_menu = ({ p_tips }) => { facts.my_tips = p_tips; facts.tips = p_tips.map((tip) => ({ ...tip, people: 1 })) }
+  await page.goto('/r/1')
+  await page.getByRole('button', { name: /이 식당의 메뉴를 아시나요/ }).click()
+  await page.getByRole('textbox', { name: '메뉴 이름' }).first().fill('소머리국밥')
+  await page.getByRole('textbox', { name: '소머리국밥 가격' }).fill('11000')
+  await page.getByRole('button', { name: '알려 주기', exact: true }).click()
+  await expect(page.locator('.rd-menu')).toContainText('11,000원확인 전')
+  expect(db.called('tell_menu')).toEqual([{ p_store: 1, p_tips: [{ name: '소머리국밥', price: 11000 }] }])
+})

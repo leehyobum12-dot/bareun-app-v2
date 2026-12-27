@@ -402,4 +402,12 @@ export const legal = {
     'If you have a serious illness or a life-threatening allergy, always check with the restaurant before you eat, and talk to a medical professional about dietary restrictions.',
   '무엇을 드실지는 이용자가 정합니다. 회사는 고의 또는 중대한 과실이 없는 한 그 결과에 대해 책임을 지지 않습니다.':
     'You decide what you eat. Unless the Company acted with intent or gross negligence, it is not liable for the result.',
+  '식당의 메뉴와 가격을 알려 줄 때(선택): 식당, 메뉴 이름, 가격, 알려 준 때. 메뉴와 가격은 이름 없이 모두에게 보이고, 누가 알려 줬는지는 다른 회원이나 식당에 보이지 않습니다.':
+    "When you share a restaurant's dishes and prices (optional): the restaurant, dish names, prices, and when you shared them. Dishes and prices are shown to everyone without your name. Other members and restaurants cannot see who shared them.",
+  '손님이 알려 준 메뉴와 가격 보여 주기, 몇 사람이 같은 가격을 알려 줬는지 세기, 장난으로 적은 것 거르기':
+    'Showing dishes and prices shared by guests, counting how many people shared the same price, and filtering out made-up entries',
+  '알려 준 메뉴와 가격은 직접 지우거나 탈퇴할 때까지 보관하며, 1년이 지난 가격은 보여 주지 않습니다.':
+    'Dishes and prices you share are kept until you delete them or close your account. Prices older than one year are not shown.',
+  '메뉴와 가격 알려 주기 관련 항목은 그 기능을 제공하기 시작한 날부터 적용됩니다.':
+    'The items on sharing dishes and prices apply from the day we start offering the feature.',
 }

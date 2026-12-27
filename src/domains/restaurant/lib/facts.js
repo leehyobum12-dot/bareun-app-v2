@@ -34,15 +34,18 @@ export const factLines = (text) => hourLines(text).map((line) => {
   return { text: other ?? line, korean: isTranslated() && !other }
 })
 
-const same = (name) => name.replace(/\s/g, '')
+export const sameMenu = (name) => name.replace(/\s/g, '').toLowerCase()
 
-/** 대표 메뉴에 가격을 붙이고, 대표 메뉴에 없는 것은 뒤에 더한다 */
-export function menuPrices(menus, prices) {
-  const left = [...(prices ?? [])]
-  const take = (menu) => {
-    const at = left.findIndex(({ name }) => same(name) === same(menu))
-    return at < 0 ? null : left.splice(at, 1)[0].price
-  }
-  const list = menus.map((name) => ({ name, price: take(name) }))
-  return [...list, ...left.filter(({ name }, i) => left.findIndex((x) => same(x.name) === same(name)) === i)]
+/**
+ * 대표 메뉴에 가격을 붙이고, 대표 메뉴에 없는 것은 뒤에 더한다.
+ * 손님 여럿이 같게 알려 준 가격(tips), 공공 자료(prices), 손님 한 명이 알려 준 가격 차례로 믿는다
+ */
+export function menuPrices(menus, prices, tips) {
+  const all = [...(tips ?? []).filter(({ people }) => people > 1), ...(prices ?? []), ...(tips ?? [])]
+  const known = all.filter(({ name }, i) => all.findIndex((x) => sameMenu(x.name) === sameMenu(name)) === i)
+  const find = (menu) => known.find(({ name }) => sameMenu(name) === sameMenu(menu))
+  return [
+    ...menus.map((name) => ({ price: null, ...find(name), name })),
+    ...known.filter(({ name }) => !menus.some((menu) => sameMenu(menu) === sameMenu(name))),
+  ]
 }
