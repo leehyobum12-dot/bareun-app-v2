@@ -22,6 +22,8 @@ export const COLOR = {
 export const FONT = ['Map Regular'];
 export const FONT_BOLD = ['Map Bold'];
 
+const LOW_BUILDING = 5; // 높이를 모르는 건물(m)
+
 const ATTRIBUTION = '© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>, '
   + '<a href="https://overturemaps.org" target="_blank" rel="noopener">Overture Maps Foundation</a>';
 
@@ -73,6 +75,7 @@ const poi = (kind, minzoom, color, size = 12) =>
 export function mapStyle() {
   return {
     version: 8,
+    light: { anchor: 'viewport', color: '#fff', intensity: .22 }, // 입체 건물의 옆면이 너무 어두워 길이 묻히지 않게 한다
     sources: {
       // 자세한 지도가 없는 곳의 땅. 전국이 보일 때 쓰는 간단한 그림이다 (tools/map/korea.py)
       korea: { type: 'geojson', data: `${window.location.origin}/assets/map/korea-1.json` },
@@ -127,6 +130,16 @@ export function mapStyle() {
           'fill-color': COLOR.building,
           'fill-outline-color': COLOR.buildingEdge,
           'fill-opacity': ['interpolate', ['linear'], ['zoom'], 14.5, 0, 15.3, 1],
+        },
+      }),
+      // 입체 건물. 켜고 끄는 것은 buildings.js. 자료에 높이가 없는 건물은 한두 층 높이로 낮게 세운다
+      layer('building-3d', 'fill-extrusion', 'bld', {
+        minzoom: 15,
+        layout: { visibility: 'none' },
+        paint: {
+          'fill-extrusion-color': ['interpolate', ['linear'], ['coalesce', ['get', 'h'], LOW_BUILDING], LOW_BUILDING, COLOR.building, 60, COLOR.buildingEdge],
+          'fill-extrusion-height': ['interpolate', ['linear'], ['zoom'], 15.2, 0, 16, ['coalesce', ['get', 'h'], LOW_BUILDING]],
+          'fill-extrusion-opacity': .9,
         },
       }),
 

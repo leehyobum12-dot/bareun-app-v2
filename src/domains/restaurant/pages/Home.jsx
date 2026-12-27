@@ -50,6 +50,11 @@ import RegionPicker from '../components/RegionPicker';
 import { ProvinceRows, WhereToEat, WidenNear } from '../components/ScopeCards';
 import RestaurantCard from '../components/RestaurantCard';
 import StoreRow from '../components/mobile/StoreRow';
+import { useRoute } from '@/domains/route/hooks/useRoute';
+import { useStoreBus } from '@/domains/route/hooks/useStoreBus';
+import { inRouteArea } from '@/domains/route/lib/areas';
+import RouteSheet from '@/domains/route/components/mobile/RouteSheet';
+import RoutePanel from '@/domains/route/components/desktop/RoutePanel';
 import RestaurantDetailModal from '../components/RestaurantDetailModal';
 import { isTranslated, locale, menuName, placeName, rich, searchKeyword, storeName, tr } from '@/core/i18n';
 
@@ -366,11 +371,26 @@ export default function Home() {
     navigate(`/r/${id}`, { replace: Boolean(storeId), state: { fromApp: !storeId || fromApp, chat: chatOpen } });
   };
   const closeSheet = () => (fromApp ? navigate(-1) : navigate('/', { replace: true }));
-  // 가게 위치만 카카오맵에 넘긴다. 경로는 카카오맵이 계산하고, 내 위치는 보내지 않는다
+  // 앱 안에서 길을 찾는다. 계산은 이 기기에서 하고 내 위치는 보내지 않는다
+  // 지도를 그릴 수 없는 기기에서는 가게 위치만 카카오맵에 넘긴다. 경로는 카카오맵이 계산한다
+  const openKakao = (r) => openDriveNavigation({ name: r.store_name, lat: r.lat, lng: r.lng });
   const openDirections = (r) => {
     recordAction('directions');
-    openDriveNavigation({ name: r.store_name, lat: r.lat, lng: r.lng });
+    if (noMap || !inRouteArea([r.lng, r.lat])) return openKakao(r);
+    navigate(`/r/${r.id}`, { state: { fromApp: true, route: true, chat: chatOpen } });
   };
+  const routeStore = detail && validStoreId && location.state?.route && !noMap && detail.lat && detail.lng && inRouteArea([detail.lng, detail.lat]) ? detail : null;
+  const route = useRoute(routeStore);
+  const bus = useStoreBus(routeStore, route.mode === 'bus');
+  const [focused, setFocused] = useState(null); // 크게 보는 꺾는 곳의 순서
+  const focusStep = (i) => setFocused((now) => (now === i ? null : i)); // 다시 누르면 전체 경로로 돌아간다
+  const [covered, setCovered] = useState(0);    // 휴대폰에서 길찾기 칸이 가린 높이
+  useEffect(() => { setFocused(null); }, [routeStore?.id, route.steps]);
+  const mapRoute = useMemo(() => (routeStore ? {
+    store: routeStore, goal: [routeStore.lng, routeStore.lat], start: route.start?.at ?? null, line: route.route?.line ?? null, mode: route.mode,
+    steps: route.steps, sights: route.sights, picking: route.picking, focus: focused === null || route.picking ? null : route.steps[focused]?.at ?? null,
+    bus: bus.map,
+  } : null), [routeStore, route.start, route.route, route.mode, route.steps, route.sights, route.picking, focused, bus.map]);
 
   const groups = useMemo(() => groupByProvince(index), [index]);
   const pickProvince = (group) => {
@@ -583,6 +603,7 @@ export default function Home() {
   const lifted = viewMode === 'hidden' && !asking ? HANDLE : peek;
   // 휴대폰은 위쪽 검색·필터와 아래쪽 목록만큼 비워서 맞춘다. 넓은 화면은 지도를 가리는 것이 없다
   const mapPadding = useMemo(() => {
+    if (routeStore && !wide) return { top: 40, right: 64, bottom: covered + 40, left: 40, cover: covered };
     if (wide) return { top: 60, right: 60, bottom: 60, left: 60 };
     if (asking) return { top: 24, right: 24, bottom: peek + 30, left: 24, cover: peek };
     const bottom = peek;
@@ -590,7 +611,7 @@ export default function Home() {
     return short // 가로로 든 휴대폰: 검색·필터가 한 줄
       ? { top: 80, right: 70, bottom: bottom + gap, left: 40, cover: bottom, coverTop: 64 }
       : { top: 142, right: 40, bottom: bottom + gap, left: 40, cover: bottom, coverTop: 112 };
-  }, [wide, short, asking, mapPicks, peek]);
+  }, [wide, short, asking, mapPicks, peek, routeStore, covered]);
   // 지도를 다시 맞출 때를 정한다: 조건, 추천, 내 위치, '전체 보기'가 바뀔 때
   const mapView = JSON.stringify([fitKey, filters, mapPicks?.map((p) => p.id), Boolean(near)]);
   // 전국 화면의 시·도 이름표. 지도에 놓을 자리를 모르는 시·도는 목록에만 나온다
@@ -626,7 +647,7 @@ export default function Home() {
 
   return (
     <MobileFrame as="main" wide>
-      <div className={`home ${wide ? 'home--split' : 'home--map'} ${CHAT_ENABLED ? 'home--chat' : ''} ${mapPicks ? 'home--picks' : ''}`} style={wide ? undefined : { '--peek-h': `${lifted}px` }}>
+      <div className={`home ${wide ? 'home--split' : 'home--map'} ${CHAT_ENABLED ? 'home--chat' : ''} ${mapPicks ? 'home--picks' : ''} ${routeStore ? 'home--route' : ''}`} style={wide ? undefined : { '--peek-h': `${lifted}px` }}>
         <header className={`home-header ${scrolled ? 'scrolled' : ''}`}>
           <div className="brand">
             <BrandMark size={38} />
@@ -656,7 +677,7 @@ export default function Home() {
             <Suspense fallback={null}>
               <StoreMap stores={mapStores} start={start} places={provinceMarkers} selectedId={storeId ?? pointed} position={nearAt} radius={nearRadius}
                 fit={Boolean(mapPicks) || (!near && !spot && !national)} fitKey={mapView} padding={mapPadding} allNames={Boolean(mapPicks)}
-                bottom={wide ? 0 : lifted} locating={locating} onLocate={findNear} onOpen={openDetail} onPlace={(key) => pickProvince(groups.find((g) => g.province === key))} onView={onMapMove} onSpot={openSpot} onUnavailable={() => setNoMap(true)} />
+                bottom={wide ? 0 : routeStore ? covered : lifted} route={mapRoute} onPick={route.pick} locating={locating} onLocate={findNear} onOpen={openDetail} onPlace={(key) => pickProvince(groups.find((g) => g.province === key))} onView={onMapMove} onSpot={openSpot} onUnavailable={() => setNoMap(true)} />
             </Suspense>
           )}
           {noMap ? (
@@ -689,7 +710,7 @@ export default function Home() {
               {tr('AI 추천 {picks}곳만 표시 중', { picks: mapPicks.length })}<b>{tr('전체 보기')}</b>
             </button>
           )}
-          {asking ? ask : !wide && (
+          {routeStore ? null : asking ? ask : !wide && (
             <ListSheet view={viewMode} onChange={setViewMode}
               peek={peek} title={listTitle} preview={todayCard} scrollRef={listScrollRef}>
               {/* 건강 필터나 광고 안내가 있을 때만 위에 두고, 아니면 식당부터 보여 준다 */}
@@ -715,7 +736,12 @@ export default function Home() {
 
       {openDoc && <LegalModal doc={openDoc} onClose={() => setOpenDoc(null)} />}
 
-      {detail && validStoreId && (
+      {routeStore && (wide
+        ? <RoutePanel store={routeStore} route={route} bus={bus} focused={focused} onFocus={focusStep} onClose={closeSheet} onNavigate={() => openKakao(routeStore)} />
+        : <RouteSheet store={routeStore} route={route} bus={bus} focused={focused} onFocus={focusStep} onCover={setCovered} onClose={closeSheet} onNavigate={() => openKakao(routeStore)} />
+      )}
+
+      {detail && validStoreId && !routeStore && (
         <RestaurantDetailModal
           key={detail.id}
           restaurant={detail}

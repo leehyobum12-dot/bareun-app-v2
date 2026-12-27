@@ -29,10 +29,11 @@ function sodiumOf(s) {
 const isGroup = ['has', 'point_count'];
 const COUNT = ['get', 'point_count'];
 
-const pinLayer = (id, on) => ({
+/** 식당 핀. on이면 고른 식당처럼 크게 */
+export const pinLayer = (id, on, source = STORES) => ({
   id,
   type: 'symbol',
-  source: STORES,
+  source,
   layout: {
     'icon-image': ['concat', 'dish-', ['get', 'dish'], '-', ['get', 'na'], on ? '-on' : ''],
     'icon-anchor': on ? 'bottom' : 'center',
@@ -111,3 +112,9 @@ export function selectStore(map, id) {
 
 /** 이름이 서로 겹쳐도 모두 보인다 (AI가 추천한 몇 곳만 남았을 때) */
 export const showAllNames = (map, on) => map.setLayoutProperty(PIN, 'text-allow-overlap', on);
+
+
+/** 길을 보는 동안 식당을 감춰 경로가 가려지지 않게 한다. 가려는 식당은 routeLayers.js가 그린다 */
+export function hideStores(map, on) {
+  for (const id of [PIN, PIN_ON, CLUSTER, `${CLUSTER}-shadow`, `${CLUSTER}-count`]) map.setLayoutProperty(id, 'visibility', on ? 'none' : 'visible');
+}
