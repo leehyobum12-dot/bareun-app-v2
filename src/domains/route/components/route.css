@@ -64,8 +64,7 @@
 .rt-start {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 8px;
+  gap: 16px;
   font-size: var(--text-sm);
   color: var(--ink-700);
 }
@@ -79,6 +78,15 @@
   flex: none;
   color: var(--ink-500);
 }
+.rt-start b {
+  min-width: 0;
+  font-weight: 600;
+  color: var(--ink-900);
+  overflow-wrap: anywhere;
+}
+.rt-start span {
+  margin-right: auto;
+}
 .rt-start button {
   flex: none;
   min-height: var(--touch-md);
@@ -87,6 +95,58 @@
   background: none;
   color: var(--brand-700);
   font-weight: 600;
+}
+.rt-pick {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 4px;
+}
+.rt-find {
+  position: relative;
+}
+.rt-find .icon {
+  position: absolute;
+  top: 50%;
+  left: 14px;
+  transform: translateY(-50%);
+  color: var(--ink-500);
+  pointer-events: none;
+}
+.rt-find .input {
+  padding-left: 42px;
+}
+.rt-places {
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  list-style: none;
+}
+.rt-places button {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: var(--touch-lg);
+  padding: 8px 4px;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  background: none;
+  color: inherit;
+  line-height: 1.35;
+  text-align: left;
+}
+.rt-places .icon {
+  flex: none;
+  color: var(--ink-500);
+}
+.rt-places strong {
+  display: block;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.rt-places small {
+  color: var(--ink-500);
+  font-size: var(--text-sm);
 }
 .rt-note {
   color: var(--ink-700);
@@ -229,6 +289,18 @@
   font-size: var(--text-sm);
   font-weight: 500;
 }
+.bus-walk {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 12px 8px;
+  font-size: var(--text-sm);
+  font-weight: 600;
+}
+.bus-walk .icon {
+  flex: none;
+  color: var(--brand-600);
+}
 .bus-lines {
   margin: 0 0 8px;
   padding: 0;
@@ -283,6 +355,7 @@
 @media (hover: hover) {
   .bus-lines button:hover,
   .bus-stop:hover,
+  .rt-places button:hover,
   .rt-steps button:hover {
     background: var(--gray-50);
   }

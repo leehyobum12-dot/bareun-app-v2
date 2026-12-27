@@ -1,24 +1,11 @@
 // domains/route/lib/route.worker.js — 길찾기 계산을 화면과 따로 돌린다. 먼 길은 몇 초 걸려서 화면이 멈추지 않게 한다
 // 출발한 곳은 이 기기 안에서만 쓴다. 밖으로 나가는 요청은 길 자료 파일의 이름뿐이다
+import { download } from './download.js';
 import { unpack } from './graph.js';
 import { guide, sightsAround } from './guide.js';
-import { filesAt, findRoutes, join } from './tiles.js';
+import { filesAt, findRoutes, findWalk, join } from './tiles.js';
 
-const RETRY_MS = [500, 2000];
 const MAX_KEPT = 60;
-
-async function download(address, read) {
-  for (let i = 0; ; i++) {
-    try {
-      const res = await fetch(address);
-      if (!res.ok) throw new Error(`길 자료 ${address} ${res.status}`);
-      return await read(res);
-    } catch (e) {
-      if (i === RETRY_MS.length) throw e;
-      await new Promise((done) => setTimeout(done, RETRY_MS[i]));
-    }
-  }
-}
 
 const kept = new Map();
 function once(address, read) {
@@ -45,12 +32,17 @@ const withSteps = (graph, route) => {
   return { seconds, meters, line, steps: guide(graph, route) };
 };
 
-self.onmessage = async ({ data: { id, folder, start, goal, storeName } }) => {
+self.onmessage = async ({ data: { id, folder, start, goal, storeName, onlyWalk } }) => {
   try {
     const index = await once(`${folder}/index.json`, (res) => res.json());
     if (!start) {
       const graph = await load(folder, filesAt(index, goal));
       self.postMessage({ id, sights: sightsAround(graph, goal, storeName) });
+      return;
+    }
+    if (onlyWalk) {
+      const { error, seconds, meters, line } = await findWalk(index, (files) => load(folder, files), start, goal);
+      self.postMessage({ id, walk: error ? { error } : { seconds, meters, line } });
       return;
     }
     const { graph, car, walk } = await findRoutes(index, (files, skip) => load(folder, files, skip), start, goal);

@@ -80,11 +80,32 @@ test('앱 안에서 가는 길을 찾고 입체 지도를 평면으로 바꾼다
   await expect(page.getByText('보통 걸음으로 걸을 때의 예상 시간이에요.')).toBeVisible()
   const open = page.getByRole('button', { name: '꺾는 곳 보기' }) // 휴대폰은 눌러야 펼쳐진다
   if (await open.count()) await open.click()
-  await page.getByRole('button', { name: /^출발/ }).click()
+  await page.locator('.rt-steps').getByRole('button', { name: /^출발/ }).click()
   await page.getByRole('button', { name: '평면으로 보기' }).click()
   await expect(page.getByRole('button', { name: '입체로 보기' })).toBeVisible()
   await page.getByRole('button', { name: '길찾기 닫기' }).click()
   await expect(page.locator('.rd-scroll')).toContainText('갈치조림')
+})
+
+test('출발할 곳을 이름으로 찾아 바꾸고 내 위치로 되돌린다', async ({ page, context }) => {
+  await context.grantPermissions(['geolocation'])
+  await context.setGeolocation({ latitude: 33.4632, longitude: 126.3105, accuracy: 10 })
+  const asked = []
+  page.on('request', (r) => asked.push(decodeURIComponent(r.url())))
+  await page.goto('/r/2')
+  await page.locator('.rd-actions').getByRole('button', { name: '길찾기' }).click()
+  await expect(page.getByText('내 위치에서 출발')).toBeVisible()
+  await page.getByRole('button', { name: '출발지 바꾸기' }).click()
+  const search = page.getByRole('searchbox', { name: '출발할 곳 찾기' })
+  await search.fill('없는이름쀍')
+  await expect(page.getByText('찾는 곳이 없어요.')).toBeVisible()
+  await search.fill('제주공항')
+  await page.getByRole('button', { name: /^제주국제공항 ?제주특별자치도 제주시$/ }).click()
+  await expect(page.getByText('제주국제공항에서 출발')).toBeVisible()
+  await expect(page.getByRole('button', { name: /^자동차 .*분/ })).toBeVisible()
+  expect(asked.filter((url) => url.includes('제주공항') || url.includes('쀍'))).toEqual([]) // 적은 글자는 밖으로 보내지 않는다
+  await page.getByRole('button', { name: '내 위치로' }).click()
+  await expect(page.getByText('내 위치에서 출발')).toBeVisible()
 })
 
 test('가게 근처 정류장에 올 버스와 버스가 있는 자리를 보여 준다', async ({ page, context, db }) => {
@@ -95,6 +116,7 @@ test('가게 근처 정류장에 올 버스와 버스가 있는 자리를 보여
   await page.getByRole('button', { name: '버스', exact: true }).click()
   const line = page.getByRole('button', { name: /^202/ })
   await expect(line).toContainText('7분 뒤')
+  await expect(page.getByText(/가게까지 걸어서 .*분/)).toBeVisible()
   await expect(line).toContainText('정류장 4개 전')
   await line.click()
   await expect(line).toHaveAttribute('aria-pressed', 'true')

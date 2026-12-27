@@ -393,6 +393,8 @@ export const legal = {
     '韓国消費者院「チャムガギョク」生活必需品価格情報',
   '지도':
     '地図',
+  '출발지 찾기의 장소 이름: Overture Maps Foundation을 통해 받은 Meta, Microsoft(CDLA Permissive 2.0), Foursquare(Apache 2.0) 자료':
+    '出発地検索の場所の名前: Overture Maps Foundationを通じて受け取ったMeta、Microsoft(CDLA Permissive 2.0)、Foursquare(Apache 2.0)のデータ',
   '© OpenStreetMap 기여자(ODbL), Overture Maps Foundation':
     '© OpenStreetMap contributors (ODbL), Overture Maps Foundation',
   '알아두실 점':

@@ -11,9 +11,9 @@ const NONE = [];
 /** store가 없으면 아무것도 하지 않는다 */
 export function useRoute(store) {
   const goal = useMemo(() => (store ? [store.lng, store.lat] : null), [store?.lng, store?.lat]); // eslint-disable-line react-hooks/exhaustive-deps
-  const [start, setStart] = useState(null); // { at: [경도, 위도], mine: 내 위치인지 }
+  const [start, setStart] = useState(null); // { at: [경도, 위도], mine: 내 위치인지, name: 이름으로 찾은 곳 }
   const [locating, setLocating] = useState(false);
-  const [picking, setPicking] = useState(false); // 지도에서 출발할 곳을 고르는 중
+  const [picking, setPicking] = useState(false); // 이름이나 지도로 출발할 곳을 고르는 중
   const [problem, setProblem] = useState(null);  // 내 위치를 쓰지 못한 까닭
   const [chosen, setChosen] = useState(null);    // 손님이 고른 이동 방법
   const [found, setFound] = useState(null);      // worker의 답 { routes } 또는 { failed }
@@ -58,12 +58,12 @@ export function useRoute(store) {
     };
   }, [id]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  const pick = useCallback((at) => {
+  const pick = useCallback((at, name = null) => {
     asked.current++;
     setLocating(false);
     setProblem(null);
     setPicking(false);
-    setStart({ at, mine: false });
+    setStart({ at, mine: false, name });
   }, []);
 
   // 계산은 따로 도는 worker가 한다. 화면을 닫으면 함께 끝나 받아 둔 자료와 출발한 곳이 남지 않는다
@@ -97,8 +97,9 @@ export function useRoute(store) {
   const failed = Boolean(found?.failed);
 
   return {
-    start, locating, picking: picking && mode !== 'bus', problem, mode, routes, route: route?.error ? null : route, error: route?.error ?? null, steps: route?.steps ?? NONE, sights,
+    goal, start, locating, picking: picking && mode !== 'bus', problem, mode, routes, route: route?.error ? null : route, error: route?.error ?? null, steps: route?.steps ?? NONE, sights,
     loading: Boolean(start) && !found, failed, retry: () => setTries((n) => n + 1),
     setMode: setChosen, locate, pick, startPicking: () => { asked.current++; setLocating(false); setPicking(true); },
+    stopPicking: () => { setPicking(false); setProblem(null); },
   };
 }
