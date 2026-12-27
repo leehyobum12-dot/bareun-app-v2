@@ -242,3 +242,17 @@ test('보고 있는 지역의 식당을 앞에 두고, 다른 동네를 말하�
   assert.match(prompt, /\[찾는 지역\] 부산 해운대구\./)
   assert.match(prompt, /수영구 광안동/)
 })
+
+test('상황만 말해도 어울리는 메뉴의 식당을 앞에 둔다', () => {
+  const list = [
+    { id: 1, main_menu: '해장국' },
+    { id: 2, main_menu: '파스타' },
+    { id: 3, main_menu: '흑돼지구이' },
+    { id: 4, main_menu: '회' },
+  ]
+  const first = (q) => pickCandidates(list, [{ role: 'user', content: q }])[0].id
+  for (const q of ['연인과 데이트', 'A date night', '和恋人约会', '恋人とデート', 'Hẹn hò với người yêu']) assert.equal(first(q), 2, q)
+  for (const q of ['친구들과 한 끼', 'A meal with friends', '和朋友聚餐', '友達と食事', 'Ăn cùng bạn bè']) assert.equal(first(q), 3, q)
+  for (const q of ['혼자 간단히', 'A quick meal alone', '一个人简单吃', 'ひとりで手軽に', 'Ăn nhanh một mình']) assert.equal(first(q), 1, q)
+  assert.equal(first('회식하기 좋은 곳'), 3) // '회식'은 생선회가 아니다
+})
