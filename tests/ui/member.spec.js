@@ -131,11 +131,11 @@ test('사장님이 재고를 세고 직원을 더하고 매출을 적는다', as
   await page.getByRole('textbox', { name: '한 시간에 주는 돈(원)' }).fill('10000')
   await expect(page.getByText(/최저임금 .*보다 적어요/)).toBeVisible()
   await page.getByRole('textbox', { name: '한 시간에 주는 돈(원)' }).fill('11000')
+  db.rpc.my_store_team = () => ({ staff: [{ id: 's1', name: '민지', role: '', payType: 'hour', pay: 11000, rest: 0 }], shifts: [], pays: [], stock: [], ledger: [] })
   await page.getByRole('button', { name: '저장하기' }).click()
   await expect.poll(() => db.called('save_owner_staff')[0]?.p_data).toMatchObject({ name: '민지', payType: 'hour', pay: 11000 })
 
-  db.rpc.my_store_team = () => ({ staff: [{ id: 's1', name: '민지', role: '', payType: 'hour', pay: 11000, rest: 0 }], shifts: [], pays: [], stock: [], ledger: [] })
-  await page.reload()
+  await expect(page.locator('.sup-row', { hasText: '민지' })).toBeVisible()
   await open('직원', '근태 달력')
   await page.getByRole('button', { name: '병가', exact: true }).click()
   await expect.poll(() => db.called('save_owner_mark')[0]).toMatchObject({ p_staff: 's1', p_kind: 'sick' })

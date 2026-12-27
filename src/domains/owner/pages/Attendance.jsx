@@ -21,11 +21,13 @@ function DayRow({ store, row, day, past }) {
   const { busy, save } = useTeamSave(store.id)
   const { person, shifts, mark } = row
   const [time, setTime] = useState(null)
+  const [shiftId, setShiftId] = useState(newId) // 저장이 끊겨 다시 눌러도 두 번 쌓이지 않는다
   const set = (kind) => save(() => TeamApi.saveMark({ staff: person.id, day, kind }), kind ? `${markName[kind]}로 적었어요.` : '표시를 지웠어요.')
   const addShift = async (values) => {
-    const ok = await save(() => TeamApi.saveShift({ id: newId(), staff: person.id, day, start: values.start, end: values.end, rest: person.rest ?? 0 }), '근무를 적었어요.')
+    const ok = await save(() => TeamApi.saveShift({ id: shiftId, staff: person.id, day, start: values.start, end: values.end, rest: person.rest ?? 0 }), '근무를 적었어요.')
     if (!ok) return
     setTime(null)
+    setShiftId(newId())
     if (mark) await set('')
   }
   const press = (kind) => {
