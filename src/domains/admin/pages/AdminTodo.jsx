@@ -7,6 +7,7 @@ import EmptyState from '@/shared/ui/EmptyState'
 import Icon from '@/shared/ui/Icon'
 import { useToast } from '@/shared/ui/ToastProvider'
 import AdminPageHead from '../components/AdminPageHead'
+import RiskBanner from '../components/RiskBanner'
 import { Card } from '../components/UsageParts'
 import { AdminApi, todoQuery } from '../api/admin.api'
 import { CHORES, SWITCHES } from '../lib/toolNames'
@@ -137,6 +138,7 @@ export default function AdminTodo() {
           <EmptyState title="할 일을 불러오지 못했어요" description={error.message} actionLabel="다시 시도" onAction={() => refetch()} />
         ) : !data ? <div className="ow-loading">불러오는 중…</div> : (
           <>
+            <RiskBanner />
             <Now data={data} />
             <LicenseNotice />
             <Chores chores={data.chores} />
