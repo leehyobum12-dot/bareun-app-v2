@@ -1,6 +1,6 @@
 // src/app/router.jsx
 
-import { lazy, Suspense, useEffect, useRef } from 'react'
+import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import {
   createBrowserRouter,
   RouterProvider,
@@ -19,6 +19,7 @@ import { HEALTH_INPUT_ENABLED } from '@/core/config/env'
 import { startFirstLoad } from '@/domains/restaurant/lib/storeQueries'
 import { showLanguage, useLanguage } from '@/core/i18n'
 import { queryClient } from '@/app/providers/QueryProvider'
+import { introSeen, skipIntro } from '@/domains/welcome'
 import { getOnboardingResumePath } from '@/domains/onboarding/lib/resume'
 
 /* ── Lazy Pages ── */
@@ -33,6 +34,9 @@ if (window.location.pathname === '/' || window.location.pathname.startsWith('/r/
   loadHome().catch(() => {}) // 실패하면 화면을 그릴 때 다시 시도한다
   startFirstLoad(queryClient).catch(() => {}) // 실패하면 홈이 다시 받는다
 }
+const loadWelcome = () => import('@/domains/welcome/pages/Welcome')
+const Welcome = lazy(loadWelcome)
+if (window.location.pathname === '/' && !introSeen()) loadWelcome().catch(() => {})
 const Help = lazy(() => import('@/domains/support/pages/Help'))
 const Saved = lazy(() => import('@/domains/stamps/pages/Saved'))
 const Stamps = lazy(() => import('@/domains/stamps/pages/Stamps'))
@@ -80,6 +84,7 @@ const page = (Component) => (
 )
 /**
  * 누구나 보는 첫 화면 (지도·목록·가게 상세)
+ * - 이 기기에서 처음 연 사람 → 앱 소개 (식당 링크로 들어왔으면 건너뛴다)
  * - 로그인하지 않은 사람 → Home
  * - 가입을 마치지 않은 사람(약관·건강 정보 전) → 이어서 가입
  * - 가입이 필요한 기능을 누르고 로그인한 사람 → 그 기능
@@ -106,6 +111,8 @@ function Landing() {
   if (new URLSearchParams(search).get('guest') === '1' || pathname !== '/') {
     guestMode.current = true
   }
+  if (pathname !== '/') skipIntro()
+  const [, startHome] = useState(false)
   if (loading || feature) return <Loader />
   if (loadError) return <ConnectionError onRetry={retry} onLogout={logout} />
   if (user && !user.onboardingCompleted) return <Navigate to={getOnboardingResumePath(user)} replace />
@@ -113,6 +120,7 @@ function Landing() {
   if (user?.userType === 'admin' && !guestMode.current) {
     return <Navigate to="/admin" replace />
   }
+  if (!user && !introSeen()) return <Suspense fallback={<Loader />}><Welcome onStart={() => startHome(true)} /></Suspense>
   // 로그인 만료·로그아웃으로 사람이 바뀌면 이전 사람의 위치와 목록이 남지 않게 새로 그린다
   return (
     <Suspense fallback={<Loader />}>
@@ -240,6 +248,9 @@ const routes = [
       { path: '/r/:storeId', element: null },
     ],
   },
+
+  /* 앱 소개를 다시 보거나 홍보 링크로 쓰는 주소 */
+  { path: '/intro', element: page(Welcome) },
 
   /* 신고와 문의. 권리 침해 신고는 가입하지 않아도 할 수 있어야 한다 */
   { path: '/help', element: page(Help) },
