@@ -44,3 +44,4 @@ member_control
 # server_hardening
 # stamp_goals
 # usage_stats
+collect_watch

@@ -33,7 +33,7 @@ function watchRows(watch, now) {
   return [
     ...stores.dropped ? [row('앱에 보이는 식당이 갑자기 줄었어요', `${count(stores.before)}곳 → ${count(stores.shown)}곳`)] : [],
     ...jobs.filter((j) => j.state === 'stopped' || j.state === 'failed')
-      .map((j) => row(`자동 작업: ${j.name}`, j.state === 'failed' ? '마지막 실행 실패' : '멈춤')),
+      .map((j) => row(`자동 작업: ${j.name}`, j.note ?? (j.state === 'failed' ? '마지막 실행 실패' : '멈춤'))),
     ...sources.filter((s) => s.late)
       .map((s) => row(`오래된 자료: ${s.name}`, `${Math.floor((now - Date.parse(s.at)) / DAY)}일 전 자료, ${s.help}`)),
     ...behaviour.filter((b) => b.state === 'low')
