@@ -18,6 +18,7 @@ const MENU = [
     { view: 'dashboard', icon: 'dashboard', name: '한눈에 보기' },
     { view: 'say', icon: 'mic', name: '말로 적기' },
     { view: 'dates', within: ['date'], icon: 'calendar', name: '챙길 날짜' },
+    { view: 'support', icon: 'file-check', name: '지원사업' },
   ] },
   { group: '개인', items: [
     { view: 'schedule', icon: 'calendar', name: '내 일정' },
