@@ -16,6 +16,7 @@ const MENU = [
   { group: '오늘', items: [
     { view: 'dashboard', icon: 'dashboard', name: '한눈에 보기' },
     { view: 'dates', within: ['date'], icon: 'calendar', name: '챙길 날짜' },
+    { view: 'support', icon: 'file-check', name: '지원사업' },
   ] },
   { group: '개인', items: [
     { view: 'schedule', icon: 'calendar', name: '내 일정' },

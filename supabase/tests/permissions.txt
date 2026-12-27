@@ -123,6 +123,7 @@
 회원 기능     public.my_store_events(bigint)
 회원 기능     public.my_store_team(bigint)
 회원 기능     public.my_supply_orders(bigint)
+회원 기능     public.open_support_programs(text)
 회원 기능     public.recent_market_prices()
 회원 기능     public.recent_retail_prices()
 회원 기능     public.region_of_address(text)

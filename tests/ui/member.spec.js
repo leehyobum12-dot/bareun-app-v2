@@ -165,3 +165,20 @@ test('사장님이 재고를 세고 직원을 더하고 매출을 적는다', as
   await page.getByRole('button', { name: '적기', exact: true }).click()
   await expect.poll(() => db.called('save_owner_entry')[0]).toMatchObject({ p_category: 'card', p_amount: 350000 })
 })
+
+test('사장님이 우리 지역 지원사업을 보고 숨긴다', async ({ page, signIn, db }) => {
+  await signIn({ user_type: 'owner' })
+  db.tables.restaurants[1].owner_id = ME
+  db.tables.owner_verifications = [{ id: 'v1', restaurant_id: 2, owner_id: ME, status: 'approved', updated_at: ago(1) }]
+  const row = { org: '중소벤처기업부', sido: null, sigungu: null, field: '고용·창업', summary: '요약', target: '소상공인', due_text: '상시신청', due_end: null, url: 'https://plus.gov.kr/a', checked: '2026-01-01' }
+  db.rpc.open_support_programs = () => [{ ...row, id: 'a', name: '노란우산 장려금' }]
+  await page.goto('/owner')
+  await page.getByRole('button', { name: '로그아웃' }).waitFor({ state: 'attached' })
+  await page.evaluate(() => history.pushState({ usr: { view: 'support' }, key: 'sp' }, ''))
+  await page.reload()
+  await expect(page.getByText('노란우산 장려금')).toBeVisible()
+  await page.getByRole('button', { name: '관심 없어요' }).click()
+  await expect(page.getByText('노란우산 장려금')).toBeHidden()
+  await page.getByRole('button', { name: '숨긴 1건 다시 보기' }).click()
+  await expect(page.getByText('노란우산 장려금')).toBeVisible()
+})
