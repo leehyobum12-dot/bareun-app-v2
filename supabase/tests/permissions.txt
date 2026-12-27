@@ -70,6 +70,7 @@
 회원 기능     public.admin_ping()
 회원 기능     public.admin_review_checks(uuid)
 회원 기능     public.admin_reviews()
+회원 기능     public.admin_risks()
 회원 기능     public.admin_security()
 회원 기능     public.admin_sessions()
 회원 기능     public.admin_set_local_menu(bigint,text)

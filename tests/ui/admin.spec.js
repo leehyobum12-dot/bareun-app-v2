@@ -100,3 +100,34 @@ test('신고를 종류로 고르고 같은 식당끼리 모아 본다', async ({
   await page.getByRole('group', { name: '종류' }).getByRole('button', { name: '식당 정보' }).click()
   await expect.poll(() => db.called('admin_feedback').at(-1)).toMatchObject({ p_store: 2, p_kind: 'report' })
 })
+
+const risks = () => {
+  const day = (i) => new Date(Date.now() - i * 86_400_000).toISOString().slice(0, 10)
+  return {
+    days: [186, 147, 129, 102].map((mb, i) => ({ day: day(i), db: mb * 1048576, files: 203 * 1048576, chat: 5, chat_limit: 150 })).reverse(),
+    tables: [{ name: 'restaurants', bytes: 80 * 1048576 }, { name: 'pipeline_candidates', bytes: 76 * 1048576 }, { name: 'spatial_ref_sys', bytes: 7 * 1048576 }],
+    started_at: ago(5), connections: 12, max_connections: 60, visits: 0, visit_days: 0, day_visits: 0,
+    slow: [{ name: 'restaurants', role: 'anon', calls: 109, usual_ms: 20, worst_ms: 1847 }, { name: 'local_list', role: 'anon', calls: 7, usual_ms: 135, worst_ms: 824 }],
+  }
+}
+
+test('문제 예측에서 가까운 문제와 손님이 늘 때를 보고 공지 초안을 쓴다', async ({ page, db }) => {
+  Object.assign(db.rpc, { admin_risks: risks, admin_local: () => ({ licensed: 1, as_of: ago(0), rows: [] }), admin_notices: () => ({ notices: [], switches: [] }) })
+  await page.goto('/admin/todo')
+  await page.getByRole('link', { name: /DB 저장 공간이 가득 차는 문제/ }).click()
+  await expect(page.getByRole('heading', { name: '지금 준비할 문제가 1가지 있어요' })).toBeVisible()
+  await expect(page.getByText(/약 11일 뒤에 가득 차요/)).toBeVisible()
+  await page.getByRole('button', { name: '10,000회' }).click()
+  await expect(page.getByRole('status').filter({ hasText: '하루 10,000회면' })).toContainText('모두 4가지')
+  await page.getByText('방송이나 SNS로 손님이 갑자기 몰릴 때').click()
+  await page.getByRole('link', { name: '손님에게 공지 쓰기' }).click()
+  await expect(page.getByLabel('공지 내용')).toHaveValue(/화면이 조금 느릴 수 있어요/)
+})
+
+test('지금 숫자를 읽지 못해도 상황별 할 일은 볼 수 있다', async ({ page, db }) => {
+  db.fail.add('admin_risks')
+  await page.goto('/admin/risks')
+  await expect(page.getByText('지금 숫자를 불러오지 못했어요')).toBeVisible({ timeout: 20_000 })
+  await page.getByText('사이트가 아예 열리지 않을 때').click()
+  await expect(page.getByRole('link', { name: 'Vercel 장애 안내' })).toBeVisible()
+})
