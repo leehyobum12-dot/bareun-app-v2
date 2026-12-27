@@ -25,7 +25,7 @@
 | | 지도: 필터에 맞는 식당을 지도에 핀으로 표시. 전국 시·도 그림과 지역별 상세 지도(MapLibre, 자체 지도 자료) |
 | | 내 위치: 반경 3km 안의 식당과 거리 표시. 위치를 쓰지 않을 때 목록은 20곳씩 무한 스크롤 |
 | | 식당 카드: 나트륨 배지(한 끼 700mg 이하 낮음 · 1,500mg 이하 보통 · 그 이상 높음, `src/shared/utils/sodium.js`)와 국가 인증 배지 4종(식품안심업소 · 모범음식점 · 나트륨 줄이기 실천음식점 · 안심식당) |
-| | 가게 상세(주소 `/r/:storeId`로 바로 열림), 예약하기(가게의 네이버 링크), 길찾기(제주는 앱 안에서 자동차와 도보 경로, 걸리는 시간, 꺾는 곳, 가게 근처 건물을 보여 줌. 다른 지역과 음성 안내는 카카오맵을 열어 가게 위치만 넘김) |
+| | 가게 상세(주소 `/r/:storeId`로 바로 열림), 예약하기(가게의 네이버 링크), 길찾기(제주는 앱 안에서 자동차와 도보 경로, 걸리는 시간, 꺾는 곳, 가게 근처 건물, 가까운 정류장에 올 버스와 버스가 있는 자리를 보여 줌. 다른 지역과 음성 안내는 카카오맵을 열어 가게 위치만 넘김) |
 | | 오늘 여기 어때요(`/today`): 식당 3곳 뽑기. 같이 고르기(`/pick/:id`): 링크를 보내 친구와 투표해 고름 |
 | | 식당 저장 · 다녀온 기록 · 밥도장(`/stamps`): 등급, 동네 길잡이 배지, 이번 달 목표 |
 | | 밥 일기(`/diary`): 다녀온 날의 달력과 목록, 느낌과 한 줄 메모(본인만 봄) |
@@ -75,7 +75,7 @@ src/
 │  ├─ auth/          로그인
 │  ├─ onboarding/    약관 · 건강 정보
 │  ├─ restaurant/    홈 (검색 · 필터 · 지도 · 상세)
-│  ├─ route/         앱 안 길찾기 (경로 계산 · 꺾는 곳 안내, 지금은 제주만)
+│  ├─ route/         앱 안 길찾기 (경로 계산 · 꺾는 곳 안내 · 정류장과 버스, 지금은 제주만)
 │  ├─ picks/         오늘 여기 어때요 · 같이 고르기
 │  ├─ stamps/        식당 저장 · 밥도장
 │  ├─ local/         동네 손맛 (손님 추천 식당)
@@ -85,7 +85,7 @@ src/
 │  ├─ owner/         사장님 (가게 찾기 · 등록 · 수정, 메뉴 관리, 라운지 · 발주)
 │  └─ admin/         관리자 (통계, 인증 심사, 식당 관리, 신고 · 문의, 모니터링)
 └─ sw.js           서비스 워커
-supabase/functions/  Edge Functions: delete-account, send-push, ai-chat, monitor, market-prices, retail-prices, check-business, chain-brands
+supabase/functions/  Edge Functions: delete-account, send-push, ai-chat, monitor, market-prices, retail-prices, check-business, chain-brands, bus
 cloudflare/          Cloudflare Workers (보안 헤더 · 봇 차단 · 광고 정책)
 tools/map/           지도 자료 만들기
 docs/DESIGN.md       디자인 규칙 (색 · 글씨 · 모양 · 움직임, 충돌 없이 고치는 방법)
@@ -193,6 +193,7 @@ Edge Function이 쓰는 키는 Supabase Edge Function의 비밀 값(Secrets)에 
 
 - `send-push`, `monitor`: `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`. 선택: `SLACK_WEBHOOK_URL`(슬랙 웹훅 주소. 넣으면 모니터링 알림이 그 채널로도 감), `SLACK_DAILY_WEBHOOK_URL`(아침 요약을 받을 채널의 웹훅 주소. 없으면 요약도 같은 채널로 감)
 - `market-prices`: `DATA_GO_KR_KEY` (공공데이터포털)
+- `bus`: `DATA_GO_KR_KEY`. 공공데이터포털에서 15098534, 15098530, 15098533(국토교통부)과 15000303, 15000332(서울)의 활용신청이 필요합니다. 서울 자료는 해외에서 부르면 답하지 않아 앱이 서울 리전을 골라 부릅니다. 강릉, 동해, 삼척처럼 자료가 없는 도시도 있습니다
 - `ai-chat`: `CLOUDFLARE_ACCOUNT_ID`, `CLOUDFLARE_API_TOKEN` (Cloudflare Workers AI 무료 요금제). 선택: `AI_CHAT_USER_DAILY_LIMIT`(기본 20), `AI_CHAT_TOTAL_DAILY_LIMIT`(기본 150)
 
 AI 채팅을 켜는 순서: `supabase/sql/ai_chat.sql` 실행, 비밀 값 등록, `ai-chat` 배포, 주소 뒤에 `?ai-test=1`을 붙여 그 탭에서만 시험, `VITE_AI_CHAT_ENABLED=true`로 다시 배포(`.env.production`). 규칙 시험은 `npm test`로 돌립니다. 병, 약, 증상 질문에 답하는 경계선은 `guard.js`에 있고, 놓친 질문은 `guard.questions.js`에 더합니다.

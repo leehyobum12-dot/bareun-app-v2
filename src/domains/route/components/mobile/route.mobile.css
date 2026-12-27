@@ -23,6 +23,10 @@
     overscroll-behavior: contain;
     border-top: 1px solid var(--line);
   }
+  /* 버스를 볼 때도 지도가 절반쯤 보이게 한다 */
+  .rt-sheet .rt-bus {
+    max-height: 40dvh;
+  }
   .rt-actions {
     display: grid;
     grid-auto-flow: column;

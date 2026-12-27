@@ -87,6 +87,31 @@ test('앱 안에서 가는 길을 찾고 입체 지도를 평면으로 바꾼다
   await expect(page.locator('.rd-scroll')).toContainText('갈치조림')
 })
 
+test('가게 근처 정류장에 올 버스와 버스가 있는 자리를 보여 준다', async ({ page, context, db }) => {
+  await context.grantPermissions(['geolocation'])
+  await context.setGeolocation({ latitude: 33.4632, longitude: 126.3105, accuracy: 10 })
+  await page.goto('/r/2')
+  await page.locator('.rd-actions').getByRole('button', { name: '길찾기' }).click()
+  await page.getByRole('button', { name: '버스', exact: true }).click()
+  const line = page.getByRole('button', { name: /^202/ })
+  await expect(line).toContainText('7분 뒤')
+  await expect(line).toContainText('정류장 4개 전')
+  await line.click()
+  await expect(line).toHaveAttribute('aria-pressed', 'true')
+  await expect(page.getByText('지도에 202번 버스 1대가 보여요.')).toBeVisible()
+  await page.getByRole('button', { name: /^애월리사무소/ }).click()
+  await expect(page.getByRole('button', { name: /^애월리사무소/ })).toHaveAttribute('aria-expanded', 'true')
+  const asked = db.calls.filter((c) => c.name === 'bus').map((c) => c.body)
+  expect(asked[0]).toEqual({ action: 'stops', store: 2 }) // 손님 위치는 보내지 않는다
+  expect(JSON.stringify(asked)).not.toMatch(/33\.46|126\.31/)
+  db.fail.add('bus')
+  await page.goto('/')
+  await page.goto('/r/2')
+  await page.locator('.rd-actions').getByRole('button', { name: '길찾기' }).click()
+  await page.getByRole('button', { name: '버스', exact: true }).click()
+  await expect(page.getByText('버스 정보를 불러오지 못했어요.')).toBeVisible({ timeout: 15_000 })
+})
+
 test('없는 식당 주소는 안내한다', async ({ page }) => {
   await page.goto('/r/99999')
   await expect(page.getByText('식당을 찾을 수 없습니다.').first()).toBeVisible()

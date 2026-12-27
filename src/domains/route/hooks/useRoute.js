@@ -85,12 +85,12 @@ export function useRoute(store) {
     return { car: findRoute(graph, start.at, goal, 'car'), walk: findRoute(graph, start.at, goal, 'walk') };
   }, [graph, start, goal]);
   const mode = chosen ?? (routes && !routes.walk.error && (routes.walk.meters < WALK_FIRST || routes.car.error) ? 'walk' : 'car');
-  const route = routes?.[mode] ?? null;
+  const route = routes?.[mode] ?? null; // 버스를 볼 때는 경로가 없다
   const steps = useMemo(() => (route && !route.error ? guide(graph, route) : []), [graph, route]);
   const sights = useMemo(() => (graph && goal ? sightsAround(graph, goal, store.store_name) : []), [graph, goal, store?.store_name]);
 
   return {
-    start, locating, picking, problem, mode, routes, route: route?.error ? null : route, error: route?.error ?? null, steps, sights,
+    start, locating, picking: picking && mode !== 'bus', problem, mode, routes, route: route?.error ? null : route, error: route?.error ?? null, steps, sights,
     loading: Boolean(start) && !graph && !isError, failed: isError, retry: refetch,
     setMode: setChosen, locate, pick, startPicking: () => { asked.current++; setLocating(false); setPicking(true); },
   };

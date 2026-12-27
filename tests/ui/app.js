@@ -26,6 +26,15 @@ const stores = () => [
   store(4, '서귀밥상', { sigungu: '서귀포시', region: '서귀포시 성산읍', si: '서귀포시', emd: '성산읍', road_name: '제주특별자치도 서귀포시 성산읍 성산로 4', lat: 33.43, lng: 126.91 }),
 ]
 
+const BUS = {
+  stops: { stops: [
+    { city: '39', id: 'JEB1', name: '애월항', number: null, lat: 33.4625, lng: 126.3325, meters: 72 },
+    { city: '39', id: 'JEB2', name: '애월리사무소', number: null, lat: 33.4631, lng: 126.3301, meters: 214 },
+  ] },
+  arrivals: { arrivals: [{ route: 'R202', number: '202', kind: '간선버스', seconds: 420, stops: 4, low: true }] },
+  buses: { buses: [{ id: '제주1', order: 10, stop: '하귀', lat: 33.47, lng: 126.34 }] },
+}
+
 /** 고른 조건에 맞는 줄. 앱이 식당을 받을 때 쓰는 조건만 안다 */
 function pick(rows, url) {
   const search = decodeURIComponent(url.search)
@@ -84,7 +93,7 @@ async function answer(route, db) {
 
   if (area === 'auth') return name === 'logout' ? route.fulfill({ status: 204, headers: CORS }) : send(db.user)
   if (area === 'storage') return send(url.pathname.includes('/sign/') ? { signedURL: '/object/sign/x?token=1' } : { Key: 'k', path: 'x', Id: '1' })
-  if (area === 'functions') return send({ success: true })
+  if (area === 'functions') return send(name === 'bus' ? BUS[body?.action] ?? {} : { success: true })
   if (rest[0] === 'rpc') {
     if (db.rpc[name]) return send((await db.rpc[name](body ?? {})) ?? null)
     db.unknown.add(`rpc ${name}`)

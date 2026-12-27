@@ -44,3 +44,10 @@ enabled = true
 verify_jwt = false
 import_map = "./functions/chain-brands/deno.json"
 entrypoint = "./functions/chain-brands/index.ts"
+
+# 로그인하지 않은 손님도 쓴다. 앱의 공개 키는 JWT가 아니어서 함수 안에서 우리 앱에서 온 요청인지 본다
+[functions.bus]
+enabled = true
+verify_jwt = false
+import_map = "./functions/bus/deno.json"
+entrypoint = "./functions/bus/index.ts"

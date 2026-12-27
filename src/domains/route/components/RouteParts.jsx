@@ -5,7 +5,11 @@ import { formatDistance } from '@/domains/restaurant/lib/distance';
 import { tr } from '@/core/i18n';
 import { formatTime, localName, stepIcon, stepTitle } from '../lib/format';
 
-const MODES = [{ mode: 'car', icon: 'car' }, { mode: 'walk', icon: 'footprints' }];
+const MODES = [
+  { mode: 'car', icon: 'car', name: () => tr('자동차') },
+  { mode: 'bus', icon: 'bus', name: () => tr('버스') },
+  { mode: 'walk', icon: 'footprints', name: () => tr('도보') },
+];
 
 export function ModeTabs({ route: { mode, setMode, routes } }) {
   return (
@@ -15,7 +19,7 @@ export function ModeTabs({ route: { mode, setMode, routes } }) {
         return (
           <button key={m.mode} type="button" aria-pressed={mode === m.mode} onClick={() => setMode(m.mode)}>
             <Icon name={m.icon} size={20} />
-            <span>{m.mode === 'car' ? tr('자동차') : tr('도보')}</span>
+            <span>{m.name()}</span>
             {found && !found.error && <b>{formatTime(found.seconds)}</b>}
           </button>
         );

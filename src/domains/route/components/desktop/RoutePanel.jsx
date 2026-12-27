@@ -4,13 +4,15 @@ import Button from '@/shared/ui/Button';
 import Icon from '@/shared/ui/Icon';
 import { storeName, tr } from '@/core/i18n';
 import { ModeTabs, Sights, StartRow, Steps, Summary } from '../RouteParts';
+import BusStops from '../BusParts';
 import '../route.css';
 import './route.desktop.css';
 
-export default function RoutePanel({ store, route, focused, onFocus, onClose, onNavigate }) {
+export default function RoutePanel({ store, route, bus, focused, onFocus, onClose, onNavigate }) {
   const head = useRef(null);
   useEffect(() => { head.current.focus(); }, []);
   const ready = Boolean(route.route) && !route.picking;
+  const riding = route.mode === 'bus';
   return (
     <div className="dir-overlay rd-overlay open">
       <section className="dir-card rd-card rt rt-panel" aria-labelledby="rt-title">
@@ -20,12 +22,12 @@ export default function RoutePanel({ store, route, focused, onFocus, onClose, on
         </header>
         <div className="rt-top">
           <ModeTabs route={route} />
-          <StartRow route={route} />
-          <Summary route={route} />
+          {!riding && <><StartRow route={route} /><Summary route={route} /></>}
         </div>
         <div className="rt-more">
+          {riding && <BusStops bus={bus} />}
           {ready && <Steps route={route} focused={focused} onFocus={onFocus} />}
-          <Sights route={route} />
+          {!riding && <Sights route={route} />}
         </div>
         <div className="rd-actions">
           <Button size="lg" variant="ghost" onClick={onNavigate}><Icon name="navigation" size={20} />{tr('카카오맵으로 안내')}</Button>

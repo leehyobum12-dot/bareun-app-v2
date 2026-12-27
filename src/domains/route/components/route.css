@@ -35,7 +35,8 @@
 }
 .rt-modes {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
   gap: 8px;
 }
 .rt-modes button {
@@ -189,7 +190,99 @@
   color: var(--ink-500);
   font-size: var(--text-sm);
 }
+.bus-stops h3 {
+  padding: 8px 0 4px;
+  font-size: var(--text-sm);
+  font-weight: 700;
+}
+.bus-stops section {
+  border-bottom: 1px solid var(--line);
+}
+.bus-stop {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: var(--touch-lg);
+  padding: 8px 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  text-align: left;
+}
+.bus-stop .icon {
+  flex: none;
+  color: var(--ink-500);
+}
+.bus-stop strong {
+  display: block;
+  font-weight: 600;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+.bus-stop[aria-expanded='true'] .icon {
+  color: var(--brand-600);
+}
+.bus-stops small {
+  display: block;
+  color: var(--ink-500);
+  font-size: var(--text-sm);
+  font-weight: 500;
+}
+.bus-lines {
+  margin: 0 0 8px;
+  padding: 0;
+  list-style: none;
+}
+.bus-lines button {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: var(--touch-lg);
+  padding: 8px 12px;
+  border: 0;
+  border-radius: var(--r-md);
+  background: none;
+  color: inherit;
+  line-height: 1.4;
+  text-align: left;
+  word-break: keep-all;
+}
+.bus-lines strong {
+  flex: none;
+  min-width: 64px;
+  max-width: 96px;
+  font-size: var(--text-lg);
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+.bus-lines b {
+  font-weight: 600;
+  color: var(--brand-700);
+}
+.bus-lines .icon {
+  flex: none;
+  margin-left: auto;
+  color: var(--ink-500);
+}
+.bus-lines [aria-pressed='true'] {
+  background: var(--brand-50);
+}
+.bus-lines [aria-pressed='true'] .icon {
+  color: var(--brand-600);
+}
+.bus-stops .rt-note {
+  padding: 4px 0 12px;
+}
+.bus-stops .bus-source {
+  padding: 12px 0;
+  color: var(--ink-500);
+  font-size: var(--text-xs);
+}
 @media (hover: hover) {
+  .bus-lines button:hover,
+  .bus-stop:hover,
   .rt-steps button:hover {
     background: var(--gray-50);
   }
