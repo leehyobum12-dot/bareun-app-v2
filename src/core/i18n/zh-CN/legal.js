@@ -397,6 +397,8 @@ export const legal = {
     '韩国消费者院“参价格”生活必需品价格信息',
   '지도':
     '地图',
+  '출발지 찾기의 장소 이름: Overture Maps Foundation을 통해 받은 Meta, Microsoft(CDLA Permissive 2.0), Foursquare(Apache 2.0) 자료':
+    '出发地搜索中的地点名称：通过 Overture Maps Foundation 获取的 Meta、Microsoft（CDLA Permissive 2.0）和 Foursquare（Apache 2.0）数据',
   '© OpenStreetMap 기여자(ODbL), Overture Maps Foundation':
     '© OpenStreetMap 贡献者（ODbL）、Overture Maps Foundation',
   '알아두실 점':

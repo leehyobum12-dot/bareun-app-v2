@@ -44,7 +44,7 @@ function Failed({ onRetry }) {
   return <div className="rt-note" role="alert"><p>{tr('버스 정보를 불러오지 못했어요.')}</p><Button size="sm" onClick={() => onRetry()}>{tr('다시 시도')}</Button></div>;
 }
 
-export default function BusStops({ bus }) {
+export default function BusStops({ bus, walk }) {
   const { stops, list, stop, chooseStop } = bus;
   if (stops.isError) return <Failed onRetry={stops.refetch} />;
   if (stops.isPending) return <p className="rt-note" role="status">{tr('가게 근처 정류장을 찾고 있어요.')}</p>;
@@ -58,6 +58,7 @@ export default function BusStops({ bus }) {
             <Icon name="bus" size={20} />
             <span><strong>{localName(s.name)}</strong><small>{[s.number, tr('가게에서 {distance}', { distance: formatDistance(s.meters) })].filter(Boolean).join(' · ')}</small></span>
           </button>
+          {s === stop && walk && <p className="bus-walk"><Icon name="footprints" size={18} />{tr('가게까지 걸어서 {time}', { time: formatTime(walk.seconds) })}<small>{formatDistance(walk.meters)}</small></p>}
           {s === stop && <Arrivals bus={bus} />}
         </section>
       ))}

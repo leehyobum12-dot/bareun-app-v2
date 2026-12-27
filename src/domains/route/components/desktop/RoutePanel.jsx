@@ -3,12 +3,12 @@ import { useEffect, useRef } from 'react';
 import Button from '@/shared/ui/Button';
 import Icon from '@/shared/ui/Icon';
 import { storeName, tr } from '@/core/i18n';
-import { ModeTabs, Sights, StartRow, Steps, Summary } from '../RouteParts';
+import { ModeTabs, Sights, StartPicker, StartRow, Steps, Summary } from '../RouteParts';
 import BusStops from '../BusParts';
 import '../route.css';
 import './route.desktop.css';
 
-export default function RoutePanel({ store, route, bus, focused, onFocus, onClose, onNavigate }) {
+export default function RoutePanel({ store, route, bus, stopWalk, focused, onFocus, onClose, onNavigate }) {
   const head = useRef(null);
   useEffect(() => { head.current.focus(); }, []);
   const ready = Boolean(route.route) && !route.picking;
@@ -22,12 +22,12 @@ export default function RoutePanel({ store, route, bus, focused, onFocus, onClos
         </header>
         <div className="rt-top">
           <ModeTabs route={route} />
-          {!riding && <><StartRow route={route} /><Summary route={route} /></>}
+          {!riding && (route.picking ? <StartPicker route={route} autoFocus /> : <><StartRow route={route} /><Summary route={route} /></>)}
         </div>
         <div className="rt-more">
-          {riding && <BusStops bus={bus} />}
+          {riding && <BusStops bus={bus} walk={stopWalk} />}
           {ready && <Steps route={route} focused={focused} onFocus={onFocus} />}
-          {!riding && <Sights route={route} />}
+          {!riding && !route.picking && <Sights route={route} />}
         </div>
         <div className="rd-actions">
           <Button size="lg" variant="ghost" onClick={onNavigate}><Icon name="navigation" size={20} />{tr('카카오맵으로 안내')}</Button>

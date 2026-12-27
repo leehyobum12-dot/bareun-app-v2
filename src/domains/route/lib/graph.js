@@ -27,7 +27,7 @@ export function unpack(packed) {
     data[key] = new TYPES[type](buffer, at, length);
     at += data[key].byteLength;
   }
-  return { ...data, unit: head.unit, names: head.names, sights: head.sights };
+  return { ...head, ...data };
 }
 
 /** 연결된 길과 길이, 칸을 미리 계산해 둔다 */
