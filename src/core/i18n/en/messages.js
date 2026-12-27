@@ -588,6 +588,8 @@ export const messages = {
   '답변 완료': 'Answered',
   '답변': 'Reply',
   '종류': 'Type',
+  "이용이 제한된 계정이에요. 신고 · 문의에서 문의해 주세요.":
+    "This account is restricted. Please contact us through Report · Ask.",
   '지금은 신고와 문의를 받지 않고 있어요. 잠시 후 다시 시도해 주세요.': "We aren't taking reports or questions right now. Please try again in a moment.",
   '로그인하고 문의하기': 'Log in to ask a question',
   '답변을 앱 알림으로 보내 드리려면 로그인이 필요해요. 전화번호나 영업시간이 틀린 식당은 로그인하지 않아도 식당 상세의 ‘정보가 달라요’로 알려 주실 수 있어요.': 'We send replies as app notifications, so you need to log in. If a restaurant\'s phone number or hours are wrong, you can tell us without logging in: tap "Report wrong info" on its page.',

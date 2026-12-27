@@ -583,6 +583,8 @@ export const messages = {
   '답변 완료': 'Đã trả lời',
   '답변': 'Trả lời',
   '종류': 'Loại',
+  "이용이 제한된 계정이에요. 신고 · 문의에서 문의해 주세요.":
+    "Tài khoản này đang bị hạn chế. Vui lòng liên hệ qua Báo cáo · Hỏi đáp.",
   '지금은 신고와 문의를 받지 않고 있어요. 잠시 후 다시 시도해 주세요.': 'Hiện chúng tôi không nhận báo cáo và câu hỏi. Vui lòng thử lại sau.',
   '로그인하고 문의하기': 'Đăng nhập để hỏi',
   '답변을 앱 알림으로 보내 드리려면 로그인이 필요해요. 전화번호나 영업시간이 틀린 식당은 로그인하지 않아도 식당 상세의 ‘정보가 달라요’로 알려 주실 수 있어요.': 'Bạn cần đăng nhập để nhận trả lời qua thông báo của ứng dụng. Nếu số điện thoại hoặc giờ mở cửa của quán sai, bạn có thể báo qua "Thông tin chưa đúng" ở trang của quán mà không cần đăng nhập.',

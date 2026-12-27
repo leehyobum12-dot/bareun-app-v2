@@ -34,6 +34,14 @@ export const legal = {
     "1. Anyone can report content that violates their rights (copyright, portrait rights and so on) on the 'Report · Ask' screen of the app. If restaurant information is wrong, you can report it with 'Report wrong info' on the restaurant page without logging in. You can also report either by email to leehyobum12@gmail.com; please say which restaurant and which content you mean.",
   '2. 회사는 내용을 확인해 고치거나 지우고, 연락처를 남긴 분에게 결과를 알립니다. 확인하는 동안 그 내용을 잠시 가릴 수 있습니다.':
     '2. The Company checks the content, corrects or deletes it, and tells the result to those who left their contact. The content may be hidden for a while during the check.',
+  "제6조 (이용 제한)":
+    "Article 6 (Restrictions on use)",
+  "1. 회사는 거짓 신고, 광고나 장난 글, 남의 권리를 침해하는 내용을 올리는 등 서비스를 해치는 회원의 글쓰기를 일정 기간 또는 계속 제한할 수 있습니다. 제한된 회원이 글을 올리려고 하면 제한된 사실을 알립니다. 식당 보기와 저장, 문의, 탈퇴는 그대로 할 수 있습니다.":
+    "1. The Company may restrict posting, for a period or permanently, by members who harm the Service, for example by filing false reports, posting advertising or prank content, or posting content that violates others' rights. A restricted member is told of the restriction when trying to post. Viewing and saving restaurants, sending inquiries and deleting the account remain available.",
+  "2. 제한에 이의가 있으면 '신고 · 문의'의 문의로 알릴 수 있으며, 회사는 확인한 뒤 결과를 알립니다.":
+    "2. If you disagree with a restriction, you can tell us with an inquiry on 'Report · Ask'. The Company reviews it and tells you the result.",
+  "글쓰기를 제한한 경우(해당 회원만): 제한한 사유, 기간, 제한한 때. 제한을 풀거나 탈퇴하면 지웁니다.":
+    "If posting is restricted (that member only): the reason, the period and when it was restricted. It is deleted when the restriction is lifted or the account is deleted.",
   '바른인증식당 위치기반서비스 이용약관':
     'Bareun Certified Restaurants Location Service Terms',
   '본 약관은 회사가 제공하는 위치기반서비스에 대해 회사와 개인위치정보주체(이하 "사용자") 간의 권리·의무 및 책임 사항을 규정함을 목적으로 합니다.':

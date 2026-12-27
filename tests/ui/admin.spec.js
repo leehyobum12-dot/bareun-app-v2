@@ -63,10 +63,42 @@ test('서류를 심사하고 승인한다', async ({ page, db }) => {
   })
   await page.goto('/admin/reviews')
   await expect(page.getByText('애월갈치').first()).toBeVisible()
+  await page.getByRole('textbox', { name: '심사 신청 찾기' }).fill('없는 가게')
+  await expect(page.getByText('맞는 신청이 없어요')).toBeVisible()
+  await page.getByRole('textbox', { name: '심사 신청 찾기' }).fill('1234567890')
   await page.getByRole('button', { name: '승인하기' }).click()
   await confirmBox(page).getByRole('button').last().click()
   await expect(page.getByText('승인 처리되었습니다').first()).toBeVisible()
   expect(db.called('approve_restaurant')[0]).toMatchObject({ p_verification_id: 'v1' })
+})
+
+test('회원을 찾아 글쓰기를 멈춘다', async ({ page, db }) => {
+  let member = { id: 'u1', nickname: '광고왕', email: 'ad@example.com', provider: 'kakao', user_type: 'user', created_at: ago(100), last_sign_in_at: ago(1), reason: null, until: null, blocked: false, reports: 4, picks: 2, tips: 0, stores: 0 }
+  Object.assign(db.rpc, {
+    admin_members: () => ({ total: 1, size: 20, rows: [member] }),
+    admin_block_member: ({ p_reason }) => { member = { ...member, blocked: true, reason: p_reason }; return null },
+    admin_unblock_member: () => { member = { ...member, blocked: false }; return true },
+  })
+  await page.goto('/admin/members')
+  await expect(page.getByText('광고왕')).toBeVisible()
+  await page.getByRole('button', { name: '멈추기', exact: true }).click()
+  await page.getByRole('textbox', { name: '사유' }).fill('광고 글을 올림')
+  await page.getByRole('dialog').getByRole('button', { name: '멈추기' }).click()
+  await expect(page.getByText('풀 때까지 멈춤', { exact: false }).or(page.getByText('광고 글을 올림', { exact: false })).first()).toBeVisible()
+  expect(db.called('admin_block_member')).toEqual([{ p_user: 'u1', p_reason: '광고 글을 올림', p_days: 7 }])
+  await page.getByRole('button', { name: '풀기' }).click()
+  await confirmBox(page).getByRole('button', { name: '풀기' }).click()
+  await expect(page.getByRole('button', { name: '멈추기', exact: true })).toBeVisible()
+})
+
+test('신고를 종류로 고르고 같은 식당끼리 모아 본다', async ({ page, db }) => {
+  const report = { id: 1, kind: 'report', reason: 'closed', body: '문을 닫았어요', contact: null, status: 'open', reply: null, created_at: ago(2), restaurant_id: 2, store_name: '애월갈치', is_closed: false, store_phone: null, nickname: '손님', same_store: 3 }
+  Object.assign(db.rpc, { admin_feedback: () => [report], admin_menu_tips: () => [], admin_closed_evidence: () => ({ rows: [] }) })
+  await page.goto('/admin/feedback')
+  await page.getByRole('button', { name: '이 식당 3건 모아 보기' }).click()
+  await expect(page.getByRole('button', { name: '애월갈치만 보는 중 · 해제' })).toBeVisible()
+  await page.getByRole('group', { name: '종류' }).getByRole('button', { name: '식당 정보' }).click()
+  await expect.poll(() => db.called('admin_feedback').at(-1)).toMatchObject({ p_store: 2, p_kind: 'report' })
 })
 
 const risks = () => {

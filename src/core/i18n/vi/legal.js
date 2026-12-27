@@ -33,6 +33,14 @@ export const legal = {
     '1. Bất kỳ ai cũng có thể báo nội dung vi phạm quyền của mình (bản quyền, quyền hình ảnh, v.v.) ở màn hình "Báo cáo · Hỏi đáp" của ứng dụng. Nếu thông tin nhà hàng sai, bạn có thể báo qua "Thông tin chưa đúng" ở trang nhà hàng mà không cần đăng nhập. Cả hai trường hợp đều có thể gửi email đến leehyobum12@gmail.com; khi đó hãy ghi rõ quán nào và nội dung nào.',
   '2. 회사는 내용을 확인해 고치거나 지우고, 연락처를 남긴 분에게 결과를 알립니다. 확인하는 동안 그 내용을 잠시 가릴 수 있습니다.':
     '2. Công ty kiểm tra, sửa hoặc xóa nội dung và báo kết quả cho người đã để lại liên hệ. Trong lúc kiểm tra, nội dung đó có thể tạm thời bị ẩn.',
+  "제6조 (이용 제한)":
+    "Điều 6 (Hạn chế sử dụng)",
+  "1. 회사는 거짓 신고, 광고나 장난 글, 남의 권리를 침해하는 내용을 올리는 등 서비스를 해치는 회원의 글쓰기를 일정 기간 또는 계속 제한할 수 있습니다. 제한된 회원이 글을 올리려고 하면 제한된 사실을 알립니다. 식당 보기와 저장, 문의, 탈퇴는 그대로 할 수 있습니다.":
+    "1. Công ty có thể hạn chế việc đăng nội dung, trong một thời gian hoặc lâu dài, đối với thành viên gây hại cho Dịch vụ, ví dụ báo cáo sai, đăng quảng cáo hoặc nội dung đùa nghịch, hoặc đăng nội dung xâm phạm quyền của người khác. Khi thành viên bị hạn chế định đăng, hệ thống sẽ thông báo về việc hạn chế. Vẫn có thể xem và lưu nhà hàng, gửi câu hỏi và xóa tài khoản.",
+  "2. 제한에 이의가 있으면 '신고 · 문의'의 문의로 알릴 수 있으며, 회사는 확인한 뒤 결과를 알립니다.":
+    "2. Nếu không đồng ý với việc hạn chế, bạn có thể gửi câu hỏi tại 'Báo cáo · Hỏi đáp'. Công ty sẽ kiểm tra và thông báo kết quả.",
+  "글쓰기를 제한한 경우(해당 회원만): 제한한 사유, 기간, 제한한 때. 제한을 풀거나 탈퇴하면 지웁니다.":
+    "Khi việc đăng nội dung bị hạn chế (chỉ với thành viên đó): lý do, thời hạn và thời điểm hạn chế. Thông tin được xóa khi bỏ hạn chế hoặc khi xóa tài khoản.",
   '바른인증식당 위치기반서비스 이용약관':
     'Điều khoản dịch vụ vị trí của Quán ăn Bareun',
   '본 약관은 회사가 제공하는 위치기반서비스에 대해 회사와 개인위치정보주체(이하 "사용자") 간의 권리·의무 및 책임 사항을 규정함을 목적으로 합니다.':
