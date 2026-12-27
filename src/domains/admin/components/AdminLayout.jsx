@@ -29,6 +29,7 @@ const MENU = [
     { to: '/admin/notices', icon: 'megaphone', name: '공지 · 기능' },
   ] },
   { group: '안전', items: [
+    { to: '/admin/risks', icon: 'alert', name: '문제 예측' },
     { to: '/admin/status', icon: 'activity', name: '모니터링' },
     { to: '/admin/security', icon: 'shield', name: '보안' },
     { to: '/admin/log', icon: 'history', name: '작업 기록' },
