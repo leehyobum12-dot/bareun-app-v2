@@ -19,7 +19,6 @@ import { useDesk } from '../hooks/useDesk'
 import { useCalendar, useTeam } from '../hooks/useTeam'
 import { urgentDates } from '../lib/ownerDates'
 import { todayKst } from '@/shared/utils/day'
-import SupportPrograms from './SupportPrograms'
 import './owner.css'
 import { useConfirm } from '@/shared/ui/ConfirmProvider'
 
@@ -35,6 +34,7 @@ const Say = lazy(() => import('./Say'))
 const Attendance = lazy(() => import('./Attendance'))
 const Schedule = lazy(() => import('./Schedule'))
 const Stock = lazy(() => import('./Stock'))
+const SupportPrograms = lazy(() => import('./SupportPrograms'))
 const SupplyHistory = part(() => import('./SupplyHistory'), 'SupplyHistory')
 const SupplyItem = part(() => import('./SupplyHistory'), 'SupplyItem')
 const OwnerDates = lazy(() => import('./OwnerDates'))
