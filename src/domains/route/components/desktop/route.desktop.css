@@ -10,6 +10,9 @@
     padding: 20px 24px 16px;
     border-bottom: 1px solid var(--line);
   }
+  .rt-panel .rt-places {
+    max-height: 40vh; /* 노트북에서도 아래 단추가 밀려나지 않게 */
+  }
   .rt-panel .rt-more {
     flex: 1;
     min-height: 0;

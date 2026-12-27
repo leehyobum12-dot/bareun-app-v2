@@ -20,7 +20,7 @@ export const LANGUAGES = [
 const known = (code) => LANGUAGES.find((l) => l.code === code)
 const KOREAN_ONLY = /^\/(owner|admin)(\/|$)/
 
-let chosen = null // 손님이 고른 언어. 아직 고르지 않았으면 null
+let chosen = null // 손님이 고른 언어. 고르지 않았으면 startLanguage가 기기의 언어로 채운다
 const packs = {} // 받아 둔 언어 자료
 try {
   const saved = localStorage.getItem(KEY)
@@ -57,18 +57,19 @@ export const lang = () => (pack() ? chosen : 'ko')
 export const isTranslated = () => lang() !== 'ko'
 export const locale = () => known(lang()).locale
 
-/** 처음 여는 손님에게 언어를 물어야 하는지 */
-export const languageNeeded = () => chosen === null && !koreanOnly()
-
 /** 문서의 언어와 제목을 화면에 맞춘다. 화면을 옮길 때마다 부른다 */
 export function showLanguage() {
   document.documentElement.lang = lang()
   document.title = pack()?.TITLE ?? KOREAN_TITLE
 }
 
-/** 앱을 그리기 전에 부른다. 지난번에 고른 언어의 자료를 받고 시작한다 */
+// 검색 로봇은 영어로 다니므로, 검색 결과에 한국어 화면이 나오게 한국어로 보여 준다
+const isRobot = () => /bot|crawl|spider|yeti|lighthouse/i.test(navigator.userAgent)
+
+/** 앱을 그리기 전에 부른다. 지난번에 고른 언어로, 처음이면 휴대폰이나 브라우저의 언어로 시작한다 */
 export async function startLanguage() {
-  if (!chosen || chosen === 'ko') return
+  chosen ??= isRobot() ? 'ko' : deviceLanguage()
+  if (chosen === 'ko') return
   try {
     await loadLanguage(chosen)
     showLanguage()
@@ -86,7 +87,7 @@ export async function setLanguage(next) {
   listeners.forEach((listener) => listener())
 }
 
-/** 고른 언어. 한 번도 고르지 않았으면 null이고, 바뀌면 화면을 다시 그린다 */
+/** 고른 언어. 바뀌면 화면을 다시 그린다 */
 export const useLanguage = () => useSyncExternalStore(subscribe, () => chosen)
 
 /* ── 글자 ── */

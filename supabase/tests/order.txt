@@ -47,3 +47,4 @@ hour_tips
 # usage_stats
 collect_watch
 owner_team
+store_events

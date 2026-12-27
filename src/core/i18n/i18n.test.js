@@ -34,7 +34,7 @@ test('화면 글자에 모두 영어가 있다', () => {
 
 test('번역하지 않은 한국어가 화면에 남지 않는다', () => {
   // JSX 태그 사이에 한국어를 바로 적은 곳
-  const raw = screens.filter((file) => file.endsWith('.jsx') && !/LanguageGate|LanguageButton/.test(file))
+  const raw = screens.filter((file) => file.endsWith('.jsx') && !/LanguageButton/.test(file))
     .flatMap((file) => read(file).split('\n').filter((line) => /^\s*[^/*{'"`]*>[^<{'"`]*[가-힣][^<{'"`]*</.test(line) && !/\/\/|\/\*/.test(line)).map((line) => `${file}: ${line.trim()}`))
   assert.deepEqual(raw, [])
 })

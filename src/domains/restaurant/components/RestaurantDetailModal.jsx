@@ -88,7 +88,7 @@ export default function RestaurantDetailModal({ restaurant: r, onClose, onDirect
   const sodium = level && { title: tr('나트륨 {label}', { label: tr(level.label) }), text: sodiumLine }
   const canGo = Boolean(r.lat && r.lng)
   const go = () => onDirections(r)
-  const board = <StoreBoard storeId={r.id} onReport={() => setReporting('news')} />
+  const board = <StoreBoard storeId={r.id} onReport={setReporting} />
   const menu = (
     <>
       <HourAsk store={r} facts={publicFacts} onJoin={onJoin} />
@@ -155,7 +155,7 @@ export default function RestaurantDetailModal({ restaurant: r, onClose, onDirect
         )}
       </div>
       {/* 바깥을 눌러도 상세까지 닫히지 않게 한다 */}
-      {reporting && <div onClick={(e) => e.stopPropagation()}><Suspense fallback={null}><StoreReport store={r} news={reporting === 'news'} onClose={() => setReporting(false)} /></Suspense></div>}
+      {reporting && <div onClick={(e) => e.stopPropagation()}><Suspense fallback={null}><StoreReport store={r} about={typeof reporting === 'string' ? reporting : null} onClose={() => setReporting(false)} /></Suspense></div>}
     </div>
   )
 }

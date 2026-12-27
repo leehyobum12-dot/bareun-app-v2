@@ -52,6 +52,7 @@ import RestaurantCard from '../components/RestaurantCard';
 import StoreRow from '../components/mobile/StoreRow';
 import { useRoute } from '@/domains/route/hooks/useRoute';
 import { useStoreBus } from '@/domains/route/hooks/useStoreBus';
+import { useStopWalk } from '@/domains/route/hooks/useStopWalk';
 import { inRouteArea } from '@/domains/route/lib/areas';
 import RouteSheet from '@/domains/route/components/mobile/RouteSheet';
 import RoutePanel from '@/domains/route/components/desktop/RoutePanel';
@@ -382,15 +383,18 @@ export default function Home() {
   const routeStore = detail && validStoreId && location.state?.route && !noMap && detail.lat && detail.lng && inRouteArea([detail.lng, detail.lat]) ? detail : null;
   const route = useRoute(routeStore);
   const bus = useStoreBus(routeStore, route.mode === 'bus');
+  const stopWalk = useStopWalk(routeStore, bus.stop);
   const [focused, setFocused] = useState(null); // 크게 보는 꺾는 곳의 순서
   const focusStep = (i) => setFocused((now) => (now === i ? null : i)); // 다시 누르면 전체 경로로 돌아간다
   const [covered, setCovered] = useState(0);    // 휴대폰에서 길찾기 칸이 가린 높이
   useEffect(() => { setFocused(null); }, [routeStore?.id, route.steps]);
   const mapRoute = useMemo(() => (routeStore ? {
-    store: routeStore, goal: [routeStore.lng, routeStore.lat], start: route.start?.at ?? null, line: route.route?.line ?? null, mode: route.mode,
+    store: routeStore, goal: [routeStore.lng, routeStore.lat], 
+    // 버스를 볼 때는 고른 정류장에서 가게까지 걷는 길을 그린다
+    ...(bus.map ? { start: bus.stop ? [bus.stop.lng, bus.stop.lat] : null, line: stopWalk?.line ?? null, mode: 'walk' } : { start: route.start?.at ?? null, line: route.route?.line ?? null, mode: route.mode }),
     steps: route.steps, sights: route.sights, picking: route.picking, focus: focused === null || route.picking ? null : route.steps[focused]?.at ?? null,
     bus: bus.map,
-  } : null), [routeStore, route.start, route.route, route.mode, route.steps, route.sights, route.picking, focused, bus.map]);
+  } : null), [routeStore, route.start, route.route, route.mode, route.steps, route.sights, route.picking, focused, bus.map, bus.stop, stopWalk]);
 
   const groups = useMemo(() => groupByProvince(index), [index]);
   const pickProvince = (group) => {
@@ -653,8 +657,8 @@ export default function Home() {
             <BrandMark size={38} />
             <div><h1>{tr('바른인증식당')}</h1><em>{tr('어디서 드시든, 안심되는 밥상')}</em></div>
           </div>
-          {/* 로그인한 손님은 자리가 좁아 마이페이지에서 바꾼다 */}
-          {!user && <LanguageButton />}
+          {/* 로그인한 손님은 휴대폰에서 자리가 좁아 마이페이지에서 바꾼다 */}
+          {(!user || wide) && <LanguageButton full={wide} />}
           {user
             ? <button className="home-mypage" onClick={() => navigate('/mypage')}><Icon name="user" size={18} />{tr('마이페이지')}</button>
             : <button className="home-mypage" onClick={() => join()}><Icon name="user" size={18} />{tr('로그인')}</button>}
@@ -737,8 +741,8 @@ export default function Home() {
       {openDoc && <LegalModal doc={openDoc} onClose={() => setOpenDoc(null)} />}
 
       {routeStore && (wide
-        ? <RoutePanel store={routeStore} route={route} bus={bus} focused={focused} onFocus={focusStep} onClose={closeSheet} onNavigate={() => openKakao(routeStore)} />
-        : <RouteSheet store={routeStore} route={route} bus={bus} focused={focused} onFocus={focusStep} onCover={setCovered} onClose={closeSheet} onNavigate={() => openKakao(routeStore)} />
+        ? <RoutePanel store={routeStore} route={route} bus={bus} stopWalk={stopWalk} focused={focused} onFocus={focusStep} onClose={closeSheet} onNavigate={() => openKakao(routeStore)} />
+        : <RouteSheet store={routeStore} route={route} bus={bus} stopWalk={stopWalk} focused={focused} onFocus={focusStep} onCover={setCovered} onClose={closeSheet} onNavigate={() => openKakao(routeStore)} />
       )}
 
       {detail && validStoreId && !routeStore && (

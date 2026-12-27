@@ -119,6 +119,21 @@ test('손님이 영업시간과 쉬는 날을 눌러서 알려 준다', async ({
   expect(db.called('tell_hours')).toEqual([{ p_store: 1, p_hours: '11:00~21:00', p_closed: '1' }])
 })
 
+test('저장한 식당과 상세에 행사가 보인다', async ({ page, signIn, db }) => {
+  await signIn()
+  const [store] = db.tables.restaurants
+  const today = new Date().toLocaleDateString('sv-SE', { timeZone: 'Asia/Seoul' })
+  const event = { id: 'e1', kind: 'price', menu: '갈치조림', regular: 15000, price: 13000, extra: null, days: 'weekday', from: '13:30', to: '15:00', until: '2027-01-10', note: '포장은 빼요' }
+  db.rpc.stores_with_events = () => ({ [store.id]: event })
+  db.rpc.store_events_now = () => [event]
+  db.rpc.my_stamps = () => ({ today, keeper: false, saved: [{ ...store, kind: 'regular', shown: true }], places: [], recent: [], together: [] })
+  await page.goto('/saved')
+  await expect(page.getByText('갈치조림 13,000원 · 평일 13:30~15:00 · 1월 10일까지')).toBeVisible()
+  await page.getByRole('button', { name: new RegExp(store.store_name) }).first().click()
+  await expect(page.getByText('사장님이 알린 행사')).toBeVisible()
+  await expect(page.getByText('평소 15,000원')).toBeVisible()
+})
+
 test('사장님이 재고를 세고 직원을 더하고 매출을 적는다', async ({ page, signIn, db }) => {
   await signIn({ user_type: 'owner' })
   db.tables.restaurants[1].owner_id = ME

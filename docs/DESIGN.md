@@ -177,7 +177,7 @@ PC와 휴대폰(설치한 앱 포함)은 **같은 규칙**을 쓴다. 설치한 
 - 사장님 · 관리자 · 오류 화면의 이모지 (`OwnerDashboard`, `StoreEdit`,
   `StoreRegistration`, `StoreSearch`, `AdminDashboard`, `ErrorBoundary`)
 - `window.confirm` 약 25곳 (폐업 신고 · 연동 해제 · 관리자 작업 등)
-- `--sun-200` · `--sun-400` 노랑 면 (홈 머리말, 로그인, 마이페이지 표지, 밥도장, 관리자 메뉴, 언어 고르기)
+- `--sun-200` · `--sun-400` 노랑 면 (홈 머리말, 로그인, 마이페이지 표지, 밥도장, 관리자 메뉴)
 - `style={{ }}` 약 100곳 (사장님 화면에 많음)
 - 화면 너비 기준 768px · 1000px (`tokens.css`, `admin.css`, `usage.css`, `tools.css`, `picks.css`, `local.css`)
 - 인증 배지 이모지(`cert.js`의 `icon`). 사장님 가게 등록 화면(`StoreRegistration`)에 나온다
