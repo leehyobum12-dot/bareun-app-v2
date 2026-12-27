@@ -19,6 +19,7 @@ import { useDesk } from '../hooks/useDesk'
 import { useCalendar, useTeam } from '../hooks/useTeam'
 import { urgentDates } from '../lib/ownerDates'
 import { todayKst } from '@/shared/utils/day'
+import SupportPrograms from './SupportPrograms'
 import './owner.css'
 import { useConfirm } from '@/shared/ui/ConfirmProvider'
 
@@ -268,6 +269,12 @@ export default function OwnerDashboard() {
       }
       if (view === 'schedule') return <Schedule store={store} calendar={calendar} desk={desk} onDate={(id) => openSupply('date', id)} />
       return <Attendance store={store} team={team} calendar={calendar} onNew={() => openSupply('staff-edit')} />
+    }
+
+    // 지원사업. 직원 수를 함께 보여 줘 직원 기록을 다 불러온 뒤에 연다
+    if (view === 'support' && !locked) {
+      if (team.isLoading) return loading
+      return <SupportPrograms store={store} staff={team.isError ? null : team.staff} onOpen={openSupply} />
     }
 
     // 직원, 재고, 가계부, 분야별 현황판. 다 불러온 뒤에 연다

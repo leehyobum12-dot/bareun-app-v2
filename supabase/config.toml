@@ -18,6 +18,12 @@ verify_jwt = false
 import_map = "./functions/market-prices/deno.json"
 entrypoint = "./functions/market-prices/index.ts"
 
+[functions.support-programs]
+enabled = true
+verify_jwt = false
+import_map = "./functions/support-programs/deno.json"
+entrypoint = "./functions/support-programs/index.ts"
+
 [functions.retail-prices]
 enabled = true
 verify_jwt = false

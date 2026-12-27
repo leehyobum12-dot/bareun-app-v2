@@ -49,3 +49,4 @@ collect_watch
 owner_team
 owner_calendar
 store_events
+support_programs
