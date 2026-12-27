@@ -1,5 +1,5 @@
 // shared/hooks/useModalA11y.js
-import { useEffect, useRef } from 'react';
+import { useEffect, useLayoutEffect, useRef } from 'react';
 
 const FOCUSABLE = [
   'a[href]',
@@ -68,8 +68,8 @@ export function useModalA11y(containerRef, onClose, { initialFocusRef, visible =
     (initialFocusRef?.current || getFocusable(container)[0] || container).focus();
   }, [visible, containerRef, initialFocusRef]);
 
-  // Esc 닫기 + Tab 가두기
-  useEffect(() => {
+  // Esc 닫기 + Tab 가두기. 창이 보이자마자 누른 Esc도 놓치지 않게 화면에 그리기 전에 붙인다
+  useLayoutEffect(() => {
     const container = containerRef.current;
     const me = {};
     openModals.push(me);
