@@ -153,6 +153,17 @@ test.describe('처음 온 손님', () => {
     await expect(page.locator('.home')).toBeVisible()
   })
 
+  test('AI에게 묻는 모습을 보고 가입으로 넘어간다', async ({ page }) => {
+    await page.goto('/')
+    await page.locator('.ai-stage').scrollIntoViewIfNeeded()
+    await expect(page.getByText('함께 나눠 드시기 좋은 한식으로 골랐어요.')).toBeVisible()
+    await page.getByRole('button', { name: '혼자 간단히' }).click()
+    await expect(page.getByText('고기국수')).toBeVisible()
+    await page.locator('.wm-ai, .wd-ai').getByRole('button', { name: 'AI에게 물어보기' }).click()
+    await expect(page).toHaveURL(/\/login$/)
+    await expect(page.getByRole('heading', { level: 1 })).toContainText('AI 채팅은')
+  })
+
   test('소개 화면에서 언어를 바꾼다', async ({ page }) => {
     await page.goto('/')
     await page.getByRole('button', { name: /Change language/ }).click()

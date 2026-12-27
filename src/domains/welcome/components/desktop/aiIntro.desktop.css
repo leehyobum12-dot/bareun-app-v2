@@ -1,0 +1,61 @@
+/* PC의 AI 소개. 핸드폰은 mobile/aiIntro.mobile.css에서 고친다 */
+.wd-ai {
+  container-type: inline-size;
+  display: grid;
+  grid-template-columns: 5fr 7fr;
+  align-items: center;
+  gap: 56px;
+  padding: 72px 0 40px;
+}
+.wd-ai h2 {
+  margin: 0;
+  font-size: calc(var(--text-3xl) * 1.25);
+  font-weight: 700;
+  letter-spacing: -.03em;
+  line-height: 1.25;
+  text-wrap: balance;
+  word-break: keep-all;
+}
+.wd-ai-copy p {
+  margin: 16px 0 24px;
+  color: var(--ink-700);
+  font-size: var(--text-lg);
+  word-break: keep-all;
+}
+.wd-ai .ai-examples {
+  margin-bottom: 28px;
+}
+.wd-ai .chip {
+  min-height: var(--touch-md);
+}
+.wd-ai small {
+  display: block;
+  margin-top: 14px;
+  color: var(--ink-500);
+  font-size: var(--text-xs);
+}
+.wd-ai .ai-table {
+  width: 320px;
+}
+/* 자리가 넉넉하면 대화를 왼쪽, 상을 오른쪽에 놓고 입력창을 아래에 둔다 */
+@container (min-width: 1100px) {
+  .wd-ai .ai-stage {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr);
+    gap: 0 24px;
+    padding: 28px;
+  }
+  .wd-ai .ai-talk {
+    justify-content: center;
+    gap: 12px;
+  }
+  .wd-ai .ai-bubble {
+    max-width: 100%;
+  }
+  .wd-ai .ai-table {
+    width: 100%;
+  }
+  .wd-ai .ai-input {
+    grid-column: 1 / -1;
+  }
+}

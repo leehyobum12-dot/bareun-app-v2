@@ -1,0 +1,43 @@
+/* 핸드폰의 AI 소개. PC는 desktop/aiIntro.desktop.css에서 고친다 */
+.wm-ai {
+  margin: 20px -20px 0;
+  padding: 24px 20px;
+  background: var(--bg);
+}
+.wm-ai h2 {
+  margin: 0;
+  font-size: var(--text-2xl);
+  font-weight: 700;
+  letter-spacing: -.03em;
+  line-height: 1.3;
+  text-wrap: balance;
+  word-break: keep-all;
+}
+.wm-ai > p {
+  margin: 8px 0 16px;
+  color: var(--ink-700);
+  line-height: 1.5;
+  word-break: keep-all;
+}
+.wm-ai .ai-table {
+  width: min(100%, 290px);
+}
+.wm-ai .ai-examples {
+  margin: 16px 0;
+}
+.wm-ai .chip {
+  min-height: var(--touch-md);
+}
+.wm-ai small {
+  display: block;
+  margin-top: 12px;
+  color: var(--ink-500);
+  font-size: var(--text-xs);
+  text-align: center;
+  word-break: keep-all;
+}
+@media (min-width: 600px) {
+  .wm-ai {
+    border-radius: var(--r-xl);
+  }
+}

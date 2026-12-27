@@ -6,9 +6,10 @@ import Icon from '@/shared/ui/Icon'
 import LanguageButton from '@/shared/ui/LanguageButton'
 import { tr } from '@/core/i18n'
 import MapScene from '../MapScene'
+import AiIntroMobile from './AiIntroMobile'
 import './welcome.mobile.css'
 
-export default function WelcomeMobile({ points, count, legal, showLogin, onStart }) {
+export default function WelcomeMobile({ points, count, legal, ai, showLogin, onStart }) {
   return (
     <main className="wm">
       <header className="wm-head">
@@ -24,6 +25,7 @@ export default function WelcomeMobile({ points, count, legal, showLogin, onStart
             <li key={icon}><Icon name={icon} size={24} /><div><strong>{title}</strong><p>{text}</p></div></li>
           ))}
         </ul>
+        {ai && <AiIntroMobile {...ai} />}
         {legal}
       </div>
       <div className="wm-start">

@@ -4,7 +4,9 @@ import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
 import { useAuth } from '@/domains/auth'
+import { CHAT_ENABLED } from '@/domains/chat/config'
 import { regionsQuery } from '@/domains/restaurant/lib/storeQueries'
+import { useAppState } from '@/shared/hooks/useAppState'
 import { useMediaQuery, WIDE_SCREEN } from '@/shared/hooks/useMediaQuery'
 import LegalModal from '@/shared/ui/LegalModal'
 import { PRIVACY_DOC, SERVICE_TERMS_DOC } from '@/shared/legal/termsContent'
@@ -26,6 +28,16 @@ export default function Welcome({ onStart }) {
     if (onStart) onStart()
     else navigate('/')
   }
+  // AI는 회원만 쓴다. 로그인하지 않았으면 왜 가입이 필요한지 알려 주는 로그인 화면으로 보낸다
+  const chatOff = useAppState().off.chat // 관리자가 채팅을 꺼 두면 소개하지 않는다
+  const ai = CHAT_ENABLED && chatOff === undefined ? {
+    note: user ? tr('예시 화면이에요.') : tr('예시 화면이에요. AI 추천은 가입하면 쓸 수 있어요.'),
+    onAsk: () => {
+      if (!user) return navigate('/login', { state: { feature: 'chat' } })
+      finishIntro()
+      navigate('/', { state: { chat: true, fromApp: true } })
+    },
+  } : null
   const points = [
     { icon: 'shield', title: tr('정부·지자체가 지정한 식당'), text: tr('안심식당, 식품안심업소, 모범음식점, 나트륨 줄이기 실천음식점을 모았어요.') },
     { icon: 'map-pin', title: tr('내 주변을 지도에서 한눈에'), text: tr('지역, 음식, 인증으로 골라 볼 수 있어요.') },
@@ -41,7 +53,7 @@ export default function Welcome({ onStart }) {
   const View = wide ? WelcomeDesktop : WelcomeMobile
   return (
     <>
-      <View points={points} count={count} legal={legal} showLogin={!user} onStart={start} />
+      <View points={points} count={count} legal={legal} ai={ai} showLogin={!user} onStart={start} />
       {openDoc && <LegalModal doc={openDoc} onClose={() => setOpenDoc(null)} />}
     </>
   )
