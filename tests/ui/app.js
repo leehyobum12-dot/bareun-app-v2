@@ -70,6 +70,7 @@ function newServer() {
       my_stamps: () => ({ today: new Date().toISOString().slice(0, 10), keeper: false, saved: [], places: [], recent: [], together: [] }),
       my_store_desk: () => ({ today: null, news: [], dates: [], menus: [] }), my_supply_orders: () => [], recent_market_prices: () => [], recent_retail_prices: () => [],
       admin_menu_tips: () => [],
+      my_store_team: () => ({ staff: [], shifts: [], pays: [], stock: [], ledger: [] }),
     },
     called: (name) => db.calls.filter((c) => c.name === name).map((c) => c.body),
   }

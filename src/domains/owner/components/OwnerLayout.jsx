@@ -18,15 +18,26 @@ const MENU = [
     { view: 'dates', within: ['date'], icon: 'calendar', name: '챙길 날짜' },
   ] },
   { group: '발주', items: [
+    { view: 'supply', icon: 'chart', name: '발주 현황' },
     { view: 'order', icon: 'clipboard-list', name: '발주 기록하기' },
     { view: 'orders', within: ['item'], icon: 'history', name: '발주 내역' },
+    { view: 'stock', icon: 'list-checks', name: '재고' },
     { view: 'prices', icon: 'tag', name: '시세와 상품' },
   ] },
   { group: '메뉴', items: [
+    { view: 'menuboard', icon: 'chart', name: '메뉴 현황' },
     { view: 'menus', within: ['menu-note'], icon: 'soup', name: '메뉴 노트' },
     { view: 'menu', icon: 'utensils', name: '메뉴·영양소 관리' },
   ] },
+  { group: '직원', items: [
+    { view: 'staff', within: ['staffer', 'staff-edit'], icon: 'users', name: '직원 현황' },
+  ] },
+  { group: '가계부', items: [
+    { view: 'money', icon: 'chart', name: '가계부 현황' },
+    { view: 'ledger', icon: 'clipboard-list', name: '매출·지출 적기' },
+  ] },
   { group: '가게', items: [
+    { view: 'shop', icon: 'chart', name: '가게 현황' },
     { view: 'tell', icon: 'megaphone', name: '손님에게 알리기' },
     { view: 'edit', icon: 'store', name: '가게 정보 수정' },
   ] },

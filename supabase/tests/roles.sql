@@ -144,6 +144,28 @@ select t.blocked(who, '남의 가게에 발주 저장', $$select public.save_sup
        t.blocked(who, '남의 가게 닫기', $$select public.disconnect_store(2, 'close')$$)
   from (values ('other'), ('admin')) w (who);
 
+-- 직원, 재고, 가계부도 그 사장님만 보고 쓴다
+select t.allowed('owner', '직원 저장', $$select public.save_owner_staff('71000000-0000-4000-8000-000000000001', 2, '{"name": "민지", "role": "홀", "payType": "hour", "pay": 10700, "start": "10:00", "end": "15:00", "rest": 30}')$$);
+select t.allowed('owner', '근무 저장', $$select public.save_owner_shift('71000000-0000-4000-8000-000000000002', '71000000-0000-4000-8000-000000000001', current_date, '22:00', '02:00', 30)$$);
+select t.allowed('owner', '급여 기록', $$select public.save_owner_pay('71000000-0000-4000-8000-000000000003', '71000000-0000-4000-8000-000000000001', to_char(current_date, 'YYYY-MM'), 100000, current_date)$$);
+select t.allowed('owner', '재고 저장', $$select public.save_owner_stock(2, '[{"name": "양파", "unit": "15kg 망", "qty": 2}, {"name": "양 파", "unit": "15kg 망", "qty": 3}]')$$);
+select t.allowed('owner', '가계부 저장', $$select public.save_owner_entry('71000000-0000-4000-8000-000000000004', 2, current_date, 'card', 350000, '')$$);
+select t.sees('owner', '내 직원과 기록', $$select concat_ws(' ', jsonb_array_length(t -> 'staff'), jsonb_array_length(t -> 'shifts'), jsonb_array_length(t -> 'pays'), jsonb_array_length(t -> 'stock'), t #>> '{ledger,0,kind}') from public.my_store_team(2) t$$, '1 1 1 1 sales');
+select t.sees(who, '남의 직원과 장부는 비어 있음', $$select concat_ws(' ', jsonb_array_length(t -> 'staff'), jsonb_array_length(t -> 'shifts'), jsonb_array_length(t -> 'pays'), jsonb_array_length(t -> 'stock'), jsonb_array_length(t -> 'ledger')) from public.my_store_team(2) t$$, '0 0 0 0 0')
+  from (values ('other'), ('admin')) w (who);
+select t.blocked(who, '남의 가게에 직원 넣기', $$select public.save_owner_staff('71000000-0000-4000-8000-000000000009', 2, '{"name": "가짜", "payType": "hour", "pay": 1}')$$),
+       t.blocked(who, '남의 직원 근무 넣기', $$select public.save_owner_shift('71000000-0000-4000-8000-000000000008', '71000000-0000-4000-8000-000000000001', current_date, '10:00', '12:00', 0)$$),
+       t.blocked(who, '남의 직원 급여 넣기', $$select public.save_owner_pay('71000000-0000-4000-8000-000000000007', '71000000-0000-4000-8000-000000000001', '2026-12', 1, current_date)$$),
+       t.blocked(who, '남의 가게 재고 넣기', $$select public.save_owner_stock(2, '[{"name": "양파", "unit": "kg", "qty": 1}]')$$),
+       t.blocked(who, '남의 가게 장부 넣기', $$select public.save_owner_entry('71000000-0000-4000-8000-000000000006', 2, current_date, 'card', 1, '')$$)
+  from (values ('other'), ('admin')) w (who);
+select t.nothing(who, '남의 직원 지우기', $$select public.delete_owner_staff('71000000-0000-4000-8000-000000000001')$$) from (values ('anon')) w (who);
+select t.allowed('other', '남의 것 지우기는 아무 일도 없음', $$select public.delete_owner_staff('71000000-0000-4000-8000-000000000001'), public.delete_owner_shift('71000000-0000-4000-8000-000000000002'), public.delete_owner_pay('71000000-0000-4000-8000-000000000003'), public.delete_owner_stock(2, '양파|15kg망'), public.delete_owner_entry('71000000-0000-4000-8000-000000000004')$$);
+select t.sees('owner', '지워지지 않음', $$select concat_ws(' ', jsonb_array_length(t -> 'staff'), jsonb_array_length(t -> 'shifts'), jsonb_array_length(t -> 'pays'), jsonb_array_length(t -> 'stock'), jsonb_array_length(t -> 'ledger')) from public.my_store_team(2) t$$, '1 1 1 1 1');
+select t.blocked('owner', '이름에 전화번호', $$select public.save_owner_staff('71000000-0000-4000-8000-000000000005', 2, '{"name": "010-1234-5678", "payType": "hour", "pay": 10700}')$$, '적지 말아');
+select t.blocked('owner', '쉰 시간이 일한 시간보다 김', $$select public.save_owner_shift('71000000-0000-4000-8000-00000000000a', '71000000-0000-4000-8000-000000000001', current_date, '10:00', '11:00', 60)$$, '쉰 시간');
+select t.blocked('owner', '표를 바로 읽기', 'select * from public.owner_staff', 'permission denied'), t.blocked('owner', '장부 표를 바로 읽기', 'select * from public.owner_ledger', 'permission denied');
+
 -- 손님이 알려 준 메뉴와 가격. 두 사람이 같으면 people이 2가 된다
 create function t.tip(tips text, store int default 1) returns text language sql as $$ select format('select public.tell_menu(%s, %L)', store, tips) $$;
 select t.blocked('anon', '메뉴 알려 주기', t.tip('[{"name": "고기국수", "price": 9000}]'), 'permission denied');
