@@ -24,6 +24,11 @@ import StoreTell from './StoreTell'
 import OwnerDates, { OwnerDateForm } from './OwnerDates'
 import MenuNotes, { MenuNoteForm } from './MenuNotes'
 import { useDesk } from '../hooks/useDesk'
+import { useTeam } from '../hooks/useTeam'
+import Stock from './Stock'
+import StaffBoard, { StaffForm, Staffer } from './Staff'
+import MoneyBoard, { LedgerEntries } from './Ledger'
+import { MenuBoard, ShopBoard, SupplyBoard } from './Boards'
 import { urgentDates } from '../lib/ownerDates'
 import { todayKst } from '@/shared/utils/day'
 import './owner.css'
@@ -89,6 +94,7 @@ export default function OwnerDashboard() {
 
   const supply = useSupply(store?.id, Boolean(store) && !locked)
   const desk = useDesk(store?.id, Boolean(store) && !locked)
+  const team = useTeam(store?.id, Boolean(store) && !locked)
 
   // [F-7] 연동 취소 (pending/rejected → owner_id 해제)
   const cancel = async () => {
@@ -231,6 +237,30 @@ export default function OwnerDashboard() {
       return view.startsWith('date')
         ? <OwnerDates store={store} desk={desk} onNew={() => openSupply('date')} onEdit={(id) => openSupply('date', id)} />
         : <MenuNotes store={store} desk={desk} bought={supply.items} onNew={() => openSupply('menu-note')} onEdit={(id) => openSupply('menu-note', id)} />
+    }
+
+    // 직원, 재고, 가계부, 분야별 현황판. 다 불러온 뒤에 연다
+    if (['supply', 'stock', 'menuboard', 'staff', 'staffer', 'staff-edit', 'money', 'ledger', 'shop'].includes(view) && !locked) {
+      if (team.isLoading || supply.isLoading || desk.isLoading) return loading
+      if (team.isError || supply.isError || desk.isError) {
+        return (
+          <div className="admin-page"><EmptyState title="불러오지 못했어요" description="네트워크 연결을 확인하고 다시 시도해 주세요."
+            actionLabel="다시 시도" onAction={() => { team.refetch(); supply.refetch(); desk.refetch() }} /></div>
+        )
+      }
+      const person = team.staff.find((p) => p.id === nav.target)
+      if (view === 'supply') return <SupplyBoard supply={supply} team={team} onOpen={openSupply} />
+      if (view === 'stock') return <Stock store={store} supply={supply} team={team} onOrder={() => openSupply('order')} />
+      if (view === 'menuboard') return <MenuBoard supply={supply} desk={desk} onOpen={openSupply} />
+      if (view === 'shop') return <ShopBoard store={store} desk={desk} onOpen={openSupply} />
+      if (view === 'money') return <MoneyBoard team={team} supply={supply} onWrite={() => openSupply('ledger')} />
+      if (view === 'ledger') return <LedgerEntries store={store} team={team} />
+      if (view === 'staffer' && person) return <Staffer key={person.id} store={store} person={person} team={team} onBack={goBack} onEdit={() => openSupply('staff-edit', person.id)} />
+      if (view === 'staff-edit' && (person || !nav.target)) {
+        return <StaffForm key={nav.target ?? 'new'} store={store} person={person} onBack={goBack}
+          onSaved={(removed) => (removed ? navigate('/owner', { state: { view: 'staff' }, replace: true }) : goBack())} />
+      }
+      return <StaffBoard team={team} onNew={() => openSupply('staff-edit')} onOpen={(id) => openSupply('staffer', id)} />
     }
 
     // 발주 화면. 주소만 남기고 새로고침해도 기록을 다 불러온 뒤에 연다
