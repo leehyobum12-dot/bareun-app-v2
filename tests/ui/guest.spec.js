@@ -1,0 +1,64 @@
+// 로그인하지 않은 손님
+import { cards, expect, openList, test } from './app.js'
+
+test('홈에서 식당을 찾는다', async ({ page, db }) => {
+  await page.goto('/')
+  await openList(page)
+  await expect(cards(page)).toHaveCount(4)
+  await page.getByRole('textbox', { name: '식당 검색' }).fill('갈치')
+  await expect(cards(page).filter({ hasText: '애월갈치' })).toBeVisible()
+  await expect(cards(page).filter({ hasText: '한라면옥' })).toHaveCount(0)
+  await page.getByRole('textbox', { name: '식당 검색' }).fill('없는식당이름')
+  await expect(page.getByText('검색 결과가 없어요').first()).toBeVisible()
+  expect(db.called('store_regions').length).toBeGreaterThan(0)
+})
+
+test('지역을 바꾼다', async ({ page }) => {
+  await page.goto('/')
+  await openList(page)
+  await page.locator('.locate').click()
+  await page.getByRole('dialog').getByRole('button', { name: /서귀포시/ }).click()
+  await expect(page.locator('.locate')).toContainText('서귀포시')
+  await openList(page)
+  await expect(cards(page)).toHaveCount(1)
+  await expect(cards(page)).toContainText('서귀밥상')
+})
+
+test('식당 상세를 열고 닫는다', async ({ page }) => {
+  await page.goto('/')
+  await openList(page)
+  await cards(page).filter({ hasText: '애월갈치' }).locator(':is(.r-card-link, .m-row-link)').click()
+  await expect(page).toHaveURL(/\/r\/2$/)
+  await expect(page.locator('.rd-body')).toContainText('갈치조림')
+  await page.keyboard.press('Escape')
+  await expect(page).toHaveURL(/\/$/)
+})
+
+test('없는 식당 주소는 안내한다', async ({ page }) => {
+  await page.goto('/r/99999')
+  await expect(page.getByText('식당을 찾을 수 없습니다.').first()).toBeVisible()
+})
+
+test('회원만 쓰는 화면은 로그인으로 보낸다', async ({ page }) => {
+  await page.goto('/mypage')
+  await expect(page).toHaveURL(/\/login$/)
+  await expect(page.getByRole('button', { name: /카카오로 시작하기/ })).toBeVisible()
+  await page.goto('/admin')
+  await expect(page).not.toHaveURL(/\/admin/)
+})
+
+test('식당을 받지 못하면 없다고 하지 않고 실패했다고 알린다', async ({ page, db }) => {
+  db.fail.add('restaurants')
+  await page.goto('/')
+  await openList(page)
+  await expect(page.locator('.toast.error').first()).toBeVisible({ timeout: 20_000 })
+  await expect(page.getByText('조건에 맞는 식당이 없어요')).toHaveCount(0)
+})
+
+test('처음 온 손님은 언어를 고른다', async ({ page, context }) => {
+  await context.addInitScript(() => { if (!sessionStorage.asked) { sessionStorage.asked = '1'; localStorage.removeItem('lang') } })
+  await page.goto('/')
+  await page.locator('.lang-gate').getByRole('button', { name: /English/ }).click()
+  await expect(page.getByRole('button', { name: 'Log in' })).toBeVisible()
+  await expect(page).toHaveTitle('Bareun Certified Restaurants')
+})

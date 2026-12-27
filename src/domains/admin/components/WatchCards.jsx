@@ -49,8 +49,10 @@ const Sources = ({ stores, sources }) => (
   </Card>
 )
 
+// DB의 watch_items가 아직 우리말 이름을 모르는 작업. 모르는 이름은 영어 그대로 온다
+const JOB_NAMES = { 'access-log-cleanup': '오래된 접속기록 지우기', 'store-facts': '식당 메뉴와 영업시간 채우기' }
 const jobRow = (j) => (
-  <Row key={j.key} name={j.name} tone={JOB_TONES[j.state][0]} state={JOB_TONES[j.state][1]}>
+  <Row key={j.key} name={JOB_NAMES[j.name] ?? j.name} tone={JOB_TONES[j.state][0]} state={JOB_TONES[j.state][1]}>
     {j.at ? `마지막 실행 ${timeLabel(j.at)}` : '최근 7일 동안 실행한 기록이 없어요'}
   </Row>
 )

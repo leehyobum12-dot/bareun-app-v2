@@ -2,7 +2,7 @@
 import { useLayoutEffect, useRef, useState } from 'react'
 
 const HEIGHT = 200
-const PAD = { top: 14, right: 14, bottom: 28, left: 46 }
+const PAD = { top: 14, right: 20, bottom: 28, left: 46 }
 
 /** 눈금을 1·2·5 단위의 깔끔한 수로 나눈다. 시간은 초·분 단위에 맞춘다 */
 function ticksFor(max, isTime) {

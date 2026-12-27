@@ -12,7 +12,7 @@ concurrency:
 jobs:
   check:
     runs-on: ubuntu-24.04 # Postgres 16이 들어 있다
-    timeout-minutes: 10
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v7
         with:
@@ -43,3 +43,9 @@ jobs:
           printf "shared_preload_libraries = 'pg_cron'\ncron.database_name = '$PGDATABASE'\n" | sudo tee -a /etc/postgresql/16/main/postgresql.conf >/dev/null
           sudo systemctl restart postgresql@16-main
           npm run -s test:db
+      # 비회원, 회원, 사장님, 관리자의 주요 화면을 휴대폰과 PC 크기로 눌러 본다 (README.md의 "화면 자동 시험")
+      - name: 화면 시험
+        if: ${{ !cancelled() }}
+        run: |
+          npx playwright install --with-deps --only-shell chromium
+          npm run test:ui
