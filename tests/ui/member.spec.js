@@ -99,3 +99,41 @@ test('손님이 메뉴와 가격을 알려 준다', async ({ page, signIn, db })
   await expect(page.locator('.rd-menu')).toContainText('11,000원확인 전')
   expect(db.called('tell_menu')).toEqual([{ p_store: 1, p_tips: [{ name: '소머리국밥', price: 11000 }] }])
 })
+
+test('사장님이 재고를 세고 직원을 더하고 매출을 적는다', async ({ page, signIn, db }) => {
+  await signIn({ user_type: 'owner' })
+  db.tables.restaurants[1].owner_id = ME
+  db.tables.owner_verifications = [{ id: 'v1', restaurant_id: 2, owner_id: ME, status: 'approved', updated_at: ago(1) }]
+  db.rpc.save_owner_stock = () => null
+  db.rpc.save_owner_staff = () => null
+  db.rpc.save_owner_entry = () => null
+  const open = async (group, name) => {
+    const link = page.locator('.admin-menu a', { hasText: name })
+    await expect(link).toBeAttached()
+    if (!(await link.isVisible())) await page.locator('.admin-groups a', { hasText: group }).click() // 휴대폰은 묶음을 먼저 고른다
+    await link.click()
+  }
+  await page.goto('/owner')
+
+  await open('발주', '재고')
+  await page.getByRole('textbox', { name: '품목 이름' }).fill('쌀')
+  await page.getByRole('textbox', { name: '단위' }).fill('20kg 포')
+  await page.getByRole('button', { name: '더하기', exact: true }).click()
+  await page.getByRole('textbox', { name: '쌀 남은 수량 (포)' }).fill('2')
+  await page.getByRole('button', { name: '재고 저장' }).click()
+  await expect.poll(() => db.called('save_owner_stock')[0]?.p_items).toEqual([{ name: '쌀', unit: '20kg 포', qty: 2, low: 1 }])
+
+  await open('직원', '직원 현황')
+  await page.getByRole('button', { name: '직원 더하기' }).first().click()
+  await page.getByRole('textbox', { name: '이름 또는 부르는 이름' }).fill('민지')
+  await page.getByRole('textbox', { name: '한 시간에 주는 돈(원)' }).fill('10000')
+  await expect(page.getByText(/최저임금 .*보다 적어요/)).toBeVisible()
+  await page.getByRole('textbox', { name: '한 시간에 주는 돈(원)' }).fill('11000')
+  await page.getByRole('button', { name: '저장하기' }).click()
+  await expect.poll(() => db.called('save_owner_staff')[0]?.p_data).toMatchObject({ name: '민지', payType: 'hour', pay: 11000 })
+
+  await open('가계부', '매출·지출 적기')
+  await page.getByRole('textbox', { name: '카드(원)' }).fill('350000')
+  await page.getByRole('button', { name: '적기', exact: true }).click()
+  await expect.poll(() => db.called('save_owner_entry')[0]).toMatchObject({ p_category: 'card', p_amount: 350000 })
+})
