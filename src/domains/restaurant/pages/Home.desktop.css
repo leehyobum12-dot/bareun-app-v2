@@ -205,6 +205,12 @@
 
 @media (min-width: 1440px) {
   .rd-overlay {
+    width: 560px;
+  }
+}
+
+@media (min-width: 1920px) {
+  .rd-overlay {
     width: 760px;
   }
   .rd-overlay .rd-scroll {

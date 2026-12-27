@@ -1278,6 +1278,12 @@ body:has(.home--chat) .toast-stack {
 }
 @media (min-width: 1440px) {
   .home--split {
+    --list-w: 560px;
+  }
+}
+/* 큰 모니터에서만 카드를 두 줄로. 노트북에서 이렇게 넓히면 지도가 절반도 안 남는다 */
+@media (min-width: 1920px) {
+  .home--split {
     --list-w: 760px;
   }
   .home--split .feed {
