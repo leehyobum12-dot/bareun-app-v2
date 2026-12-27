@@ -40,8 +40,8 @@ const toTelHref = (phone) => {
  * - 공공 지정·나트륨·내 건강 조건은 이 식당을 골라도 되는지 판단할 근거다.
  *   앱이 안전을 보증하는 것처럼 보이지 않게, 확인된 사실과 모르는 것만 적는다.
  */
-export default function RestaurantDetailModal({ restaurant: r, onClose, onDirections, onJoin, avoidTags = null, diseases = [], sponsor = null }) {
-  const [show, handleClose] = useSlideSheet(onClose)
+export default function RestaurantDetailModal({ restaurant: r, onClose, onDirections, onJoin, avoidTags = null, diseases = [], sponsor = null, opened = false }) {
+  const [show, handleClose] = useSlideSheet(onClose, opened)
   const wide = useMediaQuery(WIDE_SCREEN)
 
   const cardRef = useRef(null)

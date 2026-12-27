@@ -38,7 +38,7 @@ button.mp-menu-row:focus-visible{outline-offset:-3px}
 
 /* 알림 화면 */
 .mp-alerts .legal-switch{background:var(--surface);font-weight:600}
-.mp-wait{color:var(--ink-500);font-size:var(--text-base);text-align:center}
+.mp-wait{margin-top:16px}
 .mp-unread{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 4px}
 .mp-unread p{margin:0;color:var(--ink-700);font-size:var(--text-sm)}
 .mp-unread button{flex:none;min-height:44px;padding:0;border:0;background:none;color:var(--brand-700);font-size:var(--text-sm);font-weight:700}

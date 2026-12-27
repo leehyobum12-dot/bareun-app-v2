@@ -1,6 +1,7 @@
 // 저장한 식당 (/saved): 단골, 관심, 같이 고르기. 같이 고르기에서는 골라서 바로 투표를 만든다
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import MobileFrame from '@/shared/ui/MobileFrame'
+import { ListWait } from '@/shared/ui/loading/Loading'
 import Button from '@/shared/ui/Button'
 import EmptyState from '@/shared/ui/EmptyState'
 import Icon from '@/shared/ui/Icon'
@@ -58,7 +59,7 @@ export default function Saved() {
         {isError && !data ? (
           <EmptyState title={tr('저장한 식당을 불러오지 못했어요')} description={tr('인터넷 연결을 확인한 뒤 다시 시도해 주세요.')} actionLabel={tr('다시 시도')} onAction={() => refetch()} />
         ) : !data ? (
-          <p className="stamps-wait" role="status">{tr('불러오는 중이에요.')}</p>
+          <ListWait className="stamps-wait" />
         ) : (
           <>
             <div className="sv-tabs" role="group" aria-label={tr('저장 종류')}>

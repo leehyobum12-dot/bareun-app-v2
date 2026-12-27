@@ -57,9 +57,10 @@ function boxAround([lat, lng], radius) {
  * bottom: 지도 단추와 출처 표시를 띄울 높이(px)
  * onView(ids, view): 지도를 움직여 보이는 식당이 바뀜(가운데에서 가까운 순). 전체에 맞춘 상태면 null
  *   view는 보고 있는 곳 { center: [위도, 경도], radius(m), zoom }
+ * onReady(준비됨): 지도가 그려지면 true, 치워지면 false
  * onSpot(ids): 같은 자리에 겹친 식당들을 누름
  */
-export default function StoreMap({ stores, start, places, selectedId, position, radius, fit, fitKey, padding, bottom, allNames, locating, route = null, onPick, onLocate, onOpen, onPlace, onView, onSpot, onUnavailable }) {
+export default function StoreMap({ stores, start, places, selectedId, position, radius, fit, fitKey, padding, bottom, allNames, locating, route = null, onPick, onLocate, onOpen, onPlace, onView, onSpot, onUnavailable, onReady }) {
   const box = useRef(null);
   const [map, setMap] = useState(null); // 식당 층까지 준비된 지도
   const [zoom, setZoom] = useState(null);
@@ -127,6 +128,12 @@ export default function StoreMap({ stores, start, places, selectedId, position, 
       made?.remove();
     };
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
+
+  useEffect(() => {
+    if (!map || !onReady) return;
+    onReady(true);
+    return () => onReady(false);
+  }, [map, onReady]);
 
   // 연결이 돌아오면 못 받은 지도를 다시 받는다
   useEffect(() => {

@@ -1,6 +1,7 @@
 // 내 밥도장 (/stamps): 내 등급, 이번 달 목표, 밥 일기로 가는 단추, 전문 뱃지, 모은 도장. 저장한 식당은 /saved
 import { useNavigate } from 'react-router-dom'
 import MobileFrame from '@/shared/ui/MobileFrame'
+import { ListWait } from '@/shared/ui/loading/Loading'
 import EmptyState from '@/shared/ui/EmptyState'
 import Dish from '@/shared/ui/Dish'
 import Icon from '@/shared/ui/Icon'
@@ -42,7 +43,7 @@ export default function Stamps() {
         {isError && !data ? (
           <EmptyState title={tr('기록을 불러오지 못했어요')} description={tr('인터넷 연결을 확인한 뒤 다시 시도해 주세요.')} actionLabel={tr('다시 시도')} onAction={() => refetch()} />
         ) : !data ? (
-          <p className="stamps-wait" role="status">{tr('불러오는 중이에요.')}</p>
+          <ListWait shape="tiles" className="stamps-wait" />
         ) : (
           <>
             <GradeCard grade={gradeOf(data)} />
