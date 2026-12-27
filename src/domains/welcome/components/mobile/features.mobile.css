@@ -1,0 +1,35 @@
+/* 핸드폰의 앱 특징. PC는 desktop/features.desktop.css에서 고친다 */
+.wm-features {
+  margin: 0 -20px;
+  padding: 24px 20px 32px;
+  background: var(--bg);
+}
+.wm-features h2 {
+  margin: 0 0 16px;
+  font-size: var(--text-2xl);
+  font-weight: 700;
+  letter-spacing: -.03em;
+  line-height: 1.3;
+  text-wrap: balance;
+  word-break: keep-all;
+}
+.wm-features > p {
+  margin: -8px 0 16px;
+  color: var(--ink-700);
+  word-break: keep-all;
+}
+.wm-features > .btn {
+  margin-top: 32px;
+}
+.wm-features > ul {
+  display: grid;
+  gap: 32px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+@media (min-width: 600px) {
+  .wm-features {
+    border-radius: var(--r-xl);
+  }
+}
