@@ -14,6 +14,10 @@ export const DATA_SOURCES_DOC = {
       paragraphs: ['식품의약품안전처, 음식점 위생등급 지정 현황'],
     },
     {
+      heading: '모범음식점',
+      paragraphs: ['행정안전부, 모범음식점 정보'],
+    },
+    {
       heading: '나트륨 줄이기 실천음식점',
       paragraphs: ['식품의약품안전처, 나트륨 줄이기 실천음식점 지정업체 대장'],
     },
