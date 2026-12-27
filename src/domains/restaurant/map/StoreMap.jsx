@@ -23,6 +23,7 @@ const MAINLAND = [127.75, 36.4];
 const PAN_LIMIT = [[119, 22], [137, 42]]; // 남쪽은 휴대폰 아래 칸이 지도를 반쯤 가려도 제주가 그 위로 올라올 만큼 둔다
 const MIN_ZOOM = 4.8;
 const MAX_ZOOM = 18.5;
+const DRAW_WAIT_MS = 4000;
 const TAP_SLOP = 8;       // 손가락이 핀에서 조금 벗어나도 누른 것으로 본다 (px)
 const SAME_SPOT = 4e-5;   // 약 4m. 더 확대해도 따로 누를 수 없는 거리
 
@@ -131,8 +132,11 @@ export default function StoreMap({ stores, start, places, selectedId, position, 
 
   useEffect(() => {
     if (!map || !onReady) return;
-    onReady(true);
-    return () => onReady(false);
+    // 땅 그림이 오기 전에는 온통 바다색이라 잘못 보인다. 다 그려진 뒤에 알리되, 못 받아도 기다리게만 하지 않는다
+    const done = () => onReady(true);
+    const timer = setTimeout(done, DRAW_WAIT_MS);
+    map.once('idle', done);
+    return () => { clearTimeout(timer); map.off('idle', done); onReady(false); };
   }, [map, onReady]);
 
   // 연결이 돌아오면 못 받은 지도를 다시 받는다
