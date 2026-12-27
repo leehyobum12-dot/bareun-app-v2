@@ -1,4 +1,4 @@
--- 식당을 음식 종류(food_kind)와 개인 식당·체인점(store_kind)으로 나눈다. local_auto_check.sql 다음에 한 번 실행한다. 앱보다 먼저 실행한다.
+-- 식당을 음식 종류(food_kind)와 개인 식당·체인점(store_kind)으로 나눈다. admin_sessions.sql 다음에 한 번 실행한다. 앱보다 먼저 실행한다.
 --
 -- 둘 다 확실할 때만 적고, 모르면 비워 둔다. 비어 있는 식당도 전체 목록과 검색에는 그대로 나온다.
 -- 매일 밤 다시 나누므로 새 식당과 바뀐 메뉴는 다음 날 반영된다. 식당 표에 직접 적은 값은 밤에 덮어쓰니 고칠 것은 store_brands에 적는다.
@@ -186,13 +186,15 @@ grant select (food_kind, store_kind) on public.restaurants to anon, authenticate
 revoke all on function public.store_key(text), public.is_branch(text), public.food_from_text(text), public.sort_stores(), public.save_ftc_brands(jsonb) from public, anon, authenticated, service_role;
 grant execute on function public.save_ftc_brands(jsonb) to service_role;
 
--- 6. 지금 있는 식당을 나누고, 매일 밤 11시 50분(한국 시간)에 다시 나눈다. 메뉴를 채우는 store-facts(11시 30분) 다음이다
-select public.sort_stores();
+-- 6. 매일 밤 11시 50분(한국 시간)에 다시 나눈다. 메뉴를 채우는 store-facts(11시 30분) 다음이다
 select cron.schedule('store-kinds', '50 14 * * *', 'select public.sort_stores()');
 
 select public.accept_security();
 
 commit;
+
+-- 지금 있는 식당 나누기. 위에서 식당 표를 잠그므로, 오래 걸리는 이 일은 잠금을 푼 다음에 해야 손님 화면이 멈추지 않는다
+select public.sort_stores();
 
 -- 공정위 브랜드 받기 예약. chain-brands 함수를 배포한 다음에 실행한다 (매달 1일 밤 11시 40분, 한국 시간)
 -- select cron.schedule('chain-brands', '40 14 1 * *', $$
