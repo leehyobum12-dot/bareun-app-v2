@@ -434,4 +434,8 @@ export const legal = {
   '직원의 근무 시간과 급여 셈, 재고 확인, 가계부 보여 주기. 광고 상품을 고르는 데는 쓰지 않습니다.': 'Calculating staff working hours and pay, checking stock and showing the bookkeeping. It is not used to choose advertised products.',
   '직원, 재고, 가계부 기록은 직접 지우거나 가게 연결을 끊거나 탈퇴할 때까지 보관합니다.': 'Staff, stock and bookkeeping records are kept until you delete them, disconnect the store or delete your account.',
   '사장님 라운지의 직원, 재고, 가계부 관련 항목은 그 화면을 제공하기 시작한 날부터 적용됩니다.': 'The items on staff, stock and bookkeeping in the owner lounge apply from the day those screens are first provided.',
+  '식당의 영업시간과 쉬는 날을 알려 줄 때(선택): 식당, 고른 영업시간과 쉬는 요일(또는 맞다고 누른 것), 알려 준 때. 알려 준 내용은 이름 없이 모두에게 보이고, 누가 알려 줬는지는 다른 회원이나 식당에 보이지 않습니다.': 'When sharing a restaurant\'s opening hours and closing days (optional): the restaurant, the hours and weekdays you picked (or your confirmation that they are correct) and the time you shared them. What you share is shown to everyone without your name, and other members and the restaurant cannot see who shared it.',
+  '손님이 알려 준 영업시간과 쉬는 날 보여 주기, 몇 사람이 같게 알려 줬는지 세기, 장난으로 누른 것 거르기': 'Showing opening hours and closing days shared by guests, counting how many people shared the same answer, and filtering out made-up entries',
+  '알려 준 영업시간과 쉬는 날은 직접 지우거나 탈퇴할 때까지 보관하며, 1년이 지난 것은 보여 주지 않습니다.': 'Opening hours and closing days you share are kept until you delete them or close your account. Entries older than one year are not shown.',
+  '영업시간과 쉬는 날 알려 주기 관련 항목은 그 기능을 제공하기 시작한 날부터 적용됩니다.': 'The items on sharing opening hours and closing days apply from the day we start offering the feature.',
 }

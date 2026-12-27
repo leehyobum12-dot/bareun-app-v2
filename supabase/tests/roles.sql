@@ -94,7 +94,7 @@ select t.sees('admin1', '번호를 넣지 않은 관리자는 관리자가 아�
 -- 2. 앱에 열지 않은 표는 회원도 읽지 못한다
 select t.blocked(who, '내부 표 ' || relname, format('select * from public.%I', relname), 'permission denied')
   from pg_class, (values ('anon'), ('other')) w (who)
- where relnamespace = 'public'::regnamespace and relkind = 'r' and relname in ('admin_log', 'access_log', 'admin_activity', 'security_items', 'feedback', 'monitor_checks', 'pipeline_candidates', 'store_facts', 'menu_tips', 'saved_stores', 'visits', 'owner_checks');
+ where relnamespace = 'public'::regnamespace and relkind = 'r' and relname in ('admin_log', 'access_log', 'admin_activity', 'security_items', 'feedback', 'monitor_checks', 'pipeline_candidates', 'store_facts', 'menu_tips', 'hour_tips', 'saved_stores', 'visits', 'owner_checks');
 select t.blocked('anon', '표 ' || relname, format('select * from public.%I', relname), 'permission denied')
   from pg_class where relnamespace = 'public'::regnamespace and relname in ('profiles', 'user_health', 'notifications', 'device_tokens', 'owner_verifications', 'ai_chat_consents');
 
@@ -164,6 +164,19 @@ select t.sees('owner', '지워지지 않음', $$select concat_ws(' ', jsonb_arra
 select t.blocked('owner', '이름에 전화번호', $$select public.save_owner_staff('71000000-0000-4000-8000-000000000005', 2, '{"name": "010-1234-5678", "payType": "hour", "pay": 10700}')$$, '적지 말아');
 select t.blocked('owner', '쉰 시간이 일한 시간보다 김', $$select public.save_owner_shift('71000000-0000-4000-8000-00000000000a', '71000000-0000-4000-8000-000000000001', current_date, '10:00', '11:00', 60)$$, '쉰 시간');
 select t.blocked('owner', '표를 바로 읽기', 'select * from public.owner_staff', 'permission denied'), t.blocked('owner', '장부 표를 바로 읽기', 'select * from public.owner_ledger', 'permission denied');
+
+-- 손님이 눌러서 알려 준 영업시간과 쉬는 날
+create function t.hour(args text, store int default 1) returns text language sql as $$ select format('select public.tell_hours(%s, %s)', store, args) $$;
+select t.blocked('anon', '영업시간 알려 주기', t.hour($$'11:00~21:00'$$), 'permission denied');
+select t.allowed('member', '영업시간과 쉬는 날 알려 주기', t.hour($$'11:00~21:00', '12'$$));
+select t.sees('anon', '한 사람이 알려 준 시간', $$select public.store_board(1) #>> '{facts,hour_tips,hours,people}'$$, '1');
+select t.sees('anon', '남이 알려 준 것이 내 것으로 보이지 않음', $$select public.store_board(1) #>> '{facts,my_hours}'$$, null);
+select t.allowed('other', '같은 시간', t.hour($$'11:00~21:00'$$)), t.allowed('owner', '한 사람만 다른 시간', t.hour($$'09:00~24:00', 'none'$$));
+select t.sees('anon', '두 사람이 같으면 그 시간', $$select public.store_board(1) #> '{facts,hour_tips,hours}'$$, '{"value": "11:00~21:00", "people": 2}');
+select t.allowed('other', '내가 알려 준 시간 지우기', t.hour($$''$$));
+select t.sees('member', '남이 지워도 내 것은 그대로', $$select public.store_board(1) #>> '{facts,my_hours,closed}'$$, '12');
+select t.blocked('other', '받지 않는 값: ' || args, t.hour(args), '확인해 주세요')
+  from (values ($$'11시~21시'$$), ($$'25:00~26:00'$$), ($$'11:00~11:00'$$), ($$null, '21'$$), ($$null, '11'$$), ($$null, '0123456'$$), ($$null, '월'$$)) v (args);
 
 -- 손님이 알려 준 메뉴와 가격. 두 사람이 같으면 people이 2가 된다
 create function t.tip(tips text, store int default 1) returns text language sql as $$ select format('select public.tell_menu(%s, %L)', store, tips) $$;

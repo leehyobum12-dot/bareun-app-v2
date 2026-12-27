@@ -15,13 +15,12 @@ import { useSlideSheet } from '@/shared/hooks/useSlideSheet'
 import { useMediaQuery, WIDE_SCREEN } from '@/shared/hooks/useMediaQuery'
 import StoreBoard from './StoreBoard'
 import MenuBoard from './MenuBoard'
-import FactRow from './FactRow'
+import HourRows, { HourAsk, hourItems } from './HourRows'
 import DetailHead from './mobile/DetailHead'
 import DetailFacts from './mobile/DetailFacts'
 import DetailPanel from './desktop/DetailPanel'
 import StoreStamp from '@/domains/stamps/components/StoreStamp'
 import { areaParts } from '../lib/regions'
-import { factLines } from '../lib/facts'
 import { useStoreBoard } from '../hooks/useStoreBoard'
 import { isTranslated, locale, placeName, storeName, tr } from '@/core/i18n'
 
@@ -67,7 +66,7 @@ export default function RestaurantDetailModal({ restaurant: r, onClose, onDirect
   const phone = r.phone && (telHref
     ? <a className="rd-tel" href={telHref} onClick={() => recordAction('call')} aria-label={tr('{store_name}에 전화 걸기 {phone}', { store_name: storeName(r.store_name), phone: r.phone })}>{r.phone}</a>
     : r.phone)
-  const hasHours = r.open_time || r.closed_days || factLines(publicFacts?.hours).length > 0 || factLines(publicFacts?.closed_days).length > 0
+  const hasHours = r.open_time || r.closed_days || hourItems(r, publicFacts).some(({ shown }) => shown)
   const hours = hasHours && (
     <>
       {r.open_time && (
@@ -76,9 +75,8 @@ export default function RestaurantDetailModal({ restaurant: r, onClose, onDirect
       {r.closed_days && (
         <div className="rd-row"><dt>{tr('휴무')}</dt><dd>{tr(r.closed_days)}</dd></div>
       )}
-      {/* 가게가 적은 시간이 없을 때만 공공 자료를 보여 준다 */}
-      {!r.open_time && <FactRow title={tr('영업시간')} text={publicFacts?.hours} note={tr('한국관광공사 자료예요. 가기 전에 전화로 확인해 주세요.')} />}
-      {!r.open_time && !r.closed_days && <FactRow title={tr('휴무')} text={publicFacts?.closed_days} />}
+      {/* 가게가 적지 않은 것만 공공 자료와 손님이 알려 준 것을 보여 주고 묻는다 */}
+      <HourRows store={r} facts={publicFacts} onJoin={onJoin} />
     </>
   )
 
@@ -91,7 +89,12 @@ export default function RestaurantDetailModal({ restaurant: r, onClose, onDirect
   const canGo = Boolean(r.lat && r.lng)
   const go = () => onDirections(r)
   const board = <StoreBoard storeId={r.id} onReport={() => setReporting('news')} />
-  const menu = <MenuBoard store={r} facts={publicFacts} onJoin={onJoin} />
+  const menu = (
+    <>
+      <HourAsk store={r} facts={publicFacts} onJoin={onJoin} />
+      <MenuBoard store={r} facts={publicFacts} onJoin={onJoin} />
+    </>
+  )
   // 자주 쓰지 않는 일은 조용한 줄로 둬서 아래 '길찾기'만 눈에 띄게 한다
   const links = (
     <>
