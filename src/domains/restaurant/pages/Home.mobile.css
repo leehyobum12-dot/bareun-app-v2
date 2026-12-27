@@ -8,7 +8,7 @@
   .home {
     --gap: 16px;
     --header-h: calc(56px + env(safe-area-inset-top));
-    --controls-h: 112px;
+    --controls-h: 164px;
   }
   .home--chat {
     --dock-h: calc(64px + env(safe-area-inset-bottom));
@@ -26,6 +26,10 @@
   .map-stage .search {
     height: max(48px, 2.4em);
     padding: 0 16px;
+  }
+  .map-stage .foodbar {
+    margin-top: 0;
+    padding-block: 8px 0;
   }
   .map-stage .filterbar {
     margin-top: 0;
@@ -62,6 +66,9 @@
     min-height: 44px;
     padding-inline: 14px;
     font-weight: 600;
+  }
+  .map-stage .chip-food {
+    padding-inline-start: 8px;
   }
   /* 결과 없음 안내와 확대 단추가 겹치지 않게 */
   .map-stage:has(.map-notice) .map-zoom {

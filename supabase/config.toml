@@ -37,3 +37,10 @@ enabled = true
 verify_jwt = false
 import_map = "./functions/check-penalties/deno.json"
 entrypoint = "./functions/check-penalties/index.ts"
+
+[functions.chain-brands]
+enabled = true
+# 예약 작업이 로그인 토큰 없이 부른다. 함수 안에서 Vault의 열쇠를 확인한다
+verify_jwt = false
+import_map = "./functions/chain-brands/deno.json"
+entrypoint = "./functions/chain-brands/index.ts"

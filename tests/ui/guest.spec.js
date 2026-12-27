@@ -24,6 +24,24 @@ test('지역을 바꾼다', async ({ page }) => {
   await expect(cards(page)).toContainText('서귀밥상')
 })
 
+test('음식과 개인 식당·체인점을 겹쳐 고른다', async ({ page }) => {
+  await page.goto('/')
+  const chip = (name) => page.locator('.home-controls').getByRole('button', { name, exact: true })
+  await chip('국밥·탕·면').click()
+  await openList(page)
+  await expect(cards(page)).toHaveCount(2)
+  await expect(cards(page).filter({ hasText: '바른국밥' })).toContainText('체인점')
+  // 확실하지 않은 가게에는 이름표가 없다
+  await expect(cards(page).filter({ hasText: '한라면옥' }).locator('.kind-tag')).toHaveCount(0)
+  await chip('체인점').click()
+  await expect(cards(page)).toHaveCount(1)
+  await chip('개인 식당').click()
+  await expect(chip('체인점')).toHaveAttribute('aria-pressed', 'false')
+  await expect(cards(page)).toHaveCount(0)
+  await chip('국밥·탕·면').click()
+  await expect(cards(page).first()).toContainText('개인 식당')
+})
+
 test('식당 상세를 열고 닫는다', async ({ page }) => {
   await page.goto('/')
   await openList(page)

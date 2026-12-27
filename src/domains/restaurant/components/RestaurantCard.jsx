@@ -5,6 +5,7 @@ import Dish from '@/shared/ui/Dish';
 import Icon from '@/shared/ui/Icon';
 import MenuTags from '@/shared/ui/MenuTags';
 import SodiumBadge from '@/shared/ui/SodiumBadge';
+import KindTag from './KindTag';
 import { areaParts } from '../lib/regions';
 import { parseCerts } from '@/shared/utils/certs';
 import { OFF_LABEL } from '@/shared/utils/storeToday';
@@ -41,6 +42,7 @@ export default function RestaurantCard({ restaurant: r, off = null, showDistance
           {healthFilterActive && !hasAvoidTagInfo(r) && (
             <span className="na-badge na-unknown"><span className="dot" />{tr('건강 정보 확인 중')}</span>
           )}
+          <KindTag store={r} />
           {parseCerts(r.certs).map((c) => <CertBadge key={c} cert={c} />)}
         </div>
         {/* 카드 덮개보다 위에 둬서 따로 눌린다. 예약은 상세에서 */}
