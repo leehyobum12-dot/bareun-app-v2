@@ -398,6 +398,8 @@ export const legal = {
     'Korea Consumer Agency: Chamgagyeok prices of daily necessities',
   '지도':
     'Map',
+  '출발지 찾기의 장소 이름: Overture Maps Foundation을 통해 받은 Meta, Microsoft(CDLA Permissive 2.0), Foursquare(Apache 2.0) 자료':
+    'Place names in the start search: data from Meta and Microsoft (CDLA Permissive 2.0) and Foursquare (Apache 2.0), received through the Overture Maps Foundation',
   '© OpenStreetMap 기여자(ODbL), Overture Maps Foundation':
     '© OpenStreetMap contributors (ODbL), Overture Maps Foundation',
   '알아두실 점':

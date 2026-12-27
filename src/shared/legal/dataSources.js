@@ -60,7 +60,10 @@ export const DATA_SOURCES_DOC = {
     },
     {
       heading: '지도',
-      paragraphs: ['© OpenStreetMap 기여자(ODbL), Overture Maps Foundation'],
+      paragraphs: [
+        '© OpenStreetMap 기여자(ODbL), Overture Maps Foundation',
+        '출발지 찾기의 장소 이름: Overture Maps Foundation을 통해 받은 Meta, Microsoft(CDLA Permissive 2.0), Foursquare(Apache 2.0) 자료',
+      ],
     },
     {
       heading: '알아두실 점',

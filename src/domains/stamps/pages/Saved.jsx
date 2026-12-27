@@ -10,6 +10,7 @@ import { MAX_PICKS } from '@/domains/picks/lib/draw'
 import { useDrawStore } from '@/domains/picks/stores/drawStore'
 import { RestaurantApi } from '@/domains/restaurant/api/restaurant.api'
 import { useOffToday } from '@/domains/restaurant/hooks/useOffToday'
+import { useEventStores } from '@/domains/restaurant/hooks/useStoreEvents'
 import { districtOf } from '@/shared/constants/region'
 import StoreRow from '../components/StoreRow'
 import { useStamps } from '../hooks/useStamps'
@@ -27,6 +28,7 @@ export default function Saved() {
   const picking = kind.key === 'together' && list.length > 0
 
   const { data: offToday } = useOffToday()
+  const events = useEventStores()
   const off = useAppState().off.group_pick
   const start = useStartPick()
   const { unpicked, setUnpicked } = useDrawStore()
@@ -76,7 +78,7 @@ export default function Saved() {
                       const visits = data.places.find((p) => p.id === s.id)?.visits
                       const name = storeName(s.store_name)
                       return (
-                        <StoreRow key={s.id} store={s} busy={busy} off={offToday?.[s.id]}
+                        <StoreRow key={s.id} store={s} busy={busy} off={offToday?.[s.id]} event={events?.[s.id]}
                           note={[placeName(districtOf(s), s.emd), visits && tr('{visits}번 다녀왔어요', { visits })].filter(Boolean).join(' · ')}
                           onOpen={(id) => navigate(`/r/${id}`, { state: { fromApp: true } })}
                           action={picking ? tr('빼기') : tr('저장 풀기')}

@@ -137,3 +137,10 @@ export async function findRoutes(index, load, start, goal) {
   const found = await search(false);
   return found.car.short || found.walk.short ? search(true) : found;
 }
+
+/** 가까운 두 곳 사이의 걷는 길만 (정류장에서 가게까지) */
+export async function findWalk(index, load, start, goal) {
+  const search = async (wide) => findRoute(await load(filesFor(index, start, goal, wide).near), start, goal, 'walk');
+  const walk = await search(false);
+  return walk.short ? search(true) : walk;
+}

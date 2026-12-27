@@ -12,14 +12,14 @@ import { MAX_BODY, REASONS } from '../lib/feedback'
 import './support.css'
 import { storeName, tr } from '@/core/i18n'
 
-export default function StoreReport({ store, news = false, onClose }) {
+export default function StoreReport({ store, about = null, onClose }) {
   const toast = useToast()
   const navigate = useNavigate()
   const sheetRef = useRef(null)
   const closeRef = useRef(null)
   useModalA11y(sheetRef, onClose, { initialFocusRef: closeRef })
-  const [reason, setReason] = useState(news ? 'etc' : null)
-  const [body, setBody] = useState(news ? '[사장님 소식] ' : '')
+  const [reason, setReason] = useState(about ? 'etc' : null)
+  const [body, setBody] = useState(about === 'event' ? '[사장님 행사] ' : about ? '[사장님 소식] ' : '')
   const [phone, setPhone] = useState('')
   const [busy, setBusy] = useState(false)
   const fixing = reason === 'phone'
@@ -45,12 +45,12 @@ export default function StoreReport({ store, news = false, onClose }) {
       <form className="legal-sheet" ref={sheetRef} tabIndex={-1} role="dialog" aria-modal="true" aria-labelledby="report-title"
         onClick={(e) => e.stopPropagation()} onSubmit={submit}>
         <div className="legal-head">
-          <h2 id="report-title">{news ? tr('소식에 어떤 문제가 있나요?') : tr('어떤 정보가 다른가요?')}</h2>
+          <h2 id="report-title">{about === 'event' ? tr('행사에 어떤 문제가 있나요?') : about ? tr('소식에 어떤 문제가 있나요?') : tr('어떤 정보가 다른가요?')}</h2>
           <button type="button" ref={closeRef} className="legal-close" aria-label={tr('닫기')} onClick={onClose}><Icon name="close" size={22} /></button>
         </div>
         <div className="legal-body support-body">
           <p className="support-store">{storeName(store.store_name)}</p>
-          {!news && (
+          {!about && (
             <div className="support-reasons" role="group" aria-label={tr('다른 정보')}>
               {reasons.map(([key, name]) => (
                 <button type="button" key={key} className={`chip ${reason === key ? 'on' : ''}`} aria-pressed={reason === key} onClick={() => setReason(key)}>{tr(name)}</button>

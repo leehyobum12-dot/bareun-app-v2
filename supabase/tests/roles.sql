@@ -140,6 +140,7 @@ select t.blocked('owner', '심사 상태 바꾸기', 'update public.owner_verifi
 select t.allowed('owner', '발주 저장', $$select public.save_supply_order('70000000-0000-4000-8000-000000000001', 2, current_date, '[{"name": "배추", "unit": "kg", "qty": 3, "price": 1000}]')$$);
 select t.blocked(who, '남의 가게에 발주 저장', $$select public.save_supply_order('70000000-0000-4000-8000-000000000002', 2, current_date, '[{"name": "배추", "unit": "kg", "qty": 3}]')$$),
        t.blocked(who, '남의 가게 소식 쓰기', $$select public.add_store_news('70000000-0000-4000-8000-000000000003', 2, '가짜 소식')$$),
+       t.blocked(who, '남의 가게 행사 쓰기', $$select public.add_store_event('71000000-0000-4000-8000-000000000001', 2, jsonb_build_object('kind', 'price', 'menu', '갈치조림', 'regular', 15000, 'price', 13000, 'until', (now() at time zone 'Asia/Seoul')::date + 7))$$),
        t.blocked(who, '남의 가게 닫기', $$select public.disconnect_store(2, 'close')$$)
   from (values ('other'), ('admin')) w (who);
 
@@ -208,6 +209,30 @@ select t.sees('anon', '숨긴 가격은 보이지 않음', $$select public.store
 insert into public.store_facts (restaurant_id, off) values (1, true);
 select t.sees('anon', '내려 달라고 한 식당', $$select public.store_board(1) ->> 'facts'$$, '{"off": true}'), t.blocked('member', '내려 달라고 한 식당의 메뉴', t.tip('[{"name": "국수", "price": 9000}]'), '찾을 수 없');
 
+-- 7-0. 가게 행사: 사장님이 올리면 누구나 보고, 숨기거나 끝나면 보이지 않는다
+create function t.event(n int, patch jsonb default '{}') returns text language sql as $$
+  select format('select public.add_store_event(%L, 2, %L)', '72000000-0000-4000-8000-00000000000' || n,
+    jsonb_build_object('kind', 'price', 'menu', '갈치조림', 'regular', 15000, 'price', 13000, 'until', (now() at time zone 'Asia/Seoul')::date + 7) || patch)
+$$;
+select t.blocked('owner', '행사에 적을 수 없는 것: ' || patch, t.event(1, patch::jsonb), because) from (values
+  ('{"price": 15000}', '평소 값보다'), ('{"menu": ""}', '메뉴 이름'), ('{"note": "당뇨 완치"}', '병을'), ('{"until": "2000-01-01"}', '끝나는 날'),
+  ('{"from": "15:00", "to": "13:00"}', '시간'), ('{"kind": "extra"}', '더 드리는')) v (patch, because);
+select t.allowed('owner', '행사 올리기', t.event(1));
+select t.allowed('owner', '같은 번호로 다시 눌러도 하나', t.event(1));
+select t.sees('anon', '손님이 보는 행사', 'select jsonb_array_length(public.store_events_now(2))', '1');
+select t.sees('anon', '저장 목록에 붙는 행사', $$select public.stores_with_events() #>> '{2,menu}'$$, '갈치조림');
+select t.blocked('anon', '행사 표 바로 읽기', 'select * from public.store_events', 'permission denied');
+select t.sees('admin', '관리자가 보는 행사', 'select jsonb_array_length(public.admin_store_events(2))', '1');
+select t.allowed('admin', '행사 숨기기', $$select public.admin_hide_event('72000000-0000-4000-8000-000000000001', true)$$);
+select t.sees('anon', '숨긴 행사는 보이지 않음', 'select jsonb_array_length(public.store_events_now(2))', '0');
+select t.sees('owner', '사장님에게는 숨김으로 보임', $$select public.my_store_events(2) #>> '{0,hidden}'$$, 'true');
+select t.allowed('other', '남의 행사 지우기는 아무 일도 없음', $$select public.delete_store_event('72000000-0000-4000-8000-000000000001')$$);
+select t.sees('owner', '남이 지워도 남아 있음', 'select jsonb_array_length(public.my_store_events(2))', '1');
+select t.allowed('owner', '내 행사 지우기', $$select public.delete_store_event('72000000-0000-4000-8000-000000000001')$$);
+select t.allowed('owner', '행사 3개', t.event(n)) from generate_series(2, 4) n;
+select t.blocked('owner', '행사 4개째', t.event(5), '3개까지');
+delete from public.store_events;
+
 -- 7-1. 로그인한 곳: 관리자는 자기 로그인만 보고 끊는다
 select t.sees('admin', '로그인한 곳 두 군데', 'select jsonb_array_length(public.admin_sessions())', '2');
 select t.sees('admin', '지금 쓰는 곳이 맨 위', 'select public.admin_sessions() -> 0 ->> ''current''', 'true');
@@ -257,9 +282,11 @@ update public.member_blocks set until = now() - interval '1 minute' where user_i
 select t.allowed('other', '기간이 지나면 다시 씀', $$select public.send_feedback('report', 'closed', '문을 닫았어요', 2)$$);
 select t.allowed('admin', '다시 멈추기', format('select public.admin_block_member(%L, %L)', t.id('owner'), '거짓 정보'));
 select t.blocked('owner', '멈춘 사장님의 가게 소식', $$select public.add_store_news('70000000-0000-4000-8000-000000000004', 2, '소식')$$, '제한된');
+select t.blocked('owner', '멈춘 사장님의 가게 행사', $$select public.add_store_event('71000000-0000-4000-8000-000000000002', 2, jsonb_build_object('kind', 'price', 'menu', '갈치조림', 'regular', 15000, 'price', 13000, 'until', (now() at time zone 'Asia/Seoul')::date + 7))$$, '제한된');
 select t.blocked('owner', '멈춘 사장님이 식당 고치기', $$update public.restaurants set main_menu = '국수' where id = 2$$, '제한된');
 select t.allowed('admin', '멈춤 풀기', format('select public.admin_unblock_member(%L)', t.id('owner')));
 select t.allowed('owner', '풀린 뒤 가게 소식', $$select public.add_store_news('70000000-0000-4000-8000-000000000005', 2, '소식')$$);
+select t.allowed('owner', '풀린 뒤 가게 행사', $$select public.add_store_event('71000000-0000-4000-8000-000000000003', 2, jsonb_build_object('kind', 'price', 'menu', '갈치조림', 'regular', 15000, 'price', 13000, 'until', (now() at time zone 'Asia/Seoul')::date + 7))$$);
 
 -- 8. 비회원 요청은 앱에서 온 것만 받는다
 do $$

@@ -1,14 +1,18 @@
-// 가게 상세: 사장님이 알린 오늘 영업과 소식. 알린 것이 없거나 못 불러오면 자리를 차지하지 않는다
+// 가게 상세: 사장님이 알린 오늘 영업, 행사, 소식. 알린 것이 없거나 못 불러오면 자리를 차지하지 않는다
 import Icon from '@/shared/ui/Icon'
 import { dayText, todayKst } from '@/shared/utils/day'
 import { noticeText } from '@/shared/utils/storeToday'
 import { useStoreBoard } from '../hooks/useStoreBoard'
 import { tr } from '@/core/i18n'
+import EventCard from './EventCard'
+import { useStoreEvents } from '../hooks/useStoreEvents'
 
 export default function StoreBoard({ storeId, onReport }) {
   const data = useStoreBoard(storeId)
-  if (!data?.today && !data?.news?.length) return null
-  const { today, news } = data
+  const events = useStoreEvents(storeId) ?? []
+  const today = data?.today
+  const news = data?.news ?? []
+  if (!today && !news.length && !events.length) return null
   return (
     <div className="rd-board">
       {today && (
@@ -16,6 +20,12 @@ export default function StoreBoard({ storeId, onReport }) {
           <Icon name="calendar" size={22} />
           <p><strong>{noticeText(today, todayKst())}</strong>{today.note && <span>{today.note}</span>}</p>
         </div>
+      )}
+      {events.length > 0 && (
+        <section className="rd-events" aria-label={tr('행사')}>
+          {events.map((e) => <EventCard key={e.id} event={e} />)}
+          <button type="button" className="rd-report" onClick={() => onReport('event')}><Icon name="flag" size={18} />{tr('행사 신고하기')}</button>
+        </section>
       )}
       {news.length > 0 && (
         <section className="rd-news" aria-labelledby="rd-news-title">
@@ -25,7 +35,7 @@ export default function StoreBoard({ storeId, onReport }) {
               <li key={n.id}><p>{n.body}</p><small>{dayText(new Date(n.at).toLocaleDateString('sv-SE', { timeZone: 'Asia/Seoul' }))}</small></li>
             ))}
           </ul>
-          <button type="button" className="rd-report" onClick={onReport}><Icon name="flag" size={18} />{tr('소식 신고하기')}</button>
+          <button type="button" className="rd-report" onClick={() => onReport('news')}><Icon name="flag" size={18} />{tr('소식 신고하기')}</button>
         </section>
       )}
     </div>
