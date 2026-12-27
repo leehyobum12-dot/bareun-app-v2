@@ -10,6 +10,14 @@
   line-height: 1.25;
   word-break: keep-all;
 }
+.wd-features > p {
+  margin: -8px 0 28px;
+  color: var(--ink-700);
+  word-break: keep-all;
+}
+.wd-features > .btn {
+  margin-top: 32px;
+}
 .wd-features > ul {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));

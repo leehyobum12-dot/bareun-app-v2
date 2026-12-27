@@ -11,7 +11,7 @@ import AiIntroDesktop from './AiIntroDesktop'
 import FeaturesDesktop from './FeaturesDesktop'
 import './welcome.desktop.css'
 
-export default function WelcomeDesktop({ points, count, legal, ai, features, showLogin, onStart }) {
+export default function WelcomeDesktop({ points, count, legal, ai, features, lounge, showLogin, onStart }) {
   const aiSection = useRef(null)
   return (
     <main className="wd">
@@ -49,8 +49,13 @@ export default function WelcomeDesktop({ points, count, legal, ai, features, sho
         )}
       </ul>
       {ai && <div ref={aiSection}><AiIntroDesktop {...ai} /></div>}
-      <FeaturesDesktop features={features} />
+      <FeaturesDesktop title={tr('이런 것도 할 수 있어요')} features={features} />
       <Button size="lg" className="wd-go wd-end" onClick={onStart}>{tr('지금 시작하기')}<Icon name="arrow-right" size={22} /></Button>
+      {lounge && (
+        <FeaturesDesktop title={tr('사장님이라면 라운지를 써 보세요')} sub={tr('가게를 등록하고 승인되면 쓸 수 있어요.')} features={lounge.features}>
+          <Button variant="soft" size="lg" onClick={lounge.onOpen}>{tr('가게 등록하기')}</Button>
+        </FeaturesDesktop>
+      )}
       {legal}
     </main>
   )

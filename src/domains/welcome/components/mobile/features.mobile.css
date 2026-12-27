@@ -13,6 +13,14 @@
   text-wrap: balance;
   word-break: keep-all;
 }
+.wm-features > p {
+  margin: -8px 0 16px;
+  color: var(--ink-700);
+  word-break: keep-all;
+}
+.wm-features > .btn {
+  margin-top: 32px;
+}
 .wm-features > ul {
   display: grid;
   gap: 32px;

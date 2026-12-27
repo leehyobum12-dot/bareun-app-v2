@@ -4,7 +4,7 @@ import { useEffect, useRef } from 'react'
 export function useFirstView(onView, threshold = 0.4) {
   const ref = useRef(null)
   const latest = useRef(onView)
-  latest.current = onView
+  useEffect(() => { latest.current = onView })
   useEffect(() => {
     const seen = new IntersectionObserver(([entry]) => {
       if (!entry.isIntersecting) return

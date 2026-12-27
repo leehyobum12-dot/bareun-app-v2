@@ -3,14 +3,17 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
+import { HEALTH_INPUT_ENABLED } from '@/core/config/env'
 import { useAuth } from '@/domains/auth'
 import { CHAT_ENABLED } from '@/domains/chat/config'
+import { LOUNGE_FEATURES } from '@/domains/owner/components/LoungeScenes'
 import { regionsQuery } from '@/domains/restaurant/lib/storeQueries'
 import { useAppState } from '@/shared/hooks/useAppState'
 import { useMediaQuery, WIDE_SCREEN } from '@/shared/hooks/useMediaQuery'
 import LegalModal from '@/shared/ui/LegalModal'
 import { PRIVACY_DOC, SERVICE_TERMS_DOC } from '@/shared/legal/termsContent'
-import { locale, tr } from '@/core/i18n'
+import { isTranslated, locale, tr } from '@/core/i18n'
+import { SCENES } from '../components/FeatureDemo'
 import { finishIntro } from '../lib/intro'
 import WelcomeDesktop from '../components/desktop/WelcomeDesktop'
 import WelcomeMobile from '../components/mobile/WelcomeMobile'
@@ -44,10 +47,22 @@ export default function Welcome({ onStart }) {
     { icon: 'navigation', title: tr('가게까지 가는 길 안내'), text: tr('자동차, 도보, 버스 길을 앱 안에서 찾아요.') },
   ]
   const features = [
-    { kind: 'health', title: tr('내 건강에 맞지 않는 곳은 빼고 봐요'), text: tr('가입하고 건강 정보를 넣으면 피할 음식으로 확인된 식당을 빼고 보여 드려요.') },
     off.group_pick === undefined && { kind: 'together', title: tr('어디서 먹을지 친구와 같이 골라요'), text: tr('식당을 골라 링크로 보내면 친구가 로그인 없이 투표해요.') },
     { kind: 'stamps', title: tr('다녀올수록 밥상이 푸짐해져요'), text: tr('가입하고 다녀온 식당을 남기면 등급이 오르고 반찬이 늘어요.') },
-  ].filter(Boolean)
+    {
+      kind: 'health', soon: !HEALTH_INPUT_ENABLED, title: tr('내 건강에 맞지 않는 곳은 빼고 봐요'),
+      text: HEALTH_INPUT_ENABLED ? tr('가입하고 건강 정보를 넣으면 피할 음식으로 확인된 식당을 빼고 보여 드려요.') : tr('건강 정보를 넣으면 피할 음식으로 확인된 식당을 빼고 보여 드리는 기능을 준비하고 있어요.'),
+    },
+  ].filter(Boolean).map((feature) => ({ ...feature, Scene: SCENES[feature.kind] }))
+  // 라운지는 한국어로만 쓸 수 있어 다른 언어의 손님에게는 소개하지 않는다
+  const lounge = !isTranslated() && off.owner === undefined ? {
+    features: LOUNGE_FEATURES,
+    onOpen: () => {
+      if (!user) return navigate('/login', { state: { feature: 'owner' } })
+      finishIntro()
+      navigate('/owner')
+    },
+  } : null
   const legal = (
     <p className="wc-legal">
       <button type="button" onClick={() => setOpenDoc(SERVICE_TERMS_DOC)}>{tr('이용약관')}</button>
@@ -58,7 +73,7 @@ export default function Welcome({ onStart }) {
   const View = wide ? WelcomeDesktop : WelcomeMobile
   return (
     <>
-      <View points={points} count={count} legal={legal} ai={ai} features={features} showLogin={!user} onStart={start} />
+      <View points={points} count={count} legal={legal} ai={ai} features={features} lounge={lounge} showLogin={!user} onStart={start} />
       {openDoc && <LegalModal doc={openDoc} onClose={() => setOpenDoc(null)} />}
     </>
   )

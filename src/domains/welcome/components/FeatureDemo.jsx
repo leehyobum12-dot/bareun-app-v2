@@ -57,19 +57,19 @@ function Stamps() {
   )
 }
 
-const SCENES = { health: Health, together: Together, stamps: Stamps }
+export const SCENES = { health: Health, together: Together, stamps: Stamps }
 
-export default function FeatureDemo({ kind, title, text, wait = 0 }) {
+/** soon: 아직 준비 중인 기능 */
+export default function FeatureDemo({ Scene, title, text, soon = false, wait = 0 }) {
   const [run, setRun] = useState(0) // 0이면 아직 보이지 않았다
   const ref = useFirstView(() => setRun(1), 0.6)
-  const Scene = SCENES[kind]
   return (
     <li className="fd">
       <div className="fd-stage" ref={ref}>
         <div key={run} className={`fd-scene ${run ? 'on' : ''}`} style={{ '--wait': `${run > 1 ? 0 : wait}s` }} aria-hidden="true"><Scene /></div>
       </div>
       <div className="fd-head">
-        <h3>{title}</h3>
+        <h3>{title}{soon && <span className="fd-soon">{tr('예정')}</span>}</h3>
         <button type="button" className="fd-again" aria-label={tr('{title} 다시 보기', { title })} onClick={() => setRun(run + 1)}><Icon name="refresh" size={18} /></button>
       </div>
       <p>{text}</p>
