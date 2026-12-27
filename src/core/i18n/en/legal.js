@@ -354,6 +354,10 @@ export const legal = {
     'Hygiene Certified (Restaurant Hygiene Grade)',
   '식품의약품안전처, 음식점 위생등급 지정 현황':
     'Ministry of Food and Drug Safety: restaurants with a hygiene grade',
+  '모범음식점':
+    'Model Restaurant',
+  '행정안전부, 모범음식점 정보':
+    'Ministry of the Interior and Safety: Model Restaurant information',
   '나트륨 줄이기 실천음식점':
     'Reduced-Sodium Restaurant',
   '식품의약품안전처, 나트륨 줄이기 실천음식점 지정업체 대장':
