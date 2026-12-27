@@ -5,43 +5,50 @@ import { dayText, todayKst } from '@/shared/utils/day'
 import OwnerPage from '../components/OwnerPage'
 import DateList from '../components/DateList'
 import StorePreview from '../components/StorePreview'
+import TodayList from '../components/TodayList'
 import SupplyCard from '../components/SupplyCard'
 import TodayCard from '../components/TodayCard'
 import { useMarketPrices } from '../hooks/useSupply'
 import { supplyDraft } from '../lib/drafts'
-import { leftText, soonDates } from '../lib/ownerDates'
+import { soonDates } from '../lib/ownerDates'
 import { cheaperPlaces } from '../lib/places'
-import { lastMonthSoFar, marketOf, monthlyTotals, trendOf, won } from '../lib/supply'
+import { stockRows } from '../lib/team'
+import { missing, todayBook } from '../lib/today'
+import { marketOf, monthlyTotals, trendOf, won } from '../lib/supply'
+
+import './team.css'
 
 const toView = (view) => ({ to: '/owner', state: { view } })
 const LINES = 5
 
-function Scores({ supply, desk, months, cheaper, soon }) {
-  const { rhythm, today, orders } = supply
-  const now = months.at(-1)
-  const next = !rhythm.gap ? '아직 몰라요' : rhythm.due ? '오늘' : dayText(rhythm.next)
+function Scores({ book, short, counted }) {
   return (
     <div className="usage-tiles usage-scores">
-      <Score main icon="clipboard-list" label="이번 달 발주 금액" value={now.total} unit="원" prev={lastMonthSoFar(orders, today)} prevLabel="지난달 이맘때" note={`${now.times}번 발주했어요`} />
-      <Score icon="calendar" label="다음 발주" text={next} note={rhythm.gap ? `보통 ${rhythm.gap}일마다` : '세 번 적으면 알려 드려요'} />
-      <Score icon="tag" label="싼 곳 찾은 품목" value={cheaper.length} unit="개" note={cheaper.length ? '산 곳끼리 비교했어요' : '산 곳을 적으면 비교해요'} />
-      <Score icon="bell" label="곧 챙길 날짜" value={soon.length} unit="개" note={soon[0] ? `${soon[0].title}, ${leftText(soon[0].due, today)}` : desk.dates.length ? '30일 안에는 없어요' : '위생교육 같은 날을 적어 두세요'} />
+      <Score main icon="chart" label="오늘 매출" text={book.sales == null ? '아직 없어요' : won(book.sales)} note={book.sales == null ? '마감 때 적어 주세요' : '적은 것 기준'} />
+      <Score icon="clipboard-list" label="오늘 쓴 돈" text={won(book.spent)} note="적은 것 기준" />
+      <Score icon="users" label="오늘 근무 적은 직원" value={book.workers} unit="명" note="근무를 적은 사람" />
+      <Score icon="alert" label="부족한 재고" value={short.length} unit="개" note={short.length ? short.slice(0, 2).map((r) => r.name).join(', ') : counted ? '센 것 기준' : '재고를 세면 알려 드려요'} />
     </div>
   )
 }
 
-function Approved({ store, supply, desk, onOpen }) {
+function Approved({ store, supply, desk, team, onOpen }) {
   const { data: prices = [] } = useMarketPrices()
   const soon = soonDates(desk.dates, supply.today)
   const months = monthlyTotals(supply.orders, supply.today)
   const cheaper = cheaperPlaces(supply.items, supply.orders, supply.today)
   const market = marketOf(supply.items, prices)
-  const ready = !supply.isLoading && !supply.isError
+  const ready = !supply.isLoading && !supply.isError && !team.isLoading && !team.isError
+  const data = { ...team, orders: supply.orders }
+  const book = todayBook(data, supply.today)
+  const short = stockRows(team.stock, supply.items, supply.orders).filter((r) => r.status === 'out' || r.status === 'low')
   return (
     <>
-      {ready && !desk.isLoading && <Scores supply={supply} desk={desk} months={months} cheaper={cheaper} soon={soon} />}
+      {ready && <Scores book={book} short={short} counted={team.stock.length > 0} />}
       {/* 휴대폰에서는 한 줄로 풀고, 발주와 오늘 할 일(ow-first)을 먼저 보여 준다 */}
       <div className="ow-stack">
+        {ready && <TodayList title="오늘 적은 것" rows={book.done} action="보기" />}
+        {ready && <TodayList title="빠진 것" rows={missing(data, supply.today)} action="적기" />}
         <SupplyCard supply={supply} hasDraft={Boolean(supplyDraft.get(store.id))} onOpen={onOpen} />
         {ready && supply.orders.length > 0 && (
           <Card title="달마다 쓴 발주 금액" sub="가격을 적은 품목만 더했어요" action={<More {...toView('orders')}>발주 내역</More>}>
@@ -91,11 +98,11 @@ function Approved({ store, supply, desk, onOpen }) {
 }
 
 /** banner: 심사 중이거나 반려됐을 때의 안내 */
-export default function OwnerHome({ store, supply, desk, locked, banner, onOpen }) {
+export default function OwnerHome({ store, supply, desk, locked, banner, onOpen, team }) {
   return (
     <OwnerPage title={store.store_name} sub={dayText(todayKst(), { month: 'long', day: 'numeric', weekday: 'long' })} cols>
       {banner}
-      {!locked && <Approved store={store} supply={supply} desk={desk} onOpen={onOpen} />}
+      {!locked && <Approved store={store} supply={supply} desk={desk} team={team} onOpen={onOpen} />}
       {locked && (
         <section className="card desk-card">
           <h2>승인되면 쓸 수 있어요</h2>

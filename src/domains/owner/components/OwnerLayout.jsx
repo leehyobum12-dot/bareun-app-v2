@@ -10,11 +10,13 @@ import '@/domains/admin/pages/usage.css'
 import '../pages/owner.css'
 import '../pages/supply.css'
 import '../pages/desk.css'
+import '../pages/say.css'
 
 // 메뉴마다 그 안에서 여는 화면(within)도 같은 메뉴로 본다
 const MENU = [
   { group: '오늘', items: [
     { view: 'dashboard', icon: 'dashboard', name: '한눈에 보기' },
+    { view: 'say', icon: 'mic', name: '말로 적기' },
     { view: 'dates', within: ['date'], icon: 'calendar', name: '챙길 날짜' },
   ] },
   { group: '발주', items: [
@@ -43,6 +45,9 @@ const MENU = [
   ] },
 ]
 
+// 아래에 저장 단추가 없는 현황 화면에만 띄운다
+const SAY_ON = ['dashboard', 'supply', 'menuboard', 'staff', 'money', 'shop']
+
 /** view: 지금 화면. locked: 승인 전이라 첫 화면만 쓴다. urgent: 7일 안에 챙길 날짜 수 */
 export default function OwnerLayout({ view, locked, urgent = 0, children }) {
   const navigate = useNavigate()
@@ -67,6 +72,11 @@ export default function OwnerLayout({ view, locked, urgent = 0, children }) {
         <div className="owner-body">
           <NoticeBar />
           {children}
+          {!locked && SAY_ON.includes(view) && (
+            <div className="say-fab-space">
+              <button type="button" className="say-fab" onClick={() => navigate('/owner', { state: { view: 'say' } })}><Icon name="mic" size={22} />말로 적기</button>
+            </div>
+          )}
         </div>
       </div>
     </MobileFrame>

@@ -1,0 +1,15 @@
+/* 말로 적기 */
+.say-box{min-height:140px;padding-block:14px;resize:vertical;font-size:var(--text-lg);line-height:1.6}
+.say-examples{display:flex;flex-wrap:wrap;gap:8px}
+.say-head{display:flex;align-items:center;gap:8px}
+.say-head strong{flex:1}
+.say-head button{min-height:var(--touch-sm);padding:0 4px;border:0;background:none;color:var(--ink-500);font-size:var(--text-sm);text-decoration:underline}
+.say-quote{margin:0;font-size:var(--text-sm);color:var(--ink-500);overflow-wrap:anywhere}
+.say-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.say-fields label{display:block;min-width:0}
+.say-fields p{grid-column:1 / -1;margin:0}
+.say-other ul{margin:0;padding-left:18px}
+.say-other{background:var(--warn-100);border-color:var(--warn-200)}
+.say-fab-space{height:calc(var(--touch-lg) + 32px)}
+.say-fab{position:fixed;right:max(16px,env(safe-area-inset-right));bottom:calc(16px + env(safe-area-inset-bottom));z-index:20;display:flex;align-items:center;gap:8px;min-height:var(--touch-lg);padding:0 22px;border:0;border-radius:999px;background:var(--ink-900);color:var(--on-color);font-size:var(--text-base);font-weight:700;box-shadow:var(--shadow-3)}
+.team-list li > span.sup-tag{flex:none}
