@@ -52,7 +52,7 @@ import RestaurantCard from '../components/RestaurantCard';
 import StoreRow from '../components/mobile/StoreRow';
 import { useRoute } from '@/domains/route/hooks/useRoute';
 import { useStoreBus } from '@/domains/route/hooks/useStoreBus';
-import { routeAreaAt } from '@/domains/route/lib/areas';
+import { inRouteArea } from '@/domains/route/lib/areas';
 import RouteSheet from '@/domains/route/components/mobile/RouteSheet';
 import RoutePanel from '@/domains/route/components/desktop/RoutePanel';
 import RestaurantDetailModal from '../components/RestaurantDetailModal';
@@ -371,15 +371,15 @@ export default function Home() {
     navigate(`/r/${id}`, { replace: Boolean(storeId), state: { fromApp: !storeId || fromApp, chat: chatOpen } });
   };
   const closeSheet = () => (fromApp ? navigate(-1) : navigate('/', { replace: true }));
-  // 길 자료가 있는 지역은 앱 안에서 길을 찾는다. 계산은 이 기기에서 하고 내 위치는 보내지 않는다
-  // 그 밖에서는 가게 위치만 카카오맵에 넘긴다. 경로는 카카오맵이 계산한다
+  // 앱 안에서 길을 찾는다. 계산은 이 기기에서 하고 내 위치는 보내지 않는다
+  // 지도를 그릴 수 없는 기기에서는 가게 위치만 카카오맵에 넘긴다. 경로는 카카오맵이 계산한다
   const openKakao = (r) => openDriveNavigation({ name: r.store_name, lat: r.lat, lng: r.lng });
   const openDirections = (r) => {
     recordAction('directions');
-    if (noMap || !routeAreaAt([r.lng, r.lat])) return openKakao(r);
+    if (noMap || !inRouteArea([r.lng, r.lat])) return openKakao(r);
     navigate(`/r/${r.id}`, { state: { fromApp: true, route: true, chat: chatOpen } });
   };
-  const routeStore = detail && validStoreId && location.state?.route && !noMap && detail.lat && detail.lng && routeAreaAt([detail.lng, detail.lat]) ? detail : null;
+  const routeStore = detail && validStoreId && location.state?.route && !noMap && detail.lat && detail.lng && inRouteArea([detail.lng, detail.lat]) ? detail : null;
   const route = useRoute(routeStore);
   const bus = useStoreBus(routeStore, route.mode === 'bus');
   const [focused, setFocused] = useState(null); // 크게 보는 꺾는 곳의 순서

@@ -925,6 +925,7 @@ export const messages = {
   '지도에서 고르기': 'Choose on map',
   '출발할 곳 가까이에 길이 없어요. 길에 더 가까운 곳을 골라 주세요.': 'There\'s no road near the start point. Please choose a spot closer to a road.',
   '가게 가까이에 이 방법으로 갈 수 있는 길이 없어요.': 'There\'s no route to the restaurant this way.',
+  '걸어가기에는 먼 곳이에요. 자동차나 버스를 골라 주세요.': 'It\'s too far to walk. Please choose car or bus.',
   '배를 타야 하거나 길이 이어지지 않는 곳이에요.': 'You need a ferry, or the roads aren\'t connected.',
   '지도에서 출발할 곳을 눌러 주세요.': 'Tap your start point on the map.',
   '길 자료를 불러오지 못했어요.': 'We couldn\'t load the road data.',

@@ -7,7 +7,6 @@ pip install pyarrow shapely numpy scipy
 # tippecanoe 2.79 이상 설치: https://github.com/felt/tippecanoe#installation
 python3 tools/map/download.py 2026-12-16.0 jeju /tmp/map
 python3 tools/map/build.py /tmp/map public/assets/map/jeju-20261227
-python3 tools/map/roads.py /tmp/map public/assets/route/jeju-20261216.bin
 python3 tools/map/low.py public/assets/map/low-20261226 public/assets/map/{jeju,sudogwon,seonam,yeongnam,gangwon,cheorwon}-*
 ```
 
@@ -15,11 +14,18 @@ python3 tools/map/low.py public/assets/map/low-20261226 public/assets/map/{jeju,
 2. `src/domains/restaurant/map/areas.js`의 폴더 이름(지역과 `LOW`)을 새 폴더로 바꾸고 옛 폴더를 지웁니다.
 3. 지도 출처 표시(OpenStreetMap, Overture Maps Foundation)는 지우지 않습니다.
 
-4. 길 파일(`roads.py`)의 이름을 바꾸면 `src/domains/route/lib/areas.js`의 이름도 바꿉니다.
+길찾기에 쓰는 길 자료는 모든 지역을 한꺼번에 이어 만듭니다. 지역마다 따로 만들면 경계에서 길이 끊깁니다. 네 코어, 메모리 16GB에서 3분쯤 걸립니다.
+
+```bash
+for r in jeju sudogwon seonam yeongnam gangwon cheorwon; do python3 tools/map/download.py 2026-12-16.0 $r /tmp/kr/$r; done
+python3 tools/map/roads.py public/assets/route/korea-20261216 /tmp/kr/*
+```
+
+새로 만들면 폴더 이름의 날짜를 바꾸고 `src/domains/route/lib/areas.js`의 `ROADS`도 바꾼 뒤 옛 폴더를 지웁니다.
 
 - **tippecanoe 판**: apt로 받는 2.49는 오류 없이 건물 대부분을 빠뜨렸습니다(건물 105,467개 가운데 511개만 남음). 만든 뒤 지도를 확대해 건물이 그대로 있는지 확인합니다.
 - **건물 높이**: 높이나 층수가 있는 건물에만 `h`(m)를 넣습니다. 제주는 95,163개 가운데 1,734개뿐이라, 모르는 건물은 앱이 5m로 낮게 그립니다(`style.js`의 `LOW_BUILDING`).
-- **길 파일**: 일방통행, 회전 금지, 길 종류별 보통 빠르기를 담습니다. 지금 막히는 길은 알 수 없습니다. 앱 안 길찾기는 이 파일이 있는 지역에서만 됩니다.
+- **길 파일**: 일방통행, 회전 금지, 길 종류별 보통 빠르기를 담습니다. 지금 막히는 길은 알 수 없습니다. 0.2도 칸으로 나누고 길이 많은 도시는 0.05도까지 더 나눠, 앱은 출발지와 가게 주변 칸만 받습니다. 먼 길은 사이를 1도 칸의 큰길 파일(`main-`)로 잇습니다(`src/domains/route/lib/tiles.js`).
 
 지역을 넓힐 때는 `download.py`의 `BOXES`에 범위를 넣고 위와 같이 만든 뒤, `areas.js`에 같은 범위와 시·도 이름을 넣습니다. `low.py`는 모든 지역 폴더를 적어 새 이름으로 다시 만듭니다.
 

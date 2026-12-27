@@ -83,20 +83,13 @@ function headings(graph) {
   };
 }
 
-/**
- * 가장 빨리 가는 길. mode: 'car' | 'walk'. start, goal은 [경도, 위도]
- * 돌려주는 값 { seconds, meters, line, edges: 방향까지 정한 변들, cuts: [처음 변에서 건너뛴 m, 마지막 변에서 간 m], start, goal }
- * 못 찾으면 { error: 'start-far' | 'goal-far' | 'apart' }
- */
-export function findRoute(graph, start, goal, mode) {
+/** 출발지와 도착지 가까이에서 이 방법으로 갈 수 있는, 서로 이어진 길. 없으면 { error } */
+export function findEnds(graph, start, goal, mode) {
   const car = mode === 'car';
   const part = car ? graph.carPart : graph.footPart;
-  const canGo = car
-    ? (d) => graph.bits[d >> 1] & (d & 1 ? CAR_BACK : CAR_FORWARD)
-    : (d) => graph.bits[d >> 1] & FOOT;
-  const joined = (e) => (canGo(e * 2) || canGo(e * 2 + 1)) && part[graph.from[e]] && part[graph.from[e]] === part[graph.to[e]];
+  const bits = car ? CAR_FORWARD | CAR_BACK : FOOT;
+  const joined = (e) => graph.bits[e] & bits && part[graph.from[e]] && part[graph.from[e]] === part[graph.to[e]];
   const partOf = (e) => part[graph.from[e]];
-
   const a = nearestEdge(graph, start, joined, MAX_OFF_ROAD);
   if (!a) return { error: 'start-far' };
   let b = nearestEdge(graph, goal, joined, MAX_OFF_ROAD);
@@ -105,6 +98,21 @@ export function findRoute(graph, start, goal, mode) {
     b = nearestEdge(graph, goal, (e) => joined(e) && partOf(e) === partOf(a.edge), b.distance + SAME_ISLAND);
     if (!b) return { error: 'apart' };
   }
+  return { a, b };
+}
+
+/**
+ * 가장 빨리 가는 길. mode: 'car' | 'walk'. start, goal은 [경도, 위도]
+ * 돌려주는 값 { seconds, meters, line, edges: 방향까지 정한 변들, cuts: [처음 변에서 건너뛴 m, 마지막 변에서 간 m], start, goal }
+ * 못 찾으면 { error: 'start-far' | 'goal-far' | 'apart' }. 이어진 길인데 받아 둔 칸 안에서만 못 찾았으면 short: true
+ */
+export function findRoute(graph, start, goal, mode) {
+  const car = mode === 'car';
+  const canGo = car
+    ? (d) => graph.bits[d >> 1] & (d & 1 ? CAR_BACK : CAR_FORWARD)
+    : (d) => graph.bits[d >> 1] & FOOT;
+  const { a, b, error } = findEnds(graph, start, goal, mode);
+  if (error) return { error };
 
   const speed = car
     ? (e) => graph.speed[e] / 3.6
@@ -179,7 +187,7 @@ export function findRoute(graph, start, goal, mode) {
       reach(next, arrive, d, left(endOf(graph, next)));
     }
   }
-  if (cost[GOAL] === Infinity) return { error: 'apart' };
+  if (cost[GOAL] === Infinity) return { error: 'apart', short: true };
 
   const edges = [lastEdge];
   for (let d = before[GOAL]; d !== -1; d = before[d]) edges.push(d);

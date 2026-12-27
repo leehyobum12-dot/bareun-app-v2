@@ -920,6 +920,7 @@ export const messages = {
   '지도에서 고르기': 'Chọn trên bản đồ',
   '출발할 곳 가까이에 길이 없어요. 길에 더 가까운 곳을 골라 주세요.': 'Không có đường gần điểm xuất phát. Hãy chọn nơi gần đường hơn.',
   '가게 가까이에 이 방법으로 갈 수 있는 길이 없어요.': 'Không có đường đến gần quán bằng cách này.',
+  '걸어가기에는 먼 곳이에요. 자동차나 버스를 골라 주세요.': 'Nơi này quá xa để đi bộ. Hãy chọn ô tô hoặc xe buýt.',
   '배를 타야 하거나 길이 이어지지 않는 곳이에요.': 'Bạn cần đi phà hoặc đường không nối liền.',
   '지도에서 출발할 곳을 눌러 주세요.': 'Hãy chạm vào điểm xuất phát trên bản đồ.',
   '길 자료를 불러오지 못했어요.': 'Không tải được dữ liệu đường.',

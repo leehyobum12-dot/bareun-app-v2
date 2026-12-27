@@ -42,6 +42,7 @@ export function StartRow({ route: { start, locating, picking, locate, startPicki
 const PROBLEMS = {
   'start-far': () => tr('출발할 곳 가까이에 길이 없어요. 길에 더 가까운 곳을 골라 주세요.'),
   'goal-far': () => tr('가게 가까이에 이 방법으로 갈 수 있는 길이 없어요.'),
+  'walk-far': () => tr('걸어가기에는 먼 곳이에요. 자동차나 버스를 골라 주세요.'),
   apart: () => tr('배를 타야 하거나 길이 이어지지 않는 곳이에요.'),
 };
 

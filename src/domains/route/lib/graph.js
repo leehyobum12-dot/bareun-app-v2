@@ -7,14 +7,14 @@ export const CAR_BACK = 2;
 export const FOOT = 4;
 export const ROUNDABOUT = 8;
 
-const TYPES = { u1: Uint8Array, u2: Uint16Array, u4: Uint32Array, i2: Int16Array, i4: Int32Array };
+const TYPES = { u1: Uint8Array, u2: Uint16Array, u4: Uint32Array, i1: Int8Array, i2: Int16Array, i4: Int32Array };
 const CELL = 0.004; // 가까운 길을 찾을 때 쓰는 칸의 크기(도, 약 400m)
 export const METERS = 111195; // 위도 1도의 길이
 
 const cellKey = (x, y) => x * 100000 + y;
 
-/** 길 파일의 내용(압축된 채)을 편다 */
-export function readGraph(packed) {
+/** 길 파일 하나(압축된 채)를 숫자 배열로 편다. 여러 개를 잇는 것은 tiles.js */
+export function unpack(packed) {
   const bytes = gunzipSync(packed);
   // 숫자 배열은 4바이트 자리에서 시작해야 읽을 수 있다
   const buffer = bytes.byteOffset % 4 ? bytes.slice().buffer : bytes.buffer;
@@ -27,7 +27,7 @@ export function readGraph(packed) {
     data[key] = new TYPES[type](buffer, at, length);
     at += data[key].byteLength;
   }
-  return buildGraph({ ...data, unit: head.unit, names: head.names, sights: head.sights });
+  return { ...data, unit: head.unit, names: head.names, sights: head.sights };
 }
 
 /** 연결된 길과 길이, 칸을 미리 계산해 둔다 */
