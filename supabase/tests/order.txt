@@ -20,6 +20,7 @@ admin_auto_checks
 store_facts
 local_auto_check
 local_menu
+local_speed
 region_cache
 admin_sessions
 store_kinds
