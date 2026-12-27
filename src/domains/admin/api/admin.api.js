@@ -112,6 +112,13 @@ export const AdminApi = {
   async getStore(id) {
     return rpc('admin_store', { p_id: id }, '식당을 불러오지 못했습니다.')
   },
+  /** 손님이 알려 준 메뉴와 가격 최근 30개. 식당 번호가 없으면 모든 식당 (supabase/sql/menu_tips.sql) */
+  async getMenuTips(id = null) {
+    return rpc('admin_menu_tips', { p_store: id }, '손님이 알려 준 메뉴를 불러오지 못했습니다.')
+  },
+  async hideMenuTip(id, hidden) {
+    return rpc('admin_hide_menu_tip', { p_id: id, p_hidden: hidden }, '바꾸지 못했습니다. 잠시 후 다시 시도해 주세요.')
+  },
   async getStoreNews(id) {
     return rpc('admin_store_news', { p_store: id }, '사장님 소식을 불러오지 못했습니다.')
   },

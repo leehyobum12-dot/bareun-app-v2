@@ -10,6 +10,7 @@ import EmptyState from '@/shared/ui/EmptyState'
 import { useToast } from '@/shared/ui/ToastProvider'
 import AdminPageHead from '../components/AdminPageHead'
 import ClosedEvidence from '../components/ClosedEvidence'
+import MenuTips from '../components/MenuTips'
 import { AdminApi } from '../api/admin.api'
 import { timeLabel } from '../lib/usageFormat'
 import './usage.css'
@@ -143,6 +144,7 @@ export default function AdminFeedback() {
           </div>
         )}
         {hasNextPage && <Button variant="ghost" block disabled={isFetchingNextPage} onClick={() => fetchNextPage()}>{isFetchingNextPage ? '불러오는 중…' : '더 보기'}</Button>}
+        <MenuTips />
       </main>
     </>
   )

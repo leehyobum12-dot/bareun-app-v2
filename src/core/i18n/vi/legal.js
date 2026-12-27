@@ -401,4 +401,12 @@ export const legal = {
     'Nếu bạn mắc bệnh nặng hoặc dị ứng nguy hiểm đến tính mạng, hãy luôn hỏi trực tiếp nhà hàng trước khi ăn và hỏi ý kiến nhân viên y tế chuyên môn về việc hạn chế ăn uống.',
   '무엇을 드실지는 이용자가 정합니다. 회사는 고의 또는 중대한 과실이 없는 한 그 결과에 대해 책임을 지지 않습니다.':
     'Người dùng tự quyết định ăn gì. Trừ khi Công ty cố ý hoặc sơ suất nghiêm trọng, Công ty không chịu trách nhiệm về kết quả.',
+  '식당의 메뉴와 가격을 알려 줄 때(선택): 식당, 메뉴 이름, 가격, 알려 준 때. 메뉴와 가격은 이름 없이 모두에게 보이고, 누가 알려 줬는지는 다른 회원이나 식당에 보이지 않습니다.':
+    'Khi bạn báo món và giá của quán (tùy chọn): quán, tên món, giá và thời điểm báo. Món và giá hiển thị cho mọi người mà không kèm tên bạn. Thành viên khác và quán không thấy ai đã báo.',
+  '손님이 알려 준 메뉴와 가격 보여 주기, 몇 사람이 같은 가격을 알려 줬는지 세기, 장난으로 적은 것 거르기':
+    'Hiển thị món và giá do khách báo, đếm số người báo cùng giá và lọc nội dung bịa',
+  '알려 준 메뉴와 가격은 직접 지우거나 탈퇴할 때까지 보관하며, 1년이 지난 가격은 보여 주지 않습니다.':
+    'Món và giá bạn báo được lưu cho đến khi bạn tự xóa hoặc xóa tài khoản. Giá quá một năm sẽ không hiển thị.',
+  '메뉴와 가격 알려 주기 관련 항목은 그 기능을 제공하기 시작한 날부터 적용됩니다.':
+    'Các mục về báo món và giá áp dụng từ ngày bắt đầu cung cấp tính năng đó.',
 }
