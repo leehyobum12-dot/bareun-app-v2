@@ -45,3 +45,4 @@ member_control
 # stamp_goals
 # usage_stats
 collect_watch
+owner_team
