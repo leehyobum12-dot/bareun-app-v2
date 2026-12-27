@@ -27,6 +27,7 @@ export const STORE_KINDS = [
 export const CERT_FILTERS = [
   { label: '안심식당', value: '안심식당' },
   { label: '식품안심업소', value: '식품안심업소' },
+  { label: '모범음식점', value: '모범음식점' },
   { label: '나트륨 줄이기', value: '나트륨줄이기' },
 ]
 

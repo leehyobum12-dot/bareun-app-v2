@@ -353,6 +353,10 @@ export const legal = {
     'Cơ sở an tâm thực phẩm (hạng vệ sinh nhà hàng)',
   '식품의약품안전처, 음식점 위생등급 지정 현황':
     'Bộ An toàn Thực phẩm và Dược phẩm: danh sách nhà hàng được xếp hạng vệ sinh',
+  '모범음식점':
+    'Nhà hàng kiểu mẫu',
+  '행정안전부, 모범음식점 정보':
+    'Bộ Hành chính và An toàn: thông tin Nhà hàng kiểu mẫu',
   '나트륨 줄이기 실천음식점':
     'Nhà hàng giảm natri',
   '식품의약품안전처, 나트륨 줄이기 실천음식점 지정업체 대장':
