@@ -27,6 +27,22 @@
   .rt-sheet .rt-bus {
     max-height: 40dvh;
   }
+  /* 찾은 곳이 많아도 지도를 누를 자리를 남긴다 */
+  .rt-sheet .rt-places {
+    max-height: 32dvh;
+  }
+  /* 글자를 적는 동안에는 찾은 곳만 크게 보인다 */
+  .rt-typing {
+    bottom: var(--keyboard);
+    padding-bottom: 8px;
+  }
+  .rt-typing .rt-modes,
+  .rt-typing .rt-actions {
+    display: none;
+  }
+  .rt-sheet.rt-typing .rt-places {
+    max-height: min(40dvh, calc(100dvh - var(--keyboard) - 230px));
+  }
   .rt-actions {
     display: grid;
     grid-auto-flow: column;

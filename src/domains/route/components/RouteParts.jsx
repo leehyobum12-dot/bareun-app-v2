@@ -1,8 +1,10 @@
 // domains/route/components/RouteParts.jsx — 휴대폰과 PC의 길찾기 화면이 같이 쓰는 조각
+import { useState } from 'react';
 import Icon from '@/shared/ui/Icon';
 import Button from '@/shared/ui/Button';
 import { formatDistance } from '@/domains/restaurant/lib/distance';
 import { tr } from '@/core/i18n';
+import { usePlaces } from '../hooks/usePlaces';
 import { formatTime, localName, stepIcon, stepTitle } from '../lib/format';
 
 const MODES = [
@@ -28,13 +30,49 @@ export function ModeTabs({ route: { mode, setMode, routes } }) {
   );
 }
 
-export function StartRow({ route: { start, locating, picking, locate, startPicking } }) {
+export function StartRow({ route: { start, locating, locate, startPicking } }) {
+  const from = locating ? tr('내 위치를 찾는 중') : start?.mine ? tr('내 위치에서 출발') : start?.name ? tr('{place}에서 출발', { place: localName(start.name) })
+    : start ? tr('지도에서 고른 곳에서 출발') : tr('출발할 곳을 정해 주세요');
   return (
     <div className="rt-start">
-      <span><Icon name="locate" size={18} />{picking ? tr('출발할 곳을 고르는 중') : locating ? tr('내 위치를 찾는 중') : start?.mine ? tr('내 위치에서 출발') : start ? tr('지도에서 고른 곳에서 출발') : tr('출발할 곳을 정해 주세요')}</span>
-      {!locating && (picking || (start && !start.mine)
-        ? <button type="button" onClick={locate}>{tr('내 위치로')}</button>
-        : <button type="button" onClick={startPicking}>{tr('지도에서 고르기')}</button>)}
+      <span><Icon name="locate" size={18} /><b>{from}</b></span>
+      {!locating && start && !start.mine && <button type="button" onClick={locate}>{tr('내 위치로')}</button>}
+      <button type="button" onClick={startPicking}>{tr('출발지 바꾸기')}</button>
+    </div>
+  );
+}
+
+/** 출발할 곳 고르기: 이름으로 찾거나, 내 위치를 쓰거나, 지도를 누른다. autoFocus: PC에서 바로 글자를 적게 */
+export function StartPicker({ route: { goal, start, problem, pick, locate, stopPicking }, autoFocus = false }) {
+  const [text, setText] = useState('');
+  const { list, loading, failed, retry } = usePlaces(text, goal);
+  const choose = (place) => pick(place.at, place.name);
+  return (
+    <div className="rt-pick">
+      {problem && <p className="rt-note" role="status">{problem}</p>}
+      <form className="rt-find" role="search" onSubmit={(e) => { e.preventDefault(); if (list?.length && !loading) choose(list[0]); }}>
+        <Icon name="search" size={20} />
+        <input className="input" type="search" value={text} maxLength={40} enterKeyHint="search" autoComplete="off" autoFocus={autoFocus} aria-label={tr('출발할 곳 찾기')} placeholder={tr('역, 동네, 건물 이름')} onChange={(e) => setText(e.target.value)} />
+      </form>
+      {failed ? <div className="rt-note" role="alert"><p>{tr('장소 자료를 불러오지 못했어요.')}</p><Button size="sm" onClick={retry}>{tr('다시 시도')}</Button></div>
+        : !text.trim() ? null
+        : list?.length ? (
+          <ul className="rt-places">
+            {list.map((place) => (
+              <li key={`${place.name} ${place.at}`}>
+                <button type="button" onClick={() => choose(place)}>
+                  <Icon name="map-pin" size={20} />
+                  <span><strong>{localName(place.name)}</strong><small>{localName(place.area)}</small></span>
+                </button>
+              </li>
+            ))}
+          </ul>
+        ) : <p className="rt-note" role="status">{loading ? tr('장소를 찾고 있어요.') : tr('찾는 곳이 없어요. 다른 이름으로 찾거나 지도를 눌러 주세요.')}</p>}
+      <div className="rt-start">
+        <span>{tr('지도를 눌러 골라도 돼요.')}</span>
+        <button type="button" onClick={locate}>{tr('내 위치로')}</button>
+        {start && <button type="button" onClick={stopPicking}>{tr('취소')}</button>}
+      </div>
     </div>
   );
 }
@@ -48,9 +86,6 @@ const PROBLEMS = {
 
 /** 걸리는 시간과 거리. 아직 없으면 지금 무엇을 하는지, 왜 못 찾았는지 */
 export function Summary({ route: r }) {
-  if (r.picking) {
-    return <p className="rt-note" role="status">{r.problem && <>{r.problem}<br /></>}<b>{tr('지도에서 출발할 곳을 눌러 주세요.')}</b></p>;
-  }
   if (r.failed) {
     return <div className="rt-note" role="alert"><p>{tr('길 자료를 불러오지 못했어요.')}</p><Button size="sm" onClick={() => r.retry()}>{tr('다시 시도')}</Button></div>;
   }
