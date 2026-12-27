@@ -1,7 +1,7 @@
 // node --test src/domains/owner/lib/storeSearch.test.js
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { findStores, similarStores } from './storeSearch.js'
+import { areasOf, findStores, inArea, similarStores, suggestStores } from './storeSearch.js'
 
 const store = (store_name, road, lot = '') => ({ store_name, road_name: `제주특별자치도 ${road}`, lot_num: lot && `제주특별자치도 ${lot}` })
 const stores = [
@@ -37,4 +37,24 @@ test('글자가 틀리면 비슷한 이름을 가까운 순서로 준다', () =>
   assert.deepEqual(findStores(stores, '미양해장국본점'), [])
   assert.equal(names(similarStores(stores, '미양해장국본점'))[0], '미향해장국본점')
   assert.deepEqual(similarStores(stores, '스타벅스'), [])
+})
+test('쓰는 중인 글자가 덜 완성돼도 제안이 끊기지 않는다', () => {
+  assert.deepEqual(names(suggestStores(stores, '미향해자')), ['미향해장국 모슬포점', '미향해장국본점'])
+  assert.deepEqual(suggestStores(stores, 'ㅁ'), [])
+  assert.equal(suggestStores(stores, '점', 2).length, 2)
+})
+test('지역별로 세고 좁힌다', () => {
+  const list = [
+    { ...store('가', '제주시 연북로 1'), emd: '연동' },
+    { ...store('나', '제주시 애월읍 일주서로 2'), emd: '애월읍' },
+    { ...store('다', '서귀포시 대정읍 일주서로 3'), emd: '대정읍' },
+    { ...store('라', '제주시 신광로 4'), emd: '연동' },
+  ]
+  assert.deepEqual(areasOf(list), [
+    { district: '제주시', total: 3, places: [['애월읍', 1], ['연동', 2]] },
+    { district: '서귀포시', total: 1, places: [['대정읍', 1]] },
+  ])
+  assert.deepEqual(names(inArea(list, '제주시')), ['가', '나', '라'])
+  assert.deepEqual(names(inArea(list, '제주시 연동')), ['가', '라'])
+  assert.equal(inArea(list, null).length, 4)
 })
