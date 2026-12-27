@@ -435,6 +435,10 @@ export const legal = {
   '직원의 근무 시간과 급여 셈, 재고 확인, 가계부 보여 주기. 광고 상품을 고르는 데는 쓰지 않습니다.': 'Tính giờ làm và lương của nhân viên, kiểm tra hàng tồn, hiển thị sổ thu chi. Không dùng để chọn sản phẩm quảng cáo.',
   '직원, 재고, 가계부 기록은 직접 지우거나 가게 연결을 끊거나 탈퇴할 때까지 보관합니다.': 'Ghi chép về nhân viên, hàng tồn và sổ thu chi được lưu đến khi bạn tự xóa, ngắt liên kết quán hoặc xóa tài khoản.',
   '사장님 라운지의 직원, 재고, 가계부 관련 항목은 그 화면을 제공하기 시작한 날부터 적용됩니다.': 'Các mục về nhân viên, hàng tồn và sổ thu chi trong khu dành cho chủ quán áp dụng từ ngày bắt đầu cung cấp các màn hình đó.',
+  '식당의 영업시간과 쉬는 날을 알려 줄 때(선택): 식당, 고른 영업시간과 쉬는 요일(또는 맞다고 누른 것), 알려 준 때. 알려 준 내용은 이름 없이 모두에게 보이고, 누가 알려 줬는지는 다른 회원이나 식당에 보이지 않습니다.': 'Khi chia sẻ giờ mở cửa và ngày nghỉ của quán (tùy chọn): quán, giờ và thứ nghỉ bạn đã chọn (hoặc xác nhận là đúng), thời điểm gửi. Nội dung được hiển thị cho mọi người mà không kèm tên, thành viên khác và quán không biết ai đã gửi.',
+  '손님이 알려 준 영업시간과 쉬는 날 보여 주기, 몇 사람이 같게 알려 줬는지 세기, 장난으로 누른 것 거르기': 'Hiển thị giờ mở cửa và ngày nghỉ do khách chia sẻ, đếm số người cho biết giống nhau và lọc thông tin đùa',
+  '알려 준 영업시간과 쉬는 날은 직접 지우거나 탈퇴할 때까지 보관하며, 1년이 지난 것은 보여 주지 않습니다.': 'Giờ mở cửa và ngày nghỉ bạn chia sẻ được lưu đến khi bạn xóa hoặc hủy tài khoản. Thông tin quá một năm không được hiển thị.',
+  '영업시간과 쉬는 날 알려 주기 관련 항목은 그 기능을 제공하기 시작한 날부터 적용됩니다.': 'Các mục về chia sẻ giờ mở cửa và ngày nghỉ áp dụng từ ngày bắt đầu cung cấp tính năng.',
   '사장님 라운지의 근태 달력 · 내 일정 이용 시(선택): 사장님이 적은 직원의 근무 예정, 휴일, 휴가, 병가, 결근 표시(병명과 까닭은 받지 않음), 사장님 본인의 일정(날짜, 시간, 내용). 다른 사장님, 손님, 직원에게 보이지 않습니다.':
     "Khi dùng lịch chấm công và Lịch của tôi trong khu dành cho chủ quán (tùy chọn): ngày dự kiến làm, ngày nghỉ, nghỉ phép, nghỉ ốm, vắng mặt mà chủ quán ghi cho nhân viên (không thu thập tên bệnh hay lý do) và lịch cá nhân của chủ quán (ngày, giờ, nội dung). Chủ quán khác, khách và nhân viên không nhìn thấy.",
   '직원 근태 달력과 사장님 개인 일정 보여 주기. 광고 상품을 고르는 데는 쓰지 않습니다.':
