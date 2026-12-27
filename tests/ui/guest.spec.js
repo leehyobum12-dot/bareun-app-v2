@@ -47,9 +47,22 @@ test('식당 상세를 열고 닫는다', async ({ page }) => {
   await openList(page)
   await cards(page).filter({ hasText: '애월갈치' }).locator(':is(.r-card-link, .m-row-link)').click()
   await expect(page).toHaveURL(/\/r\/2$/)
-  await expect(page.locator('.rd-body')).toContainText('갈치조림')
+  await expect(page.locator('.rd-scroll')).toContainText('갈치조림')
   await page.keyboard.press('Escape')
   await expect(page).toHaveURL(/\/$/)
+})
+
+test('상세에서 지정의 뜻을 펼쳐 보고 틀린 정보를 알린다', async ({ page }, { project }) => {
+  await page.goto('/r/1')
+  await expect(page.locator('.rd-scroll')).toContainText('나트륨 줄이기 실천음식점')
+  if (project.name === '휴대폰') {
+    await expect(page.locator('.rd-actions button')).toHaveCount(1) // 큰 단추는 길찾기 하나
+    await page.getByRole('button', { name: '공공 지정 2개를 확인했어요' }).click()
+    await expect(page.getByText('나트륨 줄이기에 참여해 지정받은 곳이에요.')).toBeVisible()
+  }
+  await expect(page.getByRole('button', { name: '카카오맵' })).toBeVisible()
+  await page.getByRole('button', { name: '정보가 달라요' }).click()
+  await expect(page.getByRole('dialog')).toHaveCount(2)
 })
 
 test('없는 식당 주소는 안내한다', async ({ page }) => {
@@ -79,4 +92,18 @@ test('처음 온 손님은 언어를 고른다', async ({ page, context }) => {
   await page.locator('.lang-gate').getByRole('button', { name: /English/ }).click()
   await expect(page.getByRole('button', { name: 'Log in' })).toBeVisible()
   await expect(page).toHaveTitle('Bareun Certified Restaurants')
+})
+
+test('PC는 상세를 연 채 머리말과 지도를 쓴다', async ({ page }, { project }) => {
+  test.skip(project.name !== 'PC', '휴대폰 상세는 화면을 덮는 창이다')
+  await page.goto('/')
+  await cards(page).filter({ hasText: '애월갈치' }).locator('.r-card-link').click()
+  const panel = page.getByRole('dialog', { name: '애월갈치' })
+  await expect(panel.locator('.d-top').getByRole('button', { name: '단골' })).toBeVisible()
+  await expect(panel.locator('.rd-actions button')).toHaveText(['길찾기', '다녀왔어요'])
+  await page.getByRole('button', { name: '확대' }).click()
+  await page.getByRole('button', { name: '로그인' }).click({ trial: true })
+  // 다른 식당으로 바꿔 봐도 닫으면 바로 목록으로 돌아간다
+  await panel.getByRole('button', { name: '애월갈치 상세 닫기' }).click()
+  await expect(page).toHaveURL(/\/$/)
 })

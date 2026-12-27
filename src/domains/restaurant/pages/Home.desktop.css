@@ -1,0 +1,267 @@
+/* 홈에서 PC에만 쓰는 배치 (휴대폰은 Home.mobile.css) */
+@media (min-width: 1024px) {
+  /* ── 가게 상세: 목록 자리에 꼭 맞게 놓아 지도를 가리지 않는다 ── */
+  .rd-overlay {
+    top: 76px; /* 머리말 아래 (Home.css의 --header-h) */
+    right: auto;
+    width: clamp(440px, 40vw, 520px); /* 목록과 같은 폭 (Home.css의 --list-w) */
+    padding: 20px;
+    align-items: stretch;
+    justify-content: stretch;
+  }
+  .rd-overlay,
+  .rd-overlay.open {
+    background: var(--bg);
+  }
+  .rd-overlay .rd-card {
+    flex: 1;
+    min-height: 0;
+    max-width: none;
+    max-height: none;
+    border-radius: var(--r-xl);
+    box-shadow: var(--shadow-1);
+    transform: none;
+  }
+  /* 공지는 두 칸에 걸쳐 있어 상세가 왼쪽 절반만 가린다. 상세를 보는 동안 자리만 남긴다 */
+  body:has(.rd-overlay) .home--split .notice-bar {
+    visibility: hidden;
+  }
+
+  /* 저장 단추: 늘 보이되 식당 정보보다 눈에 띄지 않게 작게 */
+  .d-top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 12px 12px 12px 24px;
+    border-bottom: 1px solid var(--line);
+  }
+  .d-save {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 16px;
+    min-width: 0;
+  }
+  .d-save .sv-kinds {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin: 0;
+  }
+  .d-save .sv-kinds button {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: var(--touch-sm);
+    padding: 0 14px;
+    border-radius: 999px;
+    background: var(--gray-100);
+    font-weight: 600;
+  }
+  .d-save .sv-kinds [aria-pressed='true'] {
+    background: var(--brand-50);
+  }
+  .d-save .sv-kinds .icon {
+    width: 18px;
+    height: 18px;
+  }
+  .d-save .sv-basket {
+    min-height: var(--touch-sm);
+    margin: 0;
+    text-align: left;
+  }
+  .d-top .st-fail {
+    margin: 0;
+  }
+  .d-top .rd-close {
+    position: static;
+    width: var(--touch-sm);
+    height: var(--touch-sm);
+    background: none;
+    box-shadow: none;
+  }
+
+  .rd-overlay .rd-scroll {
+    padding: 24px;
+  }
+  .d-head {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+  }
+  .d-head > div {
+    min-width: 0;
+  }
+  .d-dish {
+    flex: none;
+    width: 104px;
+  }
+  .d-dish .dish {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  .d-facts {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+    margin: 24px 0 0;
+    padding: 20px;
+    border-radius: var(--r-md);
+    background: var(--gray-50);
+    list-style: none;
+  }
+  .d-fact {
+    display: flex;
+    gap: 12px;
+    line-height: 1.45;
+    word-break: keep-all;
+  }
+  .d-fact > .icon {
+    flex: none;
+    color: var(--ink-500);
+  }
+  .d-fact--good > .icon {
+    color: var(--safe-600);
+  }
+  .d-fact--warn > .icon {
+    color: var(--danger-600);
+  }
+  .d-fact > div {
+    min-width: 0;
+  }
+  .d-fact strong {
+    display: block;
+    font-weight: 700;
+  }
+  .d-fact small {
+    font-size: var(--text-sm);
+    color: var(--ink-700);
+  }
+  .d-certs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin: 6px 0 0;
+  }
+  .d-facts .cert-badge {
+    background: var(--surface) !important; /* CertBadge가 색을 style로 넣는다 */
+  }
+
+  /* 칸마다 제목과 같은 간격을 둬서 어디까지가 한 묶음인지 보이게 한다 */
+  .rd-overlay .rd-menu,
+  .d-info {
+    margin: 32px 0 0;
+  }
+  .rd-overlay .rd-menu h3,
+  .d-info h3 {
+    margin: 0 0 12px;
+    font-size: var(--text-lg);
+    font-weight: 700;
+  }
+  .d-info .rd-list {
+    margin: 0;
+  }
+  .rd-overlay .rd-actions {
+    padding-inline: 24px;
+  }
+  .d-links {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0 24px;
+    margin-top: 24px;
+    border-top: 1px solid var(--line);
+  }
+  .d-links button {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: var(--touch-lg);
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--ink-700);
+    font-size: var(--text-sm);
+    font-weight: 600;
+    text-align: left;
+  }
+  .d-links span {
+    flex: 1;
+    min-width: 0;
+  }
+  .d-links .icon {
+    flex: none;
+    color: var(--ink-500);
+  }
+  .rd-overlay .st-board {
+    margin-top: 16px;
+  }
+  .rd-overlay .rd-note {
+    margin-top: 12px;
+  }
+}
+
+@media (min-width: 1440px) {
+  .rd-overlay {
+    width: 560px;
+  }
+}
+
+@media (min-width: 1920px) {
+  .rd-overlay {
+    width: 760px;
+  }
+  .rd-overlay .rd-scroll {
+    padding: 28px 32px;
+  }
+  .d-top {
+    padding-left: 32px;
+  }
+  .rd-overlay .rd-actions {
+    padding-inline: 32px;
+  }
+  .d-dish {
+    width: 128px;
+  }
+  .d-facts {
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  }
+}
+
+/* 노트북: 왼쪽이 좁으니 카드를 줄여 한 줄에 둘씩 놓는다. 줄이는 것은 그림과 여백이고, 본문 글씨는 그대로 둔다 */
+@media (min-width: 1440px) and (max-width: 1919px) {
+  .home--split {
+    --gap: 20px;
+  }
+  .home--split .feed {
+    gap: 12px;
+  }
+  .home--split .r-card {
+    min-height: 0;
+    padding: 16px;
+  }
+  .home--split .r-card h3 {
+    padding-right: 72px;
+    font-size: var(--text-lg);
+    word-break: keep-all;
+  }
+  .home--split .r-card-body {
+    padding-right: 0;
+  }
+  .home--split .r-card-dish {
+    top: -8px;
+    right: -14px;
+    width: 92px;
+  }
+  .home--split .r-card .menu-tags {
+    padding-right: 56px;
+  }
+  .home--split .r-card-foot {
+    flex-wrap: wrap;
+  }
+  .home--split .r-card-btn {
+    margin-left: auto;
+  }
+}
