@@ -16,13 +16,13 @@ export const ago = (hours) => new Date(Date.now() - hours * 3_600_000).toISOStri
 const store = (id, store_name, more) => ({
   id, store_name, biz_type: '한식', phone: null, naver_url: null, province: '제주특별자치도', sigungu: '제주시', region: '제주시 애월읍', si: '제주시', emd: '애월읍',
   road_name: `제주특별자치도 제주시 애월읍 애월로 ${id}`, lot_num: `제주특별자치도 제주시 애월읍 애월리 ${id}`, lat: 33.46 + id / 1000, lng: 126.33 + id / 1000,
-  main_menu: '갈치조림', est_sodium_mg: null, is_measurable: false, certs: '안심식당', avoid_tags: null, business_days: null, open_time: null, close_time: null, closed_days: null,
+  main_menu: '갈치조림', food_kind: '회·해산물', store_kind: 'solo', est_sodium_mg: null, is_measurable: false, certs: '안심식당', avoid_tags: null, business_days: null, open_time: null, close_time: null, closed_days: null,
   is_verified: true, is_closed: false, owner_id: null, ...more,
 })
 const stores = () => [
-  store(1, '바른국밥', { main_menu: '소머리국밥', certs: '{나트륨줄이기,안심식당}' }),
+  store(1, '바른국밥', { main_menu: '소머리국밥', food_kind: '국밥·탕·면', store_kind: 'chain', certs: '{나트륨줄이기,안심식당}' }),
   store(2, '애월갈치', { phone: '064-123-4567' }),
-  store(3, '한라면옥', { biz_type: '분식', main_menu: '고기국수' }),
+  store(3, '한라면옥', { biz_type: '분식', main_menu: '고기국수', food_kind: '국밥·탕·면', store_kind: null }),
   store(4, '서귀밥상', { sigungu: '서귀포시', region: '서귀포시 성산읍', si: '서귀포시', emd: '성산읍', road_name: '제주특별자치도 서귀포시 성산읍 성산로 4', lat: 33.43, lng: 126.91 }),
 ]
 

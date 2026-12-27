@@ -22,6 +22,7 @@ local_auto_check
 local_menu
 region_cache
 admin_sessions
+store_kinds
 
 # schema.sql에 이미 들어 있어 다시 실행하지 않는 것
 # admin_stats
@@ -39,4 +40,3 @@ admin_sessions
 # server_hardening
 # stamp_goals
 # usage_stats
-store_kinds
