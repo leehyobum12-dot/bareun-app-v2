@@ -41,6 +41,6 @@
 .ht-other{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:12px;font-size:var(--text-sm);font-weight:600}
 .ht-other .input{width:160px}
 .rd-row dd small.ht-inline{display:inline-block;margin:0 0 0 6px;vertical-align:1px}
-.ht-check{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+.rd-row dd .ht-check{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
 .ht-check button,.ht-tell{display:inline-flex;align-items:center;gap:4px;min-height:var(--touch-sm);padding:0 14px;border:0;border-radius:999px;background:var(--brand-50);color:var(--brand-700);font-size:var(--text-sm);font-weight:700}
 .ht-tell{width:fit-content;margin-top:6px}

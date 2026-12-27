@@ -18,8 +18,8 @@ export default function MapScene({ view, className = '' }) {
   return (
     <svg className={`wc-scene ${className}`} viewBox={view} preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
       <image href={map} width="720" height="640" />
-      <path className="wc-route-edge" d={ROUTE} />
-      <path className="wc-route" d={ROUTE} />
+      <path className="wc-route-edge" d={ROUTE} pathLength="1" />
+      <path className="wc-route" d={ROUTE} pathLength="1" />
       <circle className="wc-here-edge" cx="150" cy="456" r="17" />
       <circle className="wc-here" cx="150" cy="456" r="11" />
       {PINS.map(({ kind, x, y }) => (
@@ -30,8 +30,10 @@ export default function MapScene({ view, className = '' }) {
       ))}
       <image href={soban} x={GOAL.x - GOAL.r} y={GOAL.y - GOAL.r} width={GOAL.r * 2} height={GOAL.r * 2} />
       <image href={DISH_SRC.soup} x={GOAL.x - 62} y={GOAL.y - 54} width="124" height="124" />
-      <circle className="wc-check" cx={GOAL.x + 78} cy={GOAL.y - 74} r="30" />
-      <path className="wc-check-mark" d={`m${GOAL.x + 65} ${GOAL.y - 74} 9 10 17-19`} />
+      <g className="wc-arrived">
+        <circle className="wc-check" cx={GOAL.x + 78} cy={GOAL.y - 74} r="30" />
+        <path className="wc-check-mark" d={`m${GOAL.x + 65} ${GOAL.y - 74} 9 10 17-19`} />
+      </g>
     </svg>
   )
 }
