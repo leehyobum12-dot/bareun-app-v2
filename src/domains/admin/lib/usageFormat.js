@@ -26,7 +26,7 @@ export const SCREEN_NAMES = {
 export const TARGET_NAMES = { site: '사이트', data: '식당 정보(DB)', login: '로그인', chat: 'AI 채팅' }
 export const INCIDENT_NAMES = {
   site: '사이트가 열리지 않음', data: '식당 정보를 불러오지 못함', login: '로그인 서버 응답 없음', chat: 'AI 채팅 응답 없음',
-  chat_failed: 'AI 채팅이 자주 답하지 못함', chat_limit: 'AI 채팅 한도의 80% 사용', errors: '앱 오류가 갑자기 늘어남', storage: '저장 공간의 80% 사용',
+  chat_failed: 'AI 채팅이 자주 답하지 못함', chat_limit: 'AI 채팅 한도의 80% 사용', errors: '앱 오류가 갑자기 늘어남', storage: '저장 공간의 80% 사용', restart: 'DB가 다시 켜짐',
 }
 export const PROBLEM_KINDS = { error: '앱 오류', crash: '화면 멈춤', server: '서버 오류' }
 
