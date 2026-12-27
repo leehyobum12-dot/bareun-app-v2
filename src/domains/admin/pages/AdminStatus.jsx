@@ -17,12 +17,11 @@ import { AdminApi, statusQuery, watchQuery } from '../api/admin.api'
 import {
   count, dayLabel, dayShort, INCIDENT_NAMES, megabytes, percent, PROBLEM_KINDS, SCREEN_NAMES, TARGET_NAMES, timeLabel, waited,
 } from '../lib/usageFormat'
+import { DB_LIMIT, FILE_LIMIT } from '../lib/risks'
 import './usage.css'
 import './status.css'
 
 const STALE_MS = 20 * 60_000 // 5분마다 하는 점검이 이만큼 없으면 멈춘 것으로 본다
-const DB_LIMIT = 500 * 1024 * 1024 // Supabase 무료 요금제
-const FILE_LIMIT = 1024 * 1024 * 1024
 const NOTICE_ONLY = ['chat_limit', 'storage'] // 서비스는 되지만 미리 살펴볼 것
 
 const SCREENS = { ...SCREEN_NAMES, admin: '관리자', etc: '기타' }
@@ -125,7 +124,9 @@ const Incidents = ({ incidents }) => (
         {incidents.map((i) => (
           <li key={`${i.kind}${i.started_at}`}>
             <div><strong>{INCIDENT_NAMES[i.kind] ?? i.kind}</strong>{i.ended_at ? <Tone tone="good">해결됨</Tone> : <Tone tone={NOTICE_ONLY.includes(i.kind) ? 'warn' : 'bad'}>진행 중</Tone>}</div>
-            <small>{timeLabel(i.started_at)}부터 {waited((Date.parse(i.ended_at ?? new Date()) - Date.parse(i.started_at)) / 1000)}{i.ended_at ? ' 동안' : '째'}</small>
+            <small>{i.kind === 'restart'
+              ? `${timeLabel(i.started_at)}에 다시 켜졌어요. 그때 1~2분쯤 끊겼을 수 있어요.`
+              : `${timeLabel(i.started_at)}부터 ${waited((Date.parse(i.ended_at ?? new Date()) - Date.parse(i.started_at)) / 1000)}${i.ended_at ? ' 동안' : '째'}`}</small>
           </li>
         ))}
       </ul>

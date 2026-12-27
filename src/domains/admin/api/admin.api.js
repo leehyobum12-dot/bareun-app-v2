@@ -2,6 +2,8 @@
 
 import { rpc, run } from '@/core/lib/api'
 import { supabase } from '@/core/lib/supabase'
+import { ON_CLOUDFLARE } from '@/core/config/env'
+import { findRisks } from '../lib/risks'
 
 const NTS_ERRORS = {
   not_ready: '국세청 조회를 쓸 수 없습니다. 공공데이터포털에서 활용신청과 인증키를 확인해 주세요.',
@@ -83,6 +85,11 @@ export const AdminApi = {
   /** 식당 자료, 자동 작업, 손님 움직임이 평소와 다른지 (supabase/sql/data_watch.sql) */
   async getWatch() {
     return rpc('admin_watch', {}, '매일 살펴보기를 불러오지 못했습니다.')
+  },
+
+  /** 곧 막힐 수 있는 것의 지금 숫자 (supabase/sql/risk_forecast.sql) */
+  async getRisks() {
+    return rpc('admin_risks', {}, '문제 예측에 쓸 숫자를 불러오지 못했습니다.')
   },
 
   /** 사장님이나 손님 한 사람에게 알린다. 하던 일은 이미 끝났으므로 실패해도 던지지 않고 false를 준다 */
@@ -259,6 +266,13 @@ export const statusQuery = {
 
 /** 하루 단위로 바뀌는 값이라 자주 읽지 않는다 */
 export const watchQuery = { queryKey: ['admin', 'watch'], queryFn: AdminApi.getWatch, staleTime: 5 * 60_000 }
+
+/** 문제 예측 화면, 첫 화면과 할 일의 알림이 함께 쓴다. DB에 부담을 주지 않게 화면을 옮길 때마다 다시 읽지 않는다 */
+export const risksQuery = {
+  queryKey: ['admin', 'risks'],
+  queryFn: async () => findRisks(await AdminApi.getRisks(), { onCloudflare: ON_CLOUDFLARE }),
+  staleTime: 10 * 60_000,
+}
 
 /** 여러 통계 화면이 같은 결과를 나눠 쓴다. 새 기간을 받는 동안 이전 숫자가 보이므로 어느 기간인지 함께 담는다 */
 export const insightsQuery = (days) => ({

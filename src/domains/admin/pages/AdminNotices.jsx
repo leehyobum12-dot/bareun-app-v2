@@ -1,6 +1,7 @@
 // 공지 · 기능: 홈과 사장님 라운지에 공지를 띄우고, 문제가 있는 기능을 잠시 끈다
 import { useState } from 'react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
+import { useLocation } from 'react-router-dom'
 import Button from '@/shared/ui/Button'
 import EmptyState from '@/shared/ui/EmptyState'
 import Icon from '@/shared/ui/Icon'
@@ -22,7 +23,8 @@ const localTime = (ms) => new Date(ms - new Date(ms).getTimezoneOffset() * 60_00
 
 function NoticeForm({ onDone }) {
   const toast = useToast()
-  const [body, setBody] = useState('')
+  const { state } = useLocation()
+  const [body, setBody] = useState(state?.notice ?? '') // 문제 예측에서 오면 초안이 채워져 있다
   const [tone, setTone] = useState('info')
   const [starts, setStarts] = useState('')
   const [ends, setEnds] = useState(() => localTime(Date.now() + 86_400_000))
