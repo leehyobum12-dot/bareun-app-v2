@@ -83,7 +83,7 @@ src/
 │  ├─ owner/         사장님 (가게 찾기 · 등록 · 수정, 메뉴 관리, 라운지 · 발주)
 │  └─ admin/         관리자 (통계, 인증 심사, 식당 관리, 신고 · 문의, 모니터링)
 └─ sw.js           서비스 워커
-supabase/functions/  Edge Functions: delete-account, send-push, ai-chat, monitor, market-prices, retail-prices, check-business
+supabase/functions/  Edge Functions: delete-account, send-push, ai-chat, monitor, market-prices, retail-prices, check-business, chain-brands
 cloudflare/          Cloudflare Workers (보안 헤더 · 봇 차단 · 광고 정책)
 tools/map/           지도 자료 만들기
 docs/DESIGN.md       디자인 규칙 (색 · 글씨 · 모양 · 움직임, 충돌 없이 고치는 방법)
@@ -256,6 +256,8 @@ Vercel과 다른 점: `assets` 파일은 무료 요청 횟수를 아끼려고 Wo
 관리자 도구를 켜는 순서: `supabase/sql/monitoring.sql` 다음에 `supabase/sql/admin_tools.sql`을 실행한 뒤 앱을 배포합니다. 먼저 배포하면 홈은 그대로 나오지만 신고와 관리자 도구가 오류 안내를 냅니다. 기능을 끄는 스위치는 화면뿐 아니라 DB 함수도 막습니다.
 
 사장님 서류의 국세청 조회를 저절로 하려면 `check-business` 함수를 다시 배포한 뒤(`verify_jwt = false`) `supabase/sql/security_watch.sql` 다음에 `supabase/sql/admin_auto_checks.sql`을 실행하고 앱을 배포합니다. 10분마다 새로 들어온 서류만 묻고, 승인과 반려는 관리자가 정합니다.
+
+홈의 음식 종류와 개인 식당 · 체인점 구분을 켜려면 `supabase/sql/admin_sessions.sql` 다음에 `supabase/sql/store_kinds.sql`을 실행합니다. **앱보다 DB가 먼저입니다**(앱이 새 칸 `food_kind`, `store_kind`를 읽습니다). 그 뒤로는 매일 밤 11시 50분에 새 식당까지 다시 나눕니다. 공정거래위원회 가맹정보(data.go.kr 15125467)를 쓰려면 `chain-brands`를 배포해 한 번 부르고, SQL 파일 끝의 월 1회 예약을 켭니다. 잘못 나뉜 가게는 `store_brands`에 그 이름을 적어 고칩니다(개인 식당이면 `chain = false`). 규칙 시험: `node --test supabase/functions/chain-brands/logic.test.js`
 
 공공 자료의 대표 메뉴 · 가격 · 영업시간을 식당에 붙이려면 `supabase/sql/admin_auto_checks.sql` 다음에 `supabase/sql/store_facts.sql`을 실행하고, `select public.fill_store_facts();`로 한 번 채웁니다. 그 뒤로는 매일 밤 11시 30분에 새로 모인 것만 채웁니다. 자료는 수집 저장소가 `pipeline_candidates`에 모아 둔 것이고, 사장님이나 관리자가 적은 값이 늘 먼저입니다. 사장님이 내려 달라고 하면 `store_facts`의 `off`를 켭니다. 앱과 어느 쪽을 먼저 해도 됩니다.
 
