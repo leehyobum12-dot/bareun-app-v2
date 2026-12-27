@@ -107,7 +107,7 @@ PC와 휴대폰(설치한 앱 포함)은 **같은 규칙**을 쓴다. 설치한 
 
 ### 화면별로 나뉜 파일
 
-- `Home.css`(공통 · PC)와 `Home.mobile.css`(휴대폰), `components/mobile/`과
+- `Home.css`(공통 · PC), `Home.desktop.css`(PC), `Home.mobile.css`(휴대폰), `components/mobile/`과
   `components/desktop/`처럼 화면별로 나뉜 파일에는 **배치만** 쓴다(칸, 여백,
   위치, 순서). 색 · 글씨 · 그림자는 공통 토큰을 그대로 쓰고 새로 정하지 않는다
 - 같은 기능의 휴대폰용과 PC용 컴포넌트(`StoreRow` ↔ `RestaurantCard`)는 보여
