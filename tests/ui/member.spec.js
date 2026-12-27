@@ -1,0 +1,69 @@
+// 로그인한 회원과 사장님
+import { ago, expect, ME, PNG, test } from './app.js'
+
+test('가입할 때 약관에 동의해야 넘어간다', async ({ page, signIn, db }) => {
+  await signIn({ onboarding_completed: false, terms_agreed: false })
+  await page.goto('/')
+  await expect(page).toHaveURL(/\/terms$/)
+  const next = page.getByRole('button', { name: '동의하고 계속하기' })
+  await expect(next).toBeDisabled()
+  await page.locator('.consent-all').click()
+  await next.click()
+  await expect(page.locator('.home')).toBeVisible()
+  expect(db.tables.profiles[0].terms_agreed).toBe(true)
+})
+
+test('마이페이지에서 로그아웃한다', async ({ page, signIn }) => {
+  await signIn()
+  await page.goto('/mypage')
+  await expect(page.getByText('홍길동').first()).toBeVisible()
+  await page.getByText('로그아웃', { exact: true }).click()
+  await expect(page).toHaveURL(/\/login$/)
+})
+
+test('회원은 관리자 화면에 들어가지 못한다', async ({ page, signIn, db }) => {
+  await signIn()
+  await page.goto('/admin/security')
+  await expect(page).toHaveURL(/\/$/)
+  expect(db.calls.filter((c) => c.name.startsWith('admin_'))).toEqual([])
+})
+
+test('사장님이 가게를 찾아 서류를 낸다', async ({ page, signIn, db }) => {
+  await signIn()
+  await page.goto('/owner')
+  const search = page.getByRole('searchbox')
+  await search.fill('애월갈치')
+  await search.press('Enter')
+  await page.locator(':is(.dfind-list, .mfind-list) button').first().click()
+  await page.getByRole('button', { name: '우리 가게가 맞아요' }).click()
+  await page.locator('input[name=biz_reg_number]').pressSequentially('1234567890')
+  await expect(page.locator('input[name=biz_reg_number]')).toHaveValue('123-45-67890')
+  await page.getByRole('textbox', { name: /대표자 이름/ }).fill('홍길동')
+  await page.getByLabel(/개업일/).fill('2020-01-02')
+  await page.locator('input[type=file]').first().setInputFiles(PNG)
+  for (const box of await page.locator('.ow-consent input').all()) await box.check()
+
+  db.rpc.claim_restaurant = ({ p_restaurant_id }) => { db.tables.restaurants.find((s) => s.id === p_restaurant_id).owner_id = ME }
+  db.rpc.submit_owner_review = ({ p_restaurant_id }) => {
+    db.tables.owner_verifications = [{ id: 'v1', restaurant_id: p_restaurant_id, owner_id: ME, status: 'pending', updated_at: ago(0) }]
+  }
+  const send = page.getByRole('button', { name: '서류 제출하기' })
+  await send.click()
+  await expect(page.getByText(/없는 번호예요/)).toBeVisible() // 숫자의 짝이 맞지 않으면 보내지 않는다
+  expect(db.called('claim_restaurant')).toEqual([])
+  await page.locator('input[name=biz_reg_number]').fill('123-45-67891')
+  await send.click()
+  await expect(page.getByText('서류 심사 대기 중입니다')).toBeVisible()
+  expect(db.called('submit_owner_review')[0]).toMatchObject({ p_restaurant_id: 2, p_biz_reg_number: '123-45-67891', p_owner_name: '홍길동', p_opened_on: '2020-01-02' })
+})
+
+test('사장님이 메뉴를 고친다', async ({ page, signIn, db }) => {
+  await signIn({ user_type: 'owner' })
+  db.tables.restaurants[1].owner_id = ME
+  await page.goto('/owner')
+  await page.getByText('메뉴·영양소 관리').click()
+  await page.locator('input[name=est_sodium_mg]').fill('700')
+  await page.getByRole('button', { name: '메뉴 정보 저장하기' }).click()
+  await expect(page.getByText('반영되었습니다').first()).toBeVisible()
+  expect(db.tables.restaurants[1].est_sodium_mg).toBe(700)
+})

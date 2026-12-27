@@ -8,7 +8,7 @@ import AccessLogs from '../components/AccessLogs'
 import AdminPageHead from '../components/AdminPageHead'
 import EnrollDevice from '../components/EnrollDevice'
 import SecurityChanges from '../components/SecurityChanges'
-import LogoutOthers from '@/shared/ui/LogoutOthers'
+import Sessions from '../components/Sessions'
 import { Card } from '../components/UsageParts'
 import { TwoStepApi } from '../api/twoStep.api'
 import './usage.css'
@@ -19,9 +19,10 @@ import { useConfirm } from '@/shared/ui/ConfirmProvider'
 const DEVICES = ['admin', 'devices']
 const ACCESS = ['admin', 'logs', 'access']
 const CHANGES = ['admin', 'security']
+const SESSIONS = ['admin', 'sessions']
 const day = (at) => new Date(at).toLocaleDateString('ko-KR', { year: 'numeric', month: 'long', day: 'numeric' })
 
-/** 인증 기기와 다른 곳의 로그인 */
+/** 인증 기기와 로그인한 곳 */
 function SignIn() {
   const confirm = useConfirm()
   const { data: found, isError, refetch } = useQuery({ queryKey: DEVICES, queryFn: TwoStepApi.registrations, staleTime: 0 })
@@ -57,9 +58,7 @@ function SignIn() {
           ? <EnrollDevice onDone={added} />
           : <Button variant="soft" onClick={() => setAdding(true)}>기기 더 등록하기</Button>)}
       </Card>
-      <Card title="다른 곳의 로그인" sub="잃어버린 기기나 공용 컴퓨터에 로그인이 남아 있을 때 쓰세요">
-        <div className="gate-row"><LogoutOthers /></div>
-      </Card>
+      <Sessions />
     </>
   )
 }
@@ -72,7 +71,7 @@ export default function AdminSecurity() {
   const fetching = useIsFetching({ queryKey }) > 0
   return (
     <>
-      <AdminPageHead title="보안" onRefresh={() => Promise.all([queryKey, CHANGES].map((key) => queryClient.invalidateQueries({ queryKey: key })))} refreshing={fetching} />
+      <AdminPageHead title="보안" onRefresh={() => Promise.all((access ? [ACCESS, CHANGES] : [DEVICES, CHANGES, SESSIONS]).map((key) => queryClient.invalidateQueries({ queryKey: key })))} refreshing={fetching} />
       <main className="usage">
         <SecurityChanges />
         <div className="usage-bar-top">

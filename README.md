@@ -259,6 +259,18 @@ Vercel과 다른 점: `assets` 파일은 무료 요청 횟수를 아끼려고 Wo
 
 공공 자료의 대표 메뉴 · 가격 · 영업시간을 식당에 붙이려면 `supabase/sql/admin_auto_checks.sql` 다음에 `supabase/sql/store_facts.sql`을 실행하고, `select public.fill_store_facts();`로 한 번 채웁니다. 그 뒤로는 매일 밤 11시 30분에 새로 모인 것만 채웁니다. 자료는 수집 저장소가 `pipeline_candidates`에 모아 둔 것이고, 사장님이나 관리자가 적은 값이 늘 먼저입니다. 사장님이 내려 달라고 하면 `store_facts`의 `off`를 켭니다. 앱과 어느 쪽을 먼저 해도 됩니다.
 
+홈의 지역 목록을 빠르게 하려면 `supabase/sql/region_cache.sql`을 `supabase/sql/store_facts.sql` 다음에 실행합니다. 지역별 식당 수를 10분마다 세어 두고 앱은 그 값을 읽으므로, 식당을 넣거나 숨기면 지역 목록의 숫자는 늦어도 10분 뒤에 바뀝니다. 바로 바꾸려면 `select public.refresh_regions();`를 실행합니다.
+
+관리자 보안 화면의 "로그인한 곳"은 `supabase/sql/admin_sessions.sql`을 먼저 실행하고 앱을 배포합니다. 순서가 바뀌면 목록만 비고, 모두 로그아웃은 그대로 쓸 수 있습니다.
+
+### 화면 자동 시험
+
+`npm run test:ui`는 앱을 빌드해 비회원, 회원, 사장님, 관리자의 주요 화면을 휴대폰과 PC 크기로 눌러 봅니다. PR마다 저절로 돌고, 실패하면 합칠 수 없습니다. 운영 서버에는 연결하지 않고 `tests/ui/app.js`의 시험용 답을 씁니다. 처음 한 번은 `npx playwright install chromium`이 필요합니다.
+
+- 앱이 새 서버 기능을 부르면 `tests/ui/app.js`에 답을 더합니다. 빠뜨리면 시험이 그 이름을 알려 줍니다.
+- 화면 오류가 나거나 내용이 옆으로 넘쳐도 실패합니다.
+- 카카오와 구글 로그인, 인증 번호 확인, 푸시 알림은 이 시험으로 확인할 수 없습니다.
+
 ### 권한 자동 시험
 
 PR마다 빈 Postgres에 운영과 같은 구조를 만들고, 비회원 · 회원 · 사장님 · 관리자로 직접 요청해 봅니다. 남의 건강 정보나 서류가 보이거나, 확인 없이 부를 수 있는 관리자 기능이 생기면 PR을 합칠 수 없습니다. 이름이 `admin_`으로 시작하는 함수는 저절로 시험합니다.

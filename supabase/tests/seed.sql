@@ -6,6 +6,8 @@ select id::uuid, who || '@example.test', '{"provider": "google"}', jsonb_build_o
 update public.profiles set onboarding_completed = true, terms_agreed = true, privacy_agreed = true, location_agreed = true, disclaimer_agreed = true, agreed_at = now();
 update public.profiles set user_type = 'admin' where email = 'admin@example.test';
 insert into auth.sessions (id, user_id) select ('5' || substr(id::text, 2))::uuid, id from auth.users;
+-- 관리자가 휴대폰에도 로그인해 둔 것
+insert into auth.sessions (id, user_id, user_agent, ip) values ('6a000000-0000-4000-8000-000000000001', 'a0000000-0000-4000-8000-000000000001', 'Mozilla/5.0 (Linux; Android 10; K) Chrome/159.0.0.0 Mobile Safari/537.36', '203.0.113.9');
 
 insert into public.restaurants (id, store_name, si, emd, region, road_name, lat, lng, certs, is_verified, is_closed, owner_id)
 overriding system value values
