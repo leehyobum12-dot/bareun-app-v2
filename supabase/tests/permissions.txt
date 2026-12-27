@@ -66,6 +66,7 @@
 회원 기능     public.admin_review_checks(uuid)
 회원 기능     public.admin_reviews()
 회원 기능     public.admin_security()
+회원 기능     public.admin_set_local_menu(bigint,text)
 회원 기능     public.admin_set_switch(text,boolean,text)
 회원 기능     public.admin_settle_phone(bigint,text,text,text)
 회원 기능     public.admin_show_store(bigint,boolean,text)
