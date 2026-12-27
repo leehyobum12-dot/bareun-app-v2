@@ -229,3 +229,39 @@
     grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
   }
 }
+
+/* 노트북: 왼쪽이 좁으니 카드를 줄여 한 줄에 둘씩 놓는다. 줄이는 것은 그림과 여백이고, 본문 글씨는 그대로 둔다 */
+@media (min-width: 1440px) and (max-width: 1919px) {
+  .home--split {
+    --gap: 20px;
+  }
+  .home--split .feed {
+    gap: 12px;
+  }
+  .home--split .r-card {
+    min-height: 0;
+    padding: 16px;
+  }
+  .home--split .r-card h3 {
+    padding-right: 72px;
+    font-size: var(--text-lg);
+    word-break: keep-all;
+  }
+  .home--split .r-card-body {
+    padding-right: 0;
+  }
+  .home--split .r-card-dish {
+    top: -8px;
+    right: -14px;
+    width: 92px;
+  }
+  .home--split .r-card .menu-tags {
+    padding-right: 56px;
+  }
+  .home--split .r-card-foot {
+    flex-wrap: wrap;
+  }
+  .home--split .r-card-btn {
+    margin-left: auto;
+  }
+}
