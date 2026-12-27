@@ -51,38 +51,41 @@ export const CERT_ICONS = {
 }
 
 /**
- * 배지별 설명 (툴팁용)
+ * 배지별 설명 (휴대폰 가게 상세에서 지정의 뜻을 펼쳐 볼 때)
+ * 지정한 기관이 밝힌 만큼만 적고, 건강에 좋다거나 안전하다고 보증하지 않는다
  */
 export const CERT_DESCRIPTIONS = {
-  'food_safety': '식품안전관리인증기준을 충족한 위생 관리 업소',
-  'model_restaurant': '위생, 친절도, 환경을 평가받은 모범 음식점',
-  'low_sodium': '나트륨 저감화 실천을 인증받은 건강 음식점',
-  'safe_restaurant': '생활방역 수칙을 준수하는 안심 식당',
+  'food_safety': '식약처가 위생 상태를 평가해 우수하다고 지정한 곳이에요.',
+  'model_restaurant': '일정한 기준을 갖춰 시·군·구가 지정한 곳이에요.',
+  'low_sodium': '나트륨 줄이기에 참여해 지정받은 곳이에요. 메뉴마다 나트륨 양은 다를 수 있어요.',
+  'safe_restaurant': '덜어 먹는 도구와 깨끗한 수저 관리 같은 수칙을 지켜 지자체가 지정한 곳이에요.',
 }
 
 /**
  * [v3.2] 배지별 디자인 토큰 (tokens.css 변수 활용)
  * CertBadge 컴포넌트에서 사용
+ * 인증 배지는 모두 같은 회색으로 둔다. 초록·노랑은 나트륨 신호등(안전·주의)과 겹쳐
+ * '모범음식점'이 경고처럼 읽혔다
  */
 export const CERT_TOKENS = {
   '식품안심업소': { 
-    bg: 'var(--safe-100)', 
-    color: 'var(--safe-600)', 
+    bg: 'var(--gray-100)', 
+    color: 'var(--ink-700)', 
     icon: '🛡️' 
   },
   '모범음식점': { 
-    bg: 'var(--warn-100)', 
-    color: 'var(--warn-600)', 
+    bg: 'var(--gray-100)', 
+    color: 'var(--ink-700)', 
     icon: '🏆' 
   },
   '나트륨 줄이기 실천음식점': { 
-    bg: 'var(--info-100)', 
-    color: 'var(--info-600)', 
+    bg: 'var(--gray-100)', 
+    color: 'var(--ink-700)', 
     icon: '🧂' 
   },
   '안심식당': { 
-    bg: 'var(--brand-50)', 
-    color: 'var(--brand-600)', 
+    bg: 'var(--gray-100)', 
+    color: 'var(--ink-700)', 
     icon: '✅' 
   },
 }

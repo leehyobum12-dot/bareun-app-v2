@@ -1,9 +1,9 @@
 # 바른인증식당 (Bareun Certified Restaurant Guide)
 
-만성질환이 있는 사용자가 **질환에 맞지 않는 음식을 내는 식당은 걸러 내고**, **국가 인증을 받은 식당**을 찾을 수 있게 돕는 외식 가이드 PWA입니다. 서비스 지역은 제주(제주시 · 서귀포시)입니다.
+만성질환이 있는 사용자가 **질환에 맞지 않는 음식을 내는 식당은 걸러 내고**, **국가 인증을 받은 식당**을 찾을 수 있게 돕는 외식 가이드 PWA입니다. 제주에서 시작했고, **전국 서비스가 목표**입니다. 지도와 지역 고르기는 전국 시·도와 시·군·구를 다룹니다.
 
 - **서비스**: [bareun-restaurant.shop](https://bareun-restaurant.shop)
-- **기간**: 기획 2026-07-20 (한국관광공사 OpenAPI 활용 공모전 과제로 시작, 07-23 개인 프로젝트로 전환) · 07-26 첫 PWA 배포 · 2026-07-31 ~ 08-05 새 구조로 다시 만든 이 저장소(v2) 개발 (이 저장소의 첫 운영 배포 08-03) · 데이터 수집 저장소 2026-08-07 ~ 2026-08-25 · 2026-12 건강 정보 수정 버그 수정
+- **기간**: 기획 2026-07-20 (한국관광공사 OpenAPI 활용 공모전 과제로 시작, 07-23 개인 프로젝트로 전환) · 07-26 첫 PWA 배포 · 2026-07-31 ~ 08-05 새 구조로 다시 만든 이 저장소(v2) 개발 (이 저장소의 첫 운영 배포 08-03) · 데이터 수집 저장소 2026-08-07 ~ 2026-08-25 · 2026-12-15 ~ 12-25 전국 지도 · 사장님 라운지 · 관리자 도구 · AI 채팅 등 기능 확장
 - **인원**: 개인 프로젝트
 - **데이터 수집 저장소**: [leehyobum12-dot/python](https://github.com/leehyobum12-dot/python)
 - **포트폴리오**: [효범's Dashboard (Notion)](https://beaded-aunt-cf4.notion.site/s-Dashboard-286f7c49537680fc8ec9fc62a4dc2319?source=copy_link) · 대표 GitHub [hyobeom00](https://github.com/hyobeom00)
@@ -12,7 +12,7 @@
 
 ## 💡 왜 만들었나
 
-질환이 있는 가족과 제주 여행을 갔을 때 마음 편히 갈 식당을 찾기 어려웠던 경험에서 시작했습니다. 그래서 첫 서비스 지역을 제주로 정했습니다.
+질환이 있는 가족과 제주 여행을 갔을 때 마음 편히 갈 식당을 찾기 어려웠던 경험에서 시작했습니다. 그래서 첫 서비스 지역을 제주로 정했고, 지금은 같은 방식으로 전국으로 넓히고 있습니다.
 
 처음에는 나트륨으로 식당을 거르려고 했습니다. 하지만 식품안전나라 자료를 보니(2026-07 조사) 저염 인증 식당은 전국 2,000여 곳이고, 대부분 프랜차이즈이며 수도권 · 도심에 몰려 있어 나트륨만으로는 거를 수 있는 식당이 거의 없었습니다. 그래서 질환마다 피할 음식 태그를 정해 맞지 않는 식당을 걸러 내고, 국가 인증 배지 4종(식품안심업소 · 모범음식점 · 나트륨 줄이기 실천음식점 · 안심식당)을 함께 보여 주는 방식으로 바꿨습니다.
 
@@ -21,23 +21,30 @@
 | 사용자 | 기능 |
 |---|---|
 | **이용자** | 카카오 · 구글 로그인 → 만 14세 확인과 약관 4가지 동의(서비스 이용약관 · 위치기반서비스 · 개인정보 수집 · 건강 필터링 면책) → 건강 정보 2단계(질환 4분류 10종, 고혈압 · 당뇨는 단계 선택). 건강 정보 동의는 건강 정보를 넣는 화면에서 따로 받음 |
-| | 홈: 내 질환과 건강 필터를 보여 주는 오늘의 식단 가이드, 가게 이름 · 대표 메뉴 검색, 지역(제주시 · 서귀포시) → 동네(읍면동) · 업종 필터 |
-| | 지도: 필터에 맞는 식당을 지도에 핀으로 표시 |
+| | 홈: 내 질환과 건강 필터를 보여 주는 오늘의 식단 가이드, 가게 이름 · 대표 메뉴 · 지역 이름 검색(여러 낱말), 한 단추로 내 주변 · 지역 · 전국 고르기, 시·도 → 시·군·구 → 동네(읍면동) · 업종 필터. 보고 있는 지역의 식당만 받음 |
+| | 지도: 필터에 맞는 식당을 지도에 핀으로 표시. 전국 시·도 그림과 지역별 상세 지도(MapLibre, 자체 지도 자료) |
 | | 내 위치: 반경 3km 안의 식당과 거리 표시. 위치를 쓰지 않을 때 목록은 20곳씩 무한 스크롤 |
-| | 식당 카드: 나트륨 배지(800mg 이하 안전 · 1,500mg 이하 주의 · 그 이상 위험)와 국가 인증 배지 4종(식품안심업소 · 모범음식점 · 나트륨 줄이기 실천음식점 · 안심식당) |
+| | 식당 카드: 나트륨 배지(한 끼 700mg 이하 낮음 · 1,500mg 이하 보통 · 그 이상 높음, `src/shared/utils/sodium.js`)와 국가 인증 배지 4종(식품안심업소 · 모범음식점 · 나트륨 줄이기 실천음식점 · 안심식당) |
 | | 가게 상세(주소 `/r/:storeId`로 바로 열림), 예약하기(가게의 네이버 링크), 길찾기(카카오맵을 열어 가게 위치만 넘김) |
-| | 마이페이지: 건강 정보 수정, 회원 탈퇴 |
+| | 오늘 여기 어때요(`/today`): 식당 3곳 뽑기. 같이 고르기(`/pick/:id`): 링크를 보내 친구와 투표해 고름 |
+| | 식당 저장 · 다녀온 기록 · 밥도장(`/stamps`): 등급, 동네 길잡이 배지, 이번 달 목표 |
+| | 밥 일기(`/diary`): 다녀온 날의 달력과 목록, 느낌과 한 줄 메모(본인만 봄) |
+| | 동네 손맛(`/local`): 손님이 추천한 식당과 백년가게. 회원 3명의 추천과 관리자 확인을 거쳐 소개 |
+| | AI 채팅: 보고 있는 지역에 맞춘 식당 추천 카드. 병 · 약 · 증상 질문에는 답하지 않는 경계선을 코드로 지킴 |
+| | 마이페이지: 건강 정보 수정, 알림(따로 화면 `/alerts`), 언어(한국어 · 영어 · 중국어 간체 · 번체 · 일본어 · 베트남어), 회원 탈퇴 |
 | **사장님** | 공공데이터에 있는 우리 가게 찾기(주인이 없고 영업 중인 가게) → 내 가게로 연동, 또는 새 가게 등록(주소는 Daum 우편번호 검색) |
 | | 사업자등록증 · 인증 마크 서류 제출, 대표 메뉴 · 나트륨 함량 입력(배지 미리보기), 가게 정보 · 운영 시간 · 휴무일 수정, 연동 해제 · 폐업 처리 |
-| | 라운지: 오늘 영업(쉼 · 재료 소진 · 시간 변경)과 소식을 손님에게 알리기, 발주 기록과 평소 수량, 메뉴 노트(발주 가격으로 재료비 계산), 챙길 날짜(위생교육 · 건강진단 · 인증) 알림 |
+| | 라운지: 오늘 영업(쉼 · 재료 소진 · 시간 변경)과 소식을 손님에게 알리기, 발주 기록과 평소 수량, 산 곳끼리 가격 비교, 메뉴 노트(발주 가격으로 재료비 계산), 챙길 날짜(위생교육 · 건강진단 · 인증) 알림 |
 | **관리자** | 사장님 인증 심사: 제출 서류를 5분 동안만 열리는 서명 URL로 확인하고 승인 · 반려(반려 사유 필수) |
 | | 전체 성과(`/admin`): 방문 → 가게 상세 → 길찾기 · 전화로 이어지는 흐름, 유입 경로, 방문 참여도, 문의 · Meta 광고비 자리(연결 전) |
 | | 이용 분석(`/admin/usage`): 방문자 · 방문 · 화면 조회 · 실제 사용 시간, 유입 경로, 많이 본 화면 · 가게, 기기, 시간대를 오늘 · 7일 · 30일 · 90일로 보고 이전 기간과 비교, 관심 있는 지역 |
 | | 가입 · 재방문(`/admin/growth`), AI 채팅 이용량과 실패율(`/admin/chat`), 심사 처리 시간(`/admin/reviews`), 식당 정보 채움률(`/admin/stores`) |
+| | 문제 예측(`/admin/risks`): 저장 공간이 며칠 뒤 차는지, 느려지는 요청, 손님이 늘면 먼저 막히는 것, 상황별 할 일 |
 | | 모니터링(`/admin/status`): 서비스 상태, 앱 오류, 화면 속도, 사용량, 문제가 생기면 알림 |
 | | 할 일(`/admin/todo`): 기다리는 신고 · 문의 · 심사와 서비스 문제, 정기 점검 |
 | | 식당 관리(`/admin/places`): 찾기, 고치기, 숨기기와 다시 보이기. 모두 작업 기록(`/admin/log`)에 남고 되돌릴 수 있음 |
 | | 신고 · 문의(`/admin/feedback`) 답변과 처리, 공지 · 기능(`/admin/notices`): 홈 공지, AI 채팅 · 가게 등록 · 신고 받기 켜고 끄기 |
+| | 보안(`/admin/security`): 인증 번호를 보는 기기와 다른 곳의 로그인 관리, 접속한 곳과 개인정보 조회 기록 |
 | **신고 · 문의** | 식당 상세의 '정보가 달라요'와 권리 침해 신고(`/help`)는 누구나, 이용 문의는 회원만 |
 
 **질환별 필터**: 질환마다 피할 음식 태그를 `src/domains/restaurant/lib/avoidTags.js` 한 곳에 정해 두었습니다(고혈압 · 만성콩팥병 → 고나트륨, 당뇨 → 단순당, 고지혈증 → 고지방). 이 태그가 붙은 식당은 목록 · 지도 마커 · 내 위치 검색에서 빠집니다.
@@ -46,12 +53,14 @@
 
 | 영역 | 기술 |
 |---|---|
-| Frontend | React 18, Vite 5, vite-plugin-pwa, React Router 7, TanStack Query 5, Zustand 5, React Hook Form 7 + Zod 4, MapLibre GL 6 (홈 지도 · Overture Maps 자료), Leaflet 1.9 (사장님 위치 정하기 · OpenStreetMap 타일) |
+| Frontend | React 18, Vite 6, vite-plugin-pwa, React Router 7, TanStack Query 5, Zustand 5, React Hook Form 7 + Zod 4, MapLibre GL 6 (홈 지도 · Overture Maps 자료), Leaflet 1.9 (사장님 위치 정하기 · OpenStreetMap 타일) |
 | Backend (BaaS) | Supabase — PostgreSQL (PostGIS), Auth, RPC, Storage, Edge Functions (Deno) |
 | 인증 | Supabase Auth OAuth (Kakao · Google) |
-| 외부 API (앱) | Kakao Local · Nominatim(주소 → 좌표, Edge Function을 거쳐 호출), Kakao 우편번호 서비스, 카카오맵 링크(길찾기) |
+| 외부 API (앱) | Kakao 우편번호 서비스, 카카오맵 링크(길찾기) |
 | 데이터 수집 (별도 저장소) | Python 3.11+, Pydantic 2, httpx · asyncio, pandas, Prefect 3, spaCy, 공공데이터포털 API, 한국관광공사 TourAPI, Naver Geocoding |
-| 배포 | Vercel (GitHub `main`에 합치면 운영 배포) |
+| 배포 | 운영은 Vercel (GitHub `main`에 합치면 운영 배포). Cloudflare Workers로 옮길 준비를 마쳤고 PR마다 미리보기를 만듦 (`wrangler.jsonc`, `cloudflare/`) |
+| 모니터링 | Sentry(운영 DSN 연결 전), 자체 모니터링(`monitor` Edge Function), 슬랙 알림 |
+| 앱 | Capacitor 8 (Android · iOS) |
 
 ## 🧱 구조
 
@@ -60,24 +69,32 @@
 ```
 src/
 ├─ app/            App, 라우터(단계별 가드), providers
-├─ core/           config(env), lib(api · supabase · geocode · push · sentry), security(validators · cleanup), utils
+├─ core/           config(env), lib(api · supabase · push · sentry), security(validators · cleanup), utils
 ├─ shared/         ui(배지 · 버튼 · 빈 화면 등), hooks, constants(지역 · 인증 · 태그)
 ├─ domains/        도메인 단위 수직 슬라이스
 │  ├─ auth/          로그인
 │  ├─ onboarding/    약관 · 건강 정보
 │  ├─ restaurant/    홈 (검색 · 필터 · 지도 · 상세 · 길찾기)
+│  ├─ picks/         오늘 여기 어때요 · 같이 고르기
+│  ├─ stamps/        식당 저장 · 밥도장
+│  ├─ local/         동네 손맛 (손님 추천 식당)
+│  ├─ chat/          AI 채팅
+│  ├─ support/       신고 · 문의
 │  ├─ account/       마이페이지 · 알림 · 탈퇴
-│  ├─ owner/         사장님 (가게 찾기 · 등록 · 수정, 메뉴 관리)
+│  ├─ owner/         사장님 (가게 찾기 · 등록 · 수정, 메뉴 관리, 라운지 · 발주)
 │  └─ admin/         관리자 (통계, 인증 심사, 식당 관리, 신고 · 문의, 모니터링)
 └─ sw.js           서비스 워커
-supabase/functions/  Edge Functions: geocode-proxy, delete-account, send-push, ai-chat, monitor
+supabase/functions/  Edge Functions: delete-account, send-push, ai-chat, monitor, market-prices, retail-prices, check-business, chain-brands
+cloudflare/          Cloudflare Workers (보안 헤더 · 봇 차단 · 광고 정책)
+tools/map/           지도 자료 만들기
+docs/DESIGN.md       디자인 규칙 (색 · 글씨 · 모양 · 움직임, 충돌 없이 고치는 방법)
 android/ · ios/      Capacitor 프로젝트
 ```
 
 ## 🔐 설계에서 신경 쓴 점
 
-- **현재 위치는 기기 안에서만**: 근처 식당(기본 3,000m)과 거리는 기기에서 계산하고, 좌표를 우리 서버나 길찾기 서비스로 보내지 않습니다. 가까운 식당의 번호만 골라 요청하는 것처럼 위치에 따라 달라지는 요청도 보내지 않습니다. 위치를 받던 서버 함수(`get_nearby_restaurants`, `directions-proxy`)는 지웠습니다(`supabase/sql/remove_location_api.sql`). 좌표를 서버로 보내는 기능을 다시 넣으려면 위치기반서비스 신고와 약관부터 확인해야 합니다.
-- **가게 좌표는 사장님이 직접**: 주소를 고르면 `geocode-proxy`가 OpenStreetMap에서 시작 위치를 찾고, 사장님이 지도에서 핀을 맞춘 위치만 저장합니다. 카카오·네이버·구글의 좌표는 약관상 저장할 수 없어 쓰지 않습니다. 로그인한 회원만 쓸 수 있고, 한 사람 한도와 전체 한도를 하루 단위로 셉니다(`supabase/sql/server_hardening.sql`).
+- **현재 위치는 기기 안에서만**: 근처 식당(기본 3,000m)과 거리는 기기에서 계산하고, 좌표를 우리 서버나 길찾기 서비스로 보내지 않습니다. 식당은 시·군·구 단위로만 요청합니다. 지금 있는 시·군·구를 기기에서 알아내 그곳과 이웃을 통째로 받고, 가까운 식당의 번호처럼 시·군·구보다 자세한 것은 요청에 넣지 않습니다(`src/domains/restaurant/lib/regions.js`). 위치를 받던 서버 함수(`get_nearby_restaurants`, `directions-proxy`)는 지웠습니다(`supabase/sql/remove_location_api.sql`). 좌표를 서버로 보내는 기능을 다시 넣으려면 위치기반서비스 신고와 약관부터 확인해야 합니다.
+- **가게 좌표는 사장님이 직접**: 주소를 고르면 앱에 있는 같은 길이나 같은 동네의 식당 근처에서 지도를 열고(`src/domains/owner/lib/startPoint.js`), 사장님이 지도에서 핀을 맞춘 위치만 저장합니다. 카카오·네이버·구글의 좌표는 약관상 저장할 수 없어 쓰지 않습니다.
 - **손님에게 보여 줄 컬럼만 조회**: 손님용 조회는 공개 컬럼 목록(`RESTAURANT_PUBLIC_COLUMNS`)만 가져오고, `owner_id` · `is_verified` · `is_closed` 같은 내부 컬럼은 넣지 않습니다.
 - **보는 것은 누구나, 쓰는 것은 회원만**: 지도 · 목록 · 가게 상세 · 길찾기는 로그인 없이 볼 수 있습니다. AI 채팅 · 건강 정보 · 알림 · 가게 등록은 로그인 → 약관 → 건강 정보(건너뛰기 가능)를 마친 회원만 씁니다. 화면의 라우터 가드와 별개로 DB 규칙(RLS)도 비회원에게는 공개 식당의 공개 컬럼만 돌려줍니다(`supabase/sql/public_browse.sql`). 관리자 화면은 역할 계층(관리자 ⊃ 사장님 ⊃ 이용자)으로 검사하고, 로그인 방식도 허용 목록(카카오 · 구글)으로 검사합니다.
 - **이용 기록에 누구인지 남기지 않음**: 방문 기록(`src/core/lib/usage.js`)은 로그인 정보 없이 보내고 회원 번호 · 건강 정보 · 위치 · 검색어를 넣지 않습니다. 가게 조회는 방문과 이어지지 않게 하루 합계만 셉니다. 표는 아무도 직접 읽지 못하고 관리자만 집계 함수(`usage_report`)를 부를 수 있으며, 6개월 뒤 지웁니다. 개인정보처리방침 창에서 누구나 끌 수 있습니다.
@@ -85,6 +102,7 @@ android/ · ios/      Capacitor 프로젝트
 - **인증 응답은 캐시하지 않음**: 서비스 워커는 Supabase API 응답을 캐시하지 않고(NetworkOnly), 지도 자료는 브라우저 기본 캐시에 맡깁니다. 홈 지도 자료를 새 판으로 바꾸는 방법은 `tools/map/README.md`에 있습니다. 인증 토큰이 담긴 응답이 기기에 남지 않게 하려고요.
 - **허용한 곳의 코드만 실행**: `vercel.json`의 Content-Security-Policy가 앱과 우편번호 서비스 밖의 스크립트를 막습니다. 광고나 결제처럼 바깥 스크립트를 쓰는 기능을 켤 때는 여기에 주소를 먼저 추가해야 합니다.
 - **사장님 심사는 DB가 지킴**: 심사 전에는 공개된 가게를 바꾸거나 폐업 처리할 수 없고, 승인된 뒤에도 가게 이름과 인증 마크는 직접 바꿀 수 없습니다. 관리자가 본 뒤로 신청 내용이 바뀌면 승인이 막힙니다(`supabase/sql/owner_review.sql`).
+- **사장님 신청은 세 가지로 진위 확인**: 국세청 조회(Edge Function `check-business`), 공공데이터에 있던 번호로 전화, 정부 인증 명단 대조를 모두 마쳐야 `approve_restaurant`가 승인합니다. 신청서에 적힌 전화번호는 믿지 않습니다. 다시 신청하면 확인한 것이 지워지고, 대표자 이름과 개업일은 심사가 끝나면 지웁니다(`supabase/sql/owner_identity_checks.sql`). 비밀 값 `DATA_GO_KR_KEY`의 계정으로 공공데이터포털 15081808의 활용신청이 필요합니다.
 - **서류 업로드 되돌리기**: 가게 등록 중 심사 접수가 실패하면, 그때까지 올린 서류 파일을 지워 Storage에 남지 않게 합니다.
 - **탈퇴는 한 번에 정리**: 회원 탈퇴는 Edge Function(`delete-account`)이 서류 폴더 전체, 인증 심사 기록, 가게 연결을 정리한 뒤 계정을 지웁니다.
 
@@ -127,13 +145,18 @@ android/ · ios/      Capacitor 프로젝트
 | 08-05 | 지오코딩도 Edge Function 프록시로 옮기고 네이버 API 키를 서비스별로 나눔, 운영 중 발견한 문제 4건 수정 (v3.2.2) |
 | 08-06 | 데이터 수집을 제주에서 전국 구조로 넓힘 (서비스 지역은 제주 유지) |
 | 08-07 ~ 08-25 | 데이터 수집 저장소 개발 |
-| 12월 | 마이페이지 건강 정보 수정 버그 2건 수정 |
+| 12월 초 | 마이페이지 건강 정보 수정 버그 2건 수정 |
+| 12-15 | 약관 · 면책 조항을 앱 안에 넣음, 나트륨 경계를 700 / 1,500mg으로 확정, 기여 규칙(CONTRIBUTING) 정리 |
+| 12-22 | 따뜻한 밥상 디자인과 기기별 화면, 지도 중심 홈, AI 채팅, 로그인 없이 둘러보기, 이용 분석 · 관리자 통계, 보안 헤더 · 봇 차단 |
+| 12-23 | 홈 지도를 MapLibre와 자체 지도 자료로 바꿈, 사장님이 가게 위치를 직접 정함, 모니터링, 식당 관리 · 신고 · 공지, 저장 · 밥도장, 발주 기록, 사장님 라운지, 동네 손맛, Cloudflare 준비 |
+| 12-24 | 영어 지원, 관리자 2단계 인증, 전화번호 신고 자동 처리, 내 주변 · 지역 · 전국 고르기, 3곳 뽑기 · 같이 고르기, 부산 · 대구 · 울산 · 수도권 상세 지도 |
+| 12-25 | 전국 지도와 전국 도시 이름 알아듣기, 사장님 신청을 국세청 · 전화 · 인증 명단으로 확인, 도매 시세 · 마트 가격 비교, Cloudflare 이전 준비 마무리, 자료 이상 알림 |
 
 ## 🗺️ 완성 전인 기능
 
 코드는 있지만 아직 완성하지 않았거나 운영 서비스에서 켜지 않은 기능입니다.
 
-- **푸시 알림 (Web Push)**: 마이페이지의 알림 켜기 · 끄기와 받은 알림 목록, 관리자가 승인 · 반려하면 사장님에게 보내는 알림(`send-push` Edge Function) 코드가 있지만 아직 완성 전입니다.
+- **푸시 알림 (Web Push)**: 마이페이지 > 알림 화면의 알림 켜기 · 끄기와 받은 알림 목록, 관리자가 승인 · 반려하면 사장님에게 보내는 알림(`send-push` Edge Function) 코드가 있지만 아직 완성 전입니다.
 - **외부 오류 모니터링 (Sentry)**: 앱 시작 때 초기화하는 코드는 있지만, 운영 배포판에는 DSN이 없어 꺼져 있습니다(2026-12-15 운영 사이트에서 확인).
 - **앱 출시 (Capacitor 8)**: Android · iOS 프로젝트(`com.bareun.restaurant`)를 만들어 둔 단계입니다.
 
@@ -142,6 +165,7 @@ android/ · ios/      Capacitor 프로젝트
 ```bash
 npm install
 npm run dev
+npm run check   # 코드 검사, 테스트, 빌드 (PR에서 자동으로 도는 것과 같음)
 ```
 
 프로젝트 루트에 `.env.local`을 만들고 아래 값을 넣습니다. 실제 값은 저장소에 올리지 않습니다(`.gitignore`에 있음).
@@ -166,11 +190,11 @@ VITE_USAGE_START=
 
 Edge Function이 쓰는 키는 Supabase Edge Function의 비밀 값(Secrets)에 넣습니다.
 
-- `send-push`, `monitor`: `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`. 선택: `SLACK_WEBHOOK_URL`(슬랙 웹훅 주소. 넣으면 모니터링 알림이 그 채널로도 감)
+- `send-push`, `monitor`: `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`. 선택: `SLACK_WEBHOOK_URL`(슬랙 웹훅 주소. 넣으면 모니터링 알림이 그 채널로도 감), `SLACK_DAILY_WEBHOOK_URL`(아침 요약을 받을 채널의 웹훅 주소. 없으면 요약도 같은 채널로 감)
 - `market-prices`: `DATA_GO_KR_KEY` (공공데이터포털)
 - `ai-chat`: `CLOUDFLARE_ACCOUNT_ID`, `CLOUDFLARE_API_TOKEN` (Cloudflare Workers AI 무료 요금제). 선택: `AI_CHAT_USER_DAILY_LIMIT`(기본 20), `AI_CHAT_TOTAL_DAILY_LIMIT`(기본 150)
 
-AI 채팅을 켜는 순서: `supabase/sql/ai_chat.sql` 실행, 비밀 값 등록, `ai-chat` 배포, 주소 뒤에 `?ai-test=1`을 붙여 그 탭에서만 시험, `VITE_AI_CHAT_ENABLED=true`로 다시 배포(`.env.production`). 규칙 시험은 `deno test --allow-read supabase/functions/ai-chat/`로 돌립니다.
+AI 채팅을 켜는 순서: `supabase/sql/ai_chat.sql` 실행, 비밀 값 등록, `ai-chat` 배포, 주소 뒤에 `?ai-test=1`을 붙여 그 탭에서만 시험, `VITE_AI_CHAT_ENABLED=true`로 다시 배포(`.env.production`). 규칙 시험은 `npm test`로 돌립니다. 병, 약, 증상 질문에 답하는 경계선은 `guard.js`에 있고, 놓친 질문은 `guard.questions.js`에 더합니다.
 
 광고(구글 애드센스)를 켜는 순서:
 
@@ -182,42 +206,103 @@ AI 채팅을 켜는 순서: `supabase/sql/ai_chat.sql` 실행, 비밀 값 등록
 
 Cloudflare로 옮기는 순서(광고를 켜기 전에 합니다. Vercel 무료 요금제는 상업적으로 쓸 수 없습니다). 애드센스 심사가 끝날 때까지 운영은 Vercel에 둡니다.
 
-1. Cloudflare의 Workers에서 이 저장소를 연결합니다. 빌드 명령은 `npm run build`, 배포 명령은 `npx wrangler deploy`입니다. 설정은 `wrangler.jsonc`에 있고, 보안 헤더와 봇 차단은 `vercel.json`을 그대로 읽어 씁니다(`cloudflare/rules.js`). Vercel 환경 변수에 넣은 `VITE_` 값도 빌드 변수로 옮깁니다.
-2. 시험 주소(`workers.dev`)를 `anon_origin_guard.sql`의 주소 목록에 넣어야 시험 주소에서 식당이 보입니다. 로그인까지 시험하려면 Supabase Auth의 Redirect URLs에도 넣습니다. 시험이 끝나면 둘 다 지웁니다.
-3. 개인정보 처리방침의 호스팅 수탁자를 Vercel에서 Cloudflare로 고치고 미리 알립니다(`termsContent.js`).
-4. 도메인의 네임서버를 Cloudflare로 바꾸고 Worker에 도메인을 연결합니다. 되돌릴 수 있게 Vercel 프로젝트는 당분간 지우지 않고, 며칠 문제가 없으면 깃허브 연결을 끊습니다.
-5. Cloudflare의 Rocket Loader, 이메일 주소 숨기기, 관리형 robots.txt는 끕니다. 화면에 코드를 끼워 넣거나 `public/robots.txt`를 바꿔서 보안 정책과 검색 허용 목록이 어긋납니다.
+1. Cloudflare의 Workers에서 이 저장소를 연결합니다. 빌드 명령은 `npm run build`, 배포 명령은 `npx wrangler deploy`입니다. 설정은 `wrangler.jsonc`에 있고, 보안 헤더와 봇 차단은 `vercel.json`을 그대로 읽어 씁니다(`cloudflare/rules.js`). `VITE_SUPABASE_URL`과 `VITE_SUPABASE_ANON_KEY`는 빌드 변수로 옮깁니다.
+2. 시험 주소(`workers.dev`)를 `anon_origin_guard.sql`의 주소 목록에 넣어야 시험 주소에서 식당이 보입니다. 로그인까지 시험하려면 Supabase Auth의 Redirect URLs에도 넣습니다. 옮긴 뒤 둘 다 지웁니다.
+3. 옮기는 날을 `.env.production`의 `VITE_HOST_MOVE`에 넣어 7일 전에 배포합니다. 처리방침에 미리 알리는 글과 적용일이 나오고, Cloudflare가 빌드한 화면은 수탁자가 저절로 Cloudflare로 나옵니다. 날짜가 밀리거나 되돌리면 이 값도 고치거나 비웁니다.
+4. 옮기기 2~3일 전에 도메인을 Cloudflare에 더하고, 지금 DNS 기록을 빠짐없이 옮겨 **모두 'DNS only'로** 둔 뒤 네임서버를 바꿉니다. DNSSEC이 켜져 있으면 먼저 끄고, CAA 기록이 있으면 Cloudflare의 인증 기관도 허용하는지 봅니다. 이때까지 손님은 그대로 Vercel에서 화면을 받습니다. 인증서는 도메인이 활성화된 뒤 15분에서 24시간 안에 나옵니다.
+5. 화면을 넘기기 전에 Cloudflare 설정을 맞춥니다. SSL/TLS 방식은 'Full (strict)'('Flexible'이면 Vercel과 서로 넘겨 화면이 열리지 않습니다), Bot Fight Mode, 웹 분석(Web Analytics) 자동 설정, Rocket Loader, 이메일 주소 숨기기, robots.txt 관리 기능은 끄고, AI 봇 정책은 모두 허용으로 둡니다. 봇은 이 저장소가 막습니다. 켜 두면 화면에 코드를 끼워 넣거나 `public/robots.txt`를 바꿔 보안 정책과 어긋나고, 우리 점검(`uptime.yml`, `monitor`)까지 막을 수 있습니다.
+6. Edge Certificates의 인증서가 'Active'인지 확인한 뒤 Worker의 Domains & Routes에 `bareun-restaurant.shop/*`와 `www.bareun-restaurant.shop/*`를 Route로 더하고(실패하면 Fail closed), 두 DNS 기록을 'Proxied'로 바꿉니다. 이 순간부터 Cloudflare가 화면을 보냅니다. Route는 대시보드에만 두며, `wrangler.jsonc`에 `routes`가 없으면 배포해도 지워지지 않습니다. 바꾼 뒤 `/robots.txt`와 `/ads.txt`가 저장소와 같은지 봅니다.
+7. 되돌리려면 두 DNS 기록을 다시 'DNS only'로 바꿉니다. 옮긴 뒤에는 Vercel이 인증서를 새로 받지 못하므로, 옮기는 날 적어 둔 Vercel 인증서의 만료일까지만 되돌릴 수 있습니다. 며칠 문제가 없으면 Vercel의 깃허브 연결을 끊습니다.
 
-Vercel과 다른 점: `assets` 파일은 무료 요청 횟수를 아끼려고 Worker를 거치지 않아서 봇 이름으로 막지 않습니다. 화면과 나머지 파일은 똑같이 막습니다. 내 컴퓨터에서 시험: `WORKERS_CI=1 npm run build && npx wrangler dev`
+Vercel과 다른 점: `assets` 파일은 무료 요청 횟수를 아끼려고 Worker를 거치지 않아서 봇 이름으로 막지 않습니다. 화면과 나머지 파일은 똑같이 막습니다. 내 컴퓨터에서 시험: `WORKERS_CI=1 npm run build && npx wrangler dev`. 규칙 시험: `node --test cloudflare/worker.test.js`
 
 회원에게 쿠팡 상품을 보여 주는 순서: 쿠팡 파트너스에 가입하고 앱에 링크를 넣어도 되는지 약관을 확인한 뒤, `src/core/config/shop.js`에 상품과 파트너스 링크를, Cloudflare의 빌드 변수 `VITE_SHOP_START`에 7일 뒤 이후의 시작일을 넣어 배포합니다. 상품은 모든 회원에게 똑같이 나옵니다. 건강 정보로 상품을 고르거나 효능을 적지 않습니다.
 
 구글 광고는 로그인하지 않은 사람에게만 나오고, 맞춤이 아닌 광고만 요청합니다. 회원 화면, 설치한 앱, 유럽과 영국 시간대의 기기에는 광고 코드를 싣지 않습니다.
 
-사장님 발주 기록을 켜는 순서: `supabase/sql/admin_tools.sql` 다음에 `supabase/sql/owner_orders.sql`을 실행한 뒤 앱을 배포합니다. 도매 시세는 따로 켭니다. [공공데이터포털](https://www.data.go.kr/data/15156057/openapi.do)에서 활용신청을 하고, 일반 인증키를 Edge Function 비밀 값 `DATA_GO_KR_KEY`에 넣고, `market-prices` 함수를 배포한 다음, SQL 파일 끝의 예약 작업을 실행합니다. 시세가 없으면 화면에 '준비하고 있어요'라고 나옵니다. 사장님에게 보이는 상품은 `src/core/config/shop.js`의 `OWNER_PRODUCTS`에 넣고, 회원 상품과 같은 시작일부터 나옵니다. 규칙 시험: `node --test src/domains/owner/lib/supply.test.js supabase/functions/market-prices/logic.test.js`
+사장님 발주 기록을 켜는 순서: `supabase/sql/admin_tools.sql` 다음에 `supabase/sql/owner_orders.sql`, `supabase/sql/concurrent_actions.sql`, `supabase/sql/supply_places.sql`을 차례로 실행한 뒤 앱을 배포합니다. 산 곳은 1kg, 1L, 1개 가격으로 바꿔 곳마다 가장 최근에 산 가격끼리만 견주고, 오래된 가격은 뺍니다(`src/domains/owner/lib/places.js`). 도매 시세는 따로 켭니다. [공공데이터포털](https://www.data.go.kr/data/15141809/openapi.do)에서 활용신청을 하고, 일반 인증키를 Edge Function 비밀 값 `DATA_GO_KR_KEY`에 넣고, `market-prices` 함수를 배포한 다음, SQL 파일 끝의 예약 작업을 실행합니다. 시세가 없으면 화면에 '준비하고 있어요'라고 나옵니다. 사장님에게 보이는 상품은 `src/core/config/shop.js`의 `OWNER_PRODUCTS`에 넣고, 회원 상품과 같은 시작일부터 나옵니다. 규칙 시험: `node --test src/domains/owner/lib/supply.test.js src/domains/owner/lib/places.test.js supabase/functions/market-prices/logic.test.js`
 
 사장님 라운지의 오늘 영업 · 소식 · 챙길 날짜 · 메뉴 노트를 켜는 순서: `supabase/sql/owner_orders.sql` 다음에 `supabase/sql/owner_desk.sql`을 실행한 뒤 앱을 배포합니다. 챙길 날짜는 DB의 예약 작업이 매일 오전 9시 10분에 확인해 앱 안 알림으로 보냅니다. 규칙 시험: `node --test src/domains/owner/lib/desk.test.js`
 
+지역별 보기를 켜는 순서: `supabase/sql/concurrent_actions.sql` 다음에 `supabase/sql/store_regions.sql`을 실행한 뒤 앱을 배포합니다. 새 식당을 넣을 때는 `province`와 `sigungu`를 정식 이름으로 채웁니다(비우면 주소에서 구하고, 구하지 못하면 앱에 나오지 않습니다). 규칙 시험: `node --test src/domains/restaurant/lib/regions.test.js`. 홈 지도의 길과 건물은 제주, 수도권, 서남권, 영남권, 강원권 자료로 전국을 덮습니다(`src/domains/restaurant/map/areas.js`). 지도 자료를 새 판으로 바꾸거나 범위를 고칠 때는 `tools/map/README.md`를 따릅니다.
+
 이용 분석을 켜는 순서: `supabase/sql/usage_stats.sql`을 실행하고, `VITE_USAGE_START`를 배포일에서 7일 이상 뒤로 맞춘 뒤 배포합니다. 먼저 배포하면 방문은 기록되지 않고 관리자 화면에 오류 안내가 나옵니다. 나머지 관리자 통계는 `supabase/sql/admin_stats.sql`을 이어서 실행하고 `ai-chat` 함수를 다시 배포해야 나옵니다. 앱 밖의 숫자(문의, Meta 광고비)는 `external_daily` 표에 하루 한 줄씩 넣으면 '연결 전' 대신 나옵니다. 문의 완료 건수는 앱에서 문의를 보내면 저절로 쌓입니다.
 
-모니터링(`/admin/status`)을 켜는 순서: `supabase/sql/monitoring.sql`을 실행하고 `monitor` 함수를 배포한 뒤 앱을 배포합니다. DB의 예약 작업이 5분마다 `monitor` 함수를 불러 사이트, 식당 정보, 로그인, AI 채팅을 점검하고, 문제가 생기거나 풀리면 알림을 켠 관리자 기기와 슬랙(`SLACK_WEBHOOK_URL`이 있을 때)으로 알립니다. 알림 글은 `supabase/functions/_shared/alerts.js`에 있고, 시험은 `node --test supabase/functions/_shared/alerts.test.js`로 돌립니다. DB가 통째로 멈춘 경우는 `.github/workflows/uptime.yml`이 30분마다 바깥에서 확인하고, 실패하면 GitHub가 이메일을 보냅니다. 앱 오류와 속도는 이용 기록과 같은 날(`VITE_USAGE_START`)부터 모읍니다.
+모니터링(`/admin/status`)을 켜는 순서: `supabase/sql/monitoring.sql`을 실행하고 `monitor` 함수를 배포한 뒤 앱을 배포합니다. DB의 예약 작업이 5분마다 `monitor` 함수를 불러 사이트, 식당 정보, 로그인, AI 채팅을 점검하고, 문제가 생기거나 풀리면 알림을 켠 관리자 기기와 슬랙(`SLACK_WEBHOOK_URL`이 있을 때)으로 알립니다. 알림 글은 `supabase/functions/_shared/alerts.js`에 있고, 지금 움직여야 하는 문제(사이트, 식당 정보, 로그인, 앱 오류)만 휴대폰을 울리고 나머지는 글만 남깁니다. 아침 요약(`_shared/daily.js`)은 `monitor` 함수를 배포한 뒤 `supabase/sql/slack_summary.sql`을 실행하면 매일 오전 9시에 옵니다. `supabase/sql/data_watch.sql`은 식당 자료가 제때 들어오는지, 예약 작업이 도는지, 손님이 갑자기 줄지 않았는지를 매일 살펴보고 모니터링 화면과 아침 요약에 넣습니다 (`monitor`와 `send-push` 함수를 배포한 뒤, 앱을 배포하기 전에 실행). 시험은 `node --test supabase/functions/_shared/*.test.js`로 돌립니다. DB가 통째로 멈춘 경우는 `.github/workflows/uptime.yml`이 30분마다 바깥에서 확인하고, 실패하면 GitHub가 이메일을 보냅니다. 앱 오류와 속도는 이용 기록과 같은 날(`VITE_USAGE_START`)부터 모읍니다.
+
+문제 예측(`/admin/risks`)은 `supabase/sql/risk_forecast.sql`을 실행한 뒤 앱을 배포합니다. DB는 숫자만 세고, 무료 요금제의 한도와 어림에 쓴 값(방문 한 번에 받는 자료 등)은 `src/domains/admin/lib/risks.js`에 있습니다. 요금제나 호스팅을 바꾸거나 첫 화면이 받는 양이 달라지면 그 값도 고칩니다.
 
 식당 저장과 밥도장(`/stamps`)을 켜는 순서: `supabase/sql/admin_tools.sql` 다음에 `supabase/sql/member_stamps.sql`, `supabase/sql/stamp_goals.sql`을 차례로 실행한 뒤 앱을 배포합니다. 등급과 이번 달 목표는 다녀온 기록에서 세며, 규칙 시험은 `node --test src/domains/stamps/lib/stamps.test.js`로 돌립니다. 먼저 배포하면 가게 상세와 내 밥도장에 '불러오지 못했어요'가 나옵니다. 저장한 식당의 인증, 영업시간, 공개 여부가 바뀌면 DB의 예약 작업이 매일 오전 9시에 앱 안 알림을 만듭니다(휴대폰 푸시는 아직 보내지 않습니다).
 
-동네 손맛(`/local`, 손님 추천 식당과 백년가게)을 켜는 순서: `supabase/sql/stamp_goals.sql` 다음에 `supabase/sql/local_picks.sql`을 실행하고 앱을 배포한 뒤, 관리자 화면의 '손님 추천'에서 영업 중인 식당 자료(JSON)를 올립니다. 먼저 배포하면 홈은 그대로이고 동네 손맛 화면만 오류 안내를 냅니다. 인증 식당과 표를 따로 써서 지도, 목록, AI 채팅에는 나오지 않습니다. 가입한 지 7일이 지난 회원 3명의 추천과 관리자 확인이 있어야 소개되고, 추천 수는 순서에 영향을 주지 않습니다. 규칙 시험은 `node --test src/domains/local/lib/local.test.js`로 돌립니다.
+밥 일기(`/diary`)를 켜는 순서: `supabase/sql/stamp_goals.sql` 다음에 `supabase/sql/visit_diary.sql`을 실행한 뒤 앱을 배포합니다. 먼저 배포하면 밥 일기 화면이 오류 안내를 내고 한 줄이 저장되지 않습니다. 느낌과 메모는 다녀온 기록과 같은 줄에 있어 기록을 지우거나 탈퇴하면 함께 지워집니다.
+
+동네 손맛(`/local`, 손님 추천 식당과 백년가게)을 켜는 순서: `supabase/sql/stamp_goals.sql` 다음에 `supabase/sql/local_picks.sql`을 실행하고 앱을 배포한 뒤, 관리자 화면의 '손님 추천'에서 영업 중인 식당 자료(JSON)를 올립니다. 먼저 배포하면 홈은 그대로이고 동네 손맛 화면만 오류 안내를 냅니다. 인증 식당과 표를 따로 써서 지도, 목록, AI 채팅에는 나오지 않습니다. 가입한 지 7일이 지난 회원 3명의 추천(백년가게는 지정)과 행정처분 조회를 거쳐야 소개되고, 추천 수는 순서에 영향을 주지 않습니다. 규칙 시험은 `node --test src/domains/local/lib/local.test.js`로 돌립니다.
+
+동네 손맛의 행정처분 조회와 소개를 저절로 하는 순서: 식품안전나라에서 [I2500](https://www.foodsafetykorea.go.kr/api/openApiInfo.do?menu_grp=MENU_GRP31&menu_no=661&show_cnt=10&start_idx=1&svc_no=I2500)과 [I2630](https://www.foodsafetykorea.go.kr/api/openApiInfo.do?menu_grp=MENU_GRP31&menu_no=661&show_cnt=10&start_idx=1&svc_no=I2630)을 이용신청하고, 인증키를 Edge Function 비밀 값 `FOODSAFETY_KEY`에 넣고, `check-penalties`를 배포한 뒤 `supabase/sql/store_facts.sql` 다음에 `supabase/sql/local_auto_check.sql`을 실행합니다. 처분이 없고 광고로 의심되지 않으면 바로 소개하고, 소개한 뒤에도 일주일마다 다시 조회해 처분이 나오면 내립니다. 처분이 있거나, 의심되거나, 식약처 자료에서 같은 가게를 찾지 못한 곳만 관리자 화면에 남습니다. 저절로 소개한 식당의 대표 메뉴는 `supabase/sql/local_menu.sql`을 실행한 뒤 관리자 화면 '손님 추천'의 '소개 중'에서 적습니다. 규칙 시험: `node --test supabase/functions/check-penalties/logic.test.js`
 
 사장님이 저장하는 값과 서류를 DB에서도 검사하려면 `supabase/sql/local_picks.sql` 다음에 `supabase/sql/owner_input_checks.sql`을 실행하고, 앱과 `delete-account` 함수를 배포합니다. 서류 없이 7일이 지난 가게 연동은 매일 오전 4시 20분에 풀립니다. 전화번호 규칙은 `src/core/security/validators.js`와 DB의 `is_store_phone`이 같아야 합니다. 규칙 시험: `node --test src/core/utils/formatters.test.js`
 
 같은 순간에 누른 승인, 반려, 신청 취소가 어긋나지 않게 하려면 `supabase/sql/owner_input_checks.sql` 다음에 `supabase/sql/concurrent_actions.sql`을 실행합니다. 앱 배포와 순서는 상관없습니다. 가게 신청을 다루는 함수를 새로 만들 때는 `restaurants` 행을 먼저 잠그고 `owner_verifications`를 봅니다.
 
+앱을 거치지 않고 서버를 괴롭히는 요청을 막으려면 이어서 `supabase/sql/abuse_limits.sql`을 실행합니다. 앱 배포와 순서는 상관없습니다. DB 주소로는 `public`에 우리가 만든 함수만 부를 수 있고, 건강 정보는 화면에서 고를 수 있는 질환과 단계만 저장됩니다. 질환을 더하면 DB의 `user_health_diseases_check`도 함께 바꿉니다. 시험: `node --test src/domains/onboarding/lib/healthProfile.test.js`
+
+관리자 2단계 인증과 오래된 로그인 정리를 켜려면 이어서 `supabase/sql/admin_two_step.sql`을 실행하고, 앱과 `send-push` 함수를 배포합니다. 그 뒤 관리자가 `/admin`을 열면 인증 앱을 등록합니다. 관리자는 30분을 쉬거나 8시간이 지나면 번호를 다시 넣고, 사장님은 30일, 회원은 90일 동안 앱을 열지 않으면 로그아웃됩니다(매일 오전 4시 40분). 인증 앱을 모두 잃어버렸을 때 푸는 방법은 SQL 파일 맨 위에 있습니다.
+
+전화번호 신고를 저절로 처리하려면 `supabase/sql/concurrent_actions.sql` 다음에 `supabase/sql/phone_reports.sql`을 실행한 뒤 앱을 배포합니다. '전화번호가 달라요'나 '전화번호를 지워 주세요' 신고가 오면 번호를 바로 가리고, 관리자가 신고 · 문의에서 한 번 눌러 고치거나 되돌립니다. 사장님이 연결된 가게와 관리자가 확인한 번호는 가리지 않으며, 저절로 가리는 것은 하루 10곳까지입니다. 규칙 시험: `node --test src/domains/support/lib/feedback.test.js`
+
+오늘 여기 어때요(`/today`)와 같이 고르기(`/pick/:id`)를 켜는 순서: `supabase/sql/concurrent_actions.sql` 다음에 `supabase/sql/group_picks.sql`을 실행한 뒤 앱을 배포합니다. 먼저 배포하면 식당 뽑기는 되고 투표 만들기만 오류 안내를 냅니다. 어느 식당인지는 링크의 `#` 뒤에만 있고 서버로 보내지 않습니다. '내 주변'에서 고른 식당 번호로 위치가 드러나지 않게 하는 규칙이니, 번호를 DB나 요청에 넣지 마세요. 규칙 시험: `node --test src/domains/picks/lib/picks.test.js`
+
+관리자가 개인정보를 열어 본 기록(접속기록)을 남기려면 `supabase/sql/data_watch.sql` 다음에 `supabase/sql/access_log.sql`을 실행하고, 바로 이어서 앱과 `monitor` 함수를 배포합니다. 관리자도 `profiles`와 `owner_verifications`를 바로 읽지 못하고 기록을 남기는 함수로만 읽으므로, 개인정보를 보여 주는 관리자 화면을 새로 만들 때는 함수 안에서 `record_access`를 부릅니다. 기록은 2년 동안 고치거나 지울 수 없고 `/admin/security?view=access`에서 점검합니다. Supabase 대시보드나 SQL로 직접 본 것은 남지 않습니다.
+
+보안 자동 점검을 켜려면 `supabase/sql/access_log.sql` 다음에 `supabase/sql/security_watch.sql`을 실행하고, `monitor` 함수와 앱을 배포합니다. `monitor`가 5분마다 `security_sweep`을 불러 처음 보는 곳의 관리자 접속, 관리자 계정과 인증 기기의 변화, 새로 열린 표 · 기능 · 파일 보관함, 꺼진 보호 장치를 찾아 슬랙과 휴대폰으로 알리고, `/admin/security`에서 확인합니다. **DB를 바꾸는 SQL 파일은 `commit` 앞에서 `select public.accept_security();`를 불러** 일부러 바꾼 것을 알려 줍니다. 빠뜨리면 알림이 한 번 옵니다.
+
 관리자 도구를 켜는 순서: `supabase/sql/monitoring.sql` 다음에 `supabase/sql/admin_tools.sql`을 실행한 뒤 앱을 배포합니다. 먼저 배포하면 홈은 그대로 나오지만 신고와 관리자 도구가 오류 안내를 냅니다. 기능을 끄는 스위치는 화면뿐 아니라 DB 함수도 막습니다.
+
+사장님 서류의 국세청 조회를 저절로 하려면 `check-business` 함수를 다시 배포한 뒤(`verify_jwt = false`) `supabase/sql/security_watch.sql` 다음에 `supabase/sql/admin_auto_checks.sql`을 실행하고 앱을 배포합니다. 10분마다 새로 들어온 서류만 묻고, 승인과 반려는 관리자가 정합니다.
+
+홈의 음식 종류와 개인 식당 · 체인점 구분을 켜려면 `supabase/sql/admin_sessions.sql` 다음에 `supabase/sql/store_kinds.sql`을 실행합니다. **앱보다 DB가 먼저입니다**(앱이 새 칸 `food_kind`, `store_kind`를 읽습니다). 그 뒤로는 매일 밤 11시 50분에 새 식당까지 다시 나눕니다. 공정거래위원회 가맹정보(data.go.kr 15125467)를 쓰려면 `chain-brands`를 배포해 한 번 부르고, SQL 파일 끝의 월 1회 예약을 켭니다. 잘못 나뉜 가게는 `store_brands`에 그 이름을 적어 고칩니다(개인 식당이면 `chain = false`). 규칙 시험: `node --test supabase/functions/chain-brands/logic.test.js`
+
+공공 자료의 대표 메뉴 · 가격 · 영업시간을 식당에 붙이려면 `supabase/sql/admin_auto_checks.sql` 다음에 `supabase/sql/store_facts.sql`을 실행하고, `select public.fill_store_facts();`로 한 번 채웁니다. 그 뒤로는 매일 밤 11시 30분에 새로 모인 것만 채웁니다. 자료는 수집 저장소가 `pipeline_candidates`에 모아 둔 것이고, 사장님이나 관리자가 적은 값이 늘 먼저입니다. 사장님이 내려 달라고 하면 `store_facts`의 `off`를 켭니다. 앱과 어느 쪽을 먼저 해도 됩니다.
+
+손님이 메뉴와 가격을 알려 주게 하려면 앱을 배포하기 전에 `supabase/sql/admin_sessions.sql` 다음에 `supabase/sql/menu_tips.sql`을 실행합니다. 한 사람만 알려 준 가격에는 '확인 전'이 붙고, 두 사람이 같은 가격을 알려 주면 사라집니다. 틀렸거나 장난인 것은 관리자 화면 '신고 · 문의'의 맨 아래나 식당 관리에서 숨깁니다. 장난이 몰리면 '메뉴와 가격 받기'를 끕니다.
+
+홈의 지역 목록을 빠르게 하려면 `supabase/sql/region_cache.sql`을 `supabase/sql/store_facts.sql` 다음에 실행합니다. 지역별 식당 수를 10분마다 세어 두고 앱은 그 값을 읽으므로, 식당을 넣거나 숨기면 지역 목록의 숫자는 늦어도 10분 뒤에 바뀝니다. 바로 바꾸려면 `select public.refresh_regions();`를 실행합니다.
+
+관리자 보안 화면의 "로그인한 곳"은 `supabase/sql/admin_sessions.sql`을 먼저 실행하고 앱을 배포합니다. 순서가 바뀌면 목록만 비고, 모두 로그아웃은 그대로 쓸 수 있습니다.
+
+관리자 "회원" 화면(글쓰기 멈추기)과 신고 · 문의 찾기는 `supabase/sql/menu_tips.sql` 다음에 `supabase/sql/member_control.sql`을 실행하고 앱을 배포합니다. 앱이 먼저면 회원 화면과 신고 · 문의 목록이 열리지 않습니다.
+
+### 화면 자동 시험
+
+`npm run test:ui`는 앱을 빌드해 비회원, 회원, 사장님, 관리자의 주요 화면을 휴대폰과 PC 크기로 눌러 봅니다. PR마다 저절로 돌고, 실패하면 합칠 수 없습니다. 운영 서버에는 연결하지 않고 `tests/ui/app.js`의 시험용 답을 씁니다. 처음 한 번은 `npx playwright install chromium`이 필요합니다.
+
+- 앱이 새 서버 기능을 부르면 `tests/ui/app.js`에 답을 더합니다. 빠뜨리면 시험이 그 이름을 알려 줍니다.
+- 화면 오류가 나거나 내용이 옆으로 넘쳐도 실패합니다.
+- 카카오와 구글 로그인, 인증 번호 확인, 푸시 알림은 이 시험으로 확인할 수 없습니다.
+
+### 권한 자동 시험
+
+PR마다 빈 Postgres에 운영과 같은 구조를 만들고, 비회원 · 회원 · 사장님 · 관리자로 직접 요청해 봅니다. 남의 건강 정보나 서류가 보이거나, 확인 없이 부를 수 있는 관리자 기능이 생기면 PR을 합칠 수 없습니다. 이름이 `admin_`으로 시작하는 함수는 저절로 시험합니다.
+
+- **SQL 파일을 새로 만들면** `supabase/tests/order.txt` 맨 아래(`# schema.sql에 이미` 줄 위)에 이름을 더합니다.
+- **열린 권한이 바뀌면** `npm run test:db -- --update`로 `supabase/tests/permissions.txt`를 새로 적습니다. PR에서 이 파일의 바뀐 줄이 곧 새로 열리거나 닫힌 것입니다.
+- **새 규칙을 만들면** `supabase/tests/roles.sql`에 막혀야 하는 일을 한 줄씩 더합니다.
+- `schema.sql`은 2026년 12월 23일 운영 DB의 구조이고 데이터는 없습니다. 그때 이미 들어 있던 SQL 파일을 고친 것은 시험하지 못하므로, 고칠 때는 새 파일을 만듭니다.
+- 직접 돌리려면 Postgres 16과 PostGIS, pgvector, pg_cron이 필요합니다. 준비하는 명령은 `.github/workflows/ci.yml`에 있습니다.
+
+## 🎨 디자인
+
+색 · 글씨 · 모양 · 움직임의 규칙과, 디자인을 바꾸는 PR끼리 충돌하지 않게 일하는 방법은 [`docs/DESIGN.md`](docs/DESIGN.md)에 있습니다. 값은 `src/shared/ui/tokens.css` 한 곳에만 두고, 화면 CSS에는 토큰 이름만 씁니다.
 
 ## 🌐 언어
 
-기본은 한국어이고, 앱을 처음 열 때 한국어와 영어 가운데 고릅니다. 고른 언어는 그 기기에만 기억하고, 머리말(로그인 전)과 마이페이지에서 바꿀 수 있습니다. 사장님과 관리자 화면은 한국어만 있습니다.
+기본은 한국어이고, 앱을 처음 열 때 한국어, 영어, 중국어 간체, 중국어 번체, 일본어, 베트남어 가운데 고릅니다. 고른 언어는 그 기기에만 기억하고, 머리말(로그인 전)과 마이페이지에서 바꿀 수 있습니다. 언어 자료는 고른 사람만 받습니다. 사장님과 관리자 화면은 한국어만 있습니다.
 
-- 화면 글자는 한국어로 쓰고 `tr('…')`이나 `rich('…')`로 감싼 뒤 `src/core/i18n/en/messages.js`에 영어를 적습니다. 약관은 `en/legal.js`입니다. 빠진 번역은 한국어로 보이고, `node --test src/core/i18n/i18n.test.js`가 찾아 줍니다.
+- 화면 글자는 한국어로 쓰고 `tr('…')`이나 `rich('…')`로 감싼 뒤 `src/core/i18n/`의 언어 폴더(`en`, `zh-CN`, `zh-TW`, `ja`, `vi`)마다 `messages.js`에 번역을 적습니다. 약관은 `legal.js`입니다. 빠진 번역은 한국어로 보이고, `node --test src/core/i18n/i18n.test.js`가 찾아 줍니다.
 - 식당, 메뉴, 동네, 지도 이름은 DB와 지도 자료를 그대로 두고 화면에 그릴 때 `en/names.js`가 바꿉니다. 체인점의 영어 이름과 음식 이름도 여기에 더합니다. 식당 이름은 고유한 말은 소리 나는 대로, 음식과 가게 종류는 뜻으로 옮기고(순희네흑돼지 → Sunhuine Black Pork), 붙여 쓴 이름이 길게 나오면 `SPACED`에 띄어 쓸 자리를 적습니다.
+- 중국어, 일본어, 베트남어의 이름은 `src/core/i18n/names.js`가 같은 방법으로 만듭니다. 낱말은 언어마다 `words.js`에, 한자 지명은 `places.js`에 더합니다. 체인점과 띄어 쓸 자리는 `en/names.js`를 함께 씁니다.
+- AI 답변은 `supabase/functions/ai-chat/`에서 정합니다. 정해 둔 문구는 `languages.js`, 질문에서 음식과 동네를 알아듣는 말은 `keywords.js`, 건강·응급 질문을 알아듣는 말은 `guard.words.js`(한국어와 영어는 `guard.js`)입니다. 고치면 함수를 다시 배포해야 합니다.
+- 언어를 더하려면 `src/core/i18n/index.js`의 `LANGUAGES`에 한 줄, 그 언어 폴더, `ai-chat`의 파일 세 개를 더합니다. 빠진 것은 `i18n.test.js`와 `logic.test.js`가 알려 줍니다.
 - 관리자 공지와 알림 내용은 적은 언어 그대로 나옵니다.
 
 ## 📌 알려진 한계
@@ -228,4 +313,4 @@ Vercel과 다른 점: `assets` 파일은 무료 요청 횟수를 아끼려고 Wo
 
 ---
 
-이 README는 이 저장소와 데이터 수집 저장소의 코드 · 커밋 · GitHub 배포 기록, 2026-12-15 운영 사이트에서 확인한 내용으로 썼습니다. '왜 만들었나'와 개발 과정 중 커밋에 남지 않은 날짜(07-20 ~ 07-27, 08-06)는 개발 일지(Notion) 기록이고, 푸시 알림이 완성 전이라는 것은 개발자 확인입니다.
+이 README는 이 저장소와 데이터 수집 저장소의 코드 · 커밋 · GitHub 배포 기록, 2026-12-15 운영 사이트에서 확인한 내용으로 썼고, 2026-12-25까지의 코드와 커밋으로 다시 맞췄습니다. '왜 만들었나'와 개발 과정 중 커밋에 남지 않은 날짜(07-20 ~ 07-27, 08-06)는 개발 일지(Notion) 기록이고, 푸시 알림이 완성 전이라는 것은 개발자 확인입니다.

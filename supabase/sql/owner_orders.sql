@@ -163,8 +163,8 @@ grant execute on function public.save_market_prices(jsonb) to service_role;
 
 commit;
 
--- 7. 시세 받기 예약. market-prices 함수를 배포하고 DATA_GO_KR_KEY를 넣은 다음에 실행한다 (매일 저녁 7시 10분, 한국 시간)
--- select cron.schedule('market-prices', '10 10 * * *', $$
+-- 7. 시세 받기 예약. market-prices 함수를 배포하고 DATA_GO_KR_KEY를 넣은 다음에 실행한다 (매일 아침 6시 30분, 한국 시간. 전날 정산까지 받는다)
+-- select cron.schedule('market-prices', '30 21 * * *', $$
 --   select net.http_post(
 --     url := 'https://zggkajpndvzhqfyvhuwo.supabase.co/functions/v1/market-prices',
 --     headers := jsonb_build_object('Content-Type', 'application/json',

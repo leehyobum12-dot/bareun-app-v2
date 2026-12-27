@@ -6,7 +6,7 @@
 -- 막지 못하는 것: 브라우저 밖에서 Origin 값을 일부러 꾸며 보내는 프로그램.
 --
 -- 회원(authenticated)과 서버(service_role)는 검사하지 않는다. Edge Function은 Origin 없이 부르기 때문이다.
--- 앱 주소가 바뀌거나 늘면 아래 목록에 먼저 추가해야 한다. 빠지면 비회원 화면에 식당이 나오지 않는다.
+-- 앱 주소가 바뀌거나 늘면 목록에 먼저 추가해야 한다(지금 쓰는 목록은 abuse_limits.sql에 있다). 빠지면 비회원 화면에 식당이 나오지 않는다.
 begin;
 
 create schema if not exists api_guard;

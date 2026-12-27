@@ -1,5 +1,5 @@
 // shared/ui/CertBadge.jsx
-import { CERT_TOKENS, CERT_ICONS } from '@/shared/constants/cert'
+import { CERT_TOKENS } from '@/shared/constants/cert'
 import { tr } from '@/core/i18n'
 
 /**

@@ -71,6 +71,12 @@ export function formatBizNumber(value) {
   return `${digits.slice(0, 3)}-${digits.slice(3, 5)}-${digits.slice(5)}`
 }
 
+/** 날짜 자동 하이픈: 20150302 → 2015-03-02 */
+export function formatDate(value) {
+  const d = (value ?? '').replace(/\D/g, '').slice(0, 8)
+  return [d.slice(0, 4), d.slice(4, 6), d.slice(6)].filter(Boolean).join('-')
+}
+
 /**
  * 포맷팅된 문자열에서 숫자만 추출 (DB 저장용)
  * @param {string} formatted - 포맷된 문자열

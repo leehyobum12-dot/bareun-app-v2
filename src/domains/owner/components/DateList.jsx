@@ -4,12 +4,14 @@ import { todayKst } from '@/shared/utils/day'
 import { DeskApi } from '../api/desk.api'
 import { useDeskSave } from '../hooks/useDesk'
 import { dueText, leftText, toneOf } from '../lib/ownerDates'
+import { useConfirm } from '@/shared/ui/ConfirmProvider'
 
 export default function DateList({ storeId, dates, onEdit }) {
+  const confirm = useConfirm()
   const today = todayKst()
   const { busy, save } = useDeskSave(storeId)
-  const finish = (d) => {
-    if (!d.every && !window.confirm(`‘${d.title}’을(를) 챙겼나요?\n\n한 번만 챙기는 것이라 목록에서 지워요.`)) return
+  const finish = async (d) => {
+    if (!d.every && !(await confirm(`‘${d.title}’을(를) 챙겼나요?\n\n한 번만 챙기는 것이라 목록에서 지워요.`, { confirmLabel: '챙겼어요' }))) return
     save(() => DeskApi.finishDate(d), (next) => (next ? `챙겼어요. 다음은 ${dueText(next)}이에요.` : '챙겼어요.'))
   }
   return (

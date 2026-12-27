@@ -26,7 +26,7 @@ export const SCREEN_NAMES = {
 export const TARGET_NAMES = { site: '사이트', data: '식당 정보(DB)', login: '로그인', chat: 'AI 채팅' }
 export const INCIDENT_NAMES = {
   site: '사이트가 열리지 않음', data: '식당 정보를 불러오지 못함', login: '로그인 서버 응답 없음', chat: 'AI 채팅 응답 없음',
-  chat_failed: 'AI 채팅이 자주 답하지 못함', chat_limit: 'AI 채팅 한도의 80% 사용', errors: '앱 오류가 갑자기 늘어남', storage: '저장 공간의 80% 사용',
+  chat_failed: 'AI 채팅이 자주 답하지 못함', chat_limit: 'AI 채팅 한도의 80% 사용', errors: '앱 오류가 갑자기 늘어남', storage: '저장 공간의 80% 사용', restart: 'DB가 다시 켜짐',
 }
 export const PROBLEM_KINDS = { error: '앱 오류', crash: '화면 멈춤', server: '서버 오류' }
 
@@ -83,4 +83,13 @@ export function topWithRest(rows, n) {
   if (rows.length <= n + 1) return rows.map((r, i) => (i === n ? { ...r, rest: true } : r))
   const rest = rows.slice(n).reduce((sum, r) => sum + r.count, 0)
   return [...rows.slice(0, n), { key: 'rest', name: '그 외', count: rest, rest: true }]
+}
+
+/** 접속기록의 기기 이름: 'Windows · Chrome' */
+export function deviceLabel(agent) {
+  if (!agent) return '알 수 없는 기기'
+  const pick = (list) => list.find(([pattern]) => pattern.test(agent))?.[1]
+  const os = pick([[/iPhone|iPad/, 'iPhone · iPad'], [/Android/, 'Android'], [/Windows/, 'Windows'], [/Mac OS/, 'Mac'], [/Linux|CrOS/, 'Linux']])
+  const browser = pick([[/SamsungBrowser/, '삼성 인터넷'], [/Edg/, 'Edge'], [/Whale/, '웨일'], [/Firefox|FxiOS/, 'Firefox'], [/Chrome|CriOS/, 'Chrome'], [/Safari/, 'Safari']])
+  return [os, browser].filter(Boolean).join(' · ') || '브라우저가 아닌 프로그램'
 }

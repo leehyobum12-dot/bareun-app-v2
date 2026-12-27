@@ -3,20 +3,21 @@
 import { useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
-import MobileFrame from '@/shared/ui/MobileFrame'
 import Button from '@/shared/ui/Button'
 import { useToast } from '@/shared/ui/ToastProvider'
+import OwnerPage from '../components/OwnerPage'
 import { OwnerApi } from '../api/owner.api'
 import { storeEditSchema } from '../schemas/storeSchemas'
 import AddressSearchModal from '../components/AddressSearchModal' // [추가] 공용 주소 모달
 import { districtOf } from '@/shared/constants/region'
 import { useAutoFormat } from '@/core/hooks/useAutoFormat'
-import Icon from '@/shared/ui/Icon'
 import './owner.css'
+import { useConfirm } from '@/shared/ui/ConfirmProvider'
 
 const parseTime = (t) => (t ? t.substring(0, 5) : '')
 
 export default function StoreEdit({ store, onBack, onChanged, onDisconnected }) {
+  const confirm = useConfirm()
   const toast = useToast()
   const [busy, setBusy] = useState(false)
   const [showAddrModal, setShowAddrModal] = useState(false) // [추가] 주소 모달 상태
@@ -119,9 +120,9 @@ export default function StoreEdit({ store, onBack, onChanged, onDisconnected }) 
 
   const disconnect = async (action) => {
     const msg = action === 'unlink'
-      ? '⚠️ 가게 관리 연동을 해제할까요?\n\n가게는 손님 앱에 계속 노출되지만 더 이상 관리할 수 없으며 손님 모드로 전환됩니다. 발주 기록은 모두 지워지고 되돌릴 수 없습니다.'
-      : '⚠️ 정말 폐업 신고를 하실 건가요?\n\n손님 앱 지도와 검색에서 영구적으로 숨김 처리됩니다.'
-    if (!window.confirm(msg)) return
+      ? '가게 관리 연동을 해제할까요?\n\n가게는 손님 앱에 계속 노출되지만 더 이상 관리할 수 없으며 손님 모드로 전환됩니다. 발주 기록은 모두 지워지고 되돌릴 수 없습니다.'
+      : '정말 폐업 신고를 하실 건가요?\n\n손님 앱 지도와 검색에서 영구적으로 숨김 처리됩니다.'
+    if (!(await confirm(msg, { danger: true }))) return
     setBusy(true)
     try {
       await OwnerApi.disconnectStore(store.id, action)
@@ -136,20 +137,13 @@ export default function StoreEdit({ store, onBack, onChanged, onDisconnected }) 
 
   return (
     <>
-      <MobileFrame>
-        <header className="ow-subheader">
-          <button className="ow-back" onClick={onBack} aria-label="뒤로"><Icon name="arrow-left" size={24} /></button>
-          <h1>가게 정보 수정</h1>
-        </header>
-        <main className="ow-main">
-          <h2 className="ow-greet reveal">손님들이 헛걸음하지 않도록<br />정확한 정보를 알려주세요</h2>
-
-          <form onSubmit={handleSubmit(onSubmit, onInvalid)} className="card reveal" style={{ '--d': '60ms', padding: 24, marginTop: 20 }}>
+      <OwnerPage title="가게 정보 수정" sub="손님이 헛걸음하지 않도록 정확한 정보를 알려 주세요.">
+          <form onSubmit={handleSubmit(onSubmit, onInvalid)} className="card ow-form">
 
             {/* ─────────────────────────────────────────────
                 [추가] 주소 섹션 (운영 정보보다 위에 배치 - 더 중요)
                 ───────────────────────────────────────────── */}
-            <h3 className="ow-section">📍 가게 주소</h3>
+            <h2 className="ow-section">가게 주소</h2>
 
             {/* 읽기 전용 필드 (is_verified = true이므로 수정 불가) */}
             <div className="field">
@@ -175,12 +169,12 @@ export default function StoreEdit({ store, onBack, onChanged, onDisconnected }) 
                 onClick={() => setShowAddrModal(true)}
                 style={{ marginBottom: 10 }}
               >
-                🔎 주소 검색하기
+                주소 검색하기
               </Button>
 
               {roadName && (
                 <div className="ow-addrbox">
-                  <p>📍 <strong>도로명:</strong> {roadName}</p>
+                  <p><strong>도로명:</strong> {roadName}</p>
                   <p style={{ fontSize: 'var(--text-xs)', color: 'var(--ink-500)' }}>
                     지번: {lotNum || '(없음)'}
                   </p>
@@ -205,7 +199,7 @@ export default function StoreEdit({ store, onBack, onChanged, onDisconnected }) 
             {/* ─────────────────────────────────────────────
                 [기존] 운영 정보 섹션 (그대로 유지)
                 ───────────────────────────────────────────── */}
-            <h3 className="ow-section">⏰ 운영 정보</h3>
+            <h2 className="ow-section">운영 정보</h2>
             <div className="field">
               <label className="label" htmlFor="phone">가게 연락처</label>
               <input
@@ -246,18 +240,17 @@ export default function StoreEdit({ store, onBack, onChanged, onDisconnected }) 
           {/* ─────────────────────────────────────────────
               [기존] Danger Zone (그대로 유지)
               ───────────────────────────────────────────── */}
-          <div className="ow-danger reveal" style={{ '--d': '120ms' }}>
-            <h3>연동 해제·폐업</h3>
+          <div className="ow-danger">
+            <h2>연동 해제·폐업</h2>
             <Button variant="ghost" block onClick={() => disconnect('unlink')} disabled={busy}>
-              🔗 가게 관리 연동 해제 (가게 양도)
+              가게 관리 연동 해제 (가게 양도)
             </Button>
             <Button variant="danger-ghost" block onClick={() => disconnect('close')} disabled={busy} style={{ marginTop: 10 }}>
-              🚨 식당 폐업 신고하기 (영구 숨김)
+              식당 폐업 신고하기 (영구 숨김)
             </Button>
             <p>* 연동 해제 시 다른 사장님이 이 가게를 다시 등록할 수 있습니다.<br />* 폐업 시 가게가 지도에서 완전히 사라집니다.</p>
           </div>
-        </main>
-      </MobileFrame>
+      </OwnerPage>
 
       {/* [추가] 주소 검색 모달 */}
       {showAddrModal && (

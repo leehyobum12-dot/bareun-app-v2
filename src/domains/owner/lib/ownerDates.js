@@ -22,3 +22,6 @@ export const toneOf = (due, today) => {
 }
 export const dueText = (due) => dayText(due, { year: 'numeric', month: 'long', day: 'numeric' })
 export const soonDates = (dates, today) => dates.filter((d) => daysBetween(today, d.due) <= SOON)
+
+/** 지났거나 7일 안에 챙길 날짜 */
+export const urgentDates = (dates, today) => dates.filter((d) => daysBetween(today, d.due) <= 7)

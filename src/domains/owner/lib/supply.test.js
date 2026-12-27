@@ -1,7 +1,7 @@
 // node --test src/domains/owner/lib/supply.test.js
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { counter, findMarket, orderRhythm, suggestItems, summarizeItems, trendOf, weightOf } from './supply.js'
+import { counter, findMarket, lastMonthSoFar, monthlyTotals, orderRhythm, suggestItems, summarizeItems, trendOf, weightOf } from './supply.js'
 
 const onion = (qty, price = 18000) => ({ name: '양파', unit: '15kg 망', qty, price })
 const order = (day, ...items) => ({ id: day, day, items })
@@ -50,18 +50,40 @@ test('단위에서 무게와 세는 말', () => {
   assert.equal(counter('15kg 망'), '망')
   assert.equal(counter('kg'), 'kg')
   assert.equal(counter('1kg'), '개')
+  assert.deepEqual(['4개 묶음', '30구 판', '30개입 상자', '10개', '500g 10봉'].map(counter), ['묶음', '판', '상자', '개', '봉'])
 })
 test('시세는 이름이 똑같을 때만', () => {
-  const prices = [{ item: '양파', variety: '양파', price: 1 }, { item: '파', variety: '대파', price: 2 }, { item: '파', variety: '쪽파', price: 3 },
-    { item: '깐마늘(국산)', variety: '대서', price: 4 }]
+  const prices = [{ item: '양파', variety: '만생양파', day: '2026-12-10', price: 9 }, { item: '양파', variety: '저장양파', day: '2026-12-22', price: 1 },
+    { item: '대파', variety: '대파', day: '2026-12-22', price: 2 }, { item: '마늘', variety: '깐마늘', day: '2026-12-22', price: 4 },
+    { item: '표고버섯', variety: '표고버섯', day: '2026-12-22', price: 5 }]
   assert.equal(findMarket('양파', prices).price, 1)
   assert.equal(findMarket('깐양파', prices), null)
   assert.equal(findMarket('대파', prices).price, 2)
   assert.equal(findMarket('파', prices), null)
-  assert.equal(findMarket('깐마늘', prices).price, 4)
+  assert.equal(findMarket('깐마늘(국산)', prices).price, 4)
+  assert.equal(findMarket('표고', prices).price, 5)
+  assert.equal(findMarket('버섯', prices), null)
 })
 test('지난주와 비교', () => {
   assert.equal(trendOf({ price: 100, before: null }), null)
   assert.equal(trendOf({ price: 102, before: 100 }).tone, '')
   assert.equal(trendOf({ price: 90, before: 100 }).tone, 'down')
+})
+
+test('달마다 쓴 금액', () => {
+  const months = monthlyTotals(weekly, '2026-12-20')
+  assert.deepEqual(months, [{ month: '2026-11', times: 2, total: 89000 }, { month: '2026-12', times: 3, total: 190000 }])
+  assert.deepEqual(monthlyTotals([], '2027-01-31').map((m) => m.month), ['2027-01'])
+  // 쉰 달도 0으로 남고, 여섯 달까지만
+  const long = monthlyTotals([order('2026-03-02', onion(1)), order('2026-12-02', onion(1))], '2026-12-20')
+  assert.deepEqual(long.map((m) => m.month), ['2026-07', '2026-08', '2026-09', '2026-10', '2026-11', '2026-12'])
+  assert.equal(long[1].total, 0)
+  // 120건이 넘어 잘린 가장 오래된 달은 뺀다
+  const full = Array.from({ length: 120 }, (_, i) => order(i < 60 ? '2026-12-02' : '2026-11-20', onion(1)))
+  assert.deepEqual(monthlyTotals(full, '2026-12-20').map((m) => m.month), ['2026-12'])
+})
+
+test('지난달 같은 날까지', () => {
+  assert.equal(lastMonthSoFar(weekly, '2026-12-20'), null)
+  assert.equal(lastMonthSoFar([...weekly, order('2026-10-30', onion(1))], '2026-12-20'), 54000)
 })

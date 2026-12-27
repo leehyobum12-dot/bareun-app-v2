@@ -34,14 +34,20 @@ if (window.location.pathname === '/' || window.location.pathname.startsWith('/r/
   startFirstLoad(queryClient).catch(() => {}) // 실패하면 홈이 다시 받는다
 }
 const Help = lazy(() => import('@/domains/support/pages/Help'))
+const Saved = lazy(() => import('@/domains/stamps/pages/Saved'))
 const Stamps = lazy(() => import('@/domains/stamps/pages/Stamps'))
+const Diary = lazy(() => import('@/domains/stamps/pages/Diary'))
 const Local = lazy(() => import('@/domains/local/pages/Local'))
 const LocalDetail = lazy(() => import('@/domains/local/pages/LocalDetail'))
 const LocalNew = lazy(() => import('@/domains/local/pages/LocalNew'))
 const LocalMine = lazy(() => import('@/domains/local/pages/LocalMine'))
+const Today = lazy(() => import('@/domains/picks/pages/Today'))
+const GroupPick = lazy(() => import('@/domains/picks/pages/GroupPick'))
 const MyPage = lazy(() => import('@/domains/account/pages/MyPage'))
+const Alerts = lazy(() => import('@/domains/account/pages/Alerts'))
 const OwnerDashboard = lazy(() => import('@/domains/owner/pages/OwnerDashboard'))
 const AdminDashboard = lazy(() => import('@/domains/admin/pages/AdminDashboard'))
+const AdminGate = lazy(() => import('@/domains/admin/components/AdminGate'))
 const AdminLayout = lazy(() => import('@/domains/admin/components/AdminLayout'))
 const AdminOverview = lazy(() => import('@/domains/admin/pages/AdminOverview'))
 const AdminGrowth = lazy(() => import('@/domains/admin/pages/AdminGrowth'))
@@ -50,11 +56,14 @@ const AdminStores = lazy(() => import('@/domains/admin/pages/AdminStores'))
 const AdminTodo = lazy(() => import('@/domains/admin/pages/AdminTodo'))
 const AdminPlaces = lazy(() => import('@/domains/admin/pages/AdminPlaces'))
 const AdminPlace = lazy(() => import('@/domains/admin/pages/AdminPlace'))
+const AdminMembers = lazy(() => import('@/domains/admin/pages/AdminMembers'))
 const AdminFeedback = lazy(() => import('@/domains/admin/pages/AdminFeedback'))
 const AdminLocal = lazy(() => import('@/domains/admin/pages/AdminLocal'))
 const AdminNotices = lazy(() => import('@/domains/admin/pages/AdminNotices'))
+const AdminSecurity = lazy(() => import('@/domains/admin/pages/AdminSecurity'))
 const AdminLog = lazy(() => import('@/domains/admin/pages/AdminLog'))
 const AdminStatus = lazy(() => import('@/domains/admin/pages/AdminStatus'))
+const AdminRisks = lazy(() => import('@/domains/admin/pages/AdminRisks'))
 const AdminUsage = lazy(() => import('@/domains/admin/pages/AdminUsage'))
 
 /* ── 공통 UI ── */
@@ -239,6 +248,10 @@ const routes = [
   { path: '/local', element: page(Local) },
   { path: '/local/:id', element: page(LocalDetail) },
 
+  /* 오늘 여기 어때요와 같이 고르기. 링크를 받은 사람이 로그인 없이 투표한다 */
+  { path: '/today', element: page(Today) },
+  { path: '/pick/:id', element: page(GroupPick) },
+
   /* ── 가입해야 쓰는 화면 (건강 정보·알림·가게 등록·관리자) ── */
   {
     element: <RequireAuth />,
@@ -266,7 +279,10 @@ const routes = [
         element: <RequireOnboarded />,
         children: [
           { path: '/mypage', element: page(MyPage) },
+          { path: '/alerts', element: page(Alerts) },
+          { path: '/saved', element: page(Saved) },
           { path: '/stamps', element: page(Stamps) },
+          { path: '/diary', element: page(Diary) },
           { path: '/local/new', element: page(LocalNew) },
           { path: '/local/mine', element: page(LocalMine) },
 
@@ -284,7 +300,7 @@ const routes = [
             children: [
               {
                 path: '/admin',
-                element: page(AdminLayout),
+                element: <Suspense fallback={<Loader />}><AdminGate><AdminLayout /></AdminGate></Suspense>,
                 children: [
                   { index: true, element: <AdminOverview /> },
                   { path: 'usage', element: <AdminUsage /> },
@@ -294,10 +310,13 @@ const routes = [
                   { path: 'todo', element: <AdminTodo /> },
                   { path: 'places', element: <AdminPlaces /> },
                   { path: 'places/:storeId', element: <AdminPlace /> },
+                  { path: 'members', element: <AdminMembers /> },
                   { path: 'feedback', element: <AdminFeedback /> },
                   { path: 'local', element: <AdminLocal /> },
                   { path: 'notices', element: <AdminNotices /> },
                   { path: 'log', element: <AdminLog /> },
+                  { path: 'security', element: <AdminSecurity /> },
+                  { path: 'risks', element: <AdminRisks /> },
                   { path: 'status', element: <AdminStatus /> },
                   { path: 'reviews', element: <AdminDashboard /> },
                 ],
@@ -338,5 +357,5 @@ export default function AppRouter() {
   useEffect(() => router.subscribe(showLanguage), []) // 사장님·관리자 화면은 늘 한국어다
 
   // 언어를 바꾸면 모든 글자를 새로 그린다. 받아 둔 식당 자료는 그대로 쓴다
-  return <RouterProvider key={language === 'en' ? 'en' : 'ko'} router={router} />
+  return <RouterProvider key={language ?? 'ko'} router={router} />
 }

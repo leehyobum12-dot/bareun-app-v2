@@ -1,17 +1,21 @@
 // domains/restaurant/map/style.js — 지도 디자인. 색은 COLOR, 무엇을 언제 보여 줄지는 mapStyle
 // 층(source-layer)과 k 값의 뜻은 tools/map/build.py
 
+import { ALL_AREAS } from './areas';
+
+// 바탕 지도는 식당 핀과 나트륨 신호(초록 · 노랑 · 빨강)가 먼저 보이도록 회색 위주로 낮춘다.
+// MapLibre 스타일은 CSS 변수를 읽지 못해 지도 바탕색만은 여기에 둔다 (식당 핀 색은 tokens.css에서 읽는다)
 export const COLOR = {
-  land: '#F5F4F0', sea: '#B5DDF5',
-  wood: '#D3EBC6', park: '#CBE8BB', grass: '#E0EFD3', farm: '#EFF1E4', sand: '#F8ECC9', pitch: '#C9E7C4',
-  edu: '#ECEAF6', med: '#FBE9E8', biz: '#F3EEE6', res: '#F1EFEB', aero: '#E6E8EE', runway: '#FFFFFF',
-  road: '#FFFFFF', roadEdge: '#D5D3CE',
-  main: '#FFE08A', mainEdge: '#EDBE55',
-  sub: '#FFF1C2', subEdge: '#E6D29A',
-  path: '#C9BFB2', ferry: '#7DB5D6',
-  building: '#E6E3DD', buildingEdge: '#D2CEC7',
-  ink: '#3C4045', inkSoft: '#6B7076', inkWater: '#3E83AE', inkGreen: '#3F7D3A', halo: '#FFFFFF',
-  sign: '#4C7BB8', hospital: '#D0605A',
+  land: '#F4F3F1', sea: '#CFDDE6',
+  wood: '#DEE8D8', park: '#DAE7D3', grass: '#E5ECDF', farm: '#EEEFE9', sand: '#EFEBE1', pitch: '#D9E5D3',
+  edu: '#EEEDF1', med: '#F3EDEC', biz: '#F0EEEA', res: '#F1F0ED', aero: '#E9EAED', runway: '#FFFFFF',
+  road: '#FFFFFF', roadEdge: '#DDDAD5',
+  main: '#FFFFFF', mainEdge: '#C9C4BD',
+  sub: '#FFFFFF', subEdge: '#D3CFC9',
+  path: '#CFC9C1', ferry: '#9DB5C6',
+  building: '#E9E7E3', buildingEdge: '#DAD6D0',
+  ink: '#3C4045', inkSoft: '#70757B', inkWater: '#557C95', inkGreen: '#5E7A5A', halo: '#FFFFFF',
+  sign: '#6A7E96', poi: '#9CA1A7',
 };
 
 // 이름에 Bold가 있으면 MapLibre가 굵게 그린다. 글꼴은 fonts.css에서 불러온다
@@ -70,18 +74,25 @@ export function mapStyle() {
   return {
     version: 8,
     sources: {
+      // 자세한 지도가 없는 곳의 땅. 전국이 보일 때 쓰는 간단한 그림이다 (tools/map/korea.py)
+      korea: { type: 'geojson', data: `${window.location.origin}/assets/map/korea-1.json` },
       base: {
-        type: 'vector', tiles: ['jeju://{z}/{x}/{y}'], minzoom: 7, maxzoom: 14,
-        bounds: [126.08, 33.08, 127, 34.02], attribution: ATTRIBUTION,
+        type: 'vector', tiles: ['store-map://{z}/{x}/{y}'], minzoom: 7, maxzoom: 14,
+        bounds: ALL_AREAS, attribution: ATTRIBUTION,
       },
     },
     layers: [
       { id: 'sea', type: 'background', paint: { 'background-color': COLOR.sea } },
+      { id: 'korea', type: 'fill', source: 'korea', filter: ['!', ['get', 'jeju']], paint: { 'fill-color': COLOR.land } },
+      { id: 'korea-jeju', type: 'fill', source: 'korea', filter: ['get', 'jeju'], maxzoom: 7, paint: { 'fill-color': COLOR.land } }, // 여기부터는 자세한 지도가 있다
+      { id: 'korea-edge', type: 'line', source: 'korea', maxzoom: 9, paint: { 'line-color': COLOR.roadEdge, 'line-width': 1 } },
+      layer('cover', 'fill', 'cover', { paint: { 'fill-color': COLOR.sea } }), // 자세한 지도가 있는 곳에서는 위의 간단한 그림을 가린다
       layer('shore', 'line', 'land', {
+        filter: ['!', ['has', 'cut']], // 자료의 끝에서 잘린 땅은 바닷가 선이 따로 들어 있다
         maxzoom: 13,
         paint: { 'line-color': '#fff', 'line-opacity': .45, 'line-width': byZoom(7, 3, 12, 14), 'line-blur': byZoom(7, 3, 12, 12) },
       }),
-      layer('land', 'fill', 'land', { paint: { 'fill-color': COLOR.land } }),
+      layer('land', 'fill', 'land', { filter: ['==', ['geometry-type'], 'Polygon'], paint: { 'fill-color': COLOR.land } }),
       layer('green', 'fill', 'green', {
         paint: {
           'fill-antialias': false,
@@ -133,8 +144,6 @@ export function mapStyle() {
         },
         paint: { 'text-color': '#fff' },
       }),
-      poi('bus', 16.3, COLOR.sign, 11),
-      poi('bld', 16.5, COLOR.inkSoft, 11),
       poi('civic', 15, COLOR.inkSoft),
       poi('sight', 12.5, COLOR.inkGreen),
       poi('golf', 13, COLOR.inkGreen),
@@ -147,7 +156,7 @@ export function mapStyle() {
       label('ri', 'place', isKind('ri'), { size: byZoom(12, 12, 16, 15), color: COLOR.inkSoft, minzoom: 12 }),
       label('dong', 'place', isKind('dong'), { size: byZoom(11, 12, 15, 17), color: COLOR.ink, bold: true, minzoom: 11.3, maxzoom: 16 }),
       label('emd', 'place', isKind('emd'), { size: byZoom(9, 12, 14, 18), color: COLOR.ink, bold: true, minzoom: 9.3, maxzoom: 15 }),
-      poi('airport', 9.5, COLOR.sign, 13),
+      poi('airport', 9.5, COLOR.inkSoft, 13),
       label('landmark', 'poi', ['all', isKind('peak'), ['==', ['get', 'r'], 0]], {
         size: 13, color: COLOR.inkGreen, bold: true, minzoom: 9, maxzoom: 11, layout: poiLayout('peak'),
       }),

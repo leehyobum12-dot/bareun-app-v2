@@ -1,4 +1,5 @@
 export { CHAT_ENABLED } from './config'
+export { chatRegions } from './api/chat.api'
 export { useChatStore } from './stores/chatStore'
 export { default as ChatDock, ChatDockLocked, ChatDockOff } from './components/ChatDock'
 export { default as ChatPanel } from './components/ChatPanel'

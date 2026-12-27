@@ -1,6 +1,7 @@
-// 공지 · 기능: 홈에 공지를 띄우고, 문제가 있는 기능을 잠시 끈다
+// 공지 · 기능: 홈과 사장님 라운지에 공지를 띄우고, 문제가 있는 기능을 잠시 끈다
 import { useState } from 'react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
+import { useLocation } from 'react-router-dom'
 import Button from '@/shared/ui/Button'
 import EmptyState from '@/shared/ui/EmptyState'
 import Icon from '@/shared/ui/Icon'
@@ -14,6 +15,7 @@ import { timeLabel } from '../lib/usageFormat'
 import './usage.css'
 import './status.css'
 import './tools.css'
+import { useConfirm } from '@/shared/ui/ConfirmProvider'
 
 const MAX = 200
 /** datetime-local 칸에 넣는 이 기기의 시각 */
@@ -21,7 +23,8 @@ const localTime = (ms) => new Date(ms - new Date(ms).getTimezoneOffset() * 60_00
 
 function NoticeForm({ onDone }) {
   const toast = useToast()
-  const [body, setBody] = useState('')
+  const { state } = useLocation()
+  const [body, setBody] = useState(state?.notice ?? '') // 문제 예측에서 오면 초안이 채워져 있다
   const [tone, setTone] = useState('info')
   const [starts, setStarts] = useState('')
   const [ends, setEnds] = useState(() => localTime(Date.now() + 86_400_000))
@@ -31,7 +34,7 @@ function NoticeForm({ onDone }) {
     setBusy(true)
     try {
       await AdminApi.addNotice({ body, tone, startsAt: starts ? new Date(starts).toISOString() : null, endsAt: new Date(ends).toISOString() })
-      toast.success('공지를 올렸습니다. 손님 화면에는 5분 안에 나와요.')
+      toast.success('공지를 올렸습니다. 손님과 사장님 화면에는 5분 안에 나와요.')
       setBody('')
       await onDone()
     } catch (err) {
@@ -66,10 +69,11 @@ function NoticeForm({ onDone }) {
 }
 
 function Notices({ notices, onDone }) {
+  const confirm = useConfirm()
   const toast = useToast()
   const [busy, setBusy] = useState(false)
   const end = async (id) => {
-    if (!window.confirm('이 공지를 내릴까요?')) return
+    if (!(await confirm('이 공지를 내릴까요?', { confirmLabel: '내리기' }))) return
     setBusy(true)
     try {
       await AdminApi.endNotice(id)
@@ -164,7 +168,7 @@ export default function AdminNotices() {
           <EmptyState title="공지와 기능을 불러오지 못했어요" description={error.message} actionLabel="다시 시도" onAction={() => refetch()} />
         ) : !data ? <div className="ow-loading">불러오는 중…</div> : (
           <div className="usage-body">
-            <Card title="공지 올리기" sub="홈 화면 위쪽에 나와요"><NoticeForm onDone={reload} /></Card>
+            <Card title="공지 올리기" sub="홈과 사장님 라운지 위쪽에 나와요"><NoticeForm onDone={reload} /></Card>
             <div className="usage-col">
               <Card title="기능 켜고 끄기" sub="문제가 생기면 그 기능만 잠시 끄세요"><Switches switches={data.switches ?? []} onDone={reload} /></Card>
               <Card title="올린 공지" sub="최근 20개"><Notices notices={data.notices} onDone={reload} /></Card>

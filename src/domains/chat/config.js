@@ -3,4 +3,4 @@
 export { AI_CHAT_ENABLED as CHAT_ENABLED } from '@/core/config/env'
 
 export const MAX_QUESTION = 200
-export const STARTERS = ['덜 짠 국물 요리', '부모님과 가기 좋은 한식', '속이 편한 메뉴']
+export const STARTERS = ['연인과 데이트', '친구들과 한 끼', '부모님 모시고', '혼자 간단히', '덜 짠 국물 요리']

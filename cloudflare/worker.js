@@ -14,8 +14,11 @@ export default {
     if (isBlockedBot(url.pathname, request.headers.get('user-agent') ?? '')) {
       return new Response('Forbidden', { status: 403 })
     }
-    if (url.protocol === 'http:' && !['localhost', '127.0.0.1'].includes(url.hostname)) {
+    // 주소를 하나로 모은다. www로 열면 로그인과 저장한 식당이 따로 논다
+    const isWww = url.hostname.startsWith('www.')
+    if (isWww || (url.protocol === 'http:' && !['localhost', '127.0.0.1'].includes(url.hostname))) {
       url.protocol = 'https:'
+      if (isWww) url.hostname = url.hostname.slice(4)
       return Response.redirect(url.href, 308)
     }
 

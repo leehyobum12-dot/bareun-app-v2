@@ -1,11 +1,19 @@
 // src/shared/ui/ErrorBoundary.jsx
 
 import { Component } from 'react'
+import { isReloading } from '@/core/lib/chunkReload'
 import { reportCrash } from '@/core/lib/health'
 import { rich, tr } from '@/core/i18n'
 
 /** 오류 안내 화면. 라우터의 errorElement에서도 같은 화면을 쓴다. */
 export function ErrorFallback() {
+  if (isReloading()) {
+    return (
+      <div className="frame" style={{ display: 'grid', placeItems: 'center' }}>
+        <div className="spinner" role="status" aria-label={tr('불러오는 중이에요.')} />
+      </div>
+    )
+  }
   return (
     <div className="frame" style={{ display: 'grid', placeItems: 'center', textAlign: 'center', padding: 32 }}>
       <div>

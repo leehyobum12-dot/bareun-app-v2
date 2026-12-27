@@ -1,0 +1,133 @@
+// 관리자
+import { ago, confirmBox, expect, ME, test } from './app.js'
+
+const DEVICES = [{ id: 'f1', friendly_name: '내 휴대폰', factor_type: 'totp', status: 'verified', created_at: ago(500) }]
+const PHONE = 'Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 Chrome/159.0.0.0 Mobile Safari/537.36'
+const PC = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/159.0.0.0 Safari/537.36'
+
+test.beforeEach(async ({ db, signIn }) => {
+  await signIn({ user_type: 'admin' }, { aal: 'aal2', factors: DEVICES })
+  let sessions = [
+    { id: 's1', device: PC, ip: '203.0.113.7', since: ago(5), seen: ago(0), verified: true, current: true },
+    { id: 's2', device: PHONE, ip: '203.0.113.9', since: ago(30), seen: ago(3), verified: false, current: false },
+  ]
+  Object.assign(db.rpc, {
+    admin_ping: () => true,
+    admin_todo: () => ({ security: { n: 0 }, incidents: { n: 0 }, rights: { n: 0 }, inquiries: { n: 0 }, reports: { n: 0 }, reviews: { n: 1, oldest: ago(3) }, local: { n: 0 }, off: [], chores: {}, checks: {} }),
+    admin_security: () => ({ items: [], swept_at: ago(0) }),
+    admin_sessions: () => sessions,
+    admin_end_session: ({ p_id }) => { sessions = sessions.filter((s) => s.id !== p_id); return true },
+    admin_docs_to_clear: () => [],
+    monitor_report: () => ({ incidents: [] }),
+  })
+})
+
+test('인증 번호를 넣지 않으면 열리지 않는다', async ({ page, db }) => {
+  db.rpc.admin_ping = () => false
+  await page.goto('/admin/security')
+  await expect(page.locator('.gate-code')).toBeVisible()
+  await expect(page.getByText('로그인한 곳')).toHaveCount(0)
+})
+
+test('로그인한 곳을 보고 하나를 로그아웃시킨다', async ({ page, db }) => {
+  await page.goto('/admin/security')
+  const list = page.locator('section, .card').filter({ has: page.getByRole('heading', { name: '로그인한 곳' }) }).last()
+  await expect(list.getByRole('listitem')).toHaveCount(2)
+  await expect(list.getByRole('listitem').first()).toContainText('지금 쓰는 기기')
+  await list.getByRole('button', { name: 'Android · Chrome 로그아웃' }).click()
+  await confirmBox(page).getByRole('button', { name: '로그아웃' }).click()
+  await expect(list.getByRole('listitem')).toHaveCount(1)
+  expect(db.called('admin_end_session')).toEqual([{ p_id: 's2' }])
+})
+
+test('로그인한 곳을 불러오지 못해도 모두 로그아웃은 쓸 수 있다', async ({ page, db }) => {
+  db.fail.add('admin_sessions')
+  await page.goto('/admin/security')
+  await expect(page.getByText('로그인한 곳을 불러오지 못했어요.')).toBeVisible({ timeout: 20_000 })
+  await expect(page.getByRole('button', { name: '다른 기기 모두 로그아웃' })).toBeEnabled()
+})
+
+test('서류를 심사하고 승인한다', async ({ page, db }) => {
+  let waiting = [{
+    id: 'v1', restaurant_id: 2, owner_id: ME, status: 'pending', biz_reg_number: '123-45-67890', biz_reg_url: 'x/biz.png', cert_paths: {}, requested_info: null,
+    created_at: ago(3), updated_at: ago(3), restaurants: db.tables.restaurants[1],
+  }]
+  Object.assign(db.rpc, {
+    admin_reviews: () => waiting,
+    admin_review_checks: () => ({
+      owner_name: '홍길동', opened_on: '2020-01-02', nts_result: 'match', nts_checked_at: ago(1), phones: [], phone_number: '064-123-4567', phone_from: '공공데이터', phone_checked_at: ago(1),
+      has_certs: false, unlisted: [], cert_from: null, cert_checked_at: null, list: [], same_number: [], missing: [],
+    }),
+    admin_insights: () => ({ reviews: { pending: 1, approved: 0, rejected: 0, drafts: 0, avg_seconds: 0, oldest_seconds: 3 * 3600 } }),
+    approve_restaurant: () => { waiting = []; return null },
+  })
+  await page.goto('/admin/reviews')
+  await expect(page.getByText('애월갈치').first()).toBeVisible()
+  await page.getByRole('textbox', { name: '심사 신청 찾기' }).fill('없는 가게')
+  await expect(page.getByText('맞는 신청이 없어요')).toBeVisible()
+  await page.getByRole('textbox', { name: '심사 신청 찾기' }).fill('1234567890')
+  await page.getByRole('button', { name: '승인하기' }).click()
+  await confirmBox(page).getByRole('button').last().click()
+  await expect(page.getByText('승인 처리되었습니다').first()).toBeVisible()
+  expect(db.called('approve_restaurant')[0]).toMatchObject({ p_verification_id: 'v1' })
+})
+
+test('회원을 찾아 글쓰기를 멈춘다', async ({ page, db }) => {
+  let member = { id: 'u1', nickname: '광고왕', email: 'ad@example.com', provider: 'kakao', user_type: 'user', created_at: ago(100), last_sign_in_at: ago(1), reason: null, until: null, blocked: false, reports: 4, picks: 2, tips: 0, stores: 0 }
+  Object.assign(db.rpc, {
+    admin_members: () => ({ total: 1, size: 20, rows: [member] }),
+    admin_block_member: ({ p_reason }) => { member = { ...member, blocked: true, reason: p_reason }; return null },
+    admin_unblock_member: () => { member = { ...member, blocked: false }; return true },
+  })
+  await page.goto('/admin/members')
+  await expect(page.getByText('광고왕')).toBeVisible()
+  await page.getByRole('button', { name: '멈추기', exact: true }).click()
+  await page.getByRole('textbox', { name: '사유' }).fill('광고 글을 올림')
+  await page.getByRole('dialog').getByRole('button', { name: '멈추기' }).click()
+  await expect(page.getByText('풀 때까지 멈춤', { exact: false }).or(page.getByText('광고 글을 올림', { exact: false })).first()).toBeVisible()
+  expect(db.called('admin_block_member')).toEqual([{ p_user: 'u1', p_reason: '광고 글을 올림', p_days: 7 }])
+  await page.getByRole('button', { name: '풀기' }).click()
+  await confirmBox(page).getByRole('button', { name: '풀기' }).click()
+  await expect(page.getByRole('button', { name: '멈추기', exact: true })).toBeVisible()
+})
+
+test('신고를 종류로 고르고 같은 식당끼리 모아 본다', async ({ page, db }) => {
+  const report = { id: 1, kind: 'report', reason: 'closed', body: '문을 닫았어요', contact: null, status: 'open', reply: null, created_at: ago(2), restaurant_id: 2, store_name: '애월갈치', is_closed: false, store_phone: null, nickname: '손님', same_store: 3 }
+  Object.assign(db.rpc, { admin_feedback: () => [report], admin_menu_tips: () => [], admin_closed_evidence: () => ({ rows: [] }) })
+  await page.goto('/admin/feedback')
+  await page.getByRole('button', { name: '이 식당 3건 모아 보기' }).click()
+  await expect(page.getByRole('button', { name: '애월갈치만 보는 중 · 해제' })).toBeVisible()
+  await page.getByRole('group', { name: '종류' }).getByRole('button', { name: '식당 정보' }).click()
+  await expect.poll(() => db.called('admin_feedback').at(-1)).toMatchObject({ p_store: 2, p_kind: 'report' })
+})
+
+const risks = () => {
+  const day = (i) => new Date(Date.now() - i * 86_400_000).toISOString().slice(0, 10)
+  return {
+    days: [186, 147, 129, 102].map((mb, i) => ({ day: day(i), db: mb * 1048576, files: 203 * 1048576, chat: 5, chat_limit: 150 })).reverse(),
+    tables: [{ name: 'restaurants', bytes: 80 * 1048576 }, { name: 'pipeline_candidates', bytes: 76 * 1048576 }, { name: 'spatial_ref_sys', bytes: 7 * 1048576 }],
+    started_at: ago(5), connections: 12, max_connections: 60, visits: 0, visit_days: 0, day_visits: 0,
+    slow: [{ name: 'restaurants', role: 'anon', calls: 109, usual_ms: 20, worst_ms: 1847 }, { name: 'local_list', role: 'anon', calls: 7, usual_ms: 135, worst_ms: 824 }],
+  }
+}
+
+test('문제 예측에서 가까운 문제와 손님이 늘 때를 보고 공지 초안을 쓴다', async ({ page, db }) => {
+  Object.assign(db.rpc, { admin_risks: risks, admin_local: () => ({ licensed: 1, as_of: ago(0), rows: [] }), admin_notices: () => ({ notices: [], switches: [] }) })
+  await page.goto('/admin/todo')
+  await page.getByRole('link', { name: /DB 저장 공간이 가득 차는 문제/ }).click()
+  await expect(page.getByRole('heading', { name: '지금 준비할 문제가 1가지 있어요' })).toBeVisible()
+  await expect(page.getByText(/약 11일 뒤에 가득 차요/)).toBeVisible()
+  await page.getByRole('button', { name: '10,000회' }).click()
+  await expect(page.getByRole('status').filter({ hasText: '하루 10,000회면' })).toContainText('모두 4가지')
+  await page.getByText('방송이나 SNS로 손님이 갑자기 몰릴 때').click()
+  await page.getByRole('link', { name: '손님에게 공지 쓰기' }).click()
+  await expect(page.getByLabel('공지 내용')).toHaveValue(/화면이 조금 느릴 수 있어요/)
+})
+
+test('지금 숫자를 읽지 못해도 상황별 할 일은 볼 수 있다', async ({ page, db }) => {
+  db.fail.add('admin_risks')
+  await page.goto('/admin/risks')
+  await expect(page.getByText('지금 숫자를 불러오지 못했어요')).toBeVisible({ timeout: 20_000 })
+  await page.getByText('사이트가 아예 열리지 않을 때').click()
+  await expect(page.getByRole('link', { name: 'Vercel 장애 안내' })).toBeVisible()
+})

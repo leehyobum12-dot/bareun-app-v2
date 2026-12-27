@@ -3,6 +3,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useAuth } from '@/domains/auth'
 import { useToast } from '@/shared/ui/ToastProvider'
 import { StampsApi } from '../api/stamps.api'
+import { KINDS } from '../lib/kinds'
 import { visitNews } from '../lib/stamps'
 import { tr } from '@/core/i18n'
 
@@ -37,14 +38,23 @@ export function useStamps() {
     ...query,
     signedIn: Boolean(user),
     busy: change.isPending,
-    save: (storeId, saved) => start(
-      () => StampsApi.save(storeId, saved),
-      () => toast.success(saved ? tr('저장했어요. 인증이나 영업시간이 바뀌면 알려 드릴게요.') : tr('저장을 풀었어요.')),
+    keep: (storeId, kind, on) => start(
+      () => StampsApi.keep(storeId, kind, on),
+      () => toast.success(on ? tr(KINDS.find((k) => k.key === kind).saved) : kind === 'together' ? tr('같이 고르기에서 뺐어요.') : tr('저장을 풀었어요.')),
     ),
-    visit: (storeId) => {
+    /** 방금 남긴 기록과 새로 이룬 것을 onDone에 넘긴다. 기록은 남았는데 다시 읽지 못했으면 알림만 띄운다 */
+    visit: (storeId, onDone) => {
       const before = query.data
-      start(() => StampsApi.visit(storeId), (after) => toast.success(after ? visitNews(before, after) : tr('다녀온 기록을 남겼어요.')))
+      start(() => StampsApi.visit(storeId), (after) => {
+        queryClient.invalidateQueries({ queryKey: ['diary'] })
+        const made = after?.recent.find((v) => v.store.id === storeId && v.on === after.today)
+        if (made) onDone({ ...made, news: visitNews(before, after) })
+        else toast.success(tr('다녀온 기록을 남겼어요.'))
+      })
     },
-    removeVisit: (id) => start(() => StampsApi.removeVisit(id), () => toast.success(tr('기록을 지웠어요.'))),
+    removeVisit: (id) => start(() => StampsApi.removeVisit(id), () => {
+      queryClient.invalidateQueries({ queryKey: ['diary'] })
+      toast.success(tr('기록을 지웠어요.'))
+    }),
   }
 }

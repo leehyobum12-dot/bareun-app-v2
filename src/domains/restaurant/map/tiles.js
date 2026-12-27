@@ -2,10 +2,9 @@
 // 파일을 만드는 방법과 모양은 tools/map/README.md, tools/map/build.py
 import { gunzipSync } from 'fflate';
 import { mapNamer } from '@/core/i18n';
+import { areaOfTile, areasOfProvince, LOW } from './areas';
 import { renameTile } from './rename';
 
-const MAP_DATA = '/assets/map/jeju-20261216';
-const BUNDLE_ZOOM = 12; // 이보다 먼 단계는 모두 base 파일에 들어 있다
 const RETRY_MS = [500, 2000];
 
 // 지도가 받은 버퍼를 worker로 옮기고 나면 다시 쓸 수 없어 매번 새로 만든다
@@ -15,7 +14,7 @@ const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 async function download(file) {
   for (let i = 0; ; i++) {
     try {
-      const res = await fetch(`${MAP_DATA}/${file}`);
+      const res = await fetch(`/assets/map/${file}`);
       if (!res.ok) throw new Error(`지도 자료 ${file} ${res.status}`);
       return res;
     } catch (e) {
@@ -25,37 +24,51 @@ async function download(file) {
   }
 }
 
+const MAX_KEPT = 40; // 넓은 도시를 오래 돌아다녀도 메모리가 계속 늘지 않게 한다
+
 /** 한 번 받은 것은 다시 받지 않는다. 실패한 것은 기억하지 않아 다음에 다시 시도한다 */
 const cache = new Map();
 function once(key, load) {
-  if (!cache.has(key)) {
-    cache.set(key, load().catch((e) => { cache.delete(key); throw e; }));
-  }
-  return cache.get(key);
+  const loaded = cache.get(key) ?? load().catch((e) => { cache.delete(key); throw e; });
+  cache.delete(key); // 방금 쓴 것을 맨 뒤로 옮긴다
+  cache.set(key, loaded);
+  if (cache.size > MAX_KEPT) cache.delete(cache.keys().next().value); // 가장 오래 안 쓴 것
+  return loaded;
 }
 
-const bundleNames = () => once('index', async () => new Set(await (await download('index.json')).json()));
+const bundleNames = (folder) => once(folder, async () => new Set(await (await download(`${folder}/index.json`)).json()));
 
-const bundle = (name) => once(name, async () => {
-  const buffer = await (await download(`${name}.bin`)).arrayBuffer();
+const bundle = (path) => once(path, async () => {
+  const buffer = await (await download(`${path}.bin`)).arrayBuffer();
   const headLength = new DataView(buffer).getUint32(0, true);
   const head = new TextDecoder().decode(new Uint8Array(buffer, 4, headLength));
   return { buffer, index: JSON.parse(head), start: 4 + headLength };
 });
 
-/** 지도가 열리기 전에 첫 화면에 쓸 자료를 받아 둔다 */
-export function preloadTiles() {
-  return Promise.all([bundle('base'), bundleNames()]);
+/** 볼 지역이 정해지면 지도가 열리기 전에 그 지역의 파일 목록을 받아 둔다. 실패하면 지도가 그릴 때 다시 받는다 */
+export function preloadTiles(regions) {
+  const folders = new Set(regions.flatMap((r) => areasOfProvince(r.province).map((a) => a.folder)));
+  for (const folder of folders) bundleNames(folder).catch(() => {});
 }
 
-/** maplibregl.addProtocol에 넘기는 함수. 주소는 jeju://z/x/y */
+/** 이 칸이 들어 있는 파일. 9~11단계는 큰 도시에서만 넷으로 나뉜다(10-x-y) */
+export function bundleOf(names, z, x, y) {
+  if (z < 9) return `7-${x >> (z - 7)}-${y >> (z - 7)}`;
+  if (z >= 12) return `${x >> (z - 12)}-${y >> (z - 12)}`;
+  const quarter = `10-${x >> (z - 10)}-${y >> (z - 10)}`;
+  return z >= 10 && names.has(quarter) ? quarter : `9-${x >> (z - 9)}-${y >> (z - 9)}`;
+}
+
+/** maplibregl.addProtocol에 넘기는 함수. 주소는 store-map://z/x/y */
 export async function loadTile({ url }) {
   const key = url.split('://')[1];
   const [z, x, y] = key.split('/').map(Number);
-  const shift = z - BUNDLE_ZOOM;
-  const name = shift < 0 ? 'base' : `${x >> shift}-${y >> shift}`;
-  if (!(await bundleNames()).has(name)) return emptyTile(); // 바다
-  const { buffer, index, start } = await bundle(name);
+  const folder = z < 9 ? LOW : areaOfTile(z, x, y)?.folder;
+  if (!folder) return emptyTile();
+  const names = await bundleNames(folder);
+  const name = bundleOf(names, z, x, y);
+  if (!names.has(name)) return emptyTile(); // 자료가 없는 바다
+  const { buffer, index, start } = await bundle(`${folder}/${name}`);
   const found = index[key];
   if (!found) return emptyTile();
   const tile = gunzipSync(new Uint8Array(buffer, start + found[0], found[1]));

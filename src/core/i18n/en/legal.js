@@ -34,18 +34,26 @@ export const legal = {
     "1. Anyone can report content that violates their rights (copyright, portrait rights and so on) on the 'Report · Ask' screen of the app. If restaurant information is wrong, you can report it with 'Report wrong info' on the restaurant page without logging in. You can also report either by email to leehyobum12@gmail.com; please say which restaurant and which content you mean.",
   '2. 회사는 내용을 확인해 고치거나 지우고, 연락처를 남긴 분에게 결과를 알립니다. 확인하는 동안 그 내용을 잠시 가릴 수 있습니다.':
     '2. The Company checks the content, corrects or deletes it, and tells the result to those who left their contact. The content may be hidden for a while during the check.',
+  "제6조 (이용 제한)":
+    "Article 6 (Restrictions on use)",
+  "1. 회사는 거짓 신고, 광고나 장난 글, 남의 권리를 침해하는 내용을 올리는 등 서비스를 해치는 회원의 글쓰기를 일정 기간 또는 계속 제한할 수 있습니다. 제한된 회원이 글을 올리려고 하면 제한된 사실을 알립니다. 식당 보기와 저장, 문의, 탈퇴는 그대로 할 수 있습니다.":
+    "1. The Company may restrict posting, for a period or permanently, by members who harm the Service, for example by filing false reports, posting advertising or prank content, or posting content that violates others' rights. A restricted member is told of the restriction when trying to post. Viewing and saving restaurants, sending inquiries and deleting the account remain available.",
+  "2. 제한에 이의가 있으면 '신고 · 문의'의 문의로 알릴 수 있으며, 회사는 확인한 뒤 결과를 알립니다.":
+    "2. If you disagree with a restriction, you can tell us with an inquiry on 'Report · Ask'. The Company reviews it and tells you the result.",
+  "글쓰기를 제한한 경우(해당 회원만): 제한한 사유, 기간, 제한한 때. 제한을 풀거나 탈퇴하면 지웁니다.":
+    "If posting is restricted (that member only): the reason, the period and when it was restricted. It is deleted when the restriction is lifted or the account is deleted.",
   '바른인증식당 위치기반서비스 이용약관':
     'Bareun Certified Restaurants Location Service Terms',
   '본 약관은 회사가 제공하는 위치기반서비스에 대해 회사와 개인위치정보주체(이하 "사용자") 간의 권리·의무 및 책임 사항을 규정함을 목적으로 합니다.':
     'These terms set out the rights, duties and responsibilities of the Company and the person whose location information is used (the "User") regarding the location-based service provided by the Company.',
   '제2조 (위치정보의 수집 방법 및 이용)':
     'Article 2 (How location information is collected and used)',
-  "1. 사용자가 '내 위치'를 누르고 기기의 위치 권한을 허용하면, 앱이 기기에서 현재 위치를 한 번 읽습니다.":
-    "1. When the User taps 'My location' and allows location access on the device, the app reads the current location from the device once.",
-  '2. 현재 위치는 반경 3km 안의 식당을 찾고 거리를 계산하는 데만 쓰며, 이 계산은 사용자의 기기 안에서 합니다.':
-    "2. The current location is used only to find restaurants within 3 km and to calculate distances, and this is done on the User's device.",
-  "3. 회사는 현재 위치 좌표를 회사의 서버로 보내거나 저장하지 않으며, 제3자에게 제공하지 않습니다. '내 위치'를 끄거나 앱을 닫으면 사라집니다.":
-    "3. The Company does not send the coordinates of the current location to its servers, store them, or provide them to third parties. They are gone when 'My location' is turned off or the app is closed.",
+  "1. 사용자가 '내 주변에서 찾기'나 '내 주변 식당 보기'를 누르고 기기의 위치 권한을 허용하면, 앱이 기기에서 현재 위치를 한 번 읽습니다. 마지막으로 내 주변을 본 기기에서는 다음에 앱을 열 때도 한 번 읽으며, 지역을 고르거나 위치 권한을 끄면 읽지 않습니다.":
+    "1. When the User taps 'Search near me' or 'See restaurants near me' and allows location access on the device, the app reads the current location from the device once. If the User last viewed restaurants nearby, the app also reads it once the next time it is opened on that device. It is not read after the User chooses an area or turns off location access.",
+  "2. 현재 위치는 반경 3km(사용자가 넓히면 최대 10km) 안의 식당을 찾고 거리를 계산하는 데만 쓰며, 이 계산은 사용자의 기기 안에서 합니다. 식당 정보는 시·군·구 단위로 묶어 받으므로, 서버는 어느 시·군·구의 식당을 요청했는지만 알 수 있습니다.":
+    "2. The current location is used only to find restaurants within 3 km (up to 10 km if the User widens the search) and to calculate distances, and this is done on the User's device. Restaurant information is received in groups by city, county or district, so the server can only know which city, county or district was requested.",
+  "3. 회사는 현재 위치 좌표를 회사의 서버로 보내거나 저장하지 않으며, 제3자에게 제공하지 않습니다. 지역을 고르거나 앱을 닫으면 사라집니다.":
+    "3. The Company does not send the coordinates of the current location to its servers, store them, or provide them to third parties. They are gone when the User chooses an area or closes the app.",
   '4. 홈 지도는 앱과 같은 서버에서 받습니다. 내 위치로 지도를 옮기면 그 주변(가로세로 약 8km) 지도 파일을 요청하지만, 현재 위치 좌표는 보내지 않습니다. 사장님이 가게 위치를 정하는 지도는 OpenStreetMap에서 받으며, 이때 IP 주소와 화면에 보이는 지도 범위가 OpenStreetMap에 전달됩니다.':
     "4. The home map is served from the same server as the app. When the map moves to your location, the app requests the map file of the surrounding area (about 8 km by 8 km) but does not send the coordinates of your current location. The map owners use to set their restaurant's location comes from OpenStreetMap, which then receives the IP address and the map area on the screen.",
   "5. '길찾기'를 누르면 카카오맵이 열리고 가게의 이름과 위치만 넘깁니다. 카카오맵에서 현재 위치를 쓰는 것은 카카오의 약관을 따릅니다.":
@@ -70,10 +78,10 @@ export const legal = {
     'Sensitive information: the types and stages of the conditions you choose (collected with your explicit consent)',
   '민감정보(건강 정보)는 지금 새로 받지 않습니다. 전에 넣은 질환과 단계는 본인이 마이페이지에서 지우거나 탈퇴할 때까지 보관하며, 다른 사람에게 보이지 않습니다.':
     'We are not collecting sensitive information (health info) at this time. Conditions and stages entered earlier are kept until you delete them on My page or delete your account, and nobody else can see them.',
-  '사장님(가게 등록) 이용 시: 사업자등록번호, 사업자등록증 사진, 공공 인증 증명서 사진(관리자 심사에만 쓰고 비공개 저장소에 보관하며, 사진은 심사가 끝나면 삭제), 가게 이름 · 연락처 · 주소 · 운영 시간(앱에 공개)':
-    "For owners (registering a restaurant): business registration number, photo of the business registration certificate, photo of the public certification (used only for review by the administrator, kept in private storage, and deleted when the review is finished), and the restaurant's name, phone number, address and hours (shown in the app)",
-  '사장님 발주 기록 이용 시(선택): 직접 적은 발주 날짜, 품목, 단위, 수량, 가격. 다른 사장님이나 손님에게 보이지 않습니다.':
-    "For owners' order records (optional): the order dates, items, units, quantities and prices they write. Other owners and guests cannot see them.",
+  '사장님(가게 등록) 이용 시: 사업자등록번호, 대표자 이름, 개업일, 사업자등록증 사진, 공공 인증 증명서 사진(관리자 심사에만 쓰고 비공개로 보관하며, 대표자 이름과 개업일, 사진은 심사가 끝나면 삭제), 가게 이름 · 연락처 · 주소 · 운영 시간(앱에 공개)':
+    "For owners (registering a restaurant): business registration number, name of the business representative, opening date, photo of the business registration certificate, photo of the public certification (used only for review by the administrator and kept private; the representative's name, the opening date and the photos are deleted when the review is finished), and the restaurant's name, phone number, address and hours (shown in the app)",
+  '사장님 발주 기록 이용 시(선택): 직접 적은 발주 날짜, 품목, 단위, 수량, 가격, 산 곳. 다른 사장님이나 손님에게 보이지 않습니다.':
+    "For owners' order records (optional): the order dates, items, units, quantities, prices and places of purchase they write. Other owners and guests cannot see them.",
   '사장님 라운지 이용 시(선택): 직접 적은 메뉴 노트(메뉴 이름, 재료, 가격, 메모)와 챙길 날짜(이름과 날짜). 다른 사장님이나 손님에게 보이지 않습니다. 오늘 영업 안내와 가게 소식은 손님에게 공개됩니다.':
     "For the owner lounge (optional): the menu notes (dish name, ingredients, price, memo) and dates to remember (name and date) they write. Other owners and guests cannot see them. Today's opening notice and restaurant news are shown to guests.",
   '알림을 켤 때(선택): 이 기기로 알림을 보내는 데 필요한 주소와 암호 키':
@@ -82,6 +90,8 @@ export const legal = {
     'For AI chat (optional consent): the questions you write and the chat. They are used only while the answer is being written and are not stored. Only the number of uses per day and the time of your consent are kept.',
   '신고와 문의 이용 시: 고른 항목과 적은 내용. 권리 침해 신고는 답을 받을 연락처를 함께 받습니다. 로그인하고 보낸 문의와 식당 정보 신고는 답변을 전하고 정보 지킴이 도장을 드리기 위해 회원 계정과 연결하며, 권리 침해 신고와 로그인하지 않고 보낸 신고는 계정과 연결하지 않습니다.':
     'For reports and questions: the items you choose and what you write. For reports of rights violations we also receive a contact for our reply. Questions and restaurant info reports sent while logged in are linked to your account so that we can send a reply and give you the Info Keeper stamp. Reports of rights violations and reports sent without logging in are not linked to an account.',
+  '밥 일기에 적을 때(선택): 다녀온 식당마다 고른 느낌과 직접 적은 한 줄 메모. 본인만 볼 수 있으며 사장님이나 다른 회원에게 보이지 않습니다.':
+    'When you write in the meal diary (optional): the feeling you choose and the one-line note you write for each restaurant you visited. Only you can see them. Owners and other members cannot.',
   "식당 저장과 밥도장 이용 시(선택): 저장한 식당, '다녀왔어요'를 누른 식당과 날짜, 정보 지킴이 도장을 받은 때. 회원이 직접 누른 것만 기록하며 기기의 위치와 견주지 않습니다. 사장님이나 다른 회원에게 보이지 않습니다.":
     "For saved restaurants and stamps (optional): the restaurants you save, the restaurants and dates for which you tap 'I ate here', and when you received the Info Keeper stamp. Only what you tap yourself is recorded, and it is not compared with the location of your device. Owners and other members cannot see it.",
   "동네 손맛에 식당을 추천할 때(선택): 추천한 식당, 고른 이유, 한 줄 소개, 추천한 때, '기대와 달랐어요'를 누른 식당. 한 줄 소개와 추천한 달은 이름 없이 모두에게 보이고, 누가 추천했는지는 다른 회원이나 식당에 보이지 않습니다.":
@@ -108,6 +118,8 @@ export const legal = {
     'To compile statistics on visits, return visits, where visitors come from, time spent and how they signed up',
   '사장님 신원 · 인증 서류 심사':
     "To review owners' identity and certification documents",
+  '밥 일기 보여 주기. 느낌과 메모는 광고 상품을 고르거나 통계를 내는 데 쓰지 않습니다.':
+    'Showing your meal diary. Feelings and notes are not used to choose ads or to make statistics.',
   '저장한 식당과 다녀온 기록 보여 주기, 저장한 식당의 인증 · 영업시간 · 영업 여부가 바뀌었을 때 알림, 밥도장 · 뱃지 · 등급 · 이번 달 목표 제공':
     'To show saved restaurants and visits, to notify you when the certification, hours or opening status of a saved restaurant changes, and to provide stamps, badges, levels and monthly goals',
   '동네 손맛에 소개할 식당 고르기와 추천 진행 상황 알리기, 광고나 거짓 추천 거르기(가입한 날과 추천한 날을 견줍니다)':
@@ -124,8 +136,10 @@ export const legal = {
     'How long we keep personal information (including the right to be forgotten)',
   "원칙적으로 사용자가 회원 탈퇴를 요청하는 즉시(앱 내 '마이페이지'에서 탈퇴 실행 시) 수집된 건강 정보와 개인정보는 데이터베이스에서 복구 불가능한 방법으로 지체 없이 영구 파기됩니다.":
     "In principle, as soon as you ask to delete your account (by doing so on 'My page' in the app), the health and personal information we collected is permanently destroyed without delay and in a way that cannot be recovered from the database.",
-  '사장님 서류 사진은 심사가 끝나면 지웁니다. 사업자등록번호와 심사 결과는 가게 연결을 끊거나 탈퇴할 때까지 보관합니다.':
-    "Photos of owners' documents are deleted when the review is finished. The business registration number and the result of the review are kept until the restaurant is unlinked or the account is deleted.",
+  '사장님 서류 사진과 대표자 이름, 개업일은 심사가 끝나면 지웁니다. 사업자등록번호와 심사 결과는 가게 연결을 끊거나 탈퇴할 때까지 보관합니다.':
+    "Photos of owners' documents, the representative's name and the opening date are deleted when the review is finished. The business registration number and the result of the review are kept until the restaurant is unlinked or the account is deleted.",
+  '밥 일기의 느낌과 메모는 직접 지우거나 탈퇴할 때까지 보관합니다. 다녀온 기록을 지우면 그 기록의 느낌과 메모도 함께 지웁니다.':
+    'Feelings and notes in the meal diary are kept until you delete them or close your account. When you delete a visit, its feeling and note are deleted too.',
   '저장한 식당과 다녀온 기록은 직접 지우거나 탈퇴할 때까지 보관합니다. 정보 지킴이 도장은 탈퇴할 때까지 보관합니다.':
     'Saved restaurants and visits are kept until you delete them or your account. The Info Keeper stamp is kept until you delete your account.',
   "식당 추천과 '기대와 달랐어요'는 직접 거두거나 탈퇴할 때까지 보관합니다. 거두거나 탈퇴하면 한 줄 소개도 함께 지웁니다.":
@@ -152,6 +166,8 @@ export const legal = {
     'Providing personal information to third parties',
   '회사는 사용자의 건강 정보를 제3자에게 제공하거나 판매하지 않으며 광고에 이용하지 않습니다. 그 밖의 개인정보는 사용자가 동의하거나 법령에서 정한 경우에만 제공합니다.':
     "The Company does not provide or sell users' health information to third parties and does not use it for advertising. Other personal information is provided only with the user's consent or where the law requires it.",
+  '사장님이 가게를 등록하면 따로 동의를 받아 국세청(행정안전부 공공데이터포털을 거침)에 사업자등록번호, 대표자 이름, 개업일을 보냅니다. 국세청에 등록된 정보와 맞는지, 영업 중인지 확인하는 데만 쓰며, 받는 곳에 남는 조회 기록은 그 기관의 기준을 따릅니다.':
+    "When an owner registers a restaurant, we ask for separate consent and send the business registration number, the representative's name and the opening date to the National Tax Service (through the Public Data Portal of the Ministry of the Interior and Safety). This is used only to check that they match the registered information and that the business is operating. Any query records kept there follow that agency's own rules.",
   '광고가 나오는 화면에서 광고 사업자가 직접 수집하는 정보는 "온라인 광고와 쿠키" 항목에서 안내합니다.':
     'Information collected directly by advertising companies on screens with ads is explained in the section "Online ads and cookies".',
   '개인정보 처리업무의 위탁':
@@ -164,12 +180,18 @@ export const legal = {
     'Processor: Vercel Inc. — Work: hosting the web service (transfer abroad)',
   'Vercel로 이전하는 항목 · 국가 · 방법: IP 주소와 접속 기록, 미국 등 Vercel이 서버를 둔 국가, 앱에 접속할 때마다 암호화된 통신으로 전송. 목적: 앱 화면 전송과 보안. 보유 기간: Vercel이 서비스 제공과 법적 의무에 필요한 기간. 연락처: privacy@vercel.com. 앱을 이용하지 않으면 이전되지 않습니다.':
     "Items, countries and method of the transfer to Vercel: IP address and access records; the United States and other countries where Vercel has servers; sent over encrypted communication each time you use the app. Purpose: delivering the app's screens and security. Period: as long as Vercel needs to provide the service and meet its legal duties. Contact: privacy@vercel.com. Nothing is transferred if you do not use the app.",
+  '수탁자: Cloudflare, Inc. — 위탁 업무: 웹 서비스 호스팅 (국외 이전)':
+    'Processor: Cloudflare, Inc. — Work: hosting the web service (transfer abroad)',
+  'Cloudflare로 이전하는 항목 · 국가 · 방법: IP 주소와 접속 기록, 미국 등 Cloudflare가 서버를 둔 국가, 앱에 접속할 때마다 암호화된 통신으로 전송. 목적: 앱 화면 전송과 보안. 보유 기간: Cloudflare가 서비스 제공과 법적 의무에 필요한 기간. 연락처: privacyquestions@cloudflare.com. 앱을 이용하지 않으면 이전되지 않습니다.':
+    "Items, countries and method of the transfer to Cloudflare: IP address and access records; the United States and other countries where Cloudflare has servers; sent over encrypted communication each time you use the app. Purpose: delivering the app's screens and security. Period: as long as Cloudflare needs to provide the service and meet its legal duties. Contact: privacyquestions@cloudflare.com. Nothing is transferred if you do not use the app.",
+  '{day1}부터 웹 서비스 호스팅을 맡는 회사가 Vercel Inc.에서 아래 회사로 바뀝니다.':
+    'From {day1}, the company that hosts the web service changes from Vercel Inc. to the company below.',
   '글꼴: jsDelivr에서 받습니다. 글꼴을 받을 때 사용자의 브라우저에서 IP 주소가 전달됩니다.':
     'Fonts: served by jsDelivr. Your browser sends your IP address when it downloads the font.',
   '알림: 알림을 켜면 사용자의 브라우저를 만든 회사(Google, Apple, Mozilla, Microsoft 등)의 알림 서버를 거쳐 암호화된 알림이 전달됩니다. 알림을 끄면 더 이상 보내지 않습니다.':
     'Notifications: if you turn on notifications, encrypted notifications are delivered through the notification server of the company that made your browser (Google, Apple, Mozilla, Microsoft and so on). We stop sending them when you turn notifications off.',
-  '사장님이 가게 위치를 정하는 지도: OpenStreetMap(영국 OpenStreetMap Foundation)에서 받습니다. 이 지도를 볼 때 사용자의 브라우저에서 IP 주소와 보고 있는 지도 범위가 전달됩니다. 홈 지도는 앱과 같은 서버에서 받으므로 전달되지 않습니다. 사장님이 가게 주소를 등록하면 지도에서 처음 보여 줄 위치를 찾으려고 그 가게 주소를 이곳에 보냅니다.':
-    "The map owners use to set their restaurant's location: served by OpenStreetMap (OpenStreetMap Foundation, UK). When this map is viewed, the browser sends the IP address and the map area being viewed. The home map comes from the same server as the app, so nothing is sent. When an owner registers a restaurant's address, that address is sent to OpenStreetMap to find the position to show first on the map.",
+  '사장님이 가게 위치를 정하는 지도: OpenStreetMap(영국 OpenStreetMap Foundation)에서 받습니다. 이 지도를 볼 때 사용자의 브라우저에서 IP 주소와 보고 있는 지도 범위가 전달됩니다. 홈 지도는 앱과 같은 서버에서 받으므로 전달되지 않습니다.':
+    "The map owners use to set their restaurant's location: served by OpenStreetMap (OpenStreetMap Foundation, UK). When this map is viewed, the browser sends the IP address and the map area being viewed. The home map comes from the same server as the app, so nothing is sent.",
   '수탁자: Cloudflare, Inc. — 위탁 업무: AI 채팅 답변 생성 (국외 이전, AI 이용에 동의한 사용자만)':
     'Processor: Cloudflare, Inc. — Work: writing AI chat answers (transfer abroad, only for users who agreed to use AI)',
   '이전 항목: AI 채팅에 적은 질문과 대화 내용. 건강 설정, 이름, 이메일, 위치는 보내지 않습니다. 다만 질문에 건강 상태를 직접 적으면 그 내용이 함께 전달됩니다.':
@@ -198,6 +220,8 @@ export const legal = {
     'All communication between the app and the server is encrypted, and we neither receive nor store passwords (you log in with Google or Kakao).',
   '개인정보를 다루는 사람을 운영 책임자로 제한합니다.':
     'Only the person responsible for operating the service handles personal information.',
+  '관리자가 회원 정보나 사장님 서류를 열어 보면 언제, 어디서, 누구의 것을 봤는지 기록하고 정기적으로 점검합니다. 이 기록은 고칠 수 없게 2년 동안 보관한 뒤 지우며, 탈퇴한 회원의 것은 회원 번호만 남습니다.':
+    "When an administrator opens member information or owners' documents, we record when, from where and whose information was viewed, and review these records regularly. The records cannot be altered, are kept for 2 years and then deleted. For deleted accounts, only the member number remains.",
   '자동 수집 장치의 설치 · 운영과 거부':
     'Automatic collection and how to refuse it',
   '방문 수를 세기 위해 브라우저 저장소(localStorage)에 임의 번호를 저장합니다. 광고에 쓰거나 다른 회사에 제공하지 않습니다.':
@@ -224,12 +248,26 @@ export const legal = {
     'Effective date',
   '이 개인정보처리방침은 {day1}부터 적용됩니다. (이전 시행일: {day2})':
     'This privacy policy applies from {day1}. (Previous effective date: {day2})',
+  '밥 일기 관련 항목은 그 기능을 제공하기 시작한 날부터 적용됩니다.':
+    'The items about the meal diary apply from the day the feature becomes available.',
   '식당 저장과 밥도장 관련 항목은 그 기능을 제공하기 시작한 날부터 적용됩니다.':
     'The items on saved restaurants and stamps apply from the day we start offering the feature.',
+  '같이 고르기 투표에 참여할 때(선택): 직접 적은 이름이나 별명, 몇 번째 식당을 골랐는지, 투표한 때, 그 투표에서만 쓰는 임의 번호. 회원 번호와 잇지 않으며, 어느 식당인지는 서버로 보내지 않습니다. 이름과 고른 것은 링크를 가진 사람에게 보입니다.':
+    "When you join a Choose Together vote (optional): the name or nickname you type, which numbered option you chose, when you voted, and a random number used only for that vote. It isn't linked to your member number, and we don't receive which restaurants the options are. Anyone with the link can see names and choices.",
+  '같이 고르기 투표 결과 보여 주기':
+    "Showing the results of Choose Together votes",
+  '같이 고르기 투표는 만든 지 7일이 지나면 볼 수 없게 되고, 하루 안에 이름과 함께 지웁니다. 그 전에도 고른 것을 모두 풀어 자기 표를 거둘 수 있습니다.':
+    "Choose Together votes can't be viewed after 7 days and are deleted, names included, within the following day. Before then, you can withdraw your vote by clearing all your choices.",
+  '같이 고르기 투표 관련 항목은 그 기능을 제공하기 시작한 날부터 적용됩니다.':
+    "The items about Choose Together votes apply from the day that feature becomes available.",
   '동네 손맛 추천 관련 항목은 그 기능을 제공하기 시작한 날부터 적용됩니다.':
     'The items on Local Flavors recommendations apply from the day we start offering the feature.',
+  '관리자 조회 기록 관련 항목은 기록을 남기기 시작한 날부터 적용됩니다.':
+    'The part about records of administrator access applies from the day we start keeping them.',
   '신고와 문의 관련 항목은 신고 · 문의 화면을 제공하기 시작한 날부터 적용됩니다.':
     'The items on reports and questions apply from the day we start offering the Report · Ask screen.',
+  '사장님의 대표자 이름과 개업일, 국세청 확인 관련 항목은 등록 신청서에서 이 정보를 받기 시작한 날부터 적용됩니다.':
+    "The items on the business representative's name, the opening date and the National Tax Service check apply from the day the registration form starts asking for them.",
   '사장님 발주 기록 관련 항목은 발주 기록 화면을 제공하기 시작한 날부터 적용됩니다.':
     "The items on owners' order records apply from the day we start offering the order record screen.",
   '사장님 라운지의 오늘 영업, 소식, 챙길 날짜, 메뉴 노트 관련 항목은 그 화면을 제공하기 시작한 날부터 적용됩니다.':
@@ -238,6 +276,8 @@ export const legal = {
     'The items on the AI chat apply from the day we start offering the AI chat.',
   '이용 기록 관련 항목은 {day1}부터 적용되며, 그 전에는 이용 기록을 모으지 않습니다.':
     'The items on records of use apply from {day1}. We do not collect records of use before then.',
+  'Cloudflare의 웹 서비스 호스팅 항목은 {day1}부터 적용됩니다.':
+    'The items on web hosting by Cloudflare apply from {day1}.',
   '온라인 광고와 쿠키 항목은 {day1}부터 적용됩니다.':
     'The section on online ads and cookies applies from {day1}.',
   '회원에게 보이는 쿠팡 상품 항목은 {day1}부터 적용됩니다.':
@@ -324,6 +364,18 @@ export const legal = {
     'We show a number only when at least two of these sources agree: Safe Restaurant data (Ministry of Agriculture, Food and Rural Affairs), restaurant licence data (Ministry of the Interior and Safety), and Korea Tourism Organization data. Numbers entered by the owner or checked by an administrator are shown as they are.',
   '번호를 고치거나 지우고 싶은 사장님은 식당 화면의 \'정보가 달라요\'로 알려 주세요. 로그인하지 않아도 보낼 수 있습니다.':
     "Owners who want a number corrected or removed can tell us with 'Report wrong info' on the restaurant screen. You don't need to log in.",
+  '음식 종류, 개인 식당과 체인점':
+    "Food type, independent and chain restaurants",
+  '식당 이름과 대표 메뉴로 음식 종류를 나누고, 여러 지역에 지점이 있거나 공정거래위원회 가맹정보에 등록된 브랜드의 지점은 체인점으로 적었습니다. 확실하지 않은 곳에는 적지 않습니다.':
+    "We sort restaurants by name and main dishes. Branches of brands found in several regions, or registered in the Korea Fair Trade Commission's franchise data, are marked as chains. Nothing is shown when we are not sure.",
+  '잘못 나뉜 곳은 식당 화면의 \'정보가 달라요\'로 알려 주세요.':
+    "If a restaurant is sorted wrongly, tell us with 'Report wrong info' on its screen.",
+  '대표 메뉴, 가격, 영업시간':
+    "Main dishes, prices and hours",
+  '한국관광공사 국문 관광정보(대표 메뉴, 영업시간, 휴무)와 행정안전부 착한가격업소 현황(메뉴와 가격)에서 이름과 주소가 같은 식당의 것을 보여드립니다. 사장님이나 관리자가 적은 정보가 있으면 그것을 먼저 보여드립니다.':
+    "Shown when the name and address match a restaurant in Korea Tourism Organization data (main dishes, opening hours, closing days) or the Ministry of the Interior and Safety's good-price restaurant list (dishes and prices). Information entered by the owner or an administrator is shown first.",
+  '자료를 만든 뒤에 바뀌었을 수 있습니다. 고치거나 내리고 싶은 사장님은 식당 화면의 \'정보가 달라요\'로 알려 주세요.':
+    "It may have changed since the data was made. Owners who want it corrected or removed can tell us with 'Report wrong info' on the restaurant screen.",
   '동네 손맛(손님 추천 식당)':
     'Local Flavors (guest picks)',
   '행정안전부, 일반음식점 인허가 정보(영업 여부, 영업 신고한 해, 주소)':
@@ -334,8 +386,12 @@ export const legal = {
     'Ministry of Food and Drug Safety: published penalties for food service businesses',
   '사장님 화면의 도매 시세':
     'Wholesale prices on the owner screens',
-  '한국농수산식품유통공사, 일별 도 · 소매 가격정보':
-    'Korea Agro-Fisheries & Food Trade Corporation: daily wholesale and retail prices',
+  '한국농수산식품유통공사, 전국 공영도매시장 정산정보 (서울 가락시장)':
+    'Korea Agro-Fisheries & Food Trade Corporation: settlement prices at public wholesale markets (Garak Market, Seoul)',
+  '사장님 화면의 마트 가격':
+    'Store prices on the owner screens',
+  '한국소비자원, 참가격 생필품 가격 정보':
+    'Korea Consumer Agency: Chamgagyeok prices of daily necessities',
   '지도':
     'Map',
   '© OpenStreetMap 기여자(ODbL), Overture Maps Foundation':
@@ -360,4 +416,12 @@ export const legal = {
     'If you have a serious illness or a life-threatening allergy, always check with the restaurant before you eat, and talk to a medical professional about dietary restrictions.',
   '무엇을 드실지는 이용자가 정합니다. 회사는 고의 또는 중대한 과실이 없는 한 그 결과에 대해 책임을 지지 않습니다.':
     'You decide what you eat. Unless the Company acted with intent or gross negligence, it is not liable for the result.',
+  '식당의 메뉴와 가격을 알려 줄 때(선택): 식당, 메뉴 이름, 가격, 알려 준 때. 메뉴와 가격은 이름 없이 모두에게 보이고, 누가 알려 줬는지는 다른 회원이나 식당에 보이지 않습니다.':
+    "When you share a restaurant's dishes and prices (optional): the restaurant, dish names, prices, and when you shared them. Dishes and prices are shown to everyone without your name. Other members and restaurants cannot see who shared them.",
+  '손님이 알려 준 메뉴와 가격 보여 주기, 몇 사람이 같은 가격을 알려 줬는지 세기, 장난으로 적은 것 거르기':
+    'Showing dishes and prices shared by guests, counting how many people shared the same price, and filtering out made-up entries',
+  '알려 준 메뉴와 가격은 직접 지우거나 탈퇴할 때까지 보관하며, 1년이 지난 가격은 보여 주지 않습니다.':
+    'Dishes and prices you share are kept until you delete them or close your account. Prices older than one year are not shown.',
+  '메뉴와 가격 알려 주기 관련 항목은 그 기능을 제공하기 시작한 날부터 적용됩니다.':
+    'The items on sharing dishes and prices apply from the day we start offering the feature.',
 }

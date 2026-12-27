@@ -2,6 +2,7 @@
 
 import { z } from 'zod'
 import { PHONE } from '@/core/security/validators'
+import { isBizNumber, isPastDate } from '../lib/bizInfo'
 
 // 보안 정책(CSP)이 막는 new Function을 시도하지 않게 한다
 z.config({ jitless: true })
@@ -19,6 +20,7 @@ const phoneSchema = z
 const bizNumberSchema = z
   .string()
   .regex(/^\d{3}-?\d{2}-?\d{5}$/, '사업자등록번호 형식이 올바르지 않습니다. (예: 123-45-67890)')
+  .refine(isBizNumber, '없는 번호예요. 사업자등록증을 보고 다시 적어 주세요.')
 
 /* [공통] 여는 시간만 있으면 언제까지 하는지 알 수 없어 손님 화면에 쓸 수 없다. 비우려면 둘 다 비운다 */
 const bothTimes = [
@@ -76,4 +78,6 @@ export const storeRegistrationSchema = z.object({
   closed_days: z.string().max(100).optional(),
   certs: z.array(z.string()),
   biz_reg_number: bizNumberSchema,
+  owner_name: z.string().trim().min(2, '대표자 이름을 적어 주세요.').max(50, '50자 이내로 입력해 주세요.'),
+  opened_on: z.string().refine(isPastDate, '개업일을 숫자 8자리로 적어 주세요. (예: 2015-03-02)'),
 }).refine(...bothTimes)

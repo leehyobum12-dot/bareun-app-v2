@@ -7,6 +7,7 @@ import EmptyState from '@/shared/ui/EmptyState'
 import Icon from '@/shared/ui/Icon'
 import { useToast } from '@/shared/ui/ToastProvider'
 import AdminPageHead from '../components/AdminPageHead'
+import RiskBanner from '../components/RiskBanner'
 import { Card } from '../components/UsageParts'
 import { AdminApi, todoQuery } from '../api/admin.api'
 import { CHORES, SWITCHES } from '../lib/toolNames'
@@ -16,7 +17,9 @@ import './status.css'
 import './tools.css'
 
 const DAY = 86_400_000
+const LICENSE_DAYS = 45 // 영업 자료는 한 달마다 새로 올린다. 이만큼 지나면 문을 닫은 식당이 섞인다
 const NOW_ITEMS = [
+  ['security', 'shield', '확인할 보안 변화', '내가 한 일이 맞는지 보세요', '/admin/security'],
   ['incidents', 'activity', '서비스 문제', '지금 멈췄거나 살펴볼 것이 있어요', '/admin/status'],
   ['rights', 'shield', '권리 침해 신고', '확인하는 동안 문제가 된 사진이나 글을 먼저 내리세요', '/admin/feedback'],
   ['inquiries', 'message', '답변을 기다리는 문의', '손님에게 답을 보내 주세요', '/admin/feedback'],
@@ -53,6 +56,30 @@ function Now({ data }) {
             <Link to="/admin/notices"><Icon name="alert" size={24} /><span><strong>꺼 둔 기능: {name}</strong><small>문제가 풀렸으면 다시 켜세요</small></span><Icon name="chevron-right" size={20} /></Link>
           </li>
         ))}
+      </ul>
+    </Card>
+  )
+}
+
+/** 동네 손맛은 영업 자료가 있어야 손님이 식당을 찾아 추천할 수 있다 */
+function LicenseNotice() {
+  const { data } = useQuery({ queryKey: ['admin', 'local', 'ready'], queryFn: () => AdminApi.getLocal('ready') })
+  if (!data) return null
+  const old = data.as_of && Date.now() - Date.parse(data.as_of) > LICENSE_DAYS * DAY
+  if (data.licensed > 0 && !old) return null
+  return (
+    <Card title="동네 손맛 영업 자료" wide>
+      <ul className="tool-rows">
+        <li>
+          <Link to="/admin/local">
+            <Icon name="soup" size={24} />
+            <span>
+              <strong>{old ? '새 영업 자료를 올려 주세요' : '영업 자료를 올려야 추천을 받을 수 있어요'}</strong>
+              <small>{old ? '오래된 자료라 문을 닫은 식당이 섞일 수 있어요' : '지금은 손님이 식당 이름을 찾아도 아무것도 나오지 않아요'}</small>
+            </span>
+            <Icon name="chevron-right" size={20} />
+          </Link>
+        </li>
       </ul>
     </Card>
   )
@@ -111,7 +138,9 @@ export default function AdminTodo() {
           <EmptyState title="할 일을 불러오지 못했어요" description={error.message} actionLabel="다시 시도" onAction={() => refetch()} />
         ) : !data ? <div className="ow-loading">불러오는 중…</div> : (
           <>
+            <RiskBanner />
             <Now data={data} />
+            <LicenseNotice />
             <Chores chores={data.chores} />
           </>
         )}

@@ -1,6 +1,6 @@
 // src/core/hooks/useAutoFormat.js
 import { useCallback } from 'react'
-import { formatPhoneNumber, formatBizNumber } from '@/core/utils/formatters'
+import { formatPhoneNumber, formatBizNumber, formatDate } from '@/core/utils/formatters'
 
 /**
  * [v3.2] 자동 포맷팅 커스텀 훅
@@ -32,5 +32,6 @@ export function useAutoFormat(setValue) {
   return {
     handlePhone: useCallback((e) => createHandler('phone', formatPhoneNumber)(e), [createHandler]),
     handleBizNumber: useCallback((e) => createHandler('biz_reg_number', formatBizNumber)(e), [createHandler]),
+    handleOpenedOn: useCallback((e) => createHandler('opened_on', formatDate)(e), [createHandler]),
   }
 }

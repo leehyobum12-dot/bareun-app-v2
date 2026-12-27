@@ -39,5 +39,5 @@ function Chat({ data }) {
 }
 
 export default function AdminChat() {
-  return <InsightsPage title="AI 채팅">{(data) => <Chat data={data} />}</InsightsPage>
+  return <InsightsPage title="AI 채팅 이용">{(data) => <Chat data={data} />}</InsightsPage>
 }

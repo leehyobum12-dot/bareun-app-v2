@@ -1,0 +1,51 @@
+# PR마다 코드 검사, 테스트, 빌드를 돌린다. main은 이 검사(check)를 통과해야 합칠 수 있다.
+name: 코드 검사
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+jobs:
+  check:
+    runs-on: ubuntu-24.04 # Postgres 16이 들어 있다
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      # 하나가 실패해도 나머지를 돌려, 고칠 것을 한 번에 본다
+      - name: 코드 검사
+        run: npm run lint
+      - name: 테스트
+        if: ${{ !cancelled() }}
+        run: npm test
+      - name: 빌드
+        if: ${{ !cancelled() }}
+        run: npm run build
+      # 비회원, 회원, 사장님, 관리자가 할 수 있는 일이 그대로인지 진짜 DB로 시험한다 (README.md의 "권한 자동 시험")
+      - name: 권한 시험
+        if: ${{ !cancelled() }}
+        env:
+          PGDATABASE: bareun_test
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq --no-install-recommends postgresql-16-postgis-3 postgresql-16-pgvector postgresql-16-cron >/dev/null
+          echo 'local all all trust' | sudo tee /etc/postgresql/16/main/pg_hba.conf >/dev/null
+          printf "shared_preload_libraries = 'pg_cron'\ncron.database_name = '$PGDATABASE'\n" | sudo tee -a /etc/postgresql/16/main/postgresql.conf >/dev/null
+          sudo systemctl restart postgresql@16-main
+          npm run -s test:db
+      # 비회원, 회원, 사장님, 관리자의 주요 화면을 휴대폰과 PC 크기로 눌러 본다 (README.md의 "화면 자동 시험")
+      - name: 화면 시험
+        if: ${{ !cancelled() }}
+        run: |
+          npx playwright install --with-deps --only-shell chromium
+          npm run test:ui

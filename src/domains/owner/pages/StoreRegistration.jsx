@@ -17,7 +17,7 @@ import { storeRegistrationSchema } from '../schemas/storeSchemas'
 import { districtOf } from '@/shared/constants/region'
 import { useAutoFormat } from '@/core/hooks/useAutoFormat'
 import LegalModal from '@/shared/ui/LegalModal'
-import { OWNER_TERMS_DOC, OWNER_CONSENT_DOC } from '@/shared/legal/ownerTerms'
+import { OWNER_TERMS_DOC, OWNER_CONSENT_DOC, OWNER_NTS_DOC } from '@/shared/legal/ownerTerms'
 import AddressSearchModal from '../components/AddressSearchModal'
 import Icon from '@/shared/ui/Icon'
 import './owner.css'
@@ -29,6 +29,7 @@ export default function StoreRegistration({ initialData, onBack, onDone }) {
   const [showAddr, setShowAddr] = useState(false)
   const [busy, setBusy] = useState(false)
   const [agreed, setAgreed] = useState(false)
+  const [agreedNts, setAgreedNts] = useState(false)
   const [openDoc, setOpenDoc] = useState(false)
 
   // [F-3] 모드·저장 대상 마운트 시 1회 캡처
@@ -70,11 +71,13 @@ export default function StoreRegistration({ initialData, onBack, onDone }) {
       closed_days: initialData?.closed_days ?? '',
       certs: parseCerts(initialData?.certs).filter((c) => CERT_OPTIONS.includes(c)),
       biz_reg_number: '',
+      owner_name: '',
+      opened_on: '',
     },
     mode: 'onBlur',
   })
 
-  const { handlePhone, handleBizNumber } = useAutoFormat(setValue)
+  const { handlePhone, handleBizNumber, handleOpenedOn } = useAutoFormat(setValue)
 
   const businessDays = watch('business_days') ?? []
   const certs = watch('certs') ?? []
@@ -228,6 +231,8 @@ export default function StoreRegistration({ initialData, onBack, onDone }) {
         closed_days: data.closed_days,
         certs: data.certs.length ? data.certs.join(',') : null,
         biz_reg_number: data.biz_reg_number,
+        owner_name: data.owner_name,
+        opened_on: data.opened_on,
       }
 
       // [수정] certFiles 객체를 그대로 전달 (한글 키 사용)
@@ -297,6 +302,29 @@ export default function StoreRegistration({ initialData, onBack, onDone }) {
                 }}
               />
               {errors.biz_reg_number && <p className="field-error">{errors.biz_reg_number.message}</p>}
+            </div>
+            <div className="field">
+              <label className="label" htmlFor="owner_name">대표자 이름 <span className="req">*</span></label>
+              <input id="owner_name" className="input" placeholder="사업자등록증에 적힌 이름" maxLength={50} autoComplete="off" {...register('owner_name')} />
+              {errors.owner_name && <p className="field-error">{errors.owner_name.message}</p>}
+            </div>
+            <div className="field">
+              <label className="label" htmlFor="opened_on">개업일 <span className="req">*</span></label>
+              <input
+                id="opened_on"
+                inputMode="numeric"
+                className="input"
+                placeholder="예) 2015-03-02"
+                maxLength={10}
+                aria-describedby="opened_on-hint"
+                {...register('opened_on')}
+                onChange={(e) => {
+                  register('opened_on').onChange(e)
+                  handleOpenedOn(e)
+                }}
+              />
+              {errors.opened_on && <p className="field-error">{errors.opened_on.message}</p>}
+              <p id="opened_on-hint" className="field-hint">사업자등록증의 &lsquo;개업연월일&rsquo;이에요. 하나라도 다르면 국세청 확인에서 맞지 않다고 나와요.</p>
             </div>
             <div className="field">
               <span className="label">사업자등록증 사진 <span className="req">*</span></span>
@@ -456,10 +484,18 @@ export default function StoreRegistration({ initialData, onBack, onDone }) {
                 <input type="checkbox" checked={agreed} onChange={() => setAgreed((v) => !v)} />
                 <span>개인정보를 모으고 쓰는 데 동의하고, 사장님 이용약관에 동의합니다</span>
               </label>
+              <h3 className="ow-consent-next">{OWNER_NTS_DOC.title}</h3>
+              <dl>
+                {OWNER_NTS_DOC.rows.map(([name, text]) => <div key={name}><dt>{name}</dt><dd>{text}</dd></div>)}
+              </dl>
+              <label className="ow-consent-check">
+                <input type="checkbox" checked={agreedNts} onChange={() => setAgreedNts((v) => !v)} />
+                <span>국세청에 보내 확인하는 데 동의합니다</span>
+              </label>
               <button type="button" className="ow-consent-link" onClick={() => setOpenDoc(true)}>사장님 이용약관 보기</button>
             </section>
 
-            <Button type="submit" size="lg" block disabled={busy || !agreed} style={{ marginTop: 8 }}>
+            <Button type="submit" size="lg" block disabled={busy || !agreed || !agreedNts} style={{ marginTop: 8 }}>
               {busy ? '제출 중…' : isClaim ? '서류 제출하기' : '가게 등록 신청하기'}
             </Button>
           </form>

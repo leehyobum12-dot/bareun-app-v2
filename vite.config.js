@@ -57,9 +57,21 @@ const cloudflareHeaders = () =>
     },
   }
 
+/** 관리자 화면에서만 쓰는 파일인지 */
+const ADMIN = /\/src\/domains\/admin\//
+const isAdminOnly = ({ facadeModuleId, moduleIds }) =>
+  ADMIN.test(facadeModuleId) || (moduleIds.some((id) => ADMIN.test(id)) && moduleIds.every((id) => ADMIN.test(id) || !id.includes('/src/')))
+
+/** 고른 사람만 받는 언어 자료인지 */
+const isLanguage = ({ moduleIds }) => moduleIds.length > 0 && moduleIds.every((id) => /\/src\/core\/i18n\/(?!index\.js)/.test(id))
+
 export default defineConfig(({ mode }) => ({
   // 오류가 어느 배포에서 났는지 알 수 있게 커밋 번호를 넣는다 (Vercel과 Cloudflare가 빌드할 때 주는 값)
-  define: { 'import.meta.env.VITE_RELEASE': JSON.stringify((process.env.VERCEL_GIT_COMMIT_SHA ?? process.env.WORKERS_CI_COMMIT_SHA ?? 'dev').slice(0, 7)) },
+  define: {
+    'import.meta.env.VITE_RELEASE': JSON.stringify((process.env.VERCEL_GIT_COMMIT_SHA ?? process.env.WORKERS_CI_COMMIT_SHA ?? 'dev').slice(0, 7)),
+    // 처리방침에 적는 호스팅 회사가 실제로 화면을 보내는 곳과 늘 같게, 빌드한 곳에서 정한다
+    'import.meta.env.VITE_HOST': JSON.stringify(process.env.WORKERS_CI ? 'cloudflare' : 'vercel'),
+  },
   plugins: [
     react(),
     sponsorSite(loadEnv(mode, process.cwd(), 'VITE_')),
@@ -83,9 +95,9 @@ export default defineConfig(({ mode }) => ({
       manifest: {
         name: '바른인증식당',
         short_name: '바른식당',
-        description: '인증을 받은 제주 식당을 지도에서 찾는 앱',
-        theme_color: '#FFD36B',
-        background_color: '#FFF3D9',
+        description: '인증을 받은 전국 식당을 지도에서 찾는 앱',
+        theme_color: '#F3F1EE',
+        background_color: '#F3F1EE',
         display: 'standalone',
         orientation: 'portrait',
         scope: '/',
@@ -97,14 +109,28 @@ export default defineConfig(({ mode }) => ({
         ],
       },
       injectManifest: {
-         globPatterns: ['**/*.{js,css,html,ico,png,svg,woff2}'],
+         globPatterns: ['**/*.{js,css,html,svg,woff2}'],
+         // 관리자 화면은 그 화면을 열 때 받는다. 모든 손님이 미리 받으면 첫 방문의 요청 수가 크게 는다
+         // 언어 자료도 고른 언어만 받는다. 받은 것은 sw.js가 저장한다
+         globIgnores: ['assets/admin/**', 'assets/Admin*.css', 'assets/lang/**'],
       },
+      // 홈 화면 아이콘은 설치할 때 휴대폰이 직접 받는다
+      includeManifestIcons: false,
       devOptions: {
         enabled: true,
         type: 'module',
       }
     }),
   ],
+
+  build: {
+    rollupOptions: {
+      output: {
+        chunkFileNames: (chunk) => `assets/${isAdminOnly(chunk) ? 'admin/' : isLanguage(chunk) ? 'lang/' : ''}[name]-[hash].js`,
+        experimentalMinChunkSize: 10_000, // 몇 줄짜리 파일이 수십 개로 나뉘지 않게 합친다
+      },
+    },
+  },
 
   server: {
     proxy: {
