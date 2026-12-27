@@ -4,7 +4,6 @@ import { ToastProvider } from '@/shared/ui/ToastProvider'
 import { ConfirmProvider } from '@/shared/ui/ConfirmProvider'
 import QueryProvider from '@/app/providers/QueryProvider'
 import ErrorBoundary from '@/shared/ui/ErrorBoundary'
-import LanguageGate from '@/shared/ui/LanguageGate'
 import AppRouter from './router'
 import '@/shared/ui/tokens.css'
 import '@/shared/ui/components.css'
@@ -16,11 +15,9 @@ export default function App() {
       <QueryProvider>
         <ToastProvider>
           <ConfirmProvider>
-            <LanguageGate>
-              <AuthProvider>
-                <AppRouter />
-              </AuthProvider>
-            </LanguageGate>
+            <AuthProvider>
+              <AppRouter />
+            </AuthProvider>
           </ConfirmProvider>
         </ToastProvider>
         {import.meta.env.DEV && <ReactQueryDevtools initialIsOpen={false} />}

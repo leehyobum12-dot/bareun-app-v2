@@ -653,8 +653,8 @@ export default function Home() {
             <BrandMark size={38} />
             <div><h1>{tr('바른인증식당')}</h1><em>{tr('어디서 드시든, 안심되는 밥상')}</em></div>
           </div>
-          {/* 로그인한 손님은 자리가 좁아 마이페이지에서 바꾼다 */}
-          {!user && <LanguageButton />}
+          {/* 로그인한 손님은 휴대폰에서 자리가 좁아 마이페이지에서 바꾼다 */}
+          {(!user || wide) && <LanguageButton full={wide} />}
           {user
             ? <button className="home-mypage" onClick={() => navigate('/mypage')}><Icon name="user" size={18} />{tr('마이페이지')}</button>
             : <button className="home-mypage" onClick={() => join()}><Icon name="user" size={18} />{tr('로그인')}</button>}

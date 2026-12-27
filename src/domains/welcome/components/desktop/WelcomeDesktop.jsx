@@ -1,0 +1,41 @@
+// PC의 앱 소개: 왼쪽에 소개와 시작·로그인, 오른쪽에 큰 지도 그림, 아래에 할 수 있는 일
+import OAuthButtons from '@/domains/auth/components/OAuthButtons'
+import BrandMark from '@/shared/ui/BrandMark'
+import Button from '@/shared/ui/Button'
+import Icon from '@/shared/ui/Icon'
+import LanguageButton from '@/shared/ui/LanguageButton'
+import { tr } from '@/core/i18n'
+import MapScene from '../MapScene'
+import './welcome.desktop.css'
+
+export default function WelcomeDesktop({ points, count, legal, showLogin, onStart }) {
+  return (
+    <main className="wd">
+      <header className="wd-head">
+        <p className="wd-brand"><BrandMark size={38} />{tr('바른인증식당')}</p>
+        <LanguageButton full />
+      </header>
+      <div className="wd-hero">
+        <div className="wd-copy">
+          <h1>{tr('어디서 드시든,')}<br />{tr('안심되는 밥상')}</h1>
+          <p className="wd-sub">{tr('정부·지자체가 지정한 식당을 모았어요. 지도에서 보고 메뉴와 위치를 확인하세요.')}</p>
+          <p className="wd-count">{count}</p>
+          <Button size="lg" className="wd-go" onClick={onStart}>{tr('식당 찾아보기')}<Icon name="arrow-right" size={22} /></Button>
+          {showLogin && (
+            <section className="wd-login" aria-labelledby="wd-login-title">
+              <h2 id="wd-login-title">{tr('로그인하면 식당을 저장하고 다녀온 기록을 남길 수 있어요')}</h2>
+              <OAuthButtons />
+            </section>
+          )}
+        </div>
+        <div className="wd-scene"><MapScene view="40 60 660 520" /></div>
+      </div>
+      <ul className="wd-points">
+        {points.map(({ icon, title, text }) => (
+          <li key={icon}><Icon name={icon} size={28} /><div><strong>{title}</strong><p>{text}</p></div></li>
+        ))}
+      </ul>
+      {legal}
+    </main>
+  )
+}

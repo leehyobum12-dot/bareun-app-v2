@@ -75,20 +75,26 @@
     white-space: normal;
   }
 }
-/* 머리말 단추. 휴대폰에서는 앱 이름이 잘리지 않게 지구본만 남긴다 */
-.home-header .lang-button {
+/* 머리말 단추. 휴대폰에서는 언어 이름이 보이게 소개 한 줄과 로그인 그림을 뺀다 */
+.home-header .lang-menu {
   margin-left: auto;
 }
 @media (max-width: 479px) {
   .home-header {
-    gap: 8px;
+    gap: 6px;
+  }
+  .home-header:has(.lang-menu) .brand {
+    gap: 6px;
   }
   .home-header .lang-button {
-    width: var(--touch-sm);
-    justify-content: center;
-    padding: 0;
+    gap: 4px;
+    padding: 0 8px;
   }
-  .home-header .lang-button span {
+  .home-header .lang-menu + .home-mypage {
+    padding: 0 10px;
+  }
+  .home-header:has(.lang-menu) .brand em,
+  .home-header .lang-menu + .home-mypage .icon {
     display: none;
   }
 }
