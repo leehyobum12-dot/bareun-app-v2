@@ -42,3 +42,4 @@ menu_tips
 # server_hardening
 # stamp_goals
 # usage_stats
+collect_watch
