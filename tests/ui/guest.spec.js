@@ -1,5 +1,5 @@
 // 로그인하지 않은 손님
-import { cards, expect, openList, test } from './app.js'
+import { cards, expect, openList, openMap, test } from './app.js'
 
 test('홈에서 식당을 찾는다', async ({ page, db }) => {
   await page.goto('/')
@@ -11,6 +11,27 @@ test('홈에서 식당을 찾는다', async ({ page, db }) => {
   await page.getByRole('textbox', { name: '식당 검색' }).fill('없는식당이름')
   await expect(page.getByText('검색 결과가 없어요').first()).toBeVisible()
   expect(db.called('store_regions').length).toBeGreaterThan(0)
+})
+
+test('휴대폰은 밥상에서 음식을 고르고 뒤로 가면 다시 고른다', async ({ page }, { project }) => {
+  test.skip(project.name === 'PC', 'PC는 목록 위의 단추로 고른다')
+  await page.goto('/')
+  const title = page.getByRole('heading', { name: '오늘은 뭐 드실래요?' })
+  await page.locator('.m-table').getByRole('button', { name: '국밥·탕·면' }).click()
+  await expect(cards(page)).toHaveCount(2)
+  await expect(title).toHaveCount(0)
+  // 상세를 닫으면 밥상이 아니라 보던 목록으로 돌아온다
+  await cards(page).filter({ hasText: '바른국밥' }).locator('.m-row-link').click()
+  await expect(page).toHaveURL(/\/r\/1$/)
+  await page.goBack()
+  await expect(cards(page)).toHaveCount(2)
+  await page.goBack()
+  await expect(title).toBeVisible()
+  // 고르던 음식은 비워지고, 검색은 이어서 적을 수 있다
+  await page.getByRole('textbox', { name: '식당 검색' }).pressSequentially('갈치')
+  await expect(page.getByRole('textbox', { name: '식당 검색' })).toHaveValue('갈치')
+  await expect(cards(page).filter({ hasText: '한라면옥' })).toHaveCount(0)
+  await expect(cards(page).filter({ hasText: '애월갈치' })).toBeVisible()
 })
 
 test('지역을 바꾼다', async ({ page }) => {
@@ -26,6 +47,7 @@ test('지역을 바꾼다', async ({ page }) => {
 
 test('음식과 개인 식당·체인점을 겹쳐 고른다', async ({ page }) => {
   await page.goto('/')
+  await openMap(page)
   const chip = (name) => page.locator('.home-controls').getByRole('button', { name, exact: true })
   await chip('국밥·탕·면').click()
   await openList(page)

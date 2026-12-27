@@ -168,9 +168,15 @@ export const test = base.extend({
   },
 })
 
-/** 휴대폰 홈은 지도가 먼저 보이고 목록은 접혀 있다 */
-export async function openList(page) {
+/** 휴대폰 홈은 밥상에서 음식을 먼저 묻는다. 고르지 않고 지도로 들어간다 */
+export async function openMap(page) {
   await page.locator('.home').waitFor()
+  const all = page.getByRole('button', { name: '지도 보기' }).and(page.locator('.m-table-all'))
+  if (await all.count()) await all.click()
+}
+/** 지도가 먼저 보이고 목록은 접혀 있다 */
+export async function openList(page) {
+  await openMap(page)
   const closed = page.locator('.sheet-toggle[aria-expanded=false]')
   if (await closed.count()) await closed.click()
 }
