@@ -21,6 +21,7 @@ import { SupplyHistory, SupplyItem } from './SupplyHistory'
 import SupplyPrices from './SupplyPrices'
 import { useSupply } from '../hooks/useSupply'
 import StoreTell from './StoreTell'
+import Say from './Say'
 import OwnerDates, { OwnerDateForm } from './OwnerDates'
 import MenuNotes, { MenuNoteForm } from './MenuNotes'
 import { useDesk } from '../hooks/useDesk'
@@ -256,7 +257,7 @@ export default function OwnerDashboard() {
     }
 
     // 직원, 재고, 가계부, 분야별 현황판. 다 불러온 뒤에 연다
-    if (['supply', 'stock', 'menuboard', 'staff', 'staffer', 'staff-edit', 'money', 'ledger', 'shop'].includes(view) && !locked) {
+    if (['say', 'supply', 'stock', 'menuboard', 'staff', 'staffer', 'staff-edit', 'money', 'ledger', 'shop'].includes(view) && !locked) {
       if (team.isLoading || supply.isLoading || desk.isLoading) return loading
       if (team.isError || supply.isError || desk.isError) {
         return (
@@ -265,6 +266,7 @@ export default function OwnerDashboard() {
         )
       }
       const person = team.staff.find((p) => p.id === nav.target)
+      if (view === 'say') return <Say store={store} supply={supply} team={team} />
       if (view === 'supply') return <SupplyBoard supply={supply} team={team} onOpen={openSupply} />
       if (view === 'stock') return <Stock store={store} supply={supply} team={team} onOrder={() => openSupply('order')} />
       if (view === 'menuboard') return <MenuBoard supply={supply} desk={desk} onOpen={openSupply} />
@@ -294,7 +296,7 @@ export default function OwnerDashboard() {
           onOrder={(id) => openSupply('order', id)} onItem={(key) => openSupply('item', key)} />
       )
     }
-    return <OwnerHome store={store} supply={supply} desk={desk} locked={locked} banner={banner} onOpen={openSupply} />
+    return <OwnerHome store={store} supply={supply} desk={desk} team={team} calendar={calendar} locked={locked} banner={banner} onOpen={openSupply} />
   }
 
   // 지난 발주를 고치는 화면은 '발주 내역' 메뉴에 든다
