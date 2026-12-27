@@ -155,12 +155,54 @@ test('식당을 받지 못하면 없다고 하지 않고 실패했다고 알린�
   await expect(page.getByText('조건에 맞는 식당이 없어요')).toHaveCount(0)
 })
 
-test('처음 온 손님은 언어를 고른다', async ({ page, context }) => {
-  await context.addInitScript(() => { if (!sessionStorage.asked) { sessionStorage.asked = '1'; localStorage.removeItem('lang') } })
-  await page.goto('/')
-  await page.locator('.lang-gate').getByRole('button', { name: /English/ }).click()
-  await expect(page.getByRole('button', { name: 'Log in' })).toBeVisible()
-  await expect(page).toHaveTitle('Bareun Certified Restaurants')
+test.describe('처음 온 손님', () => {
+  test.beforeEach(({ context }) => context.addInitScript(() => {
+    if (sessionStorage.fresh) return
+    sessionStorage.fresh = '1'
+    localStorage.removeItem('lang')
+    localStorage.removeItem('intro-seen')
+  }))
+
+  test('앱 소개를 보고 시작하면 다음부터는 바로 식당이 열린다', async ({ page }) => {
+    await page.goto('/')
+    await expect(page.getByRole('heading', { level: 1 })).toContainText('안심되는 밥상')
+    await expect(page.getByText('전국 인증 식당 4곳')).toBeVisible()
+    await expect(page.getByRole('button', { name: /^카카오/ })).toBeVisible()
+    await expect(page.getByRole('button', { name: /^구글/ })).toBeVisible()
+    await page.getByRole('button', { name: '식당 찾아보기' }).click()
+    await expect(page.locator('.home')).toBeVisible()
+    await page.reload()
+    await expect(page.locator('.home')).toBeVisible()
+  })
+
+  test('소개 화면에서 언어를 바꾼다', async ({ page }) => {
+    await page.goto('/')
+    await page.getByRole('button', { name: /Change language/ }).click()
+    await expect(page.getByRole('menuitemradio', { name: '한국어' })).toBeFocused()
+    await page.keyboard.press('Escape')
+    await expect(page.getByRole('menu')).toHaveCount(0)
+    await page.getByRole('button', { name: /Change language/ }).click()
+    await page.getByRole('menuitemradio', { name: 'English' }).click()
+    await expect(page).toHaveTitle('Bareun Certified Restaurants')
+    await page.getByRole('button', { name: 'Find restaurants' }).click()
+    await expect(page.getByRole('button', { name: 'Log in' })).toBeVisible()
+  })
+
+  test('식당 링크로 들어오면 소개가 끼어들지 않는다', async ({ page }) => {
+    await page.goto('/r/2')
+    await expect(page.locator('.rd-scroll')).toContainText('갈치조림')
+    await page.keyboard.press('Escape')
+    await expect(page.locator('.home')).toBeVisible()
+    await expect(page.getByRole('button', { name: '식당 찾아보기' })).toHaveCount(0)
+  })
+
+  test.describe('일본어 기기', () => {
+    test.use({ locale: 'ja-JP' })
+    test('기기의 언어로 시작한다', async ({ page }) => {
+      await page.goto('/')
+      await expect(page.getByRole('button', { name: 'お店を探す' })).toBeVisible()
+    })
+  })
 })
 
 test('PC는 상세를 연 채 머리말과 지도를 쓴다', async ({ page }, { project }) => {

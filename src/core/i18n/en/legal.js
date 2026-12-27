@@ -432,4 +432,8 @@ export const legal = {
     'Items related to in-app directions apply from the day the feature is first offered.',
   '메뉴와 가격 알려 주기 관련 항목은 그 기능을 제공하기 시작한 날부터 적용됩니다.':
     'The items on sharing dishes and prices apply from the day we start offering the feature.',
+  '사장님 라운지의 직원 · 재고 · 가계부 이용 시(선택): 사장님이 적은 직원의 이름 또는 부르는 이름, 하는 일, 급여, 일한 시간, 급여를 준 기록, 근로계약서를 썼는지, 건강진단 다시 받을 날(결과는 받지 않음), 그만둔 날, 센 재고, 매출과 지출. 주민번호, 계좌, 전화번호, 서류 사진은 받지 않습니다. 사장님은 직원의 정보를 적기 전에 직원에게 알려야 합니다. 다른 사장님, 손님, 직원에게 보이지 않습니다.': 'When using staff, stock and bookkeeping in the owner lounge (optional): the name or nickname of staff entered by the owner, their role, pay, hours worked, records of wages paid, whether an employment contract was written, the date of the next health check (results are not collected), the date they left, stock counts, and sales and expenses. Resident registration numbers, bank accounts, phone numbers and document photos are not collected. The owner must tell staff before entering their information. It is not shown to other owners, guests or staff.',
+  '직원의 근무 시간과 급여 셈, 재고 확인, 가계부 보여 주기. 광고 상품을 고르는 데는 쓰지 않습니다.': 'Calculating staff working hours and pay, checking stock and showing the bookkeeping. It is not used to choose advertised products.',
+  '직원, 재고, 가계부 기록은 직접 지우거나 가게 연결을 끊거나 탈퇴할 때까지 보관합니다.': 'Staff, stock and bookkeeping records are kept until you delete them, disconnect the store or delete your account.',
+  '사장님 라운지의 직원, 재고, 가계부 관련 항목은 그 화면을 제공하기 시작한 날부터 적용됩니다.': 'The items on staff, stock and bookkeeping in the owner lounge apply from the day those screens are first provided.',
 }
