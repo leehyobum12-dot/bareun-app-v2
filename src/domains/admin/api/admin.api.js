@@ -173,6 +173,10 @@ export const AdminApi = {
   async decideLocal(id, show, menu, checked) {
     return rpc('admin_decide_local', { p_id: id, p_show: show, p_menu: menu, p_checked: checked }, '처리하지 못했습니다.')
   },
+  /** 소개 중인 식당의 대표 메뉴. 비우면 지운다 (supabase/sql/local_menu.sql) */
+  async setLocalMenu(id, menu) {
+    return rpc('admin_set_local_menu', { p_id: id, p_menu: menu }, '대표 메뉴를 저장하지 못했습니다.')
+  },
   async hideLocalLine(id, hidden) {
     return rpc('admin_hide_local_line', { p_id: id, p_hidden: hidden }, '처리하지 못했습니다.')
   },

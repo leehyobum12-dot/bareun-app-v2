@@ -19,6 +19,7 @@ security_watch
 admin_auto_checks
 store_facts
 local_auto_check
+local_menu
 region_cache
 admin_sessions
 
