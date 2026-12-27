@@ -114,87 +114,102 @@ as $$
   end;
 $$;
 
--- 4. 나누기. 바뀐 것만 고치고 고친 식당 수를 돌려준다
-create function public.sort_stores()
-returns integer
+-- 4. 나누기. 식당을 3,000곳씩 나누고 사이마다 쉰다. 7만 곳을 한 번에 나누면 작은 운영 DB가 30초 동안 다른 일을 거의 못 한다.
+--    조각마다 저장(commit)하므로 함수가 아니라 프로시저이고, search_path를 정할 수 없어 이름을 모두 public.까지 적는다. 바뀐 식당만 고친다
+create procedure public.sort_stores()
 language plpgsql
-security definer
-set search_path = ''
 as $$
 declare
-  v_count integer;
+  v_from bigint := 0;
+  v_last bigint;
 begin
-  with store as (
-    select r.id, public.store_key(r.store_name) as key, lower(r.store_name) as name, lower(split_part(coalesce(r.main_menu, ''), ',', 1)) as menu,
-           coalesce(r.biz_type, '') as biz
-      from public.restaurants r where r.is_verified and not coalesce(r.is_closed, false)
-  ),
-  -- 짧은 이름('공차', '빕스')은 다른 가게 이름에 우연히 들어갈 수 있어, 이름이 똑같거나 지점 이름이 붙었을 때만 본다
-  brand as (
-    select distinct on (s.id) s.id, b.food, b.chain
-      from store s join public.store_brands b
-        on case when not b.chain then s.key = b.name
-                when length(b.name) >= 4 then strpos(s.key, b.name) > 0
-                else s.key = b.name or right(s.key, length(b.name) + 3) = '휴게소' || b.name or starts_with(s.key, b.name || '(') or (starts_with(s.key, b.name) and public.is_branch(s.key)) end
-     order by s.id, b.chain, length(b.name) desc
-  ),
-  -- 공정위 브랜드로 시작하는 가장 긴 이름. 빈칸 뒤나 바로 뒤에 지점 이름이 붙었는지는 아래에서 본다
-  ftc as (
-    select distinct on (s.id) s.id, f.kind
-      from store s cross join lateral generate_series(3, least(length(s.key), 20)) n join public.ftc_brands f on f.name = left(s.key, n)
-     order by s.id, n desc
-  ),
+  select max(id) into v_last from public.restaurants;
   -- 지점 이름과 괄호를 뗀 이름이 둘 이상이면 체인점인지 흔한 이름인지 알 수 없다
-  base as (
-    select s.id, count(*) over (partition by regexp_replace(s.key, '\(.*$', '')) as same from store s
-  ),
-  found as (
-    select s.id,
-           coalesce(b.food, public.food_from_text(s.name), public.food_from_text(s.menu), case
-             when s.biz ~ '카페|디저트' or c.kind ~ '커피|제과|아이스크림|음료' then '카페·빵'
-             when s.biz ~ '패스트푸드|치킨' then '치킨·피자·버거'
-             when s.biz ~ '횟집|해산물' then '회·해산물'
-             when s.biz ~ '육류' then '고기'
-             when s.biz ~ '국밥' then '국밥·탕·면'
-             when s.biz ~ '백반' then '밥·백반'
-             when s.biz ~ '분식' then '분식'
-             when s.biz ~ '중식' then '중식'
-             when s.biz ~ '일식' then '일식'
-             when s.biz ~ '양식|외국' then '양식·아시안'
-           end) as food,
-           case
-             when b.chain then 'chain'
-             when b.chain = false then 'solo'
-             when c.kind is not null then case when public.is_branch(s.key) then 'chain' end
-             -- 지점이 있거나, 회사·시설 안의 식당이거나, 이름이 겹치면 개인 식당이라고 하지 않는다
-             when g.same > 1 or public.is_branch(s.key) or s.key ~ '((?<!산)본점|[0-9]호|[0-9]관|별관|본관|직영)\)?$|[0-9]호점|본점\(' then null
-             when s.name ~ '\(주\)|\(유\)|㈜|주식회사|유한회사|휴게소|주차장|백화점|아울렛|마트|홈플러스|롯데|신세계|현대|이랜드|풀무원|아워홈|삼성|호텔|리조트|콘도|골프|컨트리|클럽하우스|cc$|병원|대학|센터|조합|농협|축협|수협|공사|재단|법인|시니어클럽|푸드코트|산업|유통|상행|하행|역사|터미널|공항|웨딩|뷔페|컨벤션|코리아|프랜차이즈' then null
-             else 'solo'
-           end as kind
-      from store s join base g on g.id = s.id left join brand b on b.id = s.id left join ftc c on c.id = s.id
-  )
-  update public.restaurants r set food_kind = f.food, store_kind = f.kind
-    from found f
-   where r.id = f.id and (r.food_kind, r.store_kind) is distinct from (f.food, f.kind);
-  get diagnostics v_count = row_count;
-  return v_count;
+  drop table if exists pg_temp.same_names;
+  create temp table same_names as
+    select regexp_replace(public.store_key(r.store_name), '\(.*$', '') as base
+      from public.restaurants r where r.is_verified and not coalesce(r.is_closed, false) group by 1 having count(*) > 1;
+  commit;
+
+  while v_from <= v_last loop
+    with store as materialized (
+      select r.id, public.store_key(r.store_name) as key, lower(r.store_name) as name, lower(split_part(coalesce(r.main_menu, ''), ',', 1)) as menu,
+             coalesce(r.biz_type, '') as biz
+        from public.restaurants r where r.id >= v_from and r.id < v_from + 3000 and r.is_verified and not coalesce(r.is_closed, false)
+    ),
+    -- 짧은 이름('공차', '빕스')은 다른 가게 이름에 우연히 들어갈 수 있어, 이름이 똑같거나 지점 이름이 붙었을 때만 본다
+    named as (
+      select s.id, b.name, b.food, b.chain from store s join public.store_brands b on not b.chain and s.key = b.name
+      union all
+      select s.id, b.name, b.food, b.chain from store s join public.store_brands b on b.chain and length(b.name) >= 4 and strpos(s.key, b.name) > 0
+      union all
+      select s.id, b.name, b.food, b.chain
+        from store s cross join generate_series(2, 3) n join public.store_brands b on b.chain and b.name = left(s.key, n)
+       where s.key = b.name or substr(s.key, n + 1, 1) = '(' or public.is_branch(s.key)
+      union all
+      select s.id, b.name, b.food, b.chain
+        from store s cross join generate_series(2, 3) n join public.store_brands b on b.chain and b.name = right(s.key, n)
+       where right(s.key, n + 3) = '휴게소' || b.name
+    ),
+    brand as (
+      select distinct on (id) id, food, chain from named order by id, chain, length(name) desc
+    ),
+    -- 공정위 브랜드로 시작하는 가장 긴 이름. 뒤에 지점 이름이 붙었는지는 아래에서 본다
+    ftc as (
+      select distinct on (s.id) s.id, f.kind
+        from store s cross join lateral generate_series(3, least(length(s.key), 20)) n join public.ftc_brands f on f.name = left(s.key, n)
+       order by s.id, n desc
+    ),
+    found as (
+      select s.id,
+             coalesce(b.food, public.food_from_text(s.name), public.food_from_text(s.menu), case
+               when s.biz ~ '카페|디저트' or c.kind ~ '커피|제과|아이스크림|음료' then '카페·빵'
+               when s.biz ~ '패스트푸드|치킨' then '치킨·피자·버거'
+               when s.biz ~ '횟집|해산물' then '회·해산물'
+               when s.biz ~ '육류' then '고기'
+               when s.biz ~ '국밥' then '국밥·탕·면'
+               when s.biz ~ '백반' then '밥·백반'
+               when s.biz ~ '분식' then '분식'
+               when s.biz ~ '중식' then '중식'
+               when s.biz ~ '일식' then '일식'
+               when s.biz ~ '양식|외국' then '양식·아시안'
+             end) as food,
+             case
+               when b.chain then 'chain'
+               when b.chain = false then 'solo'
+               when c.kind is not null then case when public.is_branch(s.key) then 'chain' end
+               -- 지점이 있거나, 회사·시설 안의 식당이거나, 이름이 겹치면 개인 식당이라고 하지 않는다
+               when g.base is not null or public.is_branch(s.key) or s.key ~ '((?<!산)본점|[0-9]호|[0-9]관|별관|본관|직영)\)?$|[0-9]호점|본점\(' then null
+               when s.name ~ '\(주\)|\(유\)|㈜|주식회사|유한회사|휴게소|주차장|백화점|아울렛|마트|홈플러스|롯데|신세계|현대|이랜드|풀무원|아워홈|삼성|호텔|리조트|콘도|골프|컨트리|클럽하우스|cc$|병원|대학|센터|조합|농협|축협|수협|공사|재단|법인|시니어클럽|푸드코트|산업|유통|상행|하행|역사|터미널|공항|웨딩|뷔페|컨벤션|코리아|프랜차이즈' then null
+               else 'solo'
+             end as kind
+        from store s left join pg_temp.same_names g on g.base = regexp_replace(s.key, '\(.*$', '') left join brand b on b.id = s.id left join ftc c on c.id = s.id
+    )
+    update public.restaurants r set food_kind = f.food, store_kind = f.kind
+      from found f
+     where r.id = f.id and (r.food_kind, r.store_kind) is distinct from (f.food, f.kind);
+    commit;
+    v_from := v_from + 3000;
+    perform pg_sleep(0.5);
+  end loop;
 end;
 $$;
 
 -- 5. 권한. 손님은 나눈 결과만 본다. 사장님은 이 두 칸을 고칠 수 없다
 grant select (food_kind, store_kind) on public.restaurants to anon, authenticated;
-revoke all on function public.store_key(text), public.is_branch(text), public.food_from_text(text), public.sort_stores(), public.save_ftc_brands(jsonb) from public, anon, authenticated, service_role;
+revoke all on function public.store_key(text), public.is_branch(text), public.food_from_text(text), public.save_ftc_brands(jsonb) from public, anon, authenticated, service_role;
+revoke all on procedure public.sort_stores() from public, anon, authenticated, service_role;
 grant execute on function public.save_ftc_brands(jsonb) to service_role;
 
 -- 6. 매일 밤 11시 50분(한국 시간)에 다시 나눈다. 메뉴를 채우는 store-facts(11시 30분) 다음이다
-select cron.schedule('store-kinds', '50 14 * * *', 'select public.sort_stores()');
+select cron.schedule('store-kinds', '50 14 * * *', 'call public.sort_stores()');
 
 select public.accept_security();
 
 commit;
 
--- 지금 있는 식당 나누기. 위에서 식당 표를 잠그므로, 오래 걸리는 이 일은 잠금을 푼 다음에 해야 손님 화면이 멈추지 않는다
-select public.sort_stores();
+-- 지금 있는 식당 나누기. 위에서 잠근 식당 표를 풀어 준 다음에 한다
+call public.sort_stores();
 
 -- 공정위 브랜드 받기 예약. chain-brands 함수를 배포한 다음에 실행한다 (매달 1일 밤 11시 40분, 한국 시간)
 -- select cron.schedule('chain-brands', '40 14 1 * *', $$
@@ -209,5 +224,5 @@ select public.sort_stores();
 
 -- 되돌리기 (앱을 먼저 되돌린다):
 --   select cron.unschedule('store-kinds'); select cron.unschedule('chain-brands');
---   drop function public.sort_stores(), public.is_branch(text), public.food_from_text(text), public.store_key(text), public.save_ftc_brands(jsonb); drop table public.store_brands, public.ftc_brands;
+--   drop procedure public.sort_stores(); drop function public.is_branch(text), public.food_from_text(text), public.store_key(text), public.save_ftc_brands(jsonb); drop table public.store_brands, public.ftc_brands;
 --   alter table public.restaurants drop column food_kind, drop column store_kind;
