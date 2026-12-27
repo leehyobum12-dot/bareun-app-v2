@@ -100,6 +100,25 @@ test('손님이 메뉴와 가격을 알려 준다', async ({ page, signIn, db })
   expect(db.called('tell_menu')).toEqual([{ p_store: 1, p_tips: [{ name: '소머리국밥', price: 11000 }] }])
 })
 
+test('손님이 영업시간과 쉬는 날을 눌러서 알려 준다', async ({ page, signIn, db }) => {
+  await signIn()
+  const facts = { hour_tips: {}, hour_oks: {}, my_hours: null }
+  db.rpc.store_board = () => ({ today: null, news: [], facts })
+  db.rpc.tell_hours = ({ p_hours, p_closed }) => {
+    facts.hour_tips = { hours: { value: p_hours, people: 1 }, closed: { value: p_closed, people: 1 } }
+    facts.my_hours = { hours: p_hours, closed: p_closed }
+  }
+  await page.goto('/r/1')
+  await page.getByRole('button', { name: /영업시간을 알려 주세요/ }).click()
+  const sheet = page.getByRole('dialog', { name: /몇 시|쉬는 날/ })
+  await sheet.getByRole('button', { name: '11:00' }).click()
+  await sheet.getByRole('button', { name: '21:00' }).click()
+  await sheet.getByRole('button', { name: '월요일' }).click()
+  await sheet.getByRole('button', { name: '알려 주기' }).click()
+  await expect(page.getByText('매주 월요일')).toBeVisible()
+  expect(db.called('tell_hours')).toEqual([{ p_store: 1, p_hours: '11:00~21:00', p_closed: '1' }])
+})
+
 test('저장한 식당과 상세에 행사가 보인다', async ({ page, signIn, db }) => {
   await signIn()
   const [store] = db.tables.restaurants
