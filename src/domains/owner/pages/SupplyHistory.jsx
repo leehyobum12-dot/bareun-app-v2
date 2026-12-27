@@ -1,8 +1,9 @@
 // 발주 내역: 날짜별과 품목별, 그리고 품목 하나의 기록
 import { useState } from 'react'
-import MobileFrame from '@/shared/ui/MobileFrame'
+import Button from '@/shared/ui/Button'
 import EmptyState from '@/shared/ui/EmptyState'
 import Icon from '@/shared/ui/Icon'
+import OwnerPage from '../components/OwnerPage'
 import { useMarketPrices, useRetailPrices } from '../hooks/useSupply'
 import { dayText } from '@/shared/utils/day'
 import { counter, findMarket, orderTotal, weightOf, won } from '../lib/supply'
@@ -13,25 +14,13 @@ import './supply.css'
 
 const withYear = { year: 'numeric', month: 'long', day: 'numeric', weekday: 'short' }
 
-function Page({ title, onBack, children }) {
-  return (
-    <MobileFrame>
-      <header className="ow-subheader">
-        <button className="ow-back" onClick={onBack} aria-label="뒤로"><Icon name="arrow-left" size={24} /></button>
-        <h1>{title}</h1>
-      </header>
-      <main className="ow-main">{children}</main>
-    </MobileFrame>
-  )
-}
-
-export function SupplyHistory({ supply, byItem, onTab, onOrder, onItem, onNew, onBack }) {
+export function SupplyHistory({ supply, byItem, onTab, onOrder, onItem, onNew }) {
   const { orders, items, isError, refetch } = supply
   const [count, setCount] = useState(20)
-  if (isError) return <Page title="발주 내역" onBack={onBack}><EmptyState title="발주 기록을 불러오지 못했어요" description="네트워크 연결을 확인하고 다시 시도해 주세요." actionLabel="다시 시도" onAction={() => refetch()} /></Page>
-  if (!orders.length) return <Page title="발주 내역" onBack={onBack}><EmptyState title="아직 기록이 없어요" description="발주할 때마다 적으면 평소 수량을 알려 드려요." actionLabel="발주 기록하기" onAction={onNew} /></Page>
+  if (isError) return <OwnerPage title="발주 내역"><EmptyState title="발주 기록을 불러오지 못했어요" description="네트워크 연결을 확인하고 다시 시도해 주세요." actionLabel="다시 시도" onAction={() => refetch()} /></OwnerPage>
+  if (!orders.length) return <OwnerPage title="발주 내역"><EmptyState title="아직 기록이 없어요" description="발주할 때마다 적으면 평소 수량을 알려 드려요." actionLabel="발주 기록하기" onAction={onNew} /></OwnerPage>
   return (
-    <Page title="발주 내역" onBack={onBack}>
+    <OwnerPage title="발주 내역" action={<Button size="sm" onClick={onNew}><Icon name="plus" size={18} />발주 기록하기</Button>}>
       <div className="sup-tabs" role="group" aria-label="보는 방법">
         <button className={`chip ${byItem ? '' : 'on'}`} aria-pressed={!byItem} onClick={() => onTab(false)}>날짜별</button>
         <button className={`chip ${byItem ? 'on' : ''}`} aria-pressed={byItem} onClick={() => onTab(true)}>품목별</button>
@@ -40,7 +29,7 @@ export function SupplyHistory({ supply, byItem, onTab, onOrder, onItem, onNew, o
         {byItem
           ? items.map((item) => (
             <li key={item.key}>
-              <button className="card sup-row" onClick={() => onItem(item.key)}>
+              <button className="sup-row" onClick={() => onItem(item.key)}>
                 <span><strong>{item.name}</strong> <small>{item.unit}</small>
                   <em>{item.enough ? '평소' : '지난번'} {item.usual}{counter(item.unit)}{item.gap && `, ${item.gap}일마다`}</em></span>
                 {item.last && <b>{won(item.last.price)}</b>}
@@ -50,7 +39,7 @@ export function SupplyHistory({ supply, byItem, onTab, onOrder, onItem, onNew, o
           ))
           : orders.slice(0, count).map((order) => (
             <li key={order.id}>
-              <button className="card sup-row" onClick={() => onOrder(order.id)}>
+              <button className="sup-row" onClick={() => onOrder(order.id)}>
                 <span><strong>{dayText(order.day, withYear)}</strong>
                   <em>{order.items.map((i) => `${i.name} ${i.qty}${counter(i.unit)}`).join(', ')}</em></span>
                 <b>{won(orderTotal(order.items))}</b>
@@ -60,7 +49,7 @@ export function SupplyHistory({ supply, byItem, onTab, onOrder, onItem, onNew, o
           ))}
       </ul>
       {!byItem && orders.length > count && <button className="btn btn-ghost" onClick={() => setCount(count + 20)}>더 보기</button>}
-    </Page>
+    </OwnerPage>
   )
 }
 
@@ -76,7 +65,7 @@ export function SupplyItem({ item, supply, onBack }) {
   const mart = item.last ? findRetail(item.name, retail) : null
   const mine = item.last && pricePer(item.unit, item.last.price)
   return (
-    <Page title={item.name} onBack={onBack}>
+    <OwnerPage title={item.name} onBack={onBack} cols>
       <section className="card sup-card">
         <p className="ow-supply-sub">{item.enough ? '평소 발주량' : '지난번 발주량'} ({item.unit})</p>
         <h2 className="sup-big">한 번에 {item.usual}{word}{item.gap && `, ${item.gap}일마다`}</h2>
@@ -121,6 +110,6 @@ export function SupplyItem({ item, supply, onBack }) {
         {market && <p className="field-hint">가락시장 가격은 서울 도매시장의 거래 평균이에요. 품종, 등급, 배송비에 따라 실제 가격은 달라요. 출처: 한국농수산식품유통공사</p>}
         {mart && <p className="field-hint">마트 가격은 {mart.goods.slice(0, 3).join(', ')}{mart.goods.length > 3 && ` 등 ${mart.goods.length}개`} 상품의 전국 평균이에요. 업소용 큰 포장은 보통 이보다 싸요. 출처: 한국소비자원 참가격</p>}
       </section>
-    </Page>
+    </OwnerPage>
   )
 }

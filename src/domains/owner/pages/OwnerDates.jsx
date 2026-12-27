@@ -59,9 +59,9 @@ export function OwnerDateForm({ store, date, onBack }) {
   )
 }
 
-export default function OwnerDates({ store, desk, onNew, onEdit, onBack }) {
+export default function OwnerDates({ store, desk, onNew, onEdit }) {
   return (
-    <OwnerPage title="챙길 날짜" onBack={onBack}>
+    <OwnerPage title="챙길 날짜" action={<Button size="sm" onClick={onNew}><Icon name="plus" size={18} />날짜 더하기</Button>}>
       {desk.dates.length > 0
         ? <section className="card desk-card"><DateList storeId={store.id} dates={desk.dates} onEdit={onEdit} /></section>
         : (
@@ -70,7 +70,6 @@ export default function OwnerDates({ store, desk, onNew, onEdit, onBack }) {
             <p className="field-hint">위생교육, 직원 건강진단, 인증 기간을 적으면 미리 알려 드려요. 사장님만 볼 수 있어요.</p>
           </section>
         )}
-      <Button size="lg" block onClick={onNew}><Icon name="plus" />날짜 더하기</Button>
     </OwnerPage>
   )
 }

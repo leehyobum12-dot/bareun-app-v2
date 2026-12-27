@@ -1,7 +1,7 @@
 // node --test src/domains/owner/lib/supply.test.js
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { counter, findMarket, orderRhythm, suggestItems, summarizeItems, trendOf, weightOf } from './supply.js'
+import { counter, findMarket, lastMonthSoFar, monthlyTotals, orderRhythm, suggestItems, summarizeItems, trendOf, weightOf } from './supply.js'
 
 const onion = (qty, price = 18000) => ({ name: '양파', unit: '15kg 망', qty, price })
 const order = (day, ...items) => ({ id: day, day, items })
@@ -68,4 +68,22 @@ test('지난주와 비교', () => {
   assert.equal(trendOf({ price: 100, before: null }), null)
   assert.equal(trendOf({ price: 102, before: 100 }).tone, '')
   assert.equal(trendOf({ price: 90, before: 100 }).tone, 'down')
+})
+
+test('달마다 쓴 금액', () => {
+  const months = monthlyTotals(weekly, '2026-12-20')
+  assert.deepEqual(months, [{ month: '2026-11', times: 2, total: 89000 }, { month: '2026-12', times: 3, total: 190000 }])
+  assert.deepEqual(monthlyTotals([], '2027-01-31').map((m) => m.month), ['2027-01'])
+  // 쉰 달도 0으로 남고, 여섯 달까지만
+  const long = monthlyTotals([order('2026-03-02', onion(1)), order('2026-12-02', onion(1))], '2026-12-20')
+  assert.deepEqual(long.map((m) => m.month), ['2026-07', '2026-08', '2026-09', '2026-10', '2026-11', '2026-12'])
+  assert.equal(long[1].total, 0)
+  // 120건이 넘어 잘린 가장 오래된 달은 뺀다
+  const full = Array.from({ length: 120 }, (_, i) => order(i < 60 ? '2026-12-02' : '2026-11-20', onion(1)))
+  assert.deepEqual(monthlyTotals(full, '2026-12-20').map((m) => m.month), ['2026-12'])
+})
+
+test('지난달 같은 날까지', () => {
+  assert.equal(lastMonthSoFar(weekly, '2026-12-20'), null)
+  assert.equal(lastMonthSoFar([...weekly, order('2026-10-30', onion(1))], '2026-12-20'), 54000)
 })

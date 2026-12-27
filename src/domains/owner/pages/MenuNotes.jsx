@@ -151,7 +151,7 @@ export function MenuNoteForm({ store, note, bought, onBack, onUse }) {
     </>
   )
   return (
-    <OwnerPage title={note ? '메뉴 고치기' : '새 메뉴 적기'} onBack={onBack} foot={foot}>
+    <OwnerPage title={note ? '메뉴 고치기' : '새 메뉴 적기'} onBack={onBack} foot={foot} className="menu-main">
       <section className="card desk-card">
         <label><span className="label">메뉴 이름</span>
           <input className="input" value={form.name} maxLength={30} placeholder="예) 전복 해물 뚝배기" onChange={(e) => change({ name: e.target.value })} /></label>
@@ -209,22 +209,21 @@ export function MenuNoteForm({ store, note, bought, onBack, onUse }) {
   )
 }
 
-export default function MenuNotes({ store, desk, bought, onNew, onEdit, onBack }) {
+export default function MenuNotes({ store, desk, bought, onNew, onEdit }) {
   const drafting = Boolean(menuDraft.get(store.id))
   return (
-    <OwnerPage title="메뉴 노트" onBack={onBack}>
+    <OwnerPage title="메뉴 노트" action={desk.menus.length > 0 && <Button size="sm" onClick={onNew}><Icon name="plus" size={18} />{drafting ? '적던 메뉴 이어서 적기' : '새 메뉴 적기'}</Button>}>
       {!desk.menus.length ? (
         <EmptyState title="메뉴의 재료비를 셈해 보세요" description="재료와 쓰는 양을 적으면 발주한 가격으로 한 그릇 재료비와 알맞은 가격을 알려 드려요." actionLabel={drafting ? '적던 메뉴 이어서 적기' : '새 메뉴 적기'} onAction={onNew} />
       ) : (
         <>
-          <Button size="lg" block onClick={onNew}><Icon name="plus" />{drafting ? '적던 메뉴 이어서 적기' : '새 메뉴 적기'}</Button>
           <ul className="sup-rows">
             {desk.menus.map((m) => {
               const { cost } = costOf(withLivePrices(m, bought))
               const change = cost - costOf(m).cost // 저장한 뒤 재료값이 달라진 만큼
               return (
                 <li key={m.id}>
-                  <button className="card sup-row" onClick={() => onEdit(m.id)}>
+                  <button className="sup-row" onClick={() => onEdit(m.id)}>
                     <span><strong>{m.name}</strong>
                       <em>한 그릇 재료비 {won(cost)}{m.price ? `, 판매가 ${won(m.price)}` : ''}</em>
                       {Math.abs(change) >= 50 && <em className={`sup-tag ${change > 0 ? 'up' : 'down'}`}>재료값이 {won(Math.abs(change))} {change > 0 ? '올랐어요' : '내렸어요'}</em>}</span>

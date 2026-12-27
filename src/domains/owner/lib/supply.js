@@ -102,10 +102,36 @@ export function findMarket(name, prices) {
   return newest(prices.filter((p) => plain(p.variety) === target)) ?? newest(prices.filter((p) => plain(p.item) === target))
 }
 
+/** 시세가 있는 내 품목. 같은 시세는 한 번만 */
+export const marketOf = (items, prices) =>
+  [...new Map(items.map((item) => ({ ...item, market: findMarket(item.name, prices) })).filter((i) => i.market)
+    .map((i) => [i.market.item + i.market.variety, i])).values()]
+
 /** 지난주와 견준 말. 3% 안쪽이면 비슷하다고 본다 */
 export function trendOf({ price, before }) {
   if (!before) return null
   const change = (price - before) / before
   if (Math.abs(change) < 0.03) return { text: '지난주와 비슷', tone: '' }
   return change > 0 ? { text: '지난주보다 오름', tone: 'up' } : { text: '지난주보다 내림', tone: 'down' }
+}
+
+const FULL = 120 // 서버는 최근 기록을 이만큼만 준다 (my_supply_orders)
+/** 달마다 쓴 발주 금액, 오래된 달부터. 기록을 시작한 달부터 최근 여섯 달까지 */
+export function monthlyTotals(orders, today) {
+  const of = (month) => orders.filter((o) => o.day.startsWith(month))
+  const first = orders.reduce((min, o) => (o.day < min ? o.day : min), today).slice(0, 7)
+  const months = []
+  for (let day = today; months.length < 6 && day.slice(0, 7) >= first; day = addDays(`${day.slice(0, 7)}-01`, -1)) months.unshift(day.slice(0, 7))
+  // 다 받지 못했다면 가장 오래된 달은 일부만 있어 적게 쓴 것처럼 보인다
+  if (orders.length >= FULL && months.length > 1 && months[0] === first) months.shift()
+  return months.map((month) => ({ month, times: of(month).length, total: of(month).reduce((sum, o) => sum + orderTotal(o.items), 0) }))
+}
+/**
+ * 지난달 1일부터 오늘과 같은 날까지 쓴 금액. 달 중간에 지난달 전체와 견주면 늘 적어 보인다.
+ * 지난달 중간에 기록을 시작했다면 견줄 수 없어 null
+ */
+export function lastMonthSoFar(orders, today) {
+  const month = addDays(`${today.slice(0, 7)}-01`, -1).slice(0, 7)
+  if (!orders.some((o) => o.day < month)) return null
+  return orders.filter((o) => o.day.startsWith(month) && o.day.slice(8) <= today.slice(8)).reduce((sum, o) => sum + orderTotal(o.items), 0)
 }
