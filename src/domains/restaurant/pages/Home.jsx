@@ -50,6 +50,7 @@ import RegionPicker from '../components/RegionPicker';
 import { ProvinceRows, WhereToEat, WidenNear } from '../components/ScopeCards';
 import RestaurantCard from '../components/RestaurantCard';
 import StoreRow from '../components/mobile/StoreRow';
+import FoodTable from '../components/mobile/FoodTable';
 import { useRoute } from '@/domains/route/hooks/useRoute';
 import { useStoreBus } from '@/domains/route/hooks/useStoreBus';
 import { useStopWalk } from '@/domains/route/hooks/useStopWalk';
@@ -359,17 +360,19 @@ export default function Home() {
   // chat: AI 대화도 한 칸으로 쌓는다. 대화에서 연 상세를 닫으면 대화로 돌아온다
   // 지역 고르는 창도 한 칸으로 쌓아, 휴대폰 뒤로가기로 창만 닫히게 한다
   const picking = Boolean(location.state?.pick) && !storeId;
-  const openPicker = (province) => { if (!picking) navigate('/', { state: { pick: true, province, fromApp: true } }); };
+  // browse: 휴대폰에서 음식을 골라 지도와 목록으로 들어간 상태. 한 칸으로 쌓아 뒤로가기로 밥상에 돌아온다
+  const browse = Boolean(location.state?.browse);
+  const openPicker = (province) => { if (!picking) navigate('/', { state: { pick: true, province, fromApp: true, browse } }); };
   const chatOff = useAppState().off.chat; // 관리자가 채팅을 꺼 두면 안내 글이 들어 있다
   const chatOpen = CHAT_ENABLED && chatOff === undefined && Boolean(user) && Boolean(location.state?.chat);
-  const openChat = () => { if (!chatOpen) navigate('/', { state: { chat: true, fromApp: true } }); };
+  const openChat = () => { if (!chatOpen) navigate('/', { state: { chat: true, fromApp: true, browse } }); };
   // 가입해야 쓰는 기능(MEMBER_FEATURES)을 눌렀을 때
   const join = (feature) => navigate('/login', { state: { feature } });
   const openDetail = (id) => {
     // 빠르게 두 번 누르면 같은 상세가 두 칸 쌓여 뒤로가기를 두 번 해야 한다
     if (window.location.pathname === `/r/${id}`) return;
     // PC는 상세를 연 채 지도에서 다른 식당을 누를 수 있다. 그때는 쌓지 않고 바꿔, 닫으면 바로 목록으로 돌아간다
-    navigate(`/r/${id}`, { replace: Boolean(storeId), state: { fromApp: !storeId || fromApp, chat: chatOpen } });
+    navigate(`/r/${id}`, { replace: Boolean(storeId), state: { fromApp: !storeId || fromApp, chat: chatOpen, browse } });
   };
   const closeSheet = () => (fromApp ? navigate(-1) : navigate('/', { replace: true }));
   // 앱 안에서 길을 찾는다. 계산은 이 기기에서 하고 내 위치는 보내지 않는다
@@ -378,7 +381,7 @@ export default function Home() {
   const openDirections = (r) => {
     recordAction('directions');
     if (noMap || !inRouteArea([r.lng, r.lat])) return openKakao(r);
-    navigate(`/r/${r.id}`, { state: { fromApp: true, route: true, chat: chatOpen } });
+    navigate(`/r/${r.id}`, { state: { fromApp: true, route: true, chat: chatOpen, browse } });
   };
   const routeStore = detail && validStoreId && location.state?.route && !noMap && detail.lat && detail.lng && inRouteArea([detail.lng, detail.lat]) ? detail : null;
   const route = useRoute(routeStore);
@@ -424,16 +427,39 @@ export default function Home() {
     : shownArea ? tr('이 지도에')
     : filters.avoidTags ? tr('건강 필터 식당') : tr('{place} 식당', { place: scopeName });
 
+  /*
+   * 휴대폰은 어디에서 먹을지 정한 뒤 무엇을 먹을지부터 묻는다 (밥상).
+   * 가게 링크로 바로 들어왔거나 AI 추천을 보는 중이거나 전국을 볼 때는 묻지 않는다
+   */
+  const choosing = !wide && Boolean(scope) && !nationwide && !browse && !mapPicks && !storeId;
+  const enter = (view, chosen = null) => {
+    showWhole();
+    setFood(chosen);
+    setViewMode(view);
+    navigate('/', { state: { browse: true, fromApp: true } });
+  };
+  // 밥상으로 돌아오면 고르던 조건을 비워 처음부터 다시 고르게 한다
+  useEffect(() => { if (choosing) reset(); }, [choosing, reset]);
+  // 밥상에서 연 AI가 식당을 추천하면, 대화를 닫은 뒤 그 지도를 이어서 보게 한다
+  const showPicks = !wide && Boolean(mapPicks) && !browse && !storeId && !chatOpen && !picking;
+  useEffect(() => { if (showPicks) navigate('/', { replace: true, state: { browse: true, fromApp } }); }, [showPicks, fromApp, navigate]);
+  const onSearch = (text) => {
+    setSearch(text);
+    if (!choosing || !text) return;
+    setViewMode('list');
+    navigate('/', { state: { browse: true, fromApp: true } });
+  };
+
   // 검색·음식·지역·조건 — 휴대폰에서는 지도 위에 떠 있고, 넓은 화면에서는 목록 위에 놓인다
   const controls = (
     <div className="home-controls">
       <div className="search">
         <Icon name="search" size={22} className="search-ico" />
-        <input value={search} onChange={e => setSearch(e.target.value)} enterKeyHint="search" maxLength={50} placeholder={tr('식당, 메뉴, 지역 검색')} aria-label={tr('식당 검색')} />
+        <input value={search} onChange={e => onSearch(e.target.value)} enterKeyHint="search" maxLength={50} placeholder={tr('식당, 메뉴, 지역 검색')} aria-label={tr('식당 검색')} />
         {search && <button className="search-clear" onClick={() => setSearch('')} aria-label={tr('지우기')}><Icon name="close" size={14} strokeWidth={2.6} /></button>}
       </div>
 
-      {!national && (
+      {!national && !choosing && (
         <nav className="scroll-x foodbar" aria-label={tr('음식')}>
           {FOODS.map(({ name, dish }) => (
             <button key={name} className={`chip chip-food ${food === name ? 'on' : ''}`} aria-pressed={food === name}
@@ -447,12 +473,13 @@ export default function Home() {
           <span className="locate-label">{scopeName}</span>
           <Icon name="chevron-right" size={16} className="locate-more" />
         </button>
-        {oneRegion && emds.length > 1 && (
+        {choosing && <button type="button" className="m-table-all" onClick={() => enter('map')}><Icon name="map" size={18} />{tr('지도 보기')}</button>}
+        {!choosing && oneRegion && emds.length > 1 && (
           <select value={emd} onChange={e => setEmd(e.target.value)} aria-label={tr('동네')}>
             {['전체 동네', ...emds].map(e => <option key={e} value={e}>{placeName(e)}</option>)}
           </select>
         )}
-        {!national && <>
+        {!national && !choosing && <>
         <nav className="chips-row" aria-label={tr('가게 종류')}>
           {STORE_KINDS.map(({ label, value, icon }) => (
             <button key={value} className={`chip chip-cert ${storeKind === value ? 'on' : ''}`} aria-pressed={storeKind === value}
@@ -675,16 +702,17 @@ export default function Home() {
         )}
 
         {/* ── 지도 ── 마커를 누르면 바로 가게 상세가 열림 */}
-        <div className="map-stage">
+        <div className={`map-stage ${choosing ? 'map-stage--table' : ''}`}>
           {!wide && scope && controls}
-          {!noMap && (
+          {choosing && <FoodTable onFood={(name) => enter('list', name)} onDraw={() => navigate('/today')} />}
+          {!choosing && !noMap && (
             <Suspense fallback={null}>
               <StoreMap stores={mapStores} start={start} places={provinceMarkers} selectedId={storeId ?? pointed} position={nearAt} radius={nearRadius}
                 fit={Boolean(mapPicks) || (!near && !spot && !national)} fitKey={mapView} padding={mapPadding} allNames={Boolean(mapPicks)}
                 bottom={wide ? 0 : routeStore ? covered : lifted} route={mapRoute} onPick={route.pick} locating={locating} onLocate={findNear} onOpen={openDetail} onPlace={(key) => pickProvince(groups.find((g) => g.province === key))} onView={onMapMove} onSpot={openSpot} onUnavailable={() => setNoMap(true)} />
             </Suspense>
           )}
-          {noMap ? (
+          {choosing ? null : noMap ? (
             <div className="map-notice" role="status">
               <p>{tr('이 기기에서는 지도를 보여드릴 수 없어요. 식당은 목록에서 찾아 주세요.')}</p>
               {!wide && scope && <Button size="sm" onClick={() => setViewMode('list')}>{tr('목록 보기')}</Button>}
@@ -705,7 +733,7 @@ export default function Home() {
             </div>
           )}
           {/* 옮긴 자리의 식당은 손님이 누를 때만 받는다. 지도를 움직일 때마다 받으면 느리고, 보던 목록이 사라진다 */}
-          {canSearchHere && !asking && (
+          {canSearchHere && !asking && !choosing && (
             <button type="button" className="search-here" onClick={searchHere}><Icon name="refresh" size={18} />{tr('이 지역에서 찾기')}</button>
           )}
           {/* AI가 추천한 식당만 지도에 남아 있을 때, 전체로 돌아가는 길을 늘 보여 준다 */}
@@ -714,7 +742,7 @@ export default function Home() {
               {tr('AI 추천 {picks}곳만 표시 중', { picks: mapPicks.length })}<b>{tr('전체 보기')}</b>
             </button>
           )}
-          {routeStore ? null : asking ? ask : !wide && (
+          {routeStore || choosing ? null : asking ? ask : !wide && (
             <ListSheet view={viewMode} onChange={setViewMode}
               peek={peek} title={listTitle} preview={todayCard} scrollRef={listScrollRef}>
               {/* 건강 필터나 광고 안내가 있을 때만 위에 두고, 아니면 식당부터 보여 준다 */}
