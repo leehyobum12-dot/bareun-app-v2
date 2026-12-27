@@ -51,10 +51,30 @@
   color: var(--brand-600);
   font-weight: 600;
 }
+/* 아래의 움직이는 그림으로 내려가는 단추. 화살표는 아래를 가리킨다 */
+.wm-more {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: var(--touch-sm);
+  padding: 0;
+  border: 0;
+  background: none;
+  font-size: var(--text-sm);
+  font-weight: 600;
+  text-align: left;
+}
+.wm-more .icon {
+  flex: none;
+  transform: rotate(90deg);
+}
+.wm-demos {
+  margin-top: 20px;
+}
 .wm-points {
   display: grid;
   gap: 14px;
-  margin: 16px 0 0;
+  margin: 8px 0 0;
   padding: 0;
   list-style: none;
 }

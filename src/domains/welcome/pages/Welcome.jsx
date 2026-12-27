@@ -29,8 +29,8 @@ export default function Welcome({ onStart }) {
     else navigate('/')
   }
   // AI는 회원만 쓴다. 로그인하지 않았으면 왜 가입이 필요한지 알려 주는 로그인 화면으로 보낸다
-  const chatOff = useAppState().off.chat // 관리자가 채팅을 꺼 두면 소개하지 않는다
-  const ai = CHAT_ENABLED && chatOff === undefined ? {
+  const { off } = useAppState() // 관리자가 꺼 둔 기능은 소개하지 않는다
+  const ai = CHAT_ENABLED && off.chat === undefined ? {
     note: user ? tr('예시 화면이에요.') : tr('예시 화면이에요. AI 추천은 가입하면 쓸 수 있어요.'),
     onAsk: () => {
       if (!user) return navigate('/login', { state: { feature: 'chat' } })
@@ -43,6 +43,11 @@ export default function Welcome({ onStart }) {
     { icon: 'map-pin', title: tr('내 주변을 지도에서 한눈에'), text: tr('지역, 음식, 인증으로 골라 볼 수 있어요.') },
     { icon: 'navigation', title: tr('가게까지 가는 길 안내'), text: tr('자동차, 도보, 버스 길을 앱 안에서 찾아요.') },
   ]
+  const features = [
+    { kind: 'health', title: tr('내 건강에 맞지 않는 곳은 빼고 봐요'), text: tr('가입하고 건강 정보를 넣으면 피할 음식으로 확인된 식당을 빼고 보여 드려요.') },
+    off.group_pick === undefined && { kind: 'together', title: tr('어디서 먹을지 친구와 같이 골라요'), text: tr('식당을 골라 링크로 보내면 친구가 로그인 없이 투표해요.') },
+    { kind: 'stamps', title: tr('다녀올수록 밥상이 푸짐해져요'), text: tr('가입하고 다녀온 식당을 남기면 등급이 오르고 반찬이 늘어요.') },
+  ].filter(Boolean)
   const legal = (
     <p className="wc-legal">
       <button type="button" onClick={() => setOpenDoc(SERVICE_TERMS_DOC)}>{tr('이용약관')}</button>
@@ -53,7 +58,7 @@ export default function Welcome({ onStart }) {
   const View = wide ? WelcomeDesktop : WelcomeMobile
   return (
     <>
-      <View points={points} count={count} legal={legal} ai={ai} showLogin={!user} onStart={start} />
+      <View points={points} count={count} legal={legal} ai={ai} features={features} showLogin={!user} onStart={start} />
       {openDoc && <LegalModal doc={openDoc} onClose={() => setOpenDoc(null)} />}
     </>
   )

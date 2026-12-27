@@ -2,6 +2,7 @@
 // 화면에 들어오면 한 번 움직이고 멈춘다. 전체가 5초를 넘지 않게 한다
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { tr } from '@/core/i18n'
+import { useFirstView } from './useFirstView'
 
 const TYPE_MS = 1100
 const SEND_MS = 350
@@ -22,7 +23,6 @@ const calm = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches
 export function useAiDemo() {
   const [now, setNow] = useState({ index: 0, phase: 'idle', typed: 0 })
   const timers = useRef([])
-  const stage = useRef(null)
   const list = examples()
 
   const stop = () => timers.current.splice(0).forEach(clearTimeout)
@@ -37,16 +37,8 @@ export function useAiDemo() {
     later(TYPE_MS + SEND_MS + SEARCH_MS, { phase: 'done', typed: 0 })
   }, [])
 
-  // 보이기 시작할 때 첫 질문을 보여 준다
-  useEffect(() => {
-    const seen = new IntersectionObserver(([entry]) => {
-      if (!entry.isIntersecting) return
-      seen.disconnect()
-      play(0)
-    }, { threshold: 0.4 })
-    seen.observe(stage.current)
-    return () => { seen.disconnect(); stop() }
-  }, [play])
+  const stage = useFirstView(() => play(0)) // 보이기 시작할 때 첫 질문을 보여 준다
+  useEffect(() => stop, [])
 
   return { ...now, examples: list, example: list[now.index], play, stage }
 }

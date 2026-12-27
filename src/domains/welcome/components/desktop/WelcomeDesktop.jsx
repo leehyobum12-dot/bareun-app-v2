@@ -8,9 +8,10 @@ import LanguageButton from '@/shared/ui/LanguageButton'
 import { tr } from '@/core/i18n'
 import MapScene from '../MapScene'
 import AiIntroDesktop from './AiIntroDesktop'
+import FeaturesDesktop from './FeaturesDesktop'
 import './welcome.desktop.css'
 
-export default function WelcomeDesktop({ points, count, legal, ai, showLogin, onStart }) {
+export default function WelcomeDesktop({ points, count, legal, ai, features, showLogin, onStart }) {
   const aiSection = useRef(null)
   return (
     <main className="wd">
@@ -48,6 +49,8 @@ export default function WelcomeDesktop({ points, count, legal, ai, showLogin, on
         )}
       </ul>
       {ai && <div ref={aiSection}><AiIntroDesktop {...ai} /></div>}
+      <FeaturesDesktop features={features} />
+      <Button size="lg" className="wd-go wd-end" onClick={onStart}>{tr('지금 시작하기')}<Icon name="arrow-right" size={22} /></Button>
       {legal}
     </main>
   )

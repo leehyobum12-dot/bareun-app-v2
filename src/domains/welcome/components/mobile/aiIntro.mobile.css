@@ -1,6 +1,6 @@
 /* 핸드폰의 AI 소개. PC는 desktop/aiIntro.desktop.css에서 고친다 */
 .wm-ai {
-  margin: 20px -20px 0;
+  margin: 0 -20px;
   padding: 24px 20px;
   background: var(--bg);
 }

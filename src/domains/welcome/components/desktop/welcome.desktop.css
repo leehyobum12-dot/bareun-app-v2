@@ -60,6 +60,10 @@
 .wd-go {
   padding-inline: 32px;
 }
+.wd-end {
+  align-self: center;
+  margin-bottom: 40px;
+}
 .wd-login {
   max-width: 480px;
   margin-top: 28px;

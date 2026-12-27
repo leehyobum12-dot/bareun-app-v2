@@ -186,6 +186,18 @@ test.describe('처음 온 손님', () => {
     await expect(page.getByRole('heading', { level: 1 })).toContainText('AI 채팅은')
   })
 
+  test('앱의 특징 그림은 화면에 들어올 때 움직이고 다시 볼 수 있다', async ({ page }) => {
+    await page.goto('/')
+    const health = page.locator('.fd').filter({ hasText: '내 건강에 맞지 않는 곳은 빼고 봐요' })
+    await expect(health.locator('.fd-scene')).not.toHaveClass(/on/)
+    await health.scrollIntoViewIfNeeded()
+    await expect(health.locator('.fd-scene')).toHaveClass(/on/)
+    await expect(health.locator('.fd-gone').first()).toHaveCSS('opacity', '0')
+    await health.getByRole('button', { name: /다시 보기/ }).click()
+    await expect(health.locator('.fd-gone').first()).toHaveCSS('opacity', '1')
+    await expect(page.locator('.fd')).toHaveCount(3)
+  })
+
   test('소개 화면에서 언어를 바꾼다', async ({ page }) => {
     await page.goto('/')
     await page.getByRole('button', { name: /Change language/ }).click()
