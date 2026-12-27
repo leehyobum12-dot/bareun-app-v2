@@ -201,3 +201,35 @@ test('사장님이 우리 지역 지원사업을 보고 숨긴다', async ({ pag
   await page.getByRole('button', { name: '숨긴 1건 다시 보기' }).click()
   await expect(page.getByText('노란우산 장려금')).toBeVisible()
 })
+
+test('사장님이 말로 적고 확인해서 저장한다', async ({ page, signIn, db }) => {
+  await signIn({ user_type: 'owner' })
+  db.tables.restaurants[1].owner_id = ME
+  db.tables.owner_verifications = [{ id: 'v1', restaurant_id: 2, owner_id: ME, status: 'approved', updated_at: ago(1) }]
+  db.rpc.my_store_team = () => ({
+    staff: [{ id: 's1', name: '민수', role: '홀', payType: 'hour', pay: 11000, start: '10:00', end: '16:00', rest: 30, contract: true, healthDue: null, leftOn: null }],
+    shifts: [], pays: [], stock: [], ledger: [],
+  })
+  db.rpc.save_supply_order = () => null
+  db.rpc.save_owner_shift = () => null
+  db.rpc.delete_supply_order = () => null
+  db.rpc.delete_owner_shift = () => null
+  db.rpc.save_owner_event = () => null
+  db.rpc.delete_owner_event = () => null
+
+  await page.goto('/owner')
+  await page.getByRole('button', { name: '말로 적기' }).click()
+  await page.getByRole('textbox', { name: '적을 말' }).fill('양파 두 망 3만 원에 샀고, 민수는 오늘 11시에 나왔어. 냉장고 문 고쳐야 해.')
+  await page.getByRole('button', { name: '나눠 적기' }).click()
+  await expect(page.getByText('1망 15,000원으로 적어요')).toBeVisible()
+  await expect(page.getByText('“냉장고 문 고쳐야 해”')).toBeVisible()
+  expect(db.called('save_supply_order')).toHaveLength(0) // 누르기 전에는 저장하지 않는다
+  await page.getByRole('button', { name: '3건 저장하기' }).click()
+  await expect.poll(() => db.called('save_supply_order')[0]?.p_items).toEqual([{ name: '양파', unit: '망', qty: 2, place: null, price: 15000 }])
+  await expect.poll(() => db.called('save_owner_shift')[0]).toMatchObject({ p_staff: 's1', p_start: '11:00', p_end: '16:00', p_break: 30 })
+  await expect.poll(() => db.called('save_owner_event')[0]).toMatchObject({ p_title: '냉장고 문 고쳐야 해', p_at: null })
+  await page.getByRole('button', { name: '방금 저장한 것 되돌리기' }).click()
+  await expect.poll(() => db.called('delete_supply_order')).toHaveLength(1)
+  await expect.poll(() => db.called('delete_owner_shift')).toHaveLength(1)
+  await expect.poll(() => db.called('delete_owner_event')).toHaveLength(1)
+})
