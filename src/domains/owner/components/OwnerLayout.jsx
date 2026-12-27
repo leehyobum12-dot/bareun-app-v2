@@ -19,6 +19,9 @@ const MENU = [
     { view: 'say', icon: 'mic', name: '말로 적기' },
     { view: 'dates', within: ['date'], icon: 'calendar', name: '챙길 날짜' },
   ] },
+  { group: '개인', items: [
+    { view: 'schedule', icon: 'calendar', name: '내 일정' },
+  ] },
   { group: '발주', items: [
     { view: 'supply', icon: 'chart', name: '발주 현황' },
     { view: 'order', icon: 'clipboard-list', name: '발주 기록하기' },
@@ -33,6 +36,7 @@ const MENU = [
   ] },
   { group: '직원', items: [
     { view: 'staff', within: ['staffer', 'staff-edit'], icon: 'users', name: '직원 현황' },
+    { view: 'attendance', icon: 'calendar', name: '근태 달력' },
   ] },
   { group: '가계부', items: [
     { view: 'money', icon: 'chart', name: '가계부 현황' },

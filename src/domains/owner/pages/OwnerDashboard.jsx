@@ -25,7 +25,9 @@ import Say from './Say'
 import OwnerDates, { OwnerDateForm } from './OwnerDates'
 import MenuNotes, { MenuNoteForm } from './MenuNotes'
 import { useDesk } from '../hooks/useDesk'
-import { useTeam } from '../hooks/useTeam'
+import { useCalendar, useTeam } from '../hooks/useTeam'
+import Attendance from './Attendance'
+import Schedule from './Schedule'
 import Stock from './Stock'
 import StaffBoard, { StaffForm, Staffer } from './Staff'
 import MoneyBoard, { LedgerEntries } from './Ledger'
@@ -96,6 +98,7 @@ export default function OwnerDashboard() {
   const supply = useSupply(store?.id, Boolean(store) && !locked)
   const desk = useDesk(store?.id, Boolean(store) && !locked)
   const team = useTeam(store?.id, Boolean(store) && !locked)
+  const calendar = useCalendar(store?.id, Boolean(store) && !locked)
 
   // [F-7] 연동 취소 (pending/rejected → owner_id 해제)
   const cancel = async () => {
@@ -238,6 +241,19 @@ export default function OwnerDashboard() {
       return view.startsWith('date')
         ? <OwnerDates store={store} desk={desk} onNew={() => openSupply('date')} onEdit={(id) => openSupply('date', id)} />
         : <MenuNotes store={store} desk={desk} bought={supply.items} onNew={() => openSupply('menu-note')} onEdit={(id) => openSupply('menu-note', id)} />
+    }
+
+    // 사장님 일정과 직원 근태 달력
+    if (['schedule', 'attendance'].includes(view) && !locked) {
+      if (team.isLoading || calendar.isLoading || desk.isLoading) return loading
+      if (team.isError || calendar.isError || desk.isError) {
+        return (
+          <div className="admin-page"><EmptyState title="불러오지 못했어요" description="네트워크 연결을 확인하고 다시 시도해 주세요."
+            actionLabel="다시 시도" onAction={() => { team.refetch(); calendar.refetch(); desk.refetch() }} /></div>
+        )
+      }
+      if (view === 'schedule') return <Schedule store={store} calendar={calendar} desk={desk} onDate={(id) => openSupply('date', id)} />
+      return <Attendance store={store} team={team} calendar={calendar} onNew={() => openSupply('staff-edit')} />
     }
 
     // 직원, 재고, 가계부, 분야별 현황판. 다 불러온 뒤에 연다
