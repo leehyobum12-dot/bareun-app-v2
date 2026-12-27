@@ -42,6 +42,7 @@ import { useFilterStore } from '../stores/filterStore';
 import Icon from '@/shared/ui/Icon';
 import './Home.css';
 import './Home.mobile.css';
+import './Home.desktop.css';
 import { preloadTiles } from '../map/preload';
 import LocalEntry from '@/domains/local/components/LocalEntry';
 import ListSheet, { HANDLE } from '../components/ListSheet';
@@ -361,7 +362,8 @@ export default function Home() {
   const openDetail = (id) => {
     // 빠르게 두 번 누르면 같은 상세가 두 칸 쌓여 뒤로가기를 두 번 해야 한다
     if (window.location.pathname === `/r/${id}`) return;
-    navigate(`/r/${id}`, { state: { fromApp: true, chat: chatOpen } });
+    // PC는 상세를 연 채 지도에서 다른 식당을 누를 수 있다. 그때는 쌓지 않고 바꿔, 닫으면 바로 목록으로 돌아간다
+    navigate(`/r/${id}`, { replace: Boolean(storeId), state: { fromApp: !storeId || fromApp, chat: chatOpen } });
   };
   const closeSheet = () => (fromApp ? navigate(-1) : navigate('/', { replace: true }));
   // 가게 위치만 카카오맵에 넘긴다. 경로는 카카오맵이 계산하고, 내 위치는 보내지 않는다
