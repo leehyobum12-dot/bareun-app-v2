@@ -9,6 +9,7 @@ import VisitBoard from '@/domains/stamps/components/VisitBoard'
 import VisitButton from '@/domains/stamps/components/VisitButton'
 import { useStamps } from '@/domains/stamps/hooks/useStamps'
 import KindTag from '../KindTag'
+import FactSource from '../FactSource'
 import { bizName, originalName, storeName, tr } from '@/core/i18n'
 
 /** 이 식당을 골라도 되는지 판단할 근거 한 칸. tone이 none이면 모르는 것이다 */
@@ -59,6 +60,7 @@ export default function DetailPanel({ store, close, board, menu, links, end, cer
           <Fact icon="drop" title={sodium?.title ?? tr('나트륨')} tone={sodiumTone}><small>{sodium?.text ?? tr('정보 없음')}</small></Fact>
           {fit && <Fact icon="heart" title={tr('내 건강 조건')} tone={fit.tone}><small>{fit.text}</small></Fact>}
         </ul>
+        <FactSource />
 
         <section className="d-info" aria-labelledby="d-info-title">
           <h3 id="d-info-title">{tr('가게 정보')}</h3>

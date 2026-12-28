@@ -64,6 +64,12 @@ function Report({ data, days, group, korean }) {
         <Card title="쓰는 기기">
           <RankBars total={now.visits} unit="회" rows={data.devices.map((d) => ({ key: d.key, name: DEVICE_NAMES[d.key] ?? d.key, count: d.count }))} />
         </Card>
+        <Card title="회원이 되는 흐름">
+          <Facts rows={[
+            ['로그인 화면을 본 방문', `${count(now.login_visits)}회`],
+            ['회원의 방문', `${count(now.member_visits)}회`, '가입한 뒤 다시 온 것도 들어 있습니다'],
+          ]} />
+        </Card>
       </div>
       <div className="usage-col">
         <Card title="어디서 왔나요" sub="방문이 시작된 곳">
@@ -73,12 +79,6 @@ function Report({ data, days, group, korean }) {
         <Card title="식당에 가기까지" sub="방문마다 한 번씩만 셉니다">
           <Steps rows={[['방문', now.visits, '회'], ['식당 상세를 본 방문', now.detail_visits, '회'], ['길찾기 · 전화 · 예약을 누른 방문', now.action_visits, '회']]} />
           {data.actions.length > 0 && <Facts rows={data.actions.map((a) => [ACTION_NAMES[a.key] ?? a.key, `${count(a.count)}회`])} />}
-        </Card>
-        <Card title="회원이 되는 흐름">
-          <Facts rows={[
-            ['로그인 화면을 본 방문', `${count(now.login_visits)}회`],
-            ['회원의 방문', `${count(now.member_visits)}회`, '가입한 뒤 다시 온 것도 들어 있습니다'],
-          ]} />
         </Card>
       </div>
     </>

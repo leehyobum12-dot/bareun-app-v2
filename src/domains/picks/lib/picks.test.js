@@ -4,6 +4,7 @@ import { test } from 'node:test'
 import { ballotPath, ballotRegions, countVotes, isPickId, readBallotHash, regionCode, regionCodes } from './ballot.js'
 import { PROVINCES } from '../../restaurant/lib/regions.js'
 import { draw, isDrawable } from './draw.js'
+import { menuPath, readMenuHash, spinPath } from './menu.js'
 
 const store = (id, lat = 33.5, kind = 'rice') => ({ id, lat, lng: 126.5, kind })
 const run = (over) => draw({ pool: [], slots: [], seen: new Set(), kindOf: (s) => s.kind, random: () => 0, ...over }).map((s) => s.id)
@@ -60,4 +61,20 @@ test('표를 세고, 혼자 가장 많을 때만 앞선 곳을 알린다', () =>
   assert.equal(countVotes([vote([1]), vote([2])], 2).top, -1)
   assert.equal(countVotes([vote([1])], 2).top, -1)
   assert.equal(countVotes([], 2).top, -1)
+})
+
+test('메뉴 투표 링크에서 음식을 읽고, 잘리거나 모르는 음식이 있으면 거른다', () => {
+  const read = (path) => readMenuHash(new URL(path, 'https://a.b').hash)
+  assert.deepEqual(read(menuPath('x', ['rice', 'soup'])), ['rice', 'soup'])
+  for (const hash of ['', '#', '#rice', '#rice.', '#rice.rice', '#rice.sou', '#rice.soup.meat.fish.jajang.sushi']) assert.equal(readMenuHash(hash), null, hash)
+})
+
+test('돌리기는 고른 음식 안에서 고르게 나오고, 같은 음식에 잇달아 머물지 않는다', () => {
+  for (const dishes of [['a', 'b'], ['a', 'b', 'c'], [...'abcdefghij']]) {
+    dishes.forEach((dish, i) => {
+      const path = spinPath(dishes, () => (i + 0.5) / dishes.length)
+      assert.equal(path.at(-1), dish)
+      assert.ok(path.every((d, n) => dishes.includes(d) && d !== path[n - 1]))
+    })
+  }
 })

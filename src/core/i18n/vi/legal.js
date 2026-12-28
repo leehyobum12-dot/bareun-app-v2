@@ -251,8 +251,8 @@ export const legal = {
     'Các mục về nhật ký bữa ăn áp dụng từ ngày tính năng này bắt đầu được cung cấp.',
   '식당 저장과 밥도장 관련 항목은 그 기능을 제공하기 시작한 날부터 적용됩니다.':
     'Các mục về lưu quán và con dấu bữa ăn áp dụng từ ngày bắt đầu cung cấp tính năng đó.',
-  '같이 고르기 투표에 참여할 때(선택): 직접 적은 이름이나 별명, 몇 번째 식당을 골랐는지, 투표한 때, 그 투표에서만 쓰는 임의 번호. 회원 번호와 잇지 않으며, 어느 식당인지는 서버로 보내지 않습니다. 이름과 고른 것은 링크를 가진 사람에게 보입니다.':
-    'Khi tham gia bình chọn Cùng chọn (tùy chọn): tên hoặc biệt danh bạn nhập, bạn chọn quán thứ mấy, thời điểm bình chọn, số ngẫu nhiên chỉ dùng cho cuộc bình chọn đó. Không gắn với số thành viên và không gửi lên máy chủ đó là quán nào. Người có liên kết thấy được tên và lựa chọn.',
+  '같이 고르기 투표에 참여할 때(선택): 직접 적은 이름이나 별명, 몇 번째 식당이나 음식을 골랐는지, 투표한 때, 그 투표에서만 쓰는 임의 번호. 회원 번호와 잇지 않으며, 어느 식당이나 음식인지는 서버로 보내지 않습니다. 이름과 고른 것은 링크를 가진 사람에게 보입니다.':
+    'Khi tham gia bình chọn Cùng chọn (tùy chọn): tên hoặc biệt danh bạn nhập, bạn chọn quán hoặc món thứ mấy, thời điểm bình chọn, số ngẫu nhiên chỉ dùng cho cuộc bình chọn đó. Không gắn với số thành viên và không gửi lên máy chủ đó là quán hoặc món nào. Người có liên kết thấy được tên và lựa chọn.',
   '같이 고르기 투표 결과 보여 주기':
     'Hiển thị kết quả bình chọn Cùng chọn',
   '같이 고르기 투표는 만든 지 7일이 지나면 볼 수 없게 되고, 하루 안에 이름과 함께 지웁니다. 그 전에도 고른 것을 모두 풀어 자기 표를 거둘 수 있습니다.':

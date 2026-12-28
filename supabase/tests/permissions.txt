@@ -30,6 +30,7 @@
 비회원 기능   public.app_state()
 비회원 기능   public.auto_create_verification_request()
 비회원 기능   public.can_see_news_photo(text)
+비회원 기능   public.data_dates()
 비회원 기능   public.group_pick(uuid,uuid)
 비회원 기능   public.guard_restaurant_owner_update()
 비회원 기능   public.handle_new_user()

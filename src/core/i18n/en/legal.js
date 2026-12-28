@@ -252,8 +252,8 @@ export const legal = {
     'The items about the meal diary apply from the day the feature becomes available.',
   '식당 저장과 밥도장 관련 항목은 그 기능을 제공하기 시작한 날부터 적용됩니다.':
     'The items on saved restaurants and stamps apply from the day we start offering the feature.',
-  '같이 고르기 투표에 참여할 때(선택): 직접 적은 이름이나 별명, 몇 번째 식당을 골랐는지, 투표한 때, 그 투표에서만 쓰는 임의 번호. 회원 번호와 잇지 않으며, 어느 식당인지는 서버로 보내지 않습니다. 이름과 고른 것은 링크를 가진 사람에게 보입니다.':
-    "When you join a Choose Together vote (optional): the name or nickname you type, which numbered option you chose, when you voted, and a random number used only for that vote. It isn't linked to your member number, and we don't receive which restaurants the options are. Anyone with the link can see names and choices.",
+  '같이 고르기 투표에 참여할 때(선택): 직접 적은 이름이나 별명, 몇 번째 식당이나 음식을 골랐는지, 투표한 때, 그 투표에서만 쓰는 임의 번호. 회원 번호와 잇지 않으며, 어느 식당이나 음식인지는 서버로 보내지 않습니다. 이름과 고른 것은 링크를 가진 사람에게 보입니다.':
+    "When you join a Choose Together vote (optional): the name or nickname you type, which numbered option you chose, when you voted, and a random number used only for that vote. It isn't linked to your member number, and we don't receive which restaurants or foods the options are. Anyone with the link can see names and choices.",
   '같이 고르기 투표 결과 보여 주기':
     "Showing the results of Choose Together votes",
   '같이 고르기 투표는 만든 지 7일이 지나면 볼 수 없게 되고, 하루 안에 이름과 함께 지웁니다. 그 전에도 고른 것을 모두 풀어 자기 표를 거둘 수 있습니다.':

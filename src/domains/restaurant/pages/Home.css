@@ -1206,6 +1206,27 @@ body:has(.home--chat) .toast-stack {
   text-decoration: underline;
   text-underline-offset: 3px;
 }
+/* 공공 지정·나트륨 아래: 인증 명단 날짜와 출처 */
+.rd-source {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 12px;
+  margin: 8px 0 0;
+  font-size: var(--text-xs);
+  color: var(--ink-500);
+}
+.rd-source button {
+  min-height: var(--touch-sm);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ink-700);
+  font-size: inherit;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
 .rd-note {
   margin: 4px 0 0;
   font-size: var(--text-xs);

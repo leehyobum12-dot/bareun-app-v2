@@ -1,4 +1,5 @@
 import { useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
 import { useModalA11y } from '@/shared/hooks/useModalA11y'
 import { isUsageOff, setUsageOff } from '@/core/lib/usage'
 import Button from './Button'
@@ -27,15 +28,16 @@ const heading = (text) => {
 
 // 약관·면책 전문을 보여주는 공용 모달.
 // doc: { title, sections: [{ heading?, paragraphs?, list? }], usageSwitch? }
-export default function LegalModal({ doc, onClose }) {
+// above: 가게 상세처럼 다른 창 안에서 열 때. body에 붙이고 그 창(1800)보다 위에 둔다
+export default function LegalModal({ doc, onClose, above = false }) {
   const sheetRef = useRef(null)
   const closeRef = useRef(null)
   useModalA11y(sheetRef, onClose, { initialFocusRef: closeRef })
 
   if (!doc) return null
 
-  return (
-    <div className="legal-overlay" onClick={onClose}>
+  const modal = (
+    <div className={`legal-overlay${above ? ' legal-overlay--above' : ''}`} onClick={onClose}>
       <div
         className="legal-sheet"
         ref={sheetRef}
@@ -76,4 +78,5 @@ export default function LegalModal({ doc, onClose }) {
       </div>
     </div>
   )
+  return above ? createPortal(modal, document.body) : modal
 }

@@ -133,6 +133,7 @@ export const RestaurantApi = {
 
   /** 사장님이 알린 오늘 영업과 최근 소식, 공공 자료의 영업시간과 가격, 손님이 알려 준 메뉴 */
   getBoard: (id) => rpc('store_board', { p_store: id }, tr('가게 소식을 불러오지 못했습니다.')),
+  getDataDates: () => rpc('data_dates', undefined, tr('가게 소식을 불러오지 못했습니다.')),
   getEvents: (id) => rpc('store_events_now', { p_store: id }, tr('가게 소식을 불러오지 못했습니다.')),
   /** 행사가 있는 가게. { 식당 번호: 행사 } */
   listEvents: () => rpc('stores_with_events', undefined, tr('가게 소식을 불러오지 못했습니다.')),
