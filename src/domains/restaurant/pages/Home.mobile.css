@@ -221,7 +221,7 @@
   .m-table-top {
     position: relative;
     /* 낮은 휴대폰에서도 아래 단추까지 한눈에 보이게 화면 높이에 맞춰 줄인다 */
-    width: clamp(230px, 100dvh - 496px, min(360px, 100vw - 32px));
+    width: clamp(230px, 100dvh - 560px, min(360px, 100vw - 32px));
     aspect-ratio: 1;
     margin: 0 auto;
   }
@@ -280,6 +280,8 @@
     box-shadow: none;
   }
   .m-table-end {
+    display: grid;
+    gap: 8px;
     padding: 0 20px;
   }
   .m-table-all {
@@ -374,6 +376,17 @@
   }
   .m-row-dish .dish {
     width: 100%;
+  }
+  .m-row-dish--photo {
+    padding: 0;
+    overflow: hidden;
+  }
+  .m-row-photo {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 1;
+    object-fit: cover;
   }
   .m-row-body {
     flex: 1;

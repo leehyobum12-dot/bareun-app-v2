@@ -8,6 +8,7 @@ const photos = () => supabase.storage.from('news_photos')
 
 export const FeedApi = {
   store: (storeId) => rpc('store_feed', { p_store: storeId }, tr('가게 소식을 불러오지 못했습니다.')),
+  covers: () => rpc('store_covers', undefined, tr('사진을 불러오지 못했습니다.')),
   follow: (storeId, on) => rpc('follow_store', { p_store: storeId, p_on: on }, tr('저장하지 못했습니다. 잠시 후 다시 시도해 주세요.')),
   mine: () => rpc('my_follows', {}, tr('팔로우한 사장님을 불러오지 못했습니다.')),
   see: () => rpc('see_follows', {}, tr('저장하지 못했습니다. 잠시 후 다시 시도해 주세요.')),
