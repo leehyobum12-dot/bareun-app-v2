@@ -3,9 +3,9 @@
     align-items: center;
     justify-content: space-between;
     padding: 16px 20px;
-    background: var(--sun-400);
+    background: var(--surface);
     /* 태블릿·PC에서 가운데 폭을 넘어 화면 끝까지 같은 색으로 이어지게 */
-    box-shadow: 0 0 0 100vmax var(--sun-400);
+    box-shadow: 0 0 0 100vmax var(--surface);
     clip-path: inset(0 -100vmax)
 }
 

@@ -1,5 +1,5 @@
 /* 휴대폰: 위에 상차림, 아래에 로그인. 넓은 화면·가로 화면: 좌우로 나눈다 */
-.login{min-height:100dvh;display:flex;flex-direction:column;background:var(--sun-400)}
+.login{min-height:100dvh;display:flex;flex-direction:column;background:var(--surface)}
 .login-hero{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px;
   padding:calc(24px + env(safe-area-inset-top)) 28px 28px}
 .login-hero{position:relative}

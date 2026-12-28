@@ -16,7 +16,7 @@
 .di-week{padding:4px 0;font-size:var(--text-xs)}
 .di-days{margin-bottom:14px;font-size:var(--text-sm)}
 .di-days li{display:grid;place-items:center;height:50px}
-.di-days .now{border-radius:var(--r-sm);background:var(--sun-200);color:var(--ink-900);font-weight:700}
+.di-days .now{border-radius:var(--r-sm);background:var(--gray-100);color:var(--ink-900);font-weight:700}
 .di-days .later{color:var(--ink-300)}
 .di-days button{position:relative;width:100%;max-width:50px;height:50px;padding:0;border:0;background:none}
 .di-days .dish{display:block;width:42px;height:42px;margin:auto;max-width:100%}
@@ -38,7 +38,7 @@
 .di-store em{font-size:var(--text-sm);font-style:normal;font-weight:700;color:var(--brand-600)}
 .di-gone .dish{filter:grayscale(1);opacity:.5}
 .di-memo,.di-write{display:block;width:100%;min-height:var(--touch-md);margin-top:12px;border-radius:var(--r-md)}
-.di-memo{padding:12px 14px;border:0;background:var(--sun-50);color:var(--ink-900);text-align:left}
+.di-memo{padding:12px 14px;border:0;background:var(--gray-50);color:var(--ink-900);text-align:left}
 .di-memo span{display:block;overflow-wrap:anywhere}
 .di-memo small{font-size:var(--text-xs);font-weight:700;color:var(--ink-500)}
 .di-write{border:1.5px dashed var(--line-strong);background:none;color:var(--ink-500);font-size:var(--text-sm);font-weight:700}

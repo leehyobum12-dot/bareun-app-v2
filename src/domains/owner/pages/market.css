@@ -1,6 +1,6 @@
 /* 가게 물건 거래 */
 .mk-stack{display:flex;flex-direction:column;gap:14px}
-.mk-notice{padding:14px 16px;border-radius:var(--r-md);background:var(--sun-100);font-size:var(--text-sm);word-break:keep-all}
+.mk-notice{padding:14px 16px;border-radius:var(--r-md);background:var(--gray-100);font-size:var(--text-sm);word-break:keep-all}
 .mk-notice p{margin:0}
 .mk-notice button{min-height:var(--touch-sm);padding:0;border:0;background:none;color:var(--brand-700);font-weight:700;text-decoration:underline}
 .mk-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));gap:12px}
@@ -21,7 +21,7 @@
 .mk-facts dd{margin:0;font-weight:600;word-break:keep-all;white-space:pre-line;overflow-wrap:anywhere}
 .mk-photos{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory}
 .mk-photos img{flex:none;max-width:min(100%,520px);height:260px;border-radius:var(--r-md);object-fit:contain;background:var(--neutral-100);scroll-snap-align:start}
-.mk-warn{padding:16px;border-radius:var(--r-md);background:var(--sun-50);word-break:keep-all}
+.mk-warn{padding:16px;border-radius:var(--r-md);background:var(--gray-50);word-break:keep-all}
 .mk-warn h2{margin:0 0 8px;font-size:var(--text-base)}
 .mk-warn p{margin:0 0 10px}
 .mk-warn ul,.mk-ban ul,.mk-summary{margin:0;padding-left:20px;font-size:var(--text-sm)}
