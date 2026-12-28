@@ -32,7 +32,7 @@ function SealGrid({ list, name }) {
     <ul className="seal-grid">
       {list.map((s) => (
         <li key={s.key} className={s.done ? 'on' : ''}>
-          <Seal name={name ?? s.key} level={s.level} seed={s.key} on={s.done} />
+          <Seal name={name ?? s.key} level={s.level} on={s.done} />
           <strong>{s.name}<span className="sr-only">{s.done ? tr(' 받음') : tr(' 아직 못 받음')}</span></strong>
           <small>{s.text}</small>
         </li>
@@ -70,7 +70,7 @@ export default function Stamps() {
           <p className="stamps-wait" role="status">{tr('불러오는 중이에요.')}</p>
         ) : (
           <>
-            <GradeCard grade={gradeOf(data)} />
+            <GradeCard grade={gradeOf(data)} marks={!wide} />
             {/* 휴대폰은 모은 도장을 먼저 보여 준다 */}
             {!wide && collected}
 
@@ -83,7 +83,7 @@ export default function Stamps() {
                 </p>
               </div>
               <ol className={wide ? 'st-cells' : 'seal-cells'} aria-label={tr('{MONTH_GOAL}곳 가운데 {have}곳', { MONTH_GOAL, have: Math.min(goal.have, MONTH_GOAL) })}>
-                {Array.from({ length: MONTH_GOAL }, (_, i) => <li key={i} className={goal.have > i ? 'on' : ''}>{wide ? <i>{goal.have > i ? <Icon name="check" size={22} /> : i + 1}</i> : <Seal name="first" seed={`goal${i}`} on={goal.have > i} />}</li>)}
+                {Array.from({ length: MONTH_GOAL }, (_, i) => <li key={i} className={goal.have > i ? 'on' : ''}>{wide ? <i>{goal.have > i ? <Icon name="check" size={22} /> : i + 1}</i> : <Seal name="first" on={goal.have > i} />}</li>)}
               </ol>
               {goal.have < MONTH_GOAL && <button type="button" className="st-find" onClick={() => navigate('/')}>{tr('새 식당 찾아보기')}</button>}
             </section>

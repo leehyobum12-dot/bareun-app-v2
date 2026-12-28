@@ -25,7 +25,7 @@ export default function VisitBoard({ storeId, stamps, seals }) {
       {visits < REGULAR[0] && (
         <ol className={seals ? 'seal-cells' : 'st-cells'}>
           {CELLS.map((n) => (
-            <li key={n} className={visits >= n ? 'on' : ''}>{seals ? <Seal name={n === REGULAR[0] ? 'regular' : 'first'} seed={`${n}`} on={visits >= n} /> : <i>{visits >= n ? <Icon name="check" size={22} /> : n}</i>}{tr('{n}번째', { n })}</li>
+            <li key={n} className={visits >= n ? 'on' : ''}>{seals ? <Seal name={n === REGULAR[0] ? 'regular' : 'first'} on={visits >= n} /> : <i>{visits >= n ? <Icon name="check" size={22} /> : n}</i>}{tr('{n}번째', { n })}</li>
           ))}
         </ol>
       )}
