@@ -1,0 +1,181 @@
+/* 휴대폰의 밥도장 그림과 그것을 놓는 자리. PC는 stamps.css의 .stamp를 그대로 쓴다 */
+.seal {
+  --seal-paper: var(--surface);
+  display: block;
+  width: 96px;
+  height: 96px;
+  color: var(--gray-300);
+}
+.seal.on {
+  color: var(--brand-600);
+}
+.seal-body {
+  fill: currentColor;
+}
+.seal-cut {
+  fill: var(--seal-paper);
+}
+.seal-tag { /* 단계 숫자 자리. 둘레 무늬와 붙지 않게 인주 테두리를 둔다 */
+  fill: var(--seal-paper);
+  stroke: currentColor;
+  stroke-width: 4;
+}
+.seal-line {
+  fill: none;
+  stroke: var(--seal-paper);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.seal-ink {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+}
+.seal-level {
+  fill: currentColor;
+  font-size: 14px; /* 그림(viewBox 100) 안의 크기라 글자 크기 설정과 상관없다 */
+  font-weight: 700;
+}
+.seal:not(.on) .seal-level {
+  fill: var(--ink-500);
+}
+.seal-specks {
+  fill: var(--seal-paper);
+  opacity: .7;
+}
+
+/* ── 내 밥도장 ── */
+.seal-grid {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 22px 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  text-align: center;
+}
+.seal-grid + .stamps-hint {
+  margin-top: 20px;
+}
+.seal-grid li {
+  width: 33.333%;
+  padding: 0 3px;
+}
+.seal-grid .seal {
+  width: min(96px, 100%);
+  height: auto;
+  margin: 0 auto 10px;
+}
+/* 손으로 찍은 것처럼 조금씩 기울인다 */
+.seal-grid li:nth-child(3n + 1) .seal.on {
+  transform: rotate(-7deg);
+}
+.seal-grid li:nth-child(3n + 2) .seal.on {
+  transform: rotate(4deg);
+}
+.seal-grid li:nth-child(3n) .seal.on {
+  transform: rotate(-3deg);
+}
+.seal-grid strong,
+.seal-grid small {
+  display: block;
+  line-height: 1.4;
+  word-break: keep-all;
+  overflow-wrap: anywhere; /* 띄어쓰기가 없는 일본어와 중국어가 옆 칸을 덮지 않게 */
+}
+.seal-grid strong {
+  font-size: var(--text-sm);
+  color: var(--ink-500);
+}
+.seal-grid .on strong {
+  color: var(--ink-900);
+}
+.seal-grid small {
+  font-size: var(--text-xs);
+  color: var(--ink-500);
+}
+
+/* ── 가게 상세와 이번 달 목표의 도장 칸 ── */
+.seal-cells {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  margin: 14px 0 12px;
+  padding: 0;
+  list-style: none;
+  text-align: center;
+  font-size: var(--text-xs);
+  color: var(--ink-500);
+}
+.seal-cells .seal {
+  width: 72px;
+  height: 72px;
+  margin: 0 auto 6px;
+}
+.seal-cells li:nth-child(odd) .seal.on {
+  transform: rotate(-6deg);
+}
+.seal-cells li:nth-child(even) .seal.on {
+  transform: rotate(5deg);
+}
+.st-board .seal {
+  --seal-paper: var(--gray-50);
+}
+.st-goal:has(.seal-cells) .stamps-hint {
+  overflow-wrap: anywhere;
+}
+.st-goal .seal-cells {
+  grid-template-columns: repeat(2, 52px);
+  gap: 6px;
+  margin: 0;
+}
+.st-goal .seal-cells .seal {
+  width: 52px;
+  height: 52px;
+  margin: 0;
+}
+.seal-head {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 8px;
+}
+.seal-head .seal {
+  flex: none;
+  width: 84px;
+  height: 84px;
+  transform: rotate(-6deg);
+}
+.seal-head strong {
+  display: block;
+  font-size: var(--text-base);
+  font-weight: 700;
+  word-break: keep-all;
+}
+
+/* ── 방금 찍은 도장: 한 번 눌러 찍는다 ── */
+.seal-press {
+  width: 128px;
+  height: 128px;
+  margin: 0 auto 14px;
+  transform: rotate(-6deg);
+  animation: seal-press var(--dur-slow) var(--ease-standard) .12s both;
+}
+.seal-press ~ :is(h2, .di-news) {
+  text-align: center;
+}
+@keyframes seal-press {
+  from {
+    opacity: 0;
+    transform: rotate(-6deg) scale(1.5);
+  }
+  60% {
+    opacity: 1;
+    transform: rotate(-6deg) scale(.96);
+  }
+  to {
+    opacity: 1;
+    transform: rotate(-6deg);
+  }
+}

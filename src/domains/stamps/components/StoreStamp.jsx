@@ -14,7 +14,7 @@ export default function StoreStamp({ store, onJoin }) {
     <section className="st-store" aria-label={tr('저장과 다녀온 기록')}>
       <SaveKinds store={store} stamps={stamps} onJoin={onJoin} />
       <VisitButton block storeId={store.id} stamps={stamps} onJoin={onJoin} />
-      <VisitBoard storeId={store.id} stamps={stamps} />
+      <VisitBoard seals storeId={store.id} stamps={stamps} />
     </section>
   )
 }

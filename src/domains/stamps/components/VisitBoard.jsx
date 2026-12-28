@@ -2,13 +2,14 @@
 import { Link } from 'react-router-dom'
 import Icon from '@/shared/ui/Icon'
 import { gradeOf, REGULAR } from '../lib/stamps'
+import Seal from './mobile/Seal'
 import './stamps.css'
 import { tr } from '@/core/i18n'
 
 const CELLS = [1, 2, 3]
 
-/** stamps: useStamps()의 값 */
-export default function VisitBoard({ storeId, stamps }) {
+/** stamps: useStamps()의 값. seals: 휴대폰은 칸을 도장 그림으로 채운다 */
+export default function VisitBoard({ storeId, stamps, seals }) {
   const { data, busy, keep, removeVisit } = stamps
   const visits = data?.places.find((p) => p.id === storeId)?.visits ?? 0
   if (!visits) return null
@@ -16,13 +17,15 @@ export default function VisitBoard({ storeId, stamps }) {
   const today = data.recent.find((v) => v.store.id === storeId && v.on === data.today)
   const grade = gradeOf(data)
   const next = REGULAR.find((n) => visits < n)
+  const level = REGULAR.filter((n) => visits >= n).pop()
+  const title = level ? tr('단골 도장을 받았어요 · {visits}번', { visits }) : tr('{visits}번 다녀왔어요', { visits })
   return (
     <div className="st-board">
-      <strong>{visits >= REGULAR[0] ? tr('단골 도장을 받았어요 · {visits}번', { visits }) : tr('{visits}번 다녀왔어요', { visits })}</strong>
+      {seals && level ? <div className="seal-head"><Seal name="regular" level={level} /><strong>{title}</strong></div> : <strong>{title}</strong>}
       {visits < REGULAR[0] && (
-        <ol className="st-cells">
+        <ol className={seals ? 'seal-cells' : 'st-cells'}>
           {CELLS.map((n) => (
-            <li key={n} className={visits >= n ? 'on' : ''}><i>{visits >= n ? <Icon name="check" size={22} /> : n}</i>{tr('{n}번째', { n })}</li>
+            <li key={n} className={visits >= n ? 'on' : ''}>{seals ? <Seal name={n === REGULAR[0] ? 'regular' : 'first'} seed={`${n}`} on={visits >= n} /> : <i>{visits >= n ? <Icon name="check" size={22} /> : n}</i>}{tr('{n}번째', { n })}</li>
           ))}
         </ol>
       )}

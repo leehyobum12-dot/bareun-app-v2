@@ -96,6 +96,16 @@ export function visitNews(before, after) {
   ].filter(Boolean).join(' ') || tr('다녀온 기록을 남겼어요.')
 }
 
+/** 방금 찍은 도장 그림. 새로 받거나 오른 것이 있으면 그 도장, 없으면 밥그릇 (components/mobile/Seal.jsx) */
+export function newSeal(before, after) {
+  const old = [...countStamps(before).list, ...guideBadges(before)]
+  const isNew = (s) => s.done && s.level !== old.find((o) => o.key === s.key && o.done)?.level
+  const stamp = countStamps(after).list.find((s, i) => s.done && (!old[i].done || isNew(s)))
+  if (stamp) return { name: stamp.key, level: stamp.level }
+  const guide = guideBadges(after).find(isNew)
+  return guide ? { name: 'guide', level: guide.level } : { name: 'first' }
+}
+
 /** 방금 새로 받거나 한 단계 오른 도장의 이름 */
 export function newStamps(before, after) {
   const old = countStamps(before).list
