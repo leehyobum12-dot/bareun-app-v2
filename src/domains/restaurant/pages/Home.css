@@ -28,7 +28,7 @@
   gap: 12px;
   height: var(--header-h);
   padding: env(safe-area-inset-top) var(--gap) 0;
-  background: var(--surface);
+  background: var(--signature);
   transition: box-shadow var(--dur-base) var(--ease-standard);
 }
 .home-header.scrolled {
@@ -112,17 +112,17 @@
   padding: 0 14px;
   border: 0;
   border-radius: 999px;
-  background: var(--gray-100);
+  background: var(--surface);
   color: var(--ink-900);
   font-size: min(var(--text-sm), 19px);
   font-weight: 700;
   white-space: nowrap;
 }
 .home-mypage:hover {
-  background: var(--gray-200);
+  background: var(--gray-50);
 }
 
-/* ── 인사말 ── 바탕색을 그대로 써서 흰 머리말과 나뉘고, 그 위의 흰 단추가 보인다 */
+/* ── 인사말 ── 바탕색을 그대로 써서 노란 머리말과 나뉘고, 그 위의 흰 단추가 보인다 */
 .guide {
   padding: 16px var(--gap) 48px;
 }
