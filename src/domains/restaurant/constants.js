@@ -31,6 +31,13 @@ export const CERT_FILTERS = [
   { label: '나트륨 줄이기', value: '나트륨줄이기' },
 ]
 
+/** 지도와 목록의 조건 묶음. key는 filterStore의 이름이고, 한 묶음에서 여러 개를 고를 수 있다 */
+export const FILTER_GROUPS = [
+  { key: 'food', name: '음식', options: FOODS.map(({ name, dish }) => ({ value: name, label: name, dish })) },
+  { key: 'storeKind', name: '가게 종류', options: STORE_KINDS },
+  { key: 'cert', name: '인증', options: CERT_FILTERS.map((c) => ({ ...c, icon: 'shield' })) },
+]
+
 /*
  * [보안 계약] 손님 공개 조회용 컬럼 화이트리스트
  *

@@ -288,11 +288,6 @@
 .locate.on .locate-more {
   color: inherit;
 }
-.foodbar {
-  align-items: center;
-  margin-top: 6px;
-  padding: 6px var(--gap) 0;
-}
 .chip.chip-food {
   display: inline-flex;
   align-items: center;
@@ -323,11 +318,6 @@
 }
 .rd-sub .kind-tag {
   margin-left: 8px;
-}
-.chips-row {
-  display: flex;
-  flex: none;
-  gap: 8px;
 }
 .chip-cert {
   display: inline-flex;
@@ -1315,8 +1305,7 @@ body:has(.home--chat) .toast-stack {
     border-radius: 0 0 var(--r-xl) 0;
   }
   /* 검색창만 따라다니고, 필터는 마우스로도 다 보이게 줄을 바꿔 모두 펼친다 */
-  .home--split .home-controls,
-  .home--split .chips-row {
+  .home--split .home-controls {
     display: contents;
   }
   .home--split .search {
@@ -1325,7 +1314,6 @@ body:has(.home--chat) .toast-stack {
     z-index: 5;
     margin-top: -28px;
   }
-  .home--split .foodbar,
   .home--split .filterbar {
     flex-wrap: wrap;
     margin-top: 10px;
@@ -1392,7 +1380,6 @@ body:has(.home--chat) .toast-stack {
     height: 44px;
     margin-right: 0;
   }
-  .map-stage .foodbar,
   .map-stage .filterbar {
     flex: 1;
     min-width: 0;

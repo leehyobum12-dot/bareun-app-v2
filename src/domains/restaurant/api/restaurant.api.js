@@ -3,7 +3,7 @@
 import { from, rpc, run } from '@/core/lib/api';
 import { PAGE_SIZE, RESTAURANT_PUBLIC_COLUMNS } from '../constants';
 import { searchColumns, searchWords, spellings } from '../lib/search';
-import { containsPattern, orIlikePattern, orArrayLiteral } from '@/shared/utils/postgrestSearch';
+import { orIlikePattern, orArrayLiteral } from '@/shared/utils/postgrestSearch';
 import { tr } from '@/core/i18n';
 
 /**
@@ -22,14 +22,15 @@ function regionConditions(regions) {
 
 /**
  * 지역·음식·가게 종류·인증·회피 태그·키워드 필터 공통 적용.
+ * 음식·가게 종류·인증은 여러 개일 수 있다. 같은 묶음에서는 하나만 맞아도 되고, 묶음끼리는 모두 맞아야 한다.
  * 사용자 입력은 LIKE 와일드카드와 or() 구분자로 해석되지 않게 이스케이프한다.
  */
 function applySearchFilters(q, filters) {
   if (filters.regions) q = q.or(regionConditions(filters.regions));
   if (filters.emd) q = q.eq('emd', filters.emd);
-  if (filters.food) q = q.eq('food_kind', filters.food);
-  if (filters.storeKind) q = q.eq('store_kind', filters.storeKind);
-  if (filters.cert) q = q.ilike('certs', containsPattern(filters.cert));
+  if (filters.food) q = q.in('food_kind', filters.food);
+  if (filters.storeKind) q = q.in('store_kind', filters.storeKind);
+  if (filters.cert) q = q.or(filters.cert.map((c) => `certs.ilike.${orIlikePattern(c)}`).join(','));
   if (filters.avoidTags?.length) {
     q = q.or(`avoid_tags.is.null,avoid_tags.not.ov.${orArrayLiteral(filters.avoidTags)}`);
   }

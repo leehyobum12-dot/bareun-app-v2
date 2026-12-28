@@ -44,6 +44,7 @@ function pick(rows, url) {
   return rows.filter((row) => {
     for (const [key, value] of url.searchParams) {
       if (value.startsWith('eq.') && String(row[key]) !== value.slice(3)) return false
+      if (value.startsWith('in.(') && !value.slice(4, -1).replaceAll('"', '').split(',').includes(String(row[key]))) return false
     }
     if (sigungu.length && !sigungu.includes(row.sigungu)) return false
     return !words.length || words.some((w) => Object.values(row).join(' ').includes(w))
