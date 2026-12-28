@@ -117,6 +117,9 @@ export default function Home() {
   const { mapPicks, clearMapPicks, setRegions: setChatRegions } = useChatStore();
 
   // [useState] 필터 외 UI 상태
+  // 손님이 가입 안내 띠를 닫으면 이 창에서는 다시 보이지 않고, 그 자리를 내용에 돌려준다
+  const [dockClosed, setDockClosed] = useState(() => sessionStorage.getItem('chat-dock-closed') === '1');
+  const closeDock = () => { sessionStorage.setItem('chat-dock-closed', '1'); setDockClosed(true); };
   const [area, setArea] = useState(null); // 손님이 지도를 움직인 뒤 보이는 식당 { ids, spot }. 전체를 보는 중이면 null
   const [view, setView] = useState(null); // 손님이 지도를 움직여 보고 있는 곳 { center, radius, zoom }
   const [pointed, setPointed] = useState(null); // PC 목록에서 마우스를 올리거나 고른 식당. 지도에서 그 핀을 키워 보여 준다
@@ -372,6 +375,7 @@ export default function Home() {
   const browse = Boolean(location.state?.browse);
   const openPicker = (province) => { if (!picking) navigate('/', { state: { pick: true, province, fromApp: true, browse } }); };
   const chatOff = useAppState().off.chat; // 관리자가 채팅을 꺼 두면 안내 글이 들어 있다
+  const dock = CHAT_ENABLED && !(dockClosed && !user && chatOff === undefined);
   const chatOpen = CHAT_ENABLED && chatOff === undefined && Boolean(user) && Boolean(location.state?.chat);
   const openChat = () => { if (!chatOpen) navigate('/', { state: { chat: true, fromApp: true, browse } }); };
   // 가입해야 쓰는 기능(MEMBER_FEATURES)을 눌렀을 때
@@ -687,7 +691,7 @@ export default function Home() {
 
   return (
     <MobileFrame as="main" wide>
-      <div className={`home ${wide ? 'home--split' : 'home--map'} ${CHAT_ENABLED ? 'home--chat' : ''} ${mapPicks ? 'home--picks' : ''} ${routeStore ? 'home--route' : ''}`} style={wide ? undefined : { '--peek-h': `${lifted}px` }}>
+      <div className={`home ${wide ? 'home--split' : 'home--map'} ${dock ? 'home--chat' : ''} ${mapPicks ? 'home--picks' : ''} ${routeStore ? 'home--route' : ''}`} style={wide ? undefined : { '--peek-h': `${lifted}px` }}>
         <header className={`home-header ${scrolled ? 'scrolled' : ''}`}>
           <div className="brand">
             <BrandMark size={38} />
@@ -765,7 +769,7 @@ export default function Home() {
 
         {/* ── AI 채팅 ── */}
         {chatOpen && <ChatPanel avoidTags={filters.avoidTags} diseases={diseases} onOpenStore={openDetail} onClose={closeSheet} />}
-        {CHAT_ENABLED && (chatOff !== undefined ? <ChatDockOff message={chatOff} /> : user ? <ChatDock onOpen={openChat} /> : <ChatDockLocked onJoin={() => join('chat')} />)}
+        {dock && (chatOff !== undefined ? <ChatDockOff message={chatOff} /> : user ? <ChatDock onOpen={openChat} /> : <ChatDockLocked onJoin={() => join('chat')} onClose={closeDock} />)}
       </div>
 
       {picking && (

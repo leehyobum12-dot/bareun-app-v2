@@ -27,6 +27,26 @@ test('상세에서 오늘 소식과 내 방문 기록을 본다', async ({ page,
   await expect(page.getByText('2번 다녀왔어요')).toBeVisible()
 })
 
+test('휴대폰은 다녀오면 방금 찍은 도장을 크게 보여 준다', async ({ page, signIn, db }, { project }) => {
+  test.skip(project.name === 'PC', 'PC는 도장 그림을 띄우지 않는다')
+  await signIn()
+  const store = { ...db.tables.restaurants[1], shown: true }
+  const today = new Date().toLocaleDateString('sv-SE', { timeZone: 'Asia/Seoul' })
+  let visits = 2
+  db.rpc.my_stamps = () => ({ today, keeper: false, saved: [], places: [{ ...store, visits, first: '2026-01-02', last: today }], recent: visits > 2 ? [{ id: 9, on: today, store }] : [], together: [] })
+  db.rpc.add_visit = () => { visits = 3; return null }
+  await page.goto('/r/2')
+  await expect(page.locator('.st-board .seal.on')).toHaveCount(2)
+  await page.getByRole('button', { name: '다녀왔어요' }).click()
+  const sheet = page.getByRole('dialog', { name: '밥은 어땠어요?' })
+  await expect(sheet.locator('.seal-press')).toBeVisible()
+  await expect(sheet).toContainText('단골 도장을 찍었어요!')
+  await sheet.getByRole('button', { name: '나중에' }).click()
+  await expect(page.locator('.seal-head')).toContainText('단골 도장을 받았어요')
+  await page.goto('/stamps')
+  await expect(page.locator('.seal-grid li.on')).toHaveCount(2)
+})
+
 test('마이페이지에서 로그아웃한다', async ({ page, signIn }) => {
   await signIn()
   await page.goto('/mypage')

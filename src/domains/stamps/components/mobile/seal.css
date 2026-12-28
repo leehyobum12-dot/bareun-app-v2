@@ -1,0 +1,140 @@
+/* 휴대폰의 밥도장 그림과 그것을 놓는 자리. PC는 stamps.css의 .stamp를 그대로 쓴다 */
+.seal {
+  display: block;
+  width: 100px;
+  height: auto;
+}
+/* 아직 못 받은 도장은 색이 빠진 채로 자리를 보여 준다 */
+.seal:not(.on) {
+  filter: grayscale(1) brightness(1.3) contrast(.7);
+  opacity: .5;
+}
+
+/* ── 내 밥도장 ── */
+.seal-grid {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 22px 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  text-align: center;
+}
+.seal-grid + .stamps-hint {
+  margin-top: 20px;
+}
+.seal-grid li {
+  width: 33.333%;
+  padding: 0 3px;
+}
+.seal-grid .seal {
+  width: min(100px, 100%);
+  margin: 0 auto 8px;
+}
+.seal-grid strong,
+.seal-grid small {
+  display: block;
+  line-height: 1.4;
+  word-break: keep-all;
+  overflow-wrap: anywhere; /* 띄어쓰기가 없는 일본어와 중국어가 옆 칸을 덮지 않게 */
+}
+.seal-grid strong {
+  font-size: var(--text-sm);
+  color: var(--ink-500);
+}
+.seal-grid .on strong {
+  color: var(--ink-900);
+}
+.seal-grid small {
+  font-size: var(--text-xs);
+  color: var(--ink-500);
+}
+
+/* ── 가게 상세와 이번 달 목표의 도장 칸 ── */
+.seal-cells {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  margin: 14px 0 12px;
+  padding: 0;
+  list-style: none;
+  text-align: center;
+  font-size: var(--text-xs);
+  color: var(--ink-500);
+}
+.seal-cells .seal {
+  width: 76px;
+  margin: 0 auto 6px;
+}
+.st-goal:has(.seal-cells) .stamps-hint {
+  overflow-wrap: anywhere;
+}
+.st-goal .seal-cells {
+  grid-template-columns: repeat(2, 52px);
+  gap: 6px;
+  margin: 0;
+}
+.st-goal .seal-cells .seal {
+  width: 52px;
+  margin: 0;
+}
+.seal-head {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 8px;
+}
+.seal-head .seal {
+  flex: none;
+  width: 88px;
+}
+.seal-head strong {
+  display: block;
+  font-size: var(--text-base);
+  font-weight: 700;
+  word-break: keep-all;
+}
+
+/* ── 방금 찍은 도장: 한 번 눌러 찍는다 ── */
+.seal-press {
+  width: 148px;
+  margin: 0 auto 12px;
+  animation: seal-press var(--dur-slow) var(--ease-standard) .12s both;
+}
+.seal-press ~ :is(h2, .di-news) {
+  text-align: center;
+}
+@keyframes seal-press {
+  from {
+    opacity: 0;
+    transform: scale(1.5);
+  }
+  60% {
+    opacity: 1;
+    transform: scale(.96);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* ── 등급 단계: 체크 대신 반찬이 느는 작은 밥상 ── */
+.gr-steps .grade-mark {
+  display: block;
+  width: 44px;
+  height: 44px;
+  margin: 0 auto 6px;
+}
+.gr-steps li:not(.on) .grade-mark {
+  filter: grayscale(1);
+  opacity: .4;
+}
+.gr-steps [aria-current] .grade-mark {
+  border-radius: 50%;
+  outline: 3px solid var(--surface);
+}
+.gr-steps li:has(.grade-mark) {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}

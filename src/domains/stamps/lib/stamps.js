@@ -7,8 +7,8 @@ import { districtOf, DISTRICTS } from '../../../shared/constants/region.js'
 import { placeName, tr } from '../../../core/i18n/index.js'
 
 export const REGULAR = [3, 5, 10]
-const PLACES = [5, 15, 30]
-const PLACE_NAMES = { 5: '다섯 식당', 15: '열다섯 식당', 30: '서른 식당' }
+export const PLACES = [5, 15, 30]
+const PLACE_NAMES = { 5: '밥집 나들이', 15: '밥집 탐험가', 30: '밥집 박사' }
 
 /** have가 넘은 마지막 단계와 다음 단계 */
 const level = (steps, have) => ({ done: steps.filter((s) => have >= s).pop(), next: steps.find((s) => have < s) })
@@ -94,6 +94,16 @@ export function visitNews(before, after) {
     grade && grade !== gradeOf(before).now && tr('이제 \'{name}\' 등급이에요.', { name: tr(grade.name) }),
     goal && tr('이번 달 목표도 이뤘어요.'),
   ].filter(Boolean).join(' ') || tr('다녀온 기록을 남겼어요.')
+}
+
+/** 방금 찍은 도장 그림. 새로 받거나 오른 것이 있으면 그 도장, 없으면 밥그릇 (components/mobile/Seal.jsx) */
+export function newSeal(before, after) {
+  const old = [...countStamps(before).list, ...guideBadges(before)]
+  const isNew = (s) => s.done && s.level !== old.find((o) => o.key === s.key && o.done)?.level
+  const stamp = countStamps(after).list.find((s, i) => s.done && (!old[i].done || isNew(s)))
+  if (stamp) return { name: stamp.key, level: stamp.level }
+  const guide = guideBadges(after).find(isNew)
+  return guide ? { name: 'guide', level: guide.level } : { name: 'first' }
 }
 
 /** 방금 새로 받거나 한 단계 오른 도장의 이름 */

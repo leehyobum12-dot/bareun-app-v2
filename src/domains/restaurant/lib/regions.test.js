@@ -72,3 +72,11 @@ test('받은 지역인지 안다', () => {
   assert.ok(!covers([{ province: '부산광역시', sigungu: '수영구' }], HAEUNDAE))
   assert.ok(!covers([{ province: '강원특별자치도', sigungu: '고성군' }], NO_SPOT))
 })
+
+test('화면 언어의 이름과 흔히 부르는 곳으로도 찾는다', () => {
+  const regions = [{ province: '서울특별시', sigungu: '중구' }, { province: '서울특별시', sigungu: '강남구' }]
+  const label = (r) => (r.sigungu === '중구' ? 'Seoul Jung-gu' : 'Seoul Gangnam-gu')
+  assert.deepEqual(findRegions(regions, 'Gangnam', label), [regions[1]])
+  assert.deepEqual(findRegions(regions, 'myeong-dong', label), [regions[0]])
+  assert.deepEqual(findRegions(regions, '명동', label), [regions[0]])
+})

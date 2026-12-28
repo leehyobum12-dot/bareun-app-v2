@@ -48,6 +48,15 @@ if (process.env.VERCEL) {
   }
 }
 
+/* 식당 링크 미리보기(core/share/storePreview.js)가 서버에서 읽는다. 앱 파일에 이미 실려 나가는 공개 값이다 */
+const shareConfig = ({ VITE_SUPABASE_URL: url, VITE_SUPABASE_ANON_KEY: key }) =>
+  url && key && {
+    name: 'share-config',
+    generateBundle() {
+      this.emitFile({ type: 'asset', fileName: 'share-config.json', source: JSON.stringify({ url: url.trim(), key: key.trim() }) })
+    },
+  }
+
 /* Cloudflare가 빌드할 때만 assets에 붙일 헤더 파일을 만든다 */
 const cloudflareHeaders = () =>
   process.env.WORKERS_CI && {
@@ -77,6 +86,7 @@ export default defineConfig(({ mode }) => ({
     sponsorSite(loadEnv(mode, process.cwd(), 'VITE_')),
     preconnectData(loadEnv(mode, process.cwd(), 'VITE_')),
     cloudflareHeaders(),
+    shareConfig(loadEnv(mode, process.cwd(), 'VITE_')),
 
     /*
      * [Phase 4] vite-plugin-pwa
