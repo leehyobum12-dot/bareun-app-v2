@@ -4,6 +4,7 @@ import { Outlet, useLocation, useNavigate } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
 import Icon from '@/shared/ui/Icon'
 import MobileFrame from '@/shared/ui/MobileFrame'
+import { OWNER_MARKET_ENABLED } from '@/core/config/env'
 import { statusQuery, todoQuery } from '../api/admin.api'
 import SideNav from './SideNav'
 import '../pages/admin.css'
@@ -23,6 +24,7 @@ const MENU = [
     { to: '/admin/reviews', icon: 'file-check', name: '서류 심사' },
     { to: '/admin/places', icon: 'store', name: '식당 관리' },
     { to: '/admin/local', icon: 'soup', name: '손님 추천' },
+    ...(OWNER_MARKET_ENABLED ? [{ to: '/admin/market', icon: 'bag', name: '가게 물건 거래' }] : []),
   ] },
   { group: '손님', items: [
     { to: '/admin/members', icon: 'users', name: '회원' },

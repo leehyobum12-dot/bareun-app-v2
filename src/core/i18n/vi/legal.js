@@ -445,6 +445,16 @@ export const legal = {
     "Hiển thị lịch chấm công của nhân viên và lịch cá nhân của chủ quán. Không dùng để chọn sản phẩm quảng cáo.",
   '근태 표시와 사장님 일정은 직접 지우거나 가게 연결을 끊거나 탈퇴할 때까지 보관합니다.':
     "Đánh dấu chấm công và lịch của chủ quán được lưu cho đến khi bạn tự xóa, ngắt kết nối quán hoặc xóa tài khoản.",
+  '가게 물건 거래 이용 시(선택): 파는 사장님은 상호, 대표자 이름, 주소, 전화번호, 이메일, 사업자등록번호, 통신판매업 신고번호(신고한 경우), 올린 글과 사진. 사는 사장님은 상호, 전화번호, 연락 요청. 신고한 내용과 차단한 사장님, 이용을 제한한 경우 그 사유와 기간. 올린 글과 사진, 읍·면·동까지의 지역은 게시판을 쓰는 사장님에게 보입니다.':
+    'Khi dùng mục mua bán đồ dùng của quán (không bắt buộc): chủ quán bán cung cấp tên quán, tên người đại diện, địa chỉ, số điện thoại, email, mã số đăng ký kinh doanh, số khai báo kinh doanh bán hàng từ xa (nếu đã khai báo), bài viết và ảnh đã đăng. Chủ quán mua cung cấp tên quán, số điện thoại và yêu cầu liên hệ. Ngoài ra còn có nội dung báo cáo, chủ quán đã chặn và, nếu bị hạn chế sử dụng, lý do và thời hạn. Bài viết, ảnh và khu vực đến cấp eup, myeon, dong được hiển thị cho các chủ quán dùng bảng tin.',
+  '가게 물건 거래 글 보여 주기, 판매자 확인, 연락 이어 주기, 신고와 다툼 처리. 광고 상품을 고르는 데는 쓰지 않습니다.':
+    'Hiển thị bài mua bán đồ dùng của quán, xác minh người bán, kết nối liên hệ, xử lý báo cáo và tranh chấp. Không dùng để chọn sản phẩm quảng cáo.',
+  '가게 물건 거래의 글과 사진은 거래가 끝나거나 지운 뒤 6개월, 연락 기록은 1년, 신고 기록은 처리한 날부터 3년 동안 보관합니다. 탈퇴하면 글을 바로 내리고, 법에 따라 남겨야 하는 기록만 이 기간 동안 따로 보관합니다.':
+    'Bài viết và ảnh mua bán đồ dùng của quán được lưu 6 tháng sau khi giao dịch kết thúc hoặc bài bị xóa, lịch sử liên hệ 1 năm, hồ sơ báo cáo 3 năm kể từ ngày xử lý. Khi bạn xóa tài khoản, bài viết được gỡ ngay và chỉ những hồ sơ luật yêu cầu mới được lưu riêng trong các thời hạn này.',
+  '가게 물건 거래에서 연락 요청을 받아들이면, 동의를 받아 연락하는 상대 사장님 한 명에게 정보를 보여 줍니다. 파는 사장님은 상호, 대표자 이름, 주소, 전화번호, 이메일, 사업자등록번호와 통신판매업 신고번호(신고한 경우)를, 사는 사장님은 상호와 전화번호를 보여 줍니다. 거래 연락과 판매자 확인에만 쓰며, 화면에는 거래가 끝나고 30일까지 보입니다.':
+    'Trong mục mua bán đồ dùng của quán, khi yêu cầu liên hệ được chấp nhận, chúng tôi hiển thị thông tin, với sự đồng ý, cho một chủ quán đang liên hệ. Chủ quán bán hiển thị tên quán, tên người đại diện, địa chỉ, số điện thoại, email, mã số đăng ký kinh doanh và số khai báo kinh doanh bán hàng từ xa (nếu đã khai báo); chủ quán mua hiển thị tên quán và số điện thoại. Thông tin chỉ dùng để liên hệ giao dịch và xác minh người bán, và hiển thị đến 30 ngày sau khi giao dịch kết thúc.',
+  '가게 물건 거래 관련 항목은 그 게시판을 제공하기 시작한 날부터 적용됩니다.':
+    'Các mục về mua bán đồ dùng của quán áp dụng từ ngày bảng tin bắt đầu hoạt động.',
   '사장님 라운지의 근태 달력과 내 일정 관련 항목은 그 화면을 제공하기 시작한 날부터 적용됩니다.':
     "Các mục về lịch chấm công và Lịch của tôi trong khu dành cho chủ quán được áp dụng từ ngày các màn hình đó được cung cấp.",
   '식당 사진: 한국관광공사 서버에서 받습니다. 사진이 있는 식당을 열면 사용자의 브라우저에서 IP 주소가 전달됩니다.': 'Ảnh quán ăn: được tải từ máy chủ của Tổng cục Du lịch Hàn Quốc. Khi bạn mở một quán có ảnh, trình duyệt của bạn gửi địa chỉ IP.',

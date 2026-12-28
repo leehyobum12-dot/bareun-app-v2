@@ -301,6 +301,100 @@ select t.allowed('admin', '멈춤 풀기', format('select public.admin_unblock_m
 select t.allowed('owner', '풀린 뒤 가게 소식', $$select public.add_store_news('70000000-0000-4000-8000-000000000005', 2, '소식')$$);
 select t.allowed('owner', '풀린 뒤 가게 행사', $$select public.add_store_event('71000000-0000-4000-8000-000000000003', 2, jsonb_build_object('kind', 'price', 'menu', '갈치조림', 'regular', 15000, 'price', 13000, 'until', (now() at time zone 'Asia/Seoul')::date + 7))$$);
 
+-- 7-1. 가게 물건 거래: 열기 전에는 아무도 못 쓰고, 정보는 받아들인 뒤에 두 사람에게만 보인다
+update public.restaurants set owner_id = t.id('other'), is_closed = false, is_verified = true where id = 1;
+insert into public.owner_verifications (restaurant_id, owner_id, biz_reg_number, status) values (1, t.id('other'), '2222222222', 'approved')
+on conflict (restaurant_id, owner_id) do update set biz_reg_number = excluded.biz_reg_number, status = excluded.status;
+create function t.item(n integer, patch jsonb default '{}', store integer default 2) returns text language sql as $$
+  select format('select public.save_market_post(%L, %s, %L)', '73000000-0000-4000-8000-00000000000' || n, store,
+    '{"kind": "sell", "category": "table", "title": "나무 식탁", "price": 50000, "state": "흠집이 조금 있어요", "faults": "없어요", "checked": true, "photos": []}'::jsonb || patch) $$;
+create function t.person(store integer, patch jsonb default '{}') returns text language sql as $$
+  select format('select public.save_market_person(%s, %L)', store, '{"phone": "010-1234-5678", "name": "홍길동", "email": "a@example.test", "rules": true, "info": true}'::jsonb || patch) $$;
+create function t.ask(n integer, post integer, store integer default 1, more text default 'null, null, true') returns text language sql as $$
+  select format('select public.ask_market(%L, %s, %L, %s)', '74000000-0000-4000-8000-00000000000' || n, store, '73000000-0000-4000-8000-00000000000' || post, more) $$;
+
+select t.blocked('owner', '열지 않은 게시판', 'select public.market_board(2)', '열지 않았어요');
+select t.blocked('owner', '사장님이 게시판 열기', 'select public.admin_open_market(true)');
+select t.allowed('admin', '게시판 열기', 'select public.admin_open_market(true)');
+select t.blocked(who, '게시판 보기', 'select public.market_board(2)') from unnest(array['anon', 'member', 'other']) who;
+select t.blocked('owner', '표 바로 읽기: ' || name, 'select * from public.' || name, 'permission denied') from unnest(array['market_people', 'market_posts', 'market_asks', 'market_reports', 'market_blocks', 'market_bans']) name;
+select t.blocked('owner', '동의하기 전에 올리기', t.item(1), '동의');
+select t.blocked('owner', '한쪽만 동의', t.person(2, '{"info": false}'), '각각 동의');
+select t.allowed('owner', '전화번호만 적기', t.person(2, '{"name": "", "email": ""}'));
+select t.blocked('owner', '신원 정보 없이 팔기', t.item(1), '대표자 이름');
+select t.allowed('owner', '정보 적기', t.person(2));
+select t.allowed('other', '정보 적기', t.person(1, '{"phone": "010-9999-8888", "name": "", "email": ""}'));
+select t.blocked('owner', '올릴 수 없는 글: ' || patch, t.item(1, patch::jsonb), because) from (values
+  ('{"checked": false}', '확인'), ('{"price": null}', '가격'), ('{"faults": " "}', '고장'), ('{"electric": true}', '인증'), ('{"category": "fire"}', '가스인지'),
+  ('{"gas": "LPG", "mark": "12-3"}', '표시 사진'), ('{"title": "가게 권리금"}', '올릴 수 없는'), ('{"state": "010 1234 5678로 전화 주세요"}', '전화번호'),
+  ('{"photos": ["d0000000-0000-4000-8000-000000000004/a.jpg"]}', '사진')) v (patch, because);
+insert into storage.objects (bucket_id, name) values ('market_photos', t.id('owner') || '/73000000-0000-4000-8000-000000000001.jpg');
+select t.allowed('owner', '표시와 사진이 있는 화구 올리기', t.item(1, jsonb_build_object('category', 'fire', 'gas', 'LPG', 'mark', '12-3', 'photos', jsonb_build_array(t.id('owner') || '/73000000-0000-4000-8000-000000000001.jpg'))));
+select t.sees('other', '다른 사장님에게 보임', $$select public.market_board(1) #>> '{posts,0,title}'$$, '나무 식탁');
+select t.sees('other', '글에 전화번호와 상호가 없음', $$select public.market_board(1)::text ~ '(1234-5678|사장님 식당|홍길동|1234567890)'$$, 'false');
+select t.sees(who, '글 사진', $$select count(*) from storage.objects where bucket_id = 'market_photos'$$, n) from (values ('other', '1'), ('owner', '1'), ('member', '0')) v (who, n);
+select t.blocked('member', '사진 올리기', format('insert into storage.objects (bucket_id, name) values (%L, %L)', 'market_photos', t.id('member') || '/73000000-0000-4000-8000-000000000009.jpg'));
+select t.blocked('other', '남의 폴더에 사진 올리기', format('insert into storage.objects (bucket_id, name) values (%L, %L)', 'market_photos', t.id('owner') || '/73000000-0000-4000-8000-000000000009.jpg'));
+select t.allowed('other', '내 폴더에 사진 올리기', format('insert into storage.objects (bucket_id, name) values (%L, %L)', 'market_photos', t.id('other') || '/73000000-0000-4000-8000-000000000009.jpg'));
+select t.blocked('other', '남의 글 고치기', t.item(1, '{}', 1), '고칠 수 없는|대표자');
+
+select t.blocked('other', '동의 없이 연락', t.ask(1, 1, 1, 'null, null, false'), '확인해 주세요');
+select t.blocked('owner', '내 글에 연락', t.ask(1, 1, 2), '연락할 수 없는');
+select t.allowed('other', '연락 요청', t.ask(1, 1));
+select t.blocked('other', '같은 글에 또 연락', t.ask(2, 1), '이미');
+select t.sees('other', '받아들이기 전에는 정보가 없음', $$select public.market_board(1) #>> '{asks,0,info}'$$, null);
+select t.blocked('other', '내 요청을 내가 받아들이기', $$select public.answer_market_ask('74000000-0000-4000-8000-000000000001', 1, true, true)$$, '이미 답한');
+select t.blocked('owner', '동의 없이 받아들이기', $$select public.answer_market_ask('74000000-0000-4000-8000-000000000001', 2, true)$$, '동의');
+select t.allowed('owner', '받아들이기', $$select public.answer_market_ask('74000000-0000-4000-8000-000000000001', 2, true, true)$$);
+select t.sees('other', '사는 사람이 보는 판매자 정보', $$select public.market_board(1) #> '{asks,0,info}' ?& array['store', 'name', 'address', 'phone', 'email', 'biz_no']$$, 'true');
+select t.sees('owner', '파는 사람이 보는 정보는 상호와 전화번호만', $$select string_agg(k, ',' order by k) from jsonb_object_keys(public.market_board(2) #> '{asks,0,info}') k$$, 'phone,store');
+
+-- 구해요: 답하는 쪽이 판매자다
+select t.allowed('other', '구해요 올리기', t.item(2, '{"kind": "want", "faults": "", "price": null}', 1));
+select t.blocked('owner', '물건을 고르지 않고 연락', t.ask(3, 2, 2), '물건을 골라');
+select t.allowed('owner', '내 물건을 골라 연락', t.ask(3, 2, 2, $$'73000000-0000-4000-8000-000000000001', null, true$$));
+select t.allowed('other', '구해요에서 받아들이기', $$select public.answer_market_ask('74000000-0000-4000-8000-000000000003', 1, true, true)$$);
+select t.sees('other', '구한 사람이 보는 판매자 정보', $$select string_agg(a #>> '{info,biz_no}', ',') from jsonb_array_elements(public.market_board(1) -> 'asks') a where a ->> 'post' like '%2'$$, '1234567890');
+
+-- 신고, 가리기, 지우기, 이용 제한
+select t.allowed('other', '신고', $$select public.report_market_post('75000000-0000-4000-8000-000000000001', 1, '73000000-0000-4000-8000-000000000001', 'banned', '각인이 없어요')$$);
+select t.blocked('owner', '관리자 일: ' || c, c) from unnest(array['select public.admin_market()', $$select public.admin_act_market('73000000-0000-4000-8000-000000000001', 'remove', '이유')$$, $$select public.admin_ban_market('73000000-0000-4000-8000-000000000001', 7, '이유')$$]) c;
+select t.sees('admin', '관리자가 보는 신고', $$select public.admin_market() #>> '{reports,0,reason}'$$, 'banned');
+select t.allowed('admin', '글 가리기', $$select public.admin_act_market('73000000-0000-4000-8000-000000000001', 'hide', '각인을 확인해요')$$);
+select t.sees('other', '가린 글은 목록에 없고 자리만 보임', $$select jsonb_array_length(b -> 'posts') || '/' || (b #>> '{gone,0,removed}') from public.market_board(1) b$$, '0/false');
+select t.sees('other', '가린 글의 사진', $$select count(*) from storage.objects where name like 'c0%' and bucket_id = 'market_photos'$$, '0');
+select t.sees('owner', '올린 사장님은 이유를 봄', $$select public.market_board(2) #>> '{mine,0,reason}'$$, '각인을 확인해요');
+select t.blocked('owner', '가린 글 고치기', t.item(1), '고칠 수 없는');
+select t.ok('두 사장님 모두에게 알림', count(distinct user_id) = 2) from public.notifications where body like '%각인을 확인해요%';
+select t.ok('가린 동안 신고는 열려 있음', closed_at is null and result is not null) from public.market_reports;
+update public.market_posts set hidden_until = now() - interval '1 second' where hidden_until is not null;
+select t.sees('other', '30일이 지나면 다시 보임', $$select jsonb_array_length(public.market_board(1) -> 'posts')$$, '1');
+select t.allowed('admin', '글 지우기', $$select public.admin_act_market('73000000-0000-4000-8000-000000000001', 'remove', '각인이 없어요')$$);
+select t.ok('지우면 신고가 끝남', closed_at is not null) from public.market_reports;
+select t.allowed('owner', '새 글', t.item(3));
+select t.allowed('admin', '이용 제한', $$select public.admin_ban_market('73000000-0000-4000-8000-000000000003', 7, '되풀이했어요')$$);
+select t.blocked('owner', '제한된 사장님의 글', t.item(4), '제한되어');
+select t.sees('other', '제한된 사장님의 글은 보이지 않음', $$select jsonb_array_length(public.market_board(1) -> 'posts')$$, '0');
+select t.allowed('admin', '제한 풀기', $$select public.admin_ban_market('73000000-0000-4000-8000-000000000003', 0, '')$$);
+
+-- 차단, 거래 완료, 폐업
+select t.allowed('other', '차단', $$select public.block_market_owner(1, '73000000-0000-4000-8000-000000000003')$$);
+select t.sees(who, '차단하면 서로의 글이 안 보임', format($$select jsonb_array_length(public.market_board(%s) -> 'posts')$$, store), '0') from (values ('owner', 2), ('other', 1)) v (who, store);
+select t.blocked('other', '차단한 사장님에게 연락', t.ask(5, 3), '연락할 수 없는');
+delete from public.market_blocks;
+select t.allowed('other', '남의 글 끝내기는 아무 일도 없음', $$select public.end_market_post('73000000-0000-4000-8000-000000000003', true)$$);
+select t.ok('남이 끝내도 그대로', status = 'open') from public.market_posts where title = '나무 식탁' and id::text like '%3';
+select t.allowed('owner', '거래 완료', $$select public.end_market_post('73000000-0000-4000-8000-000000000003', true)$$);
+select t.allowed('owner', '정리할 글', t.item(6));
+update public.restaurants set is_closed = true where id = 2;
+select t.ok('폐업하면 글을 내림', status = 'deleted') from public.market_posts where id::text like '%6';
+select t.blocked('owner', '폐업한 뒤 게시판', 'select public.market_board(2)', '승인된 가게');
+update public.market_posts set ended_at = now() - interval '7 months' where ended_at is not null;
+select public.clean_market();
+select t.ok('6개월이 지난 글은 지우고 연락 기록은 남김', (select count(*) from public.market_posts where owner_id = t.id('owner')) = 0 and (select count(*) from public.market_asks) = 2);
+update storage.objects set created_at = now() - interval '2 days' where bucket_id = 'market_photos';
+select t.ok('남은 사진 찾기', count(*) = 2) from public.market_photos_to_clear();
+
 -- 8. 비회원 요청은 앱에서 온 것만 받는다
 do $$
 declare
