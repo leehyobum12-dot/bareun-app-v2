@@ -82,7 +82,7 @@ export default function HealthStep2() {
           const q = STAGE_QUESTIONS[d]
           const options = [
             ...q.options,
-            { id: UNKNOWN_STAGE, label: '잘 모르겠어요', desc: '추후에 다시 설정할 수 있어요', icon: '🤔' },
+            { id: UNKNOWN_STAGE, label: '잘 모르겠어요', desc: '추후에 다시 설정할 수 있어요', tone: 'unknown' },
           ]
           return (
             <section className="ob-stage reveal" style={{ '--d': `${80 + i * 60}ms` }} key={d}>
@@ -97,7 +97,7 @@ export default function HealthStep2() {
                     aria-pressed={stages[d] === opt.id}
                     onClick={() => select(d, opt.id)}
                   >
-                    <span className="ob-stage-ic" aria-hidden="true">{opt.icon}</span>
+                    <span className={`ob-stage-ic ob-stage-ic--${opt.tone}`} aria-hidden="true" />
                     <span>
                       <b>{tr(opt.label)}</b>
                       {opt.desc && <small>{tr(opt.desc)}</small>}

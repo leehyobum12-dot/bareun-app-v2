@@ -88,7 +88,7 @@ export default function AdminDashboard() {
 
       if (item.owner_id) {
         const told = await AdminApi.notify(item.owner_id, {
-          title: '가게 승인 완료 🎉',
+          title: '가게 승인 완료',
           body: '바른인증식당에 가게가 등록되었습니다.',
           deeplink: '/owner',
         })
@@ -158,9 +158,9 @@ export default function AdminDashboard() {
         {[...keys].map((key) => {
           const name = CERT_KEY_TO_NAME[key] || key
           return paths[key] ? (
-            <Button key={key} variant="ghost" block size="sm" onClick={() => viewDoc(item.id, paths[key], name)}>📎 {name}</Button>
+            <Button key={key} variant="ghost" block size="sm" onClick={() => viewDoc(item.id, paths[key], name)}><Icon name="file-check" size={18} />{name}</Button>
           ) : (
-            <span key={key} className="admin-missing">⚠️ {name}: 증명서 없음 {item.restaurants?.is_verified ? '(공공데이터에 있던 마크일 수 있음)' : '(승인해도 이 마크는 표시되지 않음)'}</span>
+            <span key={key} className="admin-missing"><Icon name="alert" size={16} /> {name}: 증명서 없음 {item.restaurants?.is_verified ? '(공공데이터에 있던 마크일 수 있음)' : '(승인해도 이 마크는 표시되지 않음)'}</span>
           )
         })}
       </div>
@@ -196,21 +196,21 @@ export default function AdminDashboard() {
                 <span className="admin-date">{new Date(item.updated_at ?? item.created_at).toLocaleDateString('ko-KR')}</span>
               </div>
               <h2 className="admin-store">{item.restaurants?.store_name}</h2>
-              <p className="admin-addr">📍 {item.restaurants?.road_name}</p>
-              <p className="admin-addr">🍽️ {item.restaurants?.biz_type || '업종 없음'}{item.restaurants?.phone && ` · 📞 신청서 번호 ${item.restaurants.phone}`}</p>
+              <p className="admin-addr"><Icon name="map-pin" size={16} /> {item.restaurants?.road_name}</p>
+              <p className="admin-addr"><Icon name="utensils" size={16} /> {item.restaurants?.biz_type || '업종 없음'}{item.restaurants?.phone && ` · 신청서 번호 ${item.restaurants.phone}`}</p>
               {item.restaurants && (item.restaurants.lat == null || item.restaurants.lng == null) && (
-                <p className="admin-missing">⚠️ 지도 위치가 없어 승인해도 지도에 나오지 않습니다</p>
+                <p className="admin-missing"><Icon name="alert" size={16} /> 지도 위치가 없어 승인해도 지도에 나오지 않습니다</p>
               )}
-              <p className="admin-biz">📋 사업자번호: {item.biz_reg_number}</p>
+              <p className="admin-biz">사업자번호: {item.biz_reg_number}</p>
               {item.reject_reason && <p className="admin-prev">지난 반려 사유: {item.reject_reason}</p>}
 
               {item.biz_reg_url ? (
                 <Button variant="ghost" block onClick={() => viewDoc(item.id, item.biz_reg_url, '사업자등록증')} style={{ marginBottom: 8 }}>
-                  🔍 사업자등록증 확인
+                  <Icon name="search" size={18} />사업자등록증 확인
                 </Button>
               ) : (
                 <Button variant="ghost" block disabled style={{ marginBottom: 8, opacity: 0.6 }}>
-                  📭 사업자등록증 미제출
+                  사업자등록증 미제출
                 </Button>
               )}
 

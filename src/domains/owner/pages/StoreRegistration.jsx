@@ -272,21 +272,21 @@ export default function StoreRegistration({ initialData, onBack, onDone }) {
         </header>
 
         <main className="ow-main">
-          <h2 className="ow-greet reveal">{isClaim ? '마지막 단계입니다!' : '환영합니다, 사장님! 🎉'}</h2>
+          <h2 className="ow-greet reveal">{isClaim ? '마지막 단계입니다!' : '환영합니다, 사장님'}</h2>
           <p className="ow-greet-sub reveal" style={{ '--d': '40ms' }}>
             안전한 서비스 운영을 위해 <b>사업자 및 공공 인증 서류</b>가 필요합니다.
           </p>
 
           {isClaim && (
             <div className="ow-banner ow-banner-info reveal" style={{ '--d': '60ms' }}>
-              <span>🔒</span>
+              <Icon name="shield" size={22} />
               <div><strong>공공데이터 정보 보호 중</strong>
                 <p>소유권 확인을 위해 최초 연동 시 상호명·주소는 수정할 수 없습니다. 주소는 승인 후 [가게 정보 수정]에서 바꿀 수 있습니다.</p></div>
             </div>
           )}
 
           <form onSubmit={handleSubmit(onSubmit, () => toast.error('빠진 항목이 있어요. 빨간 글씨를 확인해 주세요.'))} className="card reveal" style={{ '--d': '80ms', padding: 24 }}>
-            <h3 className="ow-section">🔐 사업자 신원 인증</h3>
+            <h3 className="ow-section">사업자 신원 인증</h3>
             <div className="field">
               <label className="label" htmlFor="biz_reg_number">사업자등록번호 <span className="req">*</span></label>
               <input
@@ -330,13 +330,13 @@ export default function StoreRegistration({ initialData, onBack, onDone }) {
               <span className="label">사업자등록증 사진 <span className="req">*</span></span>
               <input type="file" accept="image/*" ref={fileRef} onChange={onBizFile} style={{ display: 'none' }} />
               <button type="button" className="ow-filebox" onClick={() => fileRef.current.click()}>
-                <span>📸</span>{bizFile ? '다른 사진으로 변경하기' : '터치하여 앨범에서 선택'}
+                <Icon name="plus" size={20} />{bizFile ? '다른 사진으로 변경하기' : '터치하여 앨범에서 선택'}
               </button>
               {bizPreview && <img src={bizPreview} alt="사업자등록증 미리보기" className="ow-preview" />}
             </div>
 
             <hr className="ow-hr" />
-            <h3 className="ow-section">🏆 공공 인증 마크 {initial?.is_verified ? <small>(선택)</small> : <small>(하나 이상)</small>}</h3>
+            <h3 className="ow-section">공공 인증 마크 {initial?.is_verified ? <small>(선택)</small> : <small>(하나 이상)</small>}</h3>
             <div className="ow-cert-grid">
               {CERT_OPTIONS.map((c) => (
                 <label key={c} className={`ow-cert ${certs.includes(c) ? 'on' : ''}`}>
@@ -367,7 +367,7 @@ export default function StoreRegistration({ initialData, onBack, onDone }) {
                     onClick={() => document.getElementById(certInputId(c))?.click()}
                     style={{ flex: 1 }}
                   >
-                    <span>📎</span>
+                    <Icon name="file-check" size={20} />
                     {certFiles[c] ? <>파일 선택 완료 <Icon name="check" size={16} style={{ verticalAlign: '-2px' }} /> (클릭하여 변경)</> : `${c} 증명서 첨부`}
                   </button>
 
@@ -396,7 +396,7 @@ export default function StoreRegistration({ initialData, onBack, onDone }) {
             ))}
 
             <hr className="ow-hr" />
-            <h3 className="ow-section">📍 가게 기본 정보</h3>
+            <h3 className="ow-section">가게 기본 정보</h3>
             <div className="field">
               <label className="label" htmlFor="store_name">가게 이름 <span className="req">*</span></label>
               <input id="store_name" className="input" readOnly={isClaim}
@@ -436,7 +436,7 @@ export default function StoreRegistration({ initialData, onBack, onDone }) {
                   onClick={() => setShowAddr(true)}
                   style={{ marginBottom: 10 }}
                 >
-                  🔎 주소 검색
+                  <Icon name="search" size={18} />주소 검색
                 </Button>
               )}
               <input type="hidden" {...register('road_name')} />
@@ -447,7 +447,7 @@ export default function StoreRegistration({ initialData, onBack, onDone }) {
               <input type="hidden" {...register('lng')} />
               {roadName && (
                 <div className="ow-addrbox">
-                  <p>📍 {roadName} {lotNum && <span>(지번: {lotNum})</span>}</p>
+                  <p><Icon name="map-pin" size={16} /> {roadName} {lotNum && <span>(지번: {lotNum})</span>}</p>
                 </div>
               )}
               {errors.road_name && <p className="field-error">{errors.road_name.message}</p>}
