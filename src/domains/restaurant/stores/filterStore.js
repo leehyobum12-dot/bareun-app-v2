@@ -2,6 +2,7 @@
 
 import { create } from 'zustand'
 import { addRecent, forgetScope, readScope, saveScope } from '../lib/savedScope'
+import { readView, saveView } from '../lib/savedView'
 
 /*
  * [Zustand] 보는 범위와 식당 검색 필터 상태
@@ -21,11 +22,9 @@ export const useFilterStore = create((set, get) => ({
   ...readScope(), // scope, recent
   search: '',
   emd: '전체 동네',
-  food: null, // 고른 음식 (FOODS의 name). 없으면 모든 음식
-  storeKind: null, // 'solo'(개인 식당) | 'chain'(체인점)
-  cert: null, // 고른 인증 (CERT_FILTERS의 value). 없으면 모든 인증
-  // 홈 화면 보기 방식: 'map'(지도, 기본) | 'list'(목록) | 'hidden'(목록을 숨긴 지도). 상세 갔다 와도 유지
-  viewMode: 'map',
+  // food: 고른 음식 (FOODS의 name), storeKind: 'solo'(개인 식당) | 'chain'(체인점), cert: 고른 인증 (CERT_FILTERS의 value). 없으면 null
+  // viewMode: 'map'(지도, 기본) | 'list'(목록) | 'hidden'(목록을 숨긴 지도). 상세를 갔다 오거나 새로고침해도 유지
+  ...readView(),
 
   /** 손님이 직접 고른 범위(내 주변, 지역)만 다음에도 기억한다 */
   setScope: (scope) => {
@@ -48,3 +47,5 @@ export const useFilterStore = create((set, get) => ({
   setCert: (v) => set({ cert: v }),
   reset: () => set({ search: '', emd: '전체 동네', food: null, storeKind: null, cert: null }),
 }))
+
+useFilterStore.subscribe(saveView)
