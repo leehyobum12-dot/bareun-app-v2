@@ -1037,4 +1037,7 @@ export const messages = {
   '찾는 곳이 없어요. 다른 이름으로 찾거나 지도를 눌러 주세요.': 'Không tìm thấy. Hãy thử tên khác hoặc chạm vào bản đồ.',
   '지도를 눌러 골라도 돼요.': 'Bạn cũng có thể chạm vào bản đồ.',
   '가게까지 걸어서 {time}': 'Đi bộ đến quán {time}',
+  '{store_name} 사진': 'Ảnh của {store_name}',
+  '사진: 한국관광공사': 'Ảnh: Tổng cục Du lịch Hàn Quốc',
+  '공공누리 제{type}유형': 'KOGL loại {type}',
 }

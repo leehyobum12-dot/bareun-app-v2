@@ -1,0 +1,18 @@
+/* 지원사업 */
+.sp-section{display:flex;flex-direction:column;gap:12px;min-width:0}
+.sp-section > h2{margin:8px 0 0;font-size:var(--text-lg)}
+.sp-section > h2 b{color:var(--brand-600)}
+.sp-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));gap:12px}
+.sp-card{gap:10px}
+.sp-top{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.sp-badge{padding:4px 10px;border-radius:6px;background:var(--neutral-100);font-size:var(--text-sm);font-weight:700}
+.sp-badge.hot{background:var(--danger-100);color:var(--danger-800)}
+.sp-badge.food{background:var(--brand-50);color:var(--brand-700)}
+.sp-org{margin-left:auto;font-size:var(--text-xs);color:var(--ink-500)}
+.sp-summary{margin:0;font-size:var(--text-sm);color:var(--ink-700);word-break:keep-all;overflow-wrap:anywhere}
+.sp-facts{display:grid;grid-template-columns:auto 1fr;gap:4px 10px;margin:0;font-size:var(--text-sm)}
+.sp-facts dt{color:var(--ink-500)}
+.sp-facts dd{margin:0;min-width:0;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.sp-buttons{display:flex;flex-wrap:wrap;gap:8px;margin-top:auto}
+.sp-buttons .btn:first-child{flex:1 1 160px}
+.sp-card h3,.sp-section h2,.desk-card h2{word-break:keep-all}
