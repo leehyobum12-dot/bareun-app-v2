@@ -1,12 +1,12 @@
 // domains/restaurant/components/RestaurantCard.jsx — PC 목록의 식당 카드 (휴대폰은 mobile/StoreRow)
 import Button from '@/shared/ui/Button';
 import CertBadge from '@/shared/ui/CertBadge';
-import Dish from '@/shared/ui/Dish';
 import Icon from '@/shared/ui/Icon';
 import MenuTags from '@/shared/ui/MenuTags';
 import SodiumBadge from '@/shared/ui/SodiumBadge';
 import KindTag from './KindTag';
 import VisitorLine from './VisitorLine';
+import StoreThumb from './StoreThumb';
 import { areaParts } from '../lib/regions';
 import { parseCerts } from '@/shared/utils/certs';
 import { OFF_LABEL } from '@/shared/utils/storeToday';
@@ -15,12 +15,12 @@ import { originalName, placeName, storeName, tr } from '@/core/i18n';
 import { formatDistance } from '../lib/distance';
 
 /** onPoint(id | null): 마우스를 올리거나 키보드로 들어오면 그 식당, 벗어나면 null. 지도가 그 핀을 키워 보여 준다 (PC) */
-export default function RestaurantCard({ restaurant: r, off = null, visitors, showDistance, healthFilterActive, onOpen, onDirections, onPoint }) {
+export default function RestaurantCard({ restaurant: r, off = null, photo, visitors, showDistance, healthFilterActive, onOpen, onDirections, onPoint }) {
   const hasLocation = Boolean(r.lat && r.lng);
   const point = onPoint && hasLocation ? { onMouseEnter: () => onPoint(r.id), onMouseLeave: () => onPoint(null), onFocus: () => onPoint(r.id), onBlur: () => onPoint(null) } : null;
   return (
-    <article className="card card-hover r-card" {...point}>
-      <Dish store={r} className="r-card-dish" />
+    <article className={`card card-hover r-card${photo ? ' r-card--photo' : ''}`} {...point}>
+      <StoreThumb store={r} photo={photo} photoClass="r-card-photo" dishClass="r-card-dish" />
 
       {/* 이름 버튼이 카드 전체를 덮어 어디를 눌러도 상세가 열린다 */}
       <div className="r-card-body">

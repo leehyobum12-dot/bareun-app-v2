@@ -60,3 +60,4 @@ store_auto_fill_log
 data_dates
 store_visitors
 talk_words
+store_covers

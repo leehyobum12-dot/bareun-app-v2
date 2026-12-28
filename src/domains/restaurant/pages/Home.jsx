@@ -19,6 +19,7 @@ import { useMediaQuery, WIDE_SCREEN } from '@/shared/hooks/useMediaQuery';
 import { MAX_ROWS, RestaurantApi } from '../api/restaurant.api';
 import { useOffToday } from '../hooks/useOffToday';
 import { useVisitors } from '../hooks/useVisitors';
+import { useCovers } from '../hooks/useCovers';
 import { buildAvoidTags, unmappedDiseases, sortKnownAvoidTagsFirst } from '../lib/avoidTags';
 import { distanceMeters } from '@/core/utils/distance';
 import { sponsorFor } from '@/core/lib/sponsor';
@@ -275,6 +276,8 @@ export default function Home() {
   const { data: offToday } = useOffToday();
   // 다녀간 회원 수. 못 불러와도 목록은 그대로 쓴다
   const { data: visitors } = useVisitors();
+  // 사장님이 올린 사진. 없거나 못 불러오면 음식 그림을 쓴다
+  const { data: photos } = useCovers();
 
   // 검색이나 필터를 바꾸면 AI 추천 표시를 풀어 새 조건의 식당이 지도에 보이게 한다
   const lastFilters = useRef(filters);
@@ -601,7 +604,7 @@ export default function Home() {
         ) : (
           list.cards.map((r, i) => (
             <Fragment key={r.id}>
-              <StoreItem restaurant={r} off={offToday?.[r.id]} visitors={visitors?.[r.id]}
+              <StoreItem restaurant={r} off={offToday?.[r.id]} photo={photos?.[r.id]} visitors={visitors?.[r.id]}
                 showDistance={Boolean(near)} healthFilterActive={Boolean(filters.avoidTags)}
                 onOpen={openDetail} onDirections={openDirections} onPoint={wide ? setPointed : undefined} />
               {sponsorSlot(i)}
