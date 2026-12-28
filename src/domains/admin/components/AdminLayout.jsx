@@ -16,6 +16,8 @@ const MENU = [
   { group: '통계', items: [
     { to: '/admin', end: true, icon: 'dashboard', name: '전체 성과' },
     { to: '/admin/usage', icon: 'chart', name: '이용 분석' },
+    { to: '/admin/foreign', icon: 'globe', name: '외국인 유입' },
+    { to: '/admin/domestic', icon: 'users', name: '내국인 유입' },
     { to: '/admin/growth', icon: 'user-plus', name: '가입 · 재방문' },
     { to: '/admin/chat', icon: 'message', name: 'AI 채팅 이용' },
     { to: '/admin/stores', icon: 'map-pin', name: '정보 채움률' },
