@@ -1,0 +1,48 @@
+/* 사장님 소식과 팔로우 */
+.fd-store{display:grid;gap:12px;margin:14px 0}
+.fd-store > h2{margin:4px 0 0;font-size:var(--text-base);font-weight:700}
+.fd-owner{display:flex;align-items:center;gap:12px;padding:14px 16px;border-radius:var(--r-md);background:var(--surface-warm)}
+.fd-owner div{flex:1;min-width:0;word-break:keep-all}
+.fd-owner strong,.fd-owner small{display:block}
+.fd-owner small{color:var(--ink-500);font-size:var(--text-xs);line-height:1.45}
+.fd-follow{display:inline-flex;flex:none;align-items:center;justify-content:center;gap:4px;min-height:var(--touch-sm);padding:0 14px;border:0;border-radius:999px;background:var(--brand-600);color:var(--on-color);font-size:var(--text-sm);font-weight:700;white-space:nowrap}
+.fd-follow.on{background:var(--neutral-100);color:var(--ink-900)}
+.fd-follow:disabled{opacity:.6}
+.fd-store > .fd-post{padding:14px 16px;border:1px solid var(--line);border-radius:var(--r-md)}
+.fd-post{min-width:0}
+.fd-photos img{display:block;width:100%;aspect-ratio:4/3;border-radius:var(--r-sm);object-fit:cover;background:var(--neutral-100)}
+.fd-store .fd-photos img{aspect-ratio:16/9}
+.fd-photos.many{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory}
+.fd-photos.many img{flex:none;width:86%;scroll-snap-align:start}
+.fd-meta{display:flex;align-items:center;gap:8px;margin:0}
+.fd-photos + .fd-meta{margin-top:12px}
+.fd-meta span{padding:2px 8px;border-radius:6px;background:var(--brand-50);color:var(--brand-700);font-size:var(--text-xs);font-weight:700}
+.fd-meta small{color:var(--ink-500);font-size:var(--text-xs)}
+.fd-post h3{margin:8px 0 0;font-size:var(--text-base);font-weight:700;overflow-wrap:anywhere}
+.fd-body{margin:6px 0 0;font-size:var(--text-sm);white-space:pre-line;overflow-wrap:anywhere}
+.fd-report{display:inline-flex;align-items:center;gap:4px;min-height:var(--touch-sm);margin:4px 0 -8px;padding:0;border:0;background:none;color:var(--ink-500);font-size:var(--text-xs);font-weight:700}
+.fd-more{min-height:var(--touch-md);border:1px solid var(--line-strong);border-radius:var(--r-md);background:none;color:var(--ink-900);font-size:var(--text-sm);font-weight:700}
+.fd .fd-tabs{grid-template-columns:repeat(2,1fr)}
+.fd-list{display:grid;gap:12px;width:100%;max-width:640px;margin:0 auto;padding:0 20px 24px}
+.fd-card{min-width:0;padding:16px}
+.fd-from{display:flex;align-items:center;gap:8px;min-height:var(--touch-sm);margin-bottom:10px;color:var(--ink-900);text-decoration:none}
+.fd-from span{display:grid;flex:none;place-items:center;width:36px;height:36px;border-radius:50%;background:var(--brand-50);color:var(--brand-600)}
+.fd-from strong{min-width:0;overflow-wrap:anywhere}
+.fd-from em{flex:none;padding:2px 8px;border-radius:999px;background:var(--brand-600);color:var(--on-color);font-size:var(--text-xs);font-style:normal;font-weight:700}
+.fd-from > .icon{flex:none;margin-left:auto;color:var(--ink-500)}
+.fd-price{display:flex;align-items:baseline;gap:8px;margin:4px 0 0}
+.fd-price s{color:var(--ink-500);font-size:var(--text-sm)}
+.fd-stores{margin:0;padding:0;list-style:none}
+.fd-stores li{display:flex;align-items:center;gap:10px;border-top:1px solid var(--line)}
+.fd-stores li:first-child{border-top:0}
+.fd-stores :is(a,div){flex:1;min-width:0;padding:12px 0;color:var(--ink-900);text-decoration:none}
+.fd-stores strong,.fd-stores small{word-break:keep-all;display:block;overflow-wrap:anywhere}
+.fd-stores small{color:var(--ink-500);font-size:var(--text-xs)}
+/* 사장님 화면 */
+.fd-count{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0}
+.fd-count div{padding:12px 14px;border-radius:var(--r-sm);background:var(--surface-warm)}
+.fd-count dt{color:var(--ink-500);font-size:var(--text-xs)}
+.fd-count dd{margin:0;font-size:var(--text-xl);font-weight:700;font-variant-numeric:tabular-nums}
+.fd-title{display:block}
+.fd-thumbs{display:flex;gap:6px;margin-top:8px}
+.fd-thumbs img{width:64px;height:64px;border-radius:var(--r-sm);object-fit:cover;background:var(--neutral-100)}

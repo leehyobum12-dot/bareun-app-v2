@@ -1,4 +1,4 @@
-// 가게 상세: 사장님이 알린 오늘 영업, 행사, 소식. 알린 것이 없거나 못 불러오면 자리를 차지하지 않는다
+// 가게 상세: 사장님이 알린 오늘 영업, 행사, 소식(showNews가 아니면 feed의 StoreFeed가 보여 준다). 알린 것이 없거나 못 불러오면 자리를 차지하지 않는다
 import Icon from '@/shared/ui/Icon'
 import { dayText, todayKst } from '@/shared/utils/day'
 import { noticeText } from '@/shared/utils/storeToday'
@@ -7,11 +7,11 @@ import { tr } from '@/core/i18n'
 import EventCard from './EventCard'
 import { useStoreEvents } from '../hooks/useStoreEvents'
 
-export default function StoreBoard({ storeId, onReport }) {
+export default function StoreBoard({ storeId, onReport, showNews = true }) {
   const data = useStoreBoard(storeId)
   const events = useStoreEvents(storeId) ?? []
   const today = data?.today
-  const news = data?.news ?? []
+  const news = (showNews && data?.news) || []
   if (!today && !news.length && !events.length) return null
   return (
     <div className="rd-board">

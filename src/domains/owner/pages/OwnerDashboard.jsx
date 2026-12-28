@@ -17,7 +17,7 @@ import StoreSearch from './StoreSearch'
 import { useSupply } from '../hooks/useSupply'
 import { useDesk } from '../hooks/useDesk'
 import { useCalendar, useTeam } from '../hooks/useTeam'
-import { OWNER_MARKET_ENABLED, OWNER_TALK_ENABLED } from '@/core/config/env'
+import { OWNER_FEED_ENABLED, OWNER_MARKET_ENABLED, OWNER_TALK_ENABLED } from '@/core/config/env'
 import { urgentDates } from '../lib/ownerDates'
 import { todayKst } from '@/shared/utils/day'
 import './owner.css'
@@ -69,6 +69,7 @@ export default function OwnerDashboard() {
   // 알림에서 바로 여는 화면
   const linked = params.get('view')
   const nav = state ?? (OWNER_MARKET_ENABLED && linked === 'market' ? { view: 'market-mine' }
+    : OWNER_FEED_ENABLED && linked === 'tell' ? { view: 'tell' }
     : OWNER_TALK_ENABLED && ['talk-mine', 'talk-post'].includes(linked) ? { view: linked, target: params.get('post') } : null)
   const open = (view, claim = null) => navigate('/owner', { state: { view, claim } })
   const openSupply = (view, target = null) => navigate('/owner', { state: { view, target } })
