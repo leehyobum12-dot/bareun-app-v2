@@ -672,7 +672,7 @@ export const messages = {
   '다른 계정으로 로그인': 'Log in with another account',
   '화면을 불러오는 중<br>문제가 생겼어요': 'Something went wrong<br>while loading the screen',
   '일시적인 오류일 수 있습니다.<br>아래 버튼을 눌러 다시 시도해 주세요.': 'It may be temporary.<br>Tap the button below to try again.',
-  '새로고침 하기 🔄': 'Refresh 🔄',
+  '새로고침 하기': 'Refresh',
   '이용 기록 남기기': 'Record how I use the app',
   '서비스를 고치는 데 도움이 돼요': 'It helps us improve the service',
   '이 기기의 이용을 기록하지 않아요': "This device isn't being recorded",
