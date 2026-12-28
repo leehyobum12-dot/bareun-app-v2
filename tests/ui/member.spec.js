@@ -1,5 +1,5 @@
 // 로그인한 회원과 사장님
-import { ago, expect, ME, PNG, test } from './app.js'
+import { ago, confirmBox, expect, ME, PNG, test } from './app.js'
 
 test('가입할 때 약관에 동의해야 넘어간다', async ({ page, signIn, db }) => {
   await signIn({ onboarding_completed: false, terms_agreed: false })
@@ -252,4 +252,67 @@ test('사장님이 말로 적고 확인해서 저장한다', async ({ page, sign
   await expect.poll(() => db.called('delete_supply_order')).toHaveLength(1)
   await expect.poll(() => db.called('delete_owner_shift')).toHaveLength(1)
   await expect.poll(() => db.called('delete_owner_event')).toHaveLength(1)
+})
+
+test('일기의 메뉴와 가격은 채워져 있고, 사진은 종류를 나눠 올려 모아 본다', async ({ page, signIn, db }) => {
+  await signIn()
+  const store = { ...db.tables.restaurants[1], shown: true }
+  const today = new Date().toLocaleDateString('sv-SE', { timeZone: 'Asia/Seoul' })
+  const entry = { id: 9, on: today, nth: 1, feeling: null, memo: null, menus: [], photos: [], store }
+  db.rpc.store_board = () => ({ today: null, news: [], facts: { prices: [{ name: '갈치조림', price: 13000 }], tips: null } })
+  db.rpc.my_diary = () => ({ today, oldest: today, entries: [entry] })
+  db.rpc.my_photo_diary = () => (entry.photos.length ? [entry] : [])
+  db.rpc.write_diary = (sent) => {
+    const uploads = db.calls.filter((c) => c.name.endsWith('.jpg') && c.method === 'POST' && !c.body?.paths).map((c) => c.name)
+    Object.assign(entry, { feeling: sent.p_feeling, memo: sent.p_memo, menus: sent.p_menus, photos: uploads.map((name) => `${ME}/${name}`) })
+    return null
+  }
+  await page.goto('/diary')
+  await page.getByRole('button', { name: '일기 쓰기' }).click()
+  const sheet = page.getByRole('dialog', { name: '밥은 어땠어요?' })
+  await expect(sheet).toContainText(store.store_name)
+  await sheet.getByRole('button', { name: /갈치조림.*13,000원/ }).click()
+  await expect(sheet.getByRole('textbox', { name: '갈치조림 가격' })).toHaveValue('13,000')
+  await sheet.getByRole('button', { name: '메뉴 직접 적기' }).click()
+  await sheet.getByRole('textbox', { name: '가격', exact: true }).fill('2000')
+  await sheet.getByRole('button', { name: '일기에 남기기' }).click()
+  await expect(page.getByText('가격만 적은 줄에 메뉴 이름을 적어 주세요.')).toBeVisible()
+  expect(db.called('write_diary')).toEqual([])
+  await sheet.getByRole('textbox', { name: '메뉴 이름' }).fill('공깃밥')
+  await expect(sheet).toContainText('합계 15,000원')
+  await sheet.locator('input[type=file]').nth(0).setInputFiles(PNG)
+  await sheet.locator('input[type=file]').nth(1).setInputFiles(PNG)
+  await expect(sheet.locator('.df-photos img')).toHaveCount(2)
+  await sheet.getByRole('textbox', { name: /한 줄 남기기/ }).fill('국물이 시원했다')
+  await sheet.getByRole('button', { name: '일기에 남기기' }).click()
+  await expect(sheet).toBeHidden()
+  expect(db.called('write_diary')).toEqual([{ p_id: 9, p_feeling: null, p_memo: '국물이 시원했다', p_menus: [{ name: '갈치조림', price: 13000 }, { name: '공깃밥', price: 2000 }] }])
+  expect(entry.photos.map((path) => path.split('_')[1])).toEqual(['people', 'food'])
+  await expect(page.locator('.di-memo')).toContainText('갈치조림13,000원')
+
+  await page.getByRole('button', { name: '사진 모아 보기' }).click()
+  await expect(page.locator('.pg li')).toHaveCount(2)
+  await page.getByRole('button', { name: '음식과 메뉴' }).click()
+  await expect(page.locator('.pg li')).toHaveCount(1)
+  await page.locator('.pg li button').click()
+  await expect(page.getByRole('dialog')).toContainText('국물이 시원했다')
+  await page.keyboard.press('Escape')
+  await expect(page.getByRole('dialog')).toBeHidden()
+})
+
+test('사진이 있는 기록을 지우면 사진부터 지운다', async ({ page, signIn, db }) => {
+  await signIn()
+  const store = { ...db.tables.restaurants[1], shown: true }
+  const today = new Date().toLocaleDateString('sv-SE', { timeZone: 'Asia/Seoul' })
+  db.files = [{ name: '9_food_a.jpg' }, { name: '91_food_b.jpg' }]
+  db.rpc.my_diary = () => ({ today, oldest: today, entries: [{ id: 9, on: today, nth: 1, feeling: null, memo: null, menus: [], photos: [`${ME}/9_food_a.jpg`], store }] })
+  db.rpc.remove_visit = () => null
+  await page.goto('/diary')
+  await page.getByRole('button', { name: '일기 고치기' }).click()
+  await page.getByRole('button', { name: '이 기록 지우기' }).click()
+  await confirmBox(page).getByRole('button', { name: '지우기' }).click()
+  await expect.poll(() => db.called('remove_visit')).toEqual([{ p_id: 9 }])
+  const removed = db.calls.findIndex((c) => c.method === 'DELETE')
+  expect(db.calls[removed].body).toEqual({ prefixes: [`${ME}/9_food_a.jpg`] })
+  expect(removed).toBeLessThan(db.calls.findIndex((c) => c.name === 'remove_visit'))
 })

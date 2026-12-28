@@ -242,6 +242,8 @@ Vercel과 다른 점: `assets` 파일은 무료 요청 횟수를 아끼려고 Wo
 
 동네 손맛의 행정처분 조회와 소개를 저절로 하는 순서: 식품안전나라에서 [I2500](https://www.foodsafetykorea.go.kr/api/openApiInfo.do?menu_grp=MENU_GRP31&menu_no=661&show_cnt=10&start_idx=1&svc_no=I2500)과 [I2630](https://www.foodsafetykorea.go.kr/api/openApiInfo.do?menu_grp=MENU_GRP31&menu_no=661&show_cnt=10&start_idx=1&svc_no=I2630)을 이용신청하고, 인증키를 Edge Function 비밀 값 `FOODSAFETY_KEY`에 넣고, `check-penalties`를 배포한 뒤 `supabase/sql/store_facts.sql` 다음에 `supabase/sql/local_auto_check.sql`을 실행합니다. 처분이 없고 광고로 의심되지 않으면 바로 소개하고, 소개한 뒤에도 일주일마다 다시 조회해 처분이 나오면 내립니다. 처분이 있거나, 의심되거나, 식약처 자료에서 같은 가게를 찾지 못한 곳만 관리자 화면에 남습니다. 저절로 소개한 식당의 대표 메뉴는 `supabase/sql/local_menu.sql`을 실행한 뒤 관리자 화면 '손님 추천'의 '소개 중'에서 적습니다. 규칙 시험: `node --test supabase/functions/check-penalties/logic.test.js`
 
+밥 일기에 먹은 메뉴와 사진을 남기게 하려면 `supabase/sql/store_photos.sql` 다음에 `supabase/sql/diary_form.sql`을 실행하고, `delete-account` 함수와 앱을 차례로 배포합니다. 사진은 공개하지 않는 보관함(`visit_photos`)에 두고 올린 회원만 볼 수 있습니다.
+
 사장님이 저장하는 값과 서류를 DB에서도 검사하려면 `supabase/sql/local_picks.sql` 다음에 `supabase/sql/owner_input_checks.sql`을 실행하고, 앱과 `delete-account` 함수를 배포합니다. 서류 없이 7일이 지난 가게 연동은 매일 오전 4시 20분에 풀립니다. 전화번호 규칙은 `src/core/security/validators.js`와 DB의 `is_store_phone`이 같아야 합니다. 규칙 시험: `node --test src/core/utils/formatters.test.js`
 
 같은 순간에 누른 승인, 반려, 신청 취소가 어긋나지 않게 하려면 `supabase/sql/owner_input_checks.sql` 다음에 `supabase/sql/concurrent_actions.sql`을 실행합니다. 앱 배포와 순서는 상관없습니다. 가게 신청을 다루는 함수를 새로 만들 때는 `restaurants` 행을 먼저 잠그고 `owner_verifications`를 봅니다.

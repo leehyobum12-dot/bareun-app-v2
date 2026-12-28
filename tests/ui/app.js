@@ -61,6 +61,7 @@ function newServer() {
     calls: [], // 앱이 부른 것: { name, body }
     fail: new Set(), // 이 이름을 부르면 실패한다
     unknown: new Set(),
+    files: [], // 보관함의 파일: { name }
     user: null,
     tables: { restaurants: stores(), profiles: [], user_health: [], owner_verifications: [], notifications: [], device_tokens: [], ai_chat_consents: [], standard_food_db: [] },
     rpc: {
@@ -94,7 +95,13 @@ async function answer(route, db) {
   if (db.fail.has(name)) return send({ message: '시험용 실패', code: 'X' }, 500)
 
   if (area === 'auth') return name === 'logout' ? route.fulfill({ status: 204, headers: CORS }) : send(db.user)
-  if (area === 'storage') return send(url.pathname.includes('/sign/') ? { signedURL: '/object/sign/x?token=1' } : { Key: 'k', path: 'x', Id: '1' })
+  if (area === 'storage') {
+    if (Array.isArray(body?.paths)) return send(body.paths.map((path) => ({ path, error: null, signedURL: `/object/sign/x/${path}?token=1` })))
+    if (method === 'GET') return route.fulfill({ status: 200, headers: CORS, contentType: 'image/png', body: PNG.buffer })
+    if (method === 'DELETE') return send([])
+    if (name === 'visit_photos') return send(db.files) // 폴더에 있는 파일 찾기
+    return send(url.pathname.includes('/sign/') ? { signedURL: '/object/sign/x?token=1' } : { Key: 'k', path: 'x', Id: '1' })
+  }
   if (area === 'functions') return send(name === 'bus' ? BUS[body?.action] ?? {} : { success: true })
   if (rest[0] === 'rpc') {
     if (db.rpc[name]) return send((await db.rpc[name](body ?? {})) ?? null)

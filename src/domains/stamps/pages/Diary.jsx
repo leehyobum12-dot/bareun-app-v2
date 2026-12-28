@@ -1,6 +1,7 @@
-// 밥 일기 (/diary): 다녀온 날을 달력과 날짜 순서의 목록으로 보여 준다. 느낌과 한 줄은 회원이 적고 싶을 때만 적는다
+// 밥 일기 (/diary): 다녀온 날을 달력과 날짜 순서의 목록으로 보여 준다. 메뉴, 사진, 느낌, 한 줄은 회원이 적고 싶을 때만 적는다.
+// /diary?view=photos는 올린 사진만 모아 보여 준다
 import { useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useNavigate, useSearchParams } from 'react-router-dom'
 import MobileFrame from '@/shared/ui/MobileFrame'
 import { ListWait } from '@/shared/ui/loading/Loading'
 import EmptyState from '@/shared/ui/EmptyState'
@@ -9,12 +10,14 @@ import Icon from '@/shared/ui/Icon'
 import { useConfirm } from '@/shared/ui/ConfirmProvider'
 import { districtOf } from '@/shared/constants/region'
 import { dayText } from '@/shared/utils/day'
-import { isTranslated, placeName, rich, storeName, tr } from '@/core/i18n'
+import { isTranslated, locale, menuName, placeName, rich, storeName, tr } from '@/core/i18n'
 import DiarySheet from '../components/DiarySheet'
-import { useDiary } from '../hooks/useDiary'
+import PhotoGallery from '../components/PhotoGallery'
+import { useDiary, usePhotoUrls } from '../hooks/useDiary'
 import { useStamps } from '../hooks/useStamps'
 import { addMonths, feelings, monthCells, nthText } from '../lib/diary'
 import '../components/diary.css'
+import '../components/diaryForm.css'
 
 const WEEK = ['2026-11-01', '2026-11-02', '2026-11-03', '2026-11-04', '2026-11-05', '2026-11-06', '2026-11-07'] // 일요일부터
 
@@ -53,8 +56,10 @@ function Calendar({ month, today, oldest, entries, onMonth }) {
   )
 }
 
-function Entry({ entry, first, onOpen, onWrite }) {
+function Entry({ entry, first, urls, onOpen, onWrite }) {
   const { store, feeling, memo } = entry
+  const menus = entry.menus ?? []
+  const photos = entry.photos ?? []
   const feel = feelings().find(([key]) => key === feeling)?.[1]
   const place = placeName(districtOf(store), store.emd)
   const text = (
@@ -72,10 +77,16 @@ function Entry({ entry, first, onOpen, onWrite }) {
       {first && <h3 id={`day-${entry.on}`} tabIndex={-1} aria-label={dayText(entry.on, { month: 'long', day: 'numeric', weekday: 'long' })}><b>{Number(entry.on.slice(8))}</b><small>{dayText(entry.on, { weekday: isTranslated() ? 'short' : 'long' })}</small></h3>}
       <article className="card">
         {store.shown ? <button type="button" className="di-store" onClick={() => onOpen(store.id)}>{text}</button> : <div className="di-store di-gone">{text}</div>}
-        <button type="button" className={feel || memo ? 'di-memo' : 'di-write'} onClick={() => onWrite(entry)}>
-          {feel || memo
-            ? <>{memo && <span>{memo}</span>}{feel && <small>{feel}</small>}<i className="sr-only">{tr('고치기')}</i></>
-            : tr('한 줄 남기기')}
+        {photos.length > 0 && <div className="di-shots">{photos.map((path) => <img key={path} src={urls?.[path]} alt={tr('일기에 올린 사진')} loading="lazy" decoding="async" />)}</div>}
+        <button type="button" className={feel || memo || menus.length ? 'di-memo' : 'di-write'} onClick={() => onWrite(entry)}>
+          {feel || memo || menus.length
+            ? (
+              <>
+                {menus.length > 0 && <ul>{menus.map(({ name, price }, i) => <li key={i}><span>{menuName(name)}</span>{price && <b>{tr('{price}원', { price: price.toLocaleString(locale()) })}</b>}</li>)}</ul>}
+                {memo && <span>{memo}</span>}{feel && <small>{feel}</small>}<i className="sr-only">{tr('고치기')}</i>
+              </>
+            )
+            : photos.length ? tr('일기 고치기') : tr('일기 쓰기')}
         </button>
       </article>
     </li>
@@ -89,12 +100,15 @@ export default function Diary() {
   const [writing, setWriting] = useState(null)
   const { data, isError, refetch, isPlaceholderData } = useDiary(month ? `${month}-01` : undefined)
   const { removeVisit } = useStamps()
+  const [params, setParams] = useSearchParams()
+  const gallery = params.get('view') === 'photos'
+  const { data: urls } = usePhotoUrls((data?.entries ?? []).flatMap((e) => e.photos ?? []))
   const shown = month ?? data?.today.slice(0, 7)
 
   const remove = async () => {
     const { id } = writing
     setWriting(null)
-    if (await confirm(tr('이 기록을 지울까요?\n적어 둔 한 줄도 함께 지워지고, 도장과 등급이 줄어들 수 있어요.'), { danger: true, confirmLabel: tr('지우기') })) removeVisit(id)
+    if (await confirm(tr('이 기록을 지울까요?\n일기에 적은 글과 사진도 함께 지워지고, 도장과 등급이 줄어들 수 있어요.'), { danger: true, confirmLabel: tr('지우기') })) removeVisit(id)
   }
 
   return (
@@ -105,19 +119,29 @@ export default function Diary() {
           <h1>{tr('밥 일기')}</h1>
         </div>
 
+        {data?.oldest && (
+          <div className="di-tabs">
+            {[[false, tr('달력')], [true, tr('사진 모아 보기')]].map(([photos, label]) => (
+              <button key={label} type="button" className={`chip ${gallery === photos ? 'on' : ''}`} aria-pressed={gallery === photos} onClick={() => setParams(photos ? { view: 'photos' } : {}, { replace: true })}>{label}</button>
+            ))}
+          </div>
+        )}
+
         {isError && (!data || isPlaceholderData) ? (
           <EmptyState title={tr('기록을 불러오지 못했어요')} description={tr('인터넷 연결을 확인한 뒤 다시 시도해 주세요.')} actionLabel={tr('다시 시도')} onAction={() => refetch()} />
         ) : !data ? (
           <ListWait shape="month" className="di-load" />
         ) : !data.oldest ? (
           <EmptyState title={tr('첫 일기를 기다리고 있어요')} description={tr('식당에 다녀온 뒤 가게 상세에서 ‘다녀왔어요’를 누르면 그날의 일기가 생겨요.')} actionLabel={tr('새 식당 찾아보기')} onAction={() => navigate('/')} />
+        ) : gallery ? (
+          <PhotoGallery onOpen={setWriting} />
         ) : (
           <>
             {/* 달을 넘기는 동안 앞 달의 기록이 새 달의 칸에 섞이지 않게 비워 둔다 */}
             <Calendar month={shown} today={data.today} oldest={data.oldest} entries={isPlaceholderData ? [] : data.entries} onMonth={setMonth} />
             {isPlaceholderData ? <ListWait className="di-load" /> : (
               <ol className="di-list">
-                {data.entries.map((e, i) => <Entry key={e.id} entry={e} first={data.entries[i - 1]?.on !== e.on} onOpen={(id) => navigate(`/r/${id}`, { state: { fromApp: true } })} onWrite={setWriting} />)}
+                {data.entries.map((e, i) => <Entry key={e.id} entry={e} first={data.entries[i - 1]?.on !== e.on} urls={urls} onOpen={(id) => navigate(`/r/${id}`, { state: { fromApp: true } })} onWrite={setWriting} />)}
               </ol>
             )}
             <p className="di-wait">{tr('일기는 나만 볼 수 있어요. 그림은 식당의 대표 메뉴나 업종에 맞춰 골랐어요.')}</p>

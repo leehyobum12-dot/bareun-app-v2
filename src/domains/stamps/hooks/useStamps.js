@@ -52,8 +52,9 @@ export function useStamps() {
         else toast.success(tr('다녀온 기록을 남겼어요.'))
       })
     },
-    removeVisit: (id) => start(() => StampsApi.removeVisit(id), () => {
+    removeVisit: (id) => start(() => StampsApi.removeVisit(user.id, id), () => {
       queryClient.invalidateQueries({ queryKey: ['diary'] })
+      queryClient.invalidateQueries({ queryKey: ['photo-diary'] })
       toast.success(tr('기록을 지웠어요.'))
     }),
   }
