@@ -7,13 +7,16 @@ import './chat.css'
 import { tr } from '@/core/i18n'
 
 /** 로그인하지 않은 사람에게는 입력창 자리에 가입 안내를 보여 준다. 다 적은 뒤에 막히지 않게 한다 */
-export function ChatDockLocked({ onJoin }) {
+export function ChatDockLocked({ onJoin, onClose }) {
   return (
     <div className="chat-dock">
-      <button type="button" className="chat-field chat-join" onClick={onJoin}>
-        <span>{tr('AI에게 식당 추천받기')}</span>
-        <b>{tr('가입하고 쓰기')}</b>
-      </button>
+      <div className="chat-locked">
+        <button type="button" className="chat-field chat-join" onClick={onJoin}>
+          <span>{tr('AI에게 식당 추천받기')}</span>
+          <b>{tr('가입하고 쓰기')}</b>
+        </button>
+        <button type="button" className="chat-close" aria-label={tr('닫기')} onClick={onClose}><Icon name="close" size={20} /></button>
+      </div>
     </div>
   )
 }
