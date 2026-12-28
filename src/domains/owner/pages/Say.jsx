@@ -1,7 +1,7 @@
 // 말로 적기: 휴대폰 키보드의 마이크로 적은 말을 나눠 보여 주고, 확인한 것만 저장한다.
 // 녹음은 앱에 들어오지 않고, 나누는 것도 휴대폰 안에서 한다 (lib/say.js).
 import { useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useLocation, useNavigate } from 'react-router-dom'
 import { useQueryClient } from '@tanstack/react-query'
 import Button from '@/shared/ui/Button'
 import { useToast } from '@/shared/ui/ToastProvider'
@@ -40,7 +40,17 @@ const toForm = (item, shifts) => {
   return { ...item, id: newId(), amount: String(item.amount) }
 }
 
+/** 서버가 받지 않는 큰 값. 저장을 눌러 오류를 보기 전에 알려 준다 */
+const tooBig = (f) => {
+  if (f.type === 'buy' || f.type === 'stock') {
+    if (Number(f.qty) > 9999) return '수량은 9,999까지 적을 수 있어요.'
+    return f.type === 'buy' && Number(f.total) / (toQty(f.qty) || 1) > 99_999_999 ? '하나 값은 1억 원 아래로 적어 주세요.' : ''
+  }
+  return (f.type === 'sales' || f.type === 'cost') && Number(f.amount) > 1e9 ? '금액은 10억 원까지 적을 수 있어요.' : ''
+}
+
 const ready = (f) => {
+  if (tooBig(f)) return false
   if (f.type === 'shift') return Boolean(f.start && f.end && f.start !== f.end)
   if (f.type === 'buy') return Boolean(f.name.trim() && f.unit.trim() && toQty(f.qty) > 0)
   if (f.type === 'stock') return Boolean(f.name.trim() && f.unit.trim() && f.qty !== '')
@@ -87,6 +97,8 @@ function Fields({ form, put }) {
 }
 
 function note(form, today, ledger) {
+  if (tooBig(form)) return tooBig(form)
+  if (form.type === 'stock' && form.fresh) return '처음 적는 품목이에요. 이름과 단위를 확인해 주세요.'
   if (form.type === 'shift') {
     if (!form.start || !form.end) return '시간을 채워 주세요'
     if (form.before) return `이미 적은 ${form.before.start} ~ ${form.before.end} 근무를 고쳐요`
@@ -136,6 +148,7 @@ async function saveAll(storeId, forms, { team, supply }) {
 
 export default function Say({ store, supply, team }) {
   const navigate = useNavigate()
+  const { state: nav } = useLocation()
   const toast = useToast()
   const queryClient = useQueryClient()
   const [text, setText] = useState(() => sayDraft.get(store.id)?.text ?? '')
@@ -155,9 +168,12 @@ export default function Say({ store, supply, team }) {
     // 같은 날 산 것은 발주 한 건이 된다. 품목을 빼도 번호가 바뀌지 않게 여기서 정한다
     const orders = {}
     const forms = read.items.map((item) => toForm(item, team.shifts)).map((f) => (f.type === 'buy' ? { ...f, orderId: (orders[f.day] ??= newId()) } : f))
-    setResult({ forms, other: read.other.map((o) => ({ ...o, id: newId(), on: o.todo })) })
+    setResult({ forms, corrected: read.corrected, other: read.other.map((o) => ({ ...o, id: newId(), on: o.todo })) })
+    // 확인 화면도 방문 기록에 남긴다. 휴대폰의 뒤로 가기가 적던 화면으로 돌아온다
+    navigate('/owner', { state: { view: 'say', check: true } })
     window.scrollTo(0, 0)
   }
+  const back = () => navigate(-1)
   const run = async (work) => {
     setBusy(true)
     try { await work() } catch (e) { toast.error(e.message) } finally { await refresh(); setBusy(false) }
@@ -167,6 +183,7 @@ export default function Say({ store, supply, team }) {
     const undo = await saveAll(store.id, all, { team, supply })
     sayDraft.clear()
     setSaved({ count: all.length, undo })
+    back()
   })
   const undo = () => run(async () => {
     for (const back of saved.undo) await back()
@@ -189,7 +206,7 @@ export default function Say({ store, supply, team }) {
     )
   }
 
-  if (!result) {
+  if (!result || !nav?.check) {
     return (
       <OwnerPage title="말로 적기" sub="키보드의 마이크를 누르고 말하세요">
         <section className="card desk-card">
@@ -215,11 +232,12 @@ export default function Say({ store, supply, team }) {
   const count = forms.length + events.length
   const putOther = (id, patch) => setResult((r) => ({ ...r, other: r.other.map((o) => (o.id === id ? { ...o, ...patch } : o)) }))
   const put = (id, patch) => setResult((r) => ({ ...r, forms: r.forms.map((f) => (f.id === id ? { ...f, ...patch } : f)) }))
-  const drop = (id) => setResult((r) => (r.forms.length === 1 ? null : { ...r, forms: r.forms.filter((f) => f.id !== id) }))
+  const drop = (id) => (result.forms.length === 1 ? back() : setResult((r) => ({ ...r, forms: r.forms.filter((f) => f.id !== id) })))
   return (
-    <OwnerPage title="확인해 주세요" sub="저장을 눌러야 적혀요" onBack={() => setResult(null)} foot={(
+    <OwnerPage title="확인해 주세요" sub="저장을 눌러야 적혀요" onBack={back} foot={(
       <Button size="lg" block disabled={busy || ![...forms, ...events].every(ready)} onClick={save}>{busy ? '저장 중…' : `${count}건 저장하기`}</Button>
     )}>
+      {result.corrected && <p className="field-hint">고쳐 말한 것은 마지막 값으로 넣었어요. 숫자를 한 번 더 봐 주세요.</p>}
       {forms.map((form) => (
         <section key={form.id} className="card desk-card" aria-label={`${TAG[form.type]}: ${form.text}`}>
           <div className="say-head">

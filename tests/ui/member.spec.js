@@ -224,6 +224,9 @@ test('사장님이 말로 적고 확인해서 저장한다', async ({ page, sign
   await expect(page.getByText('1망 15,000원으로 적어요')).toBeVisible()
   await expect(page.getByText('“냉장고 문 고쳐야 해”')).toBeVisible()
   expect(db.called('save_supply_order')).toHaveLength(0) // 누르기 전에는 저장하지 않는다
+  await page.goBack() // 휴대폰의 뒤로 가기는 적던 화면으로 돌아온다
+  await expect(page.getByRole('textbox', { name: '적을 말' })).toHaveValue(/양파 두 망/)
+  await page.getByRole('button', { name: '나눠 적기' }).click()
   await page.getByRole('button', { name: '3건 저장하기' }).click()
   await expect.poll(() => db.called('save_supply_order')[0]?.p_items).toEqual([{ name: '양파', unit: '망', qty: 2, place: null, price: 15000 }])
   await expect.poll(() => db.called('save_owner_shift')[0]).toMatchObject({ p_staff: 's1', p_start: '11:00', p_end: '16:00', p_break: 30 })
