@@ -3,8 +3,10 @@
 // - 회원 번호, 위치, 건강 정보, 검색어는 보내지 않는다. 로그인 정보도 붙이지 않아 누구의 기록인지 알 수 없다.
 // - 약관과 건강 정보 화면은 'signup' 하나로 묶어, 건강 정보를 고치러 온 것인지 드러나지 않게 한다.
 // - 사용 시간은 화면이 보이고 1분 안에 만진 동안만 센다. 켜 둔 채 자리를 비운 시간은 빠진다.
+// - 어느 언어로 보는지와 기기가 한국 시간대인지(예, 아니요)만 보낸다. 시간대 이름이나 나라는 보내지 않는다.
 // - 관리자, 자동 프로그램, 운영 주소가 아닌 곳(개발·미리보기)은 세지 않는다.
 
+import { chosenLanguage } from '@/core/i18n'
 import { SUPABASE_URL, SUPABASE_ANON_KEY, USAGE_HOST, usageStarted } from '@/core/config/env'
 
 const ID_KEY = 'usage'
@@ -71,6 +73,9 @@ const deviceType = () => {
   if (!window.matchMedia('(pointer: coarse)').matches) return 'desktop'
   return Math.min(window.screen.width, window.screen.height) >= 600 ? 'tablet' : 'mobile'
 }
+
+/** 한국 시간대의 기기인지. 여행 준비 중인지 한국에 와 있는지 어림하는 데 쓴다. 일본은 시차가 없어 이름으로 견준다 */
+const onKoreaTime = () => ['Asia/Seoul', 'ROK'].includes(Intl.DateTimeFormat().resolvedOptions().timeZone)
 
 export const canRecord = () =>
   Boolean(USAGE_HOST) &&
@@ -158,6 +163,7 @@ export function startUsage({ router, who }) {
         p_visit: visit.visit, p_visitor: visit.visitor, p_source: visit.source, p_device: deviceType(),
         p_installed: isInstalled(), p_member: who.member, p_screens: list, p_stores: [...sentStores],
         p_actions: Object.entries(sentActions).map(([action, uses]) => ({ action, uses })), p_reasons: sentReasons,
+        p_lang: chosenLanguage(), p_korea_time: onKoreaTime(),
       }),
     }).catch(() => {
       // 인터넷이 끊겼으면 다음에 함께 보낸다
