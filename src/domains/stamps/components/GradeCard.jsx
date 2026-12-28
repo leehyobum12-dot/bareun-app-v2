@@ -1,6 +1,7 @@
 // 내 등급: 등급이 오를수록 반찬이 느는 밥상과 다음 등급까지 남은 점수
 import Dish from '@/shared/ui/Dish'
 import Icon from '@/shared/ui/Icon'
+import GradeMark from './mobile/GradeMark'
 import { GRADES } from '../lib/stamps'
 import { rich, tr } from '@/core/i18n'
 
@@ -17,7 +18,8 @@ function Table({ sides }) {
   )
 }
 
-export default function GradeCard({ grade }) {
+/** marks: 휴대폰은 단계를 작은 밥상 그림으로 보여 준다 */
+export default function GradeCard({ grade, marks }) {
   const { points, now, next, left } = grade
   return (
     <section className="gr-card" aria-label={tr('내 등급')}>
@@ -33,7 +35,7 @@ export default function GradeCard({ grade }) {
       <ol className="gr-steps">
         {GRADES.map((g) => (
           <li key={g.name} className={points >= g.min ? 'on' : ''} aria-current={g === now ? 'step' : undefined}>
-            <i>{points >= g.min ? <Icon name="check" size={16} /> : null}</i>{tr(g.name)}<small>{tr('{min}점', { min: g.min })}</small>
+            {marks ? <GradeMark sides={g.sides} /> : <i>{points >= g.min ? <Icon name="check" size={16} /> : null}</i>}{tr(g.name)}<small>{tr('{min}점', { min: g.min })}</small>
           </li>
         ))}
       </ol>
