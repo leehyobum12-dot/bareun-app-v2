@@ -298,6 +298,27 @@ test.describe('처음 온 손님', () => {
   })
 })
 
+test('PC 목록에서 가리킨 식당은 묶음 안에 있어도 지도에 핀으로 보인다', async ({ page }, { project }) => {
+  test.skip(project.name !== 'PC', '휴대폰에는 가리키는 동작이 없다')
+  await page.goto('/')
+  await page.locator('.store-map-canvas[data-ready]').waitFor()
+  const map = page.locator('.store-map-canvas canvas')
+  const look = async () => (await map.screenshot()).toString('base64')
+  // 지도가 다 그려져 더 바뀌지 않을 때까지 기다린다
+  const settle = async () => {
+    let last
+    await expect.poll(async () => { const now = await look(); const same = now === last; last = now; return same }, { intervals: [500] }).toBe(true)
+    return last
+  }
+  const card = cards(page).filter({ hasText: '바른국밥' }) // 가까운 세 곳이 한 묶음이다
+  await card.scrollIntoViewIfNeeded()
+  const before = await settle()
+  await card.hover()
+  await expect.poll(look).not.toBe(before)
+  await page.mouse.move(700, 40)
+  await expect.poll(look).toBe(before)
+})
+
 test('PC는 상세를 연 채 머리말과 지도를 쓴다', async ({ page }, { project }) => {
   test.skip(project.name !== 'PC', '휴대폰 상세는 화면을 덮는 창이다')
   await page.goto('/')
