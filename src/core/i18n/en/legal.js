@@ -463,4 +463,9 @@ export const legal = {
   '식당 사진': 'Restaurant photos',
   '한국관광공사 국문 관광정보의 사진(공공누리 제1유형 또는 제3유형)을 관광공사 서버에서 그대로 불러와 보여드립니다. 자르거나 고치지 않습니다.': 'Photos from the Korea Tourism Organization\'s Korean tourism information (Korea Open Government License Type 1 or Type 3) are loaded as they are from the organization\'s server. We do not crop or alter them.',
   '사진을 내리고 싶은 사장님이나 사진에 찍힌 분은 식당 화면의 \'정보가 달라요\'로 알려 주세요. 로그인하지 않아도 보낼 수 있습니다.': 'Owners who want a photo taken down, or people who appear in a photo, can tell us through \'Report wrong info\' on the restaurant screen. You do not need to sign in.',
+  '사장님 팔로우 이용 시(선택): 팔로우한 식당, 팔로우한 때, 소식을 마지막으로 본 때. 누가 팔로우했는지는 본인만 볼 수 있으며, 사장님에게는 팔로우한 사람의 수만 보입니다.': 'When you follow owners (optional): the restaurants you follow, when you followed them, and when you last viewed their posts. Only you can see whom you follow; owners see only the number of followers.',
+  '사장님 소식을 올릴 때(선택): 소식의 종류, 제목, 내용, 직접 올린 사진. 사진은 기기에서 줄여서 올리며 찍은 위치 정보는 지웁니다. 소식은 가게 이름과 함께 모두에게 공개됩니다.': 'When an owner posts news (optional): the type, title, text and photos the owner uploads. Photos are shrunk on the device before upload and their location data is removed. Posts are public together with the restaurant name.',
+  '팔로우한 사장님의 새 소식 모아 보여 주기, 팔로우한 사람 수 세기. 광고 상품을 고르는 데는 쓰지 않습니다.': 'Showing new posts from the owners you follow and counting followers. Not used to choose advertised products.',
+  '팔로우 기록은 팔로우를 끊거나 탈퇴하거나 그 가게의 사장님 연결이 끊길 때까지 보관합니다. 사장님 소식은 올린 날부터 1년이 지나면 지우며, 소식을 지우면 사진도 함께 지웁니다.': 'Follow records are kept until you unfollow, delete your account, or the owner is disconnected from the restaurant. Owner posts are deleted one year after posting, and deleting a post also deletes its photos.',
+  '사장님 소식과 팔로우 관련 항목은 그 기능을 제공하기 시작한 날부터 적용됩니다.': 'The items about owner posts and follows apply from the day those features are first offered.',
 }

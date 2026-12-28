@@ -462,4 +462,9 @@ export const legal = {
   '식당 사진': 'Ảnh quán ăn',
   '한국관광공사 국문 관광정보의 사진(공공누리 제1유형 또는 제3유형)을 관광공사 서버에서 그대로 불러와 보여드립니다. 자르거나 고치지 않습니다.': 'Ảnh trong thông tin du lịch tiếng Hàn của Tổng cục Du lịch Hàn Quốc (giấy phép KOGL loại 1 hoặc loại 3) được tải nguyên trạng từ máy chủ của cơ quan này. Chúng tôi không cắt hay chỉnh sửa ảnh.',
   '사진을 내리고 싶은 사장님이나 사진에 찍힌 분은 식당 화면의 \'정보가 달라요\'로 알려 주세요. 로그인하지 않아도 보낼 수 있습니다.': 'Chủ quán muốn gỡ ảnh, hoặc người có mặt trong ảnh, vui lòng báo qua mục báo sai thông tin trên màn hình quán. Không cần đăng nhập.',
+  '사장님 팔로우 이용 시(선택): 팔로우한 식당, 팔로우한 때, 소식을 마지막으로 본 때. 누가 팔로우했는지는 본인만 볼 수 있으며, 사장님에게는 팔로우한 사람의 수만 보입니다.': 'Khi theo dõi chủ quán (tùy chọn): quán bạn theo dõi, thời điểm theo dõi, thời điểm xem tin gần nhất. Chỉ bạn thấy mình theo dõi ai; chủ quán chỉ thấy số người theo dõi.',
+  '사장님 소식을 올릴 때(선택): 소식의 종류, 제목, 내용, 직접 올린 사진. 사진은 기기에서 줄여서 올리며 찍은 위치 정보는 지웁니다. 소식은 가게 이름과 함께 모두에게 공개됩니다.': 'Khi chủ quán đăng tin (tùy chọn): loại tin, tiêu đề, nội dung và ảnh tự đăng. Ảnh được thu nhỏ trên thiết bị trước khi tải lên và xóa thông tin vị trí chụp. Tin được công khai cho mọi người cùng tên quán.',
+  '팔로우한 사장님의 새 소식 모아 보여 주기, 팔로우한 사람 수 세기. 광고 상품을 고르는 데는 쓰지 않습니다.': 'Hiển thị tin mới của chủ quán bạn theo dõi và đếm số người theo dõi. Không dùng để chọn sản phẩm quảng cáo.',
+  '팔로우 기록은 팔로우를 끊거나 탈퇴하거나 그 가게의 사장님 연결이 끊길 때까지 보관합니다. 사장님 소식은 올린 날부터 1년이 지나면 지우며, 소식을 지우면 사진도 함께 지웁니다.': 'Dữ liệu theo dõi được giữ đến khi bạn bỏ theo dõi, xóa tài khoản hoặc chủ quán ngắt liên kết với quán. Tin của chủ quán bị xóa sau 1 năm kể từ ngày đăng; khi xóa tin, ảnh cũng bị xóa theo.',
+  '사장님 소식과 팔로우 관련 항목은 그 기능을 제공하기 시작한 날부터 적용됩니다.': 'Các mục về tin của chủ quán và theo dõi được áp dụng từ ngày bắt đầu cung cấp tính năng đó.',
 }

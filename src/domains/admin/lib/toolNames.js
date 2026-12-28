@@ -1,5 +1,6 @@
 // 식당 관리, 작업 기록, 할 일에서 함께 쓰는 이름
 import { parseCerts } from '@/shared/utils/certs'
+import { OWNER_FEED_ENABLED } from '@/core/config/env'
 import { count } from './usageFormat'
 
 export const FIELD_NAMES = {
@@ -55,6 +56,7 @@ export const SWITCHES = [
   ['hour_tip', '영업시간과 쉬는 날 받기', '장난으로 누른 답이 몰릴 때 잠시 막습니다. 이미 받은 것은 그대로 보여요.'],
   ['menu_tip', '메뉴와 가격 받기', '장난으로 적은 메뉴가 몰릴 때 잠시 막습니다. 이미 받은 것은 그대로 보여요.'],
   ['group_pick', '같이 고르기', '투표를 장난으로 많이 만들 때 잠시 막습니다. 이미 만든 투표는 결과만 볼 수 있어요.'],
+  ...(OWNER_FEED_ENABLED ? [['feed', '사장님 소식과 팔로우', '끄면 팔로우 단추와 팔로우한 사장님 화면이 사라지고 새 소식을 사진과 함께 올릴 수 없어요. 이미 한 팔로우는 그대로 남아요.']] : []),
   ['feedback', '신고 · 문의', '장난 신고가 몰릴 때 잠시 막습니다.'],
 ]
 

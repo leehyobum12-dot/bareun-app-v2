@@ -16,7 +16,7 @@ import { AppWait, PageWait } from '@/shared/ui/loading/Loading'
 import ConnectionError from '@/shared/ui/ConnectionError'
 import { reportCrash } from '@/core/lib/health'
 import { recordReason, startUsage } from '@/core/lib/usage'
-import { HEALTH_INPUT_ENABLED, OWNER_MARKET_ENABLED } from '@/core/config/env'
+import { HEALTH_INPUT_ENABLED, OWNER_FEED_ENABLED, OWNER_MARKET_ENABLED } from '@/core/config/env'
 import { startFirstLoad } from '@/domains/restaurant/lib/storeQueries'
 import { showLanguage, useLanguage } from '@/core/i18n'
 import { queryClient } from '@/app/providers/QueryProvider'
@@ -41,6 +41,7 @@ if (window.location.pathname === '/' || window.location.pathname.startsWith('/r/
 }
 const Help = lazy(() => import('@/domains/support/pages/Help'))
 const Saved = lazy(() => import('@/domains/stamps/pages/Saved'))
+const Following = lazy(() => import('@/domains/feed/pages/Following'))
 const Stamps = lazy(() => import('@/domains/stamps/pages/Stamps'))
 const Diary = lazy(() => import('@/domains/stamps/pages/Diary'))
 const Local = lazy(() => import('@/domains/local/pages/Local'))
@@ -295,6 +296,7 @@ const routes = [
           { path: '/mypage', element: page(MyPage) },
           { path: '/alerts', element: page(Alerts) },
           { path: '/saved', element: page(Saved) },
+          ...(OWNER_FEED_ENABLED ? [{ path: '/following', element: page(Following) }] : []),
           { path: '/stamps', element: page(Stamps, 'tiles') },
           { path: '/diary', element: page(Diary, 'month') },
           { path: '/local/new', element: page(LocalNew) },

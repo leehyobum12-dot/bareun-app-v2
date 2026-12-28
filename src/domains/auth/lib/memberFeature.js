@@ -22,6 +22,16 @@ export const MEMBER_FEATURES = {
     title: ['저장과 다녀온 기록은', '회원만 쓸 수 있어요'],
     sub: '가입하면 식당을 저장해 두고 인증이나 영업시간이 바뀔 때 알림을 받으실 수 있어요. 다녀온 식당마다 밥도장도 찍어 드려요.',
   },
+  follow: {
+    to: '/', store: '/r/',
+    title: ['사장님 팔로우는', '회원만 할 수 있어요'],
+    sub: '가입하면 좋아하는 가게의 새 소식을 한곳에서 보실 수 있어요. 누가 팔로우했는지는 사장님에게 보이지 않아요.',
+  },
+  following: {
+    to: '/following',
+    title: ['팔로우한 사장님은', '회원만 볼 수 있어요'],
+    sub: '가입하면 좋아하는 가게의 새 소식을 한곳에서 보실 수 있어요. 누가 팔로우했는지는 사장님에게 보이지 않아요.',
+  },
   tip: {
     to: '/', store: '/r/',
     title: ['메뉴와 가격은', '회원만 알려 줄 수 있어요'],
@@ -74,7 +84,7 @@ const STORE_KEY = 'after-login-store'
 
 /** 주소가 어느 기능의 화면인지. 관리자·약관처럼 해당이 없으면 undefined */
 export const featureOfPath = (pathname) =>
-  ({ ...(HEALTH_INPUT_ENABLED && { health: 'health' }), owner: 'owner', mypage: 'mypage', alerts: 'mypage', stamps: 'stamps', diary: 'diary', saved: 'saved', local: 'local' })[pathname.split('/')[1]]
+  ({ ...(HEALTH_INPUT_ENABLED && { health: 'health' }), owner: 'owner', mypage: 'mypage', alerts: 'mypage', stamps: 'stamps', diary: 'diary', saved: 'saved', following: 'following', local: 'local' })[pathname.split('/')[1]]
 
 // 저장소를 막아 둔 브라우저에서도 로그인은 되어야 하므로 실패는 넘어간다
 export function rememberFeature(name, storeId) {

@@ -9,6 +9,7 @@ import { OnboardingApi } from '@/domains/onboarding/api/onboarding.api'
 import { HEALTH_INPUT_ENABLED } from '@/core/config/env'
 import Icon from '@/shared/ui/Icon'
 import { useNotifications } from '../hooks/useNotifications'
+import { useFeedOn, useFollows } from '@/domains/feed/hooks/useFeed'
 import { useStamps } from '@/domains/stamps/hooks/useStamps'
 import { gradeOf } from '@/domains/stamps/lib/stamps'
 import { LanguageRow } from '@/shared/ui/LanguageButton'
@@ -42,6 +43,8 @@ export default function MyPage() {
   const isOwner = user?.userType === 'owner'
   const { data: stamps } = useStamps()
   const grade = stamps && gradeOf(stamps)
+  const feedOn = useFeedOn()
+  const { data: follows } = useFollows()
   const { unread } = useNotifications()
   const diseases = user?.healthProfile?.diseases ?? []
   const [withdrawing, setWithdrawing] = useState(false)
@@ -137,6 +140,17 @@ export default function MyPage() {
               <Row icon="map-pin" label={tr('내가 추천한 식당')} onClick={() => navigate('/local/mine')} />
             </div>
           </section>
+
+          {/* 친구 화면이 생기면 이 묶음의 첫 줄에 "친구"(/friends)가 들어간다 */}
+          {feedOn && (
+            <section className="mp-group">
+              <h2>{tr('내 사람들')}</h2>
+              <div className="card mp-menu">
+                <Row icon="store" label={tr('팔로우한 사장님')} onClick={() => navigate('/following')}
+                  value={follows?.fresh > 0 && <span className="mp-value">{tr('새 소식 {n}', { n: follows.fresh })}</span>} />
+              </div>
+            </section>
+          )}
 
           <div className="card mp-menu mp-owner">
             <Row icon="store" label={isOwner ? tr('사장님 라운지로 돌아가기') : tr('가게 등록하고 사장님 되기')} onClick={() => navigate('/owner')} />
