@@ -97,3 +97,29 @@ export function lastPriceAt(item, place, orders) {
 export const cheaperPlaces = (items, orders, today) =>
   [...new Map(items.map((item) => ({ item, ...comparePlaces(item, orders, today) }))
     .filter((c) => c.best).map((c) => [`${c.item.name}|${c.per}|${c.best.place}`, c])).values()]
+
+/**
+ * 최근 days일 동안 산 것을, 지금 견줄 수 있는 가장 싼 곳 값으로 샀다면 덜 썼을 금액(원)
+ * - 가장 싼 곳은 comparePlaces의 best와 같다: 최근 가격이 두 곳 이상 있고 차이가 날 때만 있다
+ * - 견줄 곳이 없는 품목은 빼고, 이미 더 싸게 산 줄은 0으로 친다
+ */
+export function missedSaving(items, orders, today, days = 30) {
+  const best = new Map()
+  for (const item of items) {
+    const { best: low } = comparePlaces(item, orders, today)
+    if (low) best.set(groupOf(item).key, low.price)
+  }
+  let total = 0
+  for (const order of orders) {
+    if (daysBetween(order.day, today) > days) continue
+    for (const line of order.items) {
+      if (!line.price || !line.qty) continue
+      const { key, rate } = groupOf(line)
+      const low = best.get(key)
+      if (low == null) continue
+      const extra = (line.price - low / rate) * line.qty
+      if (extra > 0) total += extra
+    }
+  }
+  return Math.round(total)
+}
