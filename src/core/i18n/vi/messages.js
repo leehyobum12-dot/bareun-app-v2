@@ -317,6 +317,8 @@ export const messages = {
   '식당 목록을 불러오지 못했습니다.': 'Không tải được danh sách nhà hàng.',
   '가게 소식을 불러오지 못했습니다.': 'Không tải được tin của quán.',
   '오늘 쉬는 가게를 불러오지 못했습니다.': 'Không tải được danh sách quán nghỉ hôm nay.',
+  '자료 날짜를 불러오지 못했습니다.': 'Không tải được ngày cập nhật dữ liệu.',
+  '다녀간 회원 수를 불러오지 못했습니다.': 'Không tải được số thành viên đã ghé.',
   '지도 정보를 불러오지 못했습니다.': 'Không tải được thông tin bản đồ.',
   '식당 목록': 'Danh sách nhà hàng',
   '지도 보기': 'Bản đồ',
