@@ -467,4 +467,12 @@ export const legal = {
   '팔로우한 사장님의 새 소식 모아 보여 주기, 팔로우한 사람 수 세기. 광고 상품을 고르는 데는 쓰지 않습니다.': 'Hiển thị tin mới của chủ quán bạn theo dõi và đếm số người theo dõi. Không dùng để chọn sản phẩm quảng cáo.',
   '팔로우 기록은 팔로우를 끊거나 탈퇴하거나 그 가게의 사장님 연결이 끊길 때까지 보관합니다. 사장님 소식은 올린 날부터 1년이 지나면 지우며, 소식을 지우면 사진도 함께 지웁니다.': 'Dữ liệu theo dõi được giữ đến khi bạn bỏ theo dõi, xóa tài khoản hoặc chủ quán ngắt liên kết với quán. Tin của chủ quán bị xóa sau 1 năm kể từ ngày đăng; khi xóa tin, ảnh cũng bị xóa theo.',
   '사장님 소식과 팔로우 관련 항목은 그 기능을 제공하기 시작한 날부터 적용됩니다.': 'Các mục về tin của chủ quán và theo dõi được áp dụng từ ngày bắt đầu cung cấp tính năng đó.',
+  '사장님 이야기 이용 시(선택): 별명, 업종, 시·도, 직원 규모, 쓴 글과 댓글, 도움돼요, 신고한 내용과 차단한 사장님, 이용을 제한한 경우 그 사유와 기간. 고르는 경우에만 운영 방식(파는 방식, 메뉴, 손님이 오는 방식, 예약, 가게 형태). 별명, 업종, 직원 규모, 글과 댓글은 게시판을 쓰는 사장님에게 보이고, 같은 시·도 사장님에게는 같은 지역의 글로 표시됩니다. 가게 이름과 고른 운영 방식은 보이지 않습니다.':
+    'Khi dùng Chuyện chủ quán (tùy chọn): biệt danh, ngành hàng, tỉnh/thành, quy mô nhân viên, bài viết và bình luận, lượt hữu ích, nội dung báo cáo và chủ quán đã chặn, lý do và thời hạn nếu bị hạn chế sử dụng. Cách vận hành (cách bán, thực đơn, cách khách đến, đặt chỗ, loại hình quán) chỉ khi bạn chọn. Biệt danh, ngành hàng, quy mô nhân viên, bài viết và bình luận hiển thị với các chủ quán dùng bảng tin, và chủ quán cùng tỉnh/thành sẽ thấy đó là bài cùng khu vực. Tên quán và cách vận hành đã chọn không hiển thị.',
+  '사장님 이야기 글 보여 주기, 비슷한 가게의 글 골라 주기, 신고 처리. 광고 상품을 고르는 데는 쓰지 않습니다.':
+    'Hiển thị bài viết Chuyện chủ quán, chọn bài của các quán tương tự, xử lý báo cáo. Không dùng để chọn sản phẩm quảng cáo.',
+  '사장님 이야기의 소개, 글, 댓글은 직접 지우거나 그만두거나 가게 연결을 끊거나 탈퇴할 때까지 보관합니다. 운영자가 지운 글과 신고 기록(신고된 글 포함)은 처리한 날부터 3년 동안 보관합니다.':
+    'Phần giới thiệu, bài viết và bình luận trong Chuyện chủ quán được lưu cho đến khi bạn tự xóa, ngừng sử dụng, ngắt liên kết quán hoặc xóa tài khoản. Bài do người vận hành xóa và hồ sơ báo cáo (gồm cả bài bị báo cáo) được lưu 3 năm kể từ ngày xử lý.',
+  '사장님 이야기 관련 항목은 그 게시판을 제공하기 시작한 날부터 적용됩니다.':
+    'Các mục về Chuyện chủ quán áp dụng từ ngày bảng tin bắt đầu hoạt động.',
 }

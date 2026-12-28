@@ -395,6 +395,108 @@ select t.ok('6개월이 지난 글은 지우고 연락 기록은 남김', (selec
 update storage.objects set created_at = now() - interval '2 days' where bucket_id = 'market_photos';
 select t.ok('남은 사진 찾기', count(*) = 2) from public.market_photos_to_clear();
 
+-- 7-2. 사장님 이야기: 별명으로만 보이고, 연락처는 막고, 가격을 맞추자는 글은 운영자가 먼저 본다
+update public.restaurants set is_closed = false, province = '제주특별자치도' where id = 2;
+update public.restaurants set province = '제주특별자치도' where id = 1;
+create function t.intro(store integer, patch jsonb default '{}') returns text language sql as $$
+  select format('select public.save_talk_person(%s, %L)', store, '{"name": "밤골목 솥", "food": "국밥·탕·면", "staff": "small", "rules": true, "info": true}'::jsonb || patch) $$;
+create function t.talk(n integer, patch jsonb default '{}', store integer default 2) returns text language sql as $$
+  select format('select public.save_talk_post(%L, %s, %L)', '76000000-0000-4000-8000-00000000000' || n, store,
+    '{"topic": "save", "title": "남은 육수는 어떻게 보관하세요?", "body": "점심에 남으면 저녁까지 써요", "checked": true}'::jsonb || patch) $$;
+create function t.reply(n integer, post integer, body text, store integer default 1) returns text language sql as $$
+  select format('select public.save_talk_comment(%L, %s, %L, %L)', '77000000-0000-4000-8000-00000000000' || n, store, '76000000-0000-4000-8000-00000000000' || post, body) $$;
+create function t.flag(n integer, target text, reason text, note text default null, store integer default 1) returns text language sql as $$
+  select format('select public.report_talk(%L, %s, %L, %L, %L)', '78000000-0000-4000-8000-00000000000' || n, store, target, reason, note) $$;
+
+select t.blocked('owner', '열지 않은 이야기', 'select public.talk_board(2)', '열지 않았어요');
+select t.blocked('owner', '사장님이 이야기 열기', 'select public.admin_open_talk(true)');
+select t.allowed('admin', '이야기 열기', 'select public.admin_open_talk(true)');
+select t.blocked(who, '이야기 보기', 'select public.talk_board(2)') from unnest(array['anon', 'member', 'other']) who;
+select t.blocked('owner', '표 바로 읽기: ' || name, 'select * from public.' || name, 'permission denied') from unnest(array['talk_people', 'talk_posts', 'talk_likes', 'talk_reports', 'talk_blocks', 'talk_bans']) name;
+select t.blocked('owner', '소개를 적기 전에 글쓰기', t.talk(1), '소개를 먼저');
+select t.blocked('owner', '적을 수 없는 소개: ' || patch, t.intro(2, patch::jsonb), because) from (values
+  ('{"info": false}', '각각 동의'), ('{"name": "사장님식당 주방"}', '가게 이름'), ('{"name": "운영자"}', '운영자로'), ('{"name": "솥"}', '2자'), ('{"food": "아무거나"}', '업종'), ('{"price": "value"}', '운영 방식')) v (patch, because);
+select t.allowed('owner', '소개 적기', t.intro(2, '{"price": "value", "menu": "few", "style": true}'));
+select t.blocked('other', '같은 별명', t.intro(1), '이미 쓰고');
+select t.allowed('other', '다른 별명', t.intro(1, '{"name": "돌담집"}'));
+select t.blocked('owner', '올릴 수 없는 글: ' || patch, t.talk(1, patch::jsonb), because) from (values
+  ('{"checked": false}', '확인'), ('{"title": ""}', '제목'), ('{"topic": "etc"}', '이야깃거리'), ('{"body": "010-1234-5678로 연락 주세요"}', '전화번호'), ('{"body": "064 123 4567"}', '전화번호'),
+  ('{"body": "그 직원 900101-1234567"}', '주민등록번호'), ('{"body": "https://a.test 보세요"}', '바깥 주소'), ('{"body": "me@example.test 로 주세요"}', '이메일')) v (patch, because);
+select t.sees('owner', '글 올리기', t.talk(1), 'open');
+select t.sees('owner', '숫자가 많은 보통 글', t.talk(2, '{"body": "2026-12-28에 뼈 20kg를 100,000원에 샀고 하루 120그릇, 2027년에는 최저임금 10,700원이에요"}'), 'open');
+select t.blocked('other', '남의 글 고치기', t.talk(1, '{}', 1), '고칠 수 없는');
+select t.sees('other', '다른 사장님에게 보임', $$select public.talk_board(1) #>> '{posts,1,who,name}'$$, '밤골목 솥');
+select t.sees('other', '가게 이름과 운영 방식은 보내지 않음', $$select (public.talk_board(1) -> 'posts')::text || (public.talk_post(1, '76000000-0000-4000-8000-000000000001'))::text ~ '(사장님 식당|"value"|"few"|제주)'$$, 'false');
+select t.sees('other', '비슷한 가게와 우리 지역', $$select concat_ws('/', p ->> 'alike', p ->> 'same_food', p ->> 'near') from (select public.talk_board(1) #> '{posts,0}' p) x$$, 'true/true/true');
+
+-- 확인 전인 글
+select t.sees('owner', '가격을 맞추자는 글은 확인 전', t.talk(3, '{"body": "이 동네 국밥집은 다 같이 가격 올리면 어떨까요?"}'), 'held');
+select t.sees('other', '확인 전인 글은 보이지 않음', $$select jsonb_array_length(b -> 'posts') || '/' || jsonb_array_length(b -> 'gone') from public.talk_board(1) b$$, '2/0');
+select t.blocked('other', '확인 전인 글 열기', $$select public.talk_post(1, '76000000-0000-4000-8000-000000000003')$$, '볼 수 없는');
+select t.sees('admin', '관리자가 보는 까닭', $$select concat_ws('/', p ->> 'hold', p ->> 'store') from (select public.admin_talk() #> '{posts,0}' p) x$$, 'price/사장님 식당');
+select t.ok('관리자가 본 기록이 남음', count(*) = 1 and bool_and(subjects = array[t.id('owner')])) from public.access_log where action = 'talk';
+select t.sees('owner', '고치면 바로 보임', t.talk(3, '{"body": "재료값이 올라 고민이에요"}'), 'open');
+select t.ok('보통 말은 걸리지 않음: ' || body, public.talk_hold(body) is null) from unnest(array['배달비가 올라서 직원 모두 힘들어해요', '재료값에 맞는 메뉴를 고민해요', '할인 행사는 어떻게 하세요?', '거래처를 바꿨어요']) body;
+select t.ok('확인할 말이 걸림: ' || body, public.talk_hold(body) = kind) from (values ('우리끼리 배달비 3천원으로 맞춰요', 'price'), ('가격 통일하자', 'price'), ('저 업체 불매합시다', 'boycott'), ('이 사람 뽑지 마세요', 'people'), ('진상 손님 명단', 'people')) v (body, kind);
+
+-- 댓글과 도움돼요
+select t.sees('other', '댓글', t.reply(1, 1, '얕은 통에 나눠 담아요'), 'open');
+select t.blocked('other', '댓글에 전화번호', t.reply(2, 1, '01012345678'), '전화번호');
+select t.ok('글쓴이에게 알림', count(*) = 1) from public.notifications where user_id = t.id('owner') and deeplink = '/owner?view=talk-post&post=76000000-0000-4000-8000-000000000001';
+select t.blocked('owner', '내 글에 도움돼요', $$select public.like_talk(2, '76000000-0000-4000-8000-000000000001', true)$$, '누를 수 없는');
+select t.allowed('other', '도움돼요', $$select public.like_talk(1, '76000000-0000-4000-8000-000000000001', true)$$);
+select t.allowed('other', '도움돼요 두 번', $$select public.like_talk(1, '76000000-0000-4000-8000-000000000001', true)$$);
+select t.sees('owner', '도움돼요와 댓글 수', $$select concat_ws('/', p ->> 'likes', jsonb_array_length(p -> 'comments')) from public.talk_post(2, '76000000-0000-4000-8000-000000000001') p$$, '1/1');
+
+-- 신고: 개인정보는 바로 가리고, 운영자가 괜찮다고 본 글은 신고만으로 다시 가려지지 않는다
+select t.blocked('other', '까닭 없이 신고', t.flag(1, '76000000-0000-4000-8000-000000000001', 'other'), '어떤 점');
+select t.allowed('other', '개인정보 신고', t.flag(1, '76000000-0000-4000-8000-000000000001', 'privacy'));
+select t.sees('other', '바로 가려지고 자리만 남음', $$select jsonb_array_length(b -> 'posts') || '/' || (b #>> '{gone,0,removed}') from public.talk_board(1) b$$, '2/false');
+select t.sees('owner', '글쓴이는 이유를 보고 의견을 낼 수 있음', $$select string_agg(m ->> 'can_appeal', ',') from jsonb_array_elements(public.talk_board(2) -> 'mine') m where m ->> 'reason' like '%신고%'$$, 'true');
+select t.blocked('other', '남의 글에 의견', $$select public.appeal_talk('76000000-0000-4000-8000-000000000001', '제 글이에요')$$, '낼 수 없는');
+select t.allowed('owner', '의견 내기', $$select public.appeal_talk('76000000-0000-4000-8000-000000000001', '손님 이야기가 없어요')$$);
+select t.blocked('owner', '의견은 한 번', $$select public.appeal_talk('76000000-0000-4000-8000-000000000001', '또 내요')$$, '낼 수 없는');
+select t.blocked('admin', '이유 없이 처리', $$select public.admin_act_talk('76000000-0000-4000-8000-000000000001', 'show', '')$$, '이유');
+select t.allowed('admin', '다시 보이기', $$select public.admin_act_talk('76000000-0000-4000-8000-000000000001', 'show', '개인정보가 없어요')$$);
+select t.ok('두 사장님에게 알림', count(distinct user_id) = 2) from public.notifications where body like '%개인정보가 없어요%';
+select t.ok('신고가 끝남', closed_at is not null) from public.talk_reports;
+select t.allowed('other', '다시 신고', t.flag(2, '76000000-0000-4000-8000-000000000001', 'privacy'));
+select t.sees('other', '확인한 글은 바로 가리지 않음', $$select jsonb_array_length(public.talk_board(1) -> 'posts')$$, '3');
+select t.allowed('admin', '댓글 지우기', $$select public.admin_act_talk('77000000-0000-4000-8000-000000000001', 'remove', '확인 결과예요')$$);
+select t.sees('owner', '지운 댓글은 자리만 보임', $$select public.talk_post(2, '76000000-0000-4000-8000-000000000001') #> '{comments,0}'$$, '{"id": "77000000-0000-4000-8000-000000000001", "gone": "removed"}');
+select t.allowed('owner', '신고된 글을 글쓴이가 지우기', $$select public.delete_talk('76000000-0000-4000-8000-000000000001')$$);
+select t.ok('지워도 신고한 때의 글이 남고 신고는 끝남', bool_and(closed_at is not null and post_id is null and copy like '남은 육수%')) from public.talk_reports;
+
+-- 이용 제한, 차단, 읽을거리
+select t.allowed('admin', '지운 글의 글쓴이도 제한', $$select public.admin_ban_talk('78000000-0000-4000-8000-000000000001', 7, '되풀이했어요')$$);
+select t.blocked('owner', '제한된 사장님의 글', t.talk(4), '제한되어');
+select t.allowed('owner', '제한돼도 볼 수 있음', 'select public.talk_board(2)');
+select t.allowed('admin', '제한 풀기', $$select public.admin_ban_talk('78000000-0000-4000-8000-000000000001', 0, '')$$);
+select t.allowed('admin', '읽을거리 올리기', $$select public.admin_save_talk('76000000-0000-4000-8000-000000000009', 'save', '재고 적는 법', '하루 한 번 적어요')$$);
+select t.blocked('admin', '사장님 글을 운영자가 고치기', $$select public.admin_save_talk('76000000-0000-4000-8000-000000000002', 'save', '바꾼 제목', '바꾼 내용')$$, '운영자가 쓴');
+select t.allowed('other', '차단', $$select public.block_talk(1, '76000000-0000-4000-8000-000000000002')$$);
+select t.sees(who, '차단하면 서로의 글이 안 보이고 읽을거리는 보임', format($$select count(*) from jsonb_array_elements(public.talk_board(%s) -> 'posts') p where not (p ->> 'mine')::boolean$$, store), '1') from (values ('owner', 2), ('other', 1)) v (who, store);
+select t.blocked('other', '차단한 사장님의 글에 댓글', t.reply(3, 2, '안녕하세요'), '쓸 수 없는');
+delete from public.talk_blocks;
+select t.allowed('other', '남의 글 지우기는 아무 일도 없음', $$select public.delete_talk('76000000-0000-4000-8000-000000000002')$$);
+select t.ok('남이 지워도 그대로', count(*) = 1) from public.talk_posts where id = '76000000-0000-4000-8000-000000000002';
+
+-- 탈퇴와 그만두기. 서로 신고한 글이 있어도 막히지 않아야 한다
+select t.allowed('other', '남길 댓글', t.reply(4, 2, '저도 궁금해요'));
+select t.allowed('owner', '댓글 신고', t.flag(3, '77000000-0000-4000-8000-000000000004', 'ad', null, 2));
+savepoint before_leave;
+delete from auth.users where id = t.id('owner');
+select t.ok('탈퇴하면 글과 소개가 없어짐', not exists (select 1 from public.talk_posts where owner_id is not null) and (select count(*) from public.talk_people) = 1);
+rollback to before_leave;
+update public.restaurants set owner_id = null where id = 2;
+select t.ok('가게 연결을 끊으면 글과 소개가 없어짐', not exists (select 1 from public.talk_people where name = '밤골목 솥') and not exists (select 1 from public.talk_posts where id::text like '76%2'));
+update public.restaurants set owner_id = t.id('owner') where id = 2;
+select t.allowed('other', '그만두기', 'select public.leave_talk()');
+select t.ok('그만두면 소개가 없어짐', count(*) = 0) from public.talk_people;
+update public.talk_reports set closed_at = now() - interval '37 months';
+select public.clean_talk();
+select t.ok('3년이 지난 신고 기록을 지움', count(*) = 0) from public.talk_reports;
+
 -- 8. 비회원 요청은 앱에서 온 것만 받는다
 do $$
 declare

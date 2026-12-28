@@ -77,6 +77,12 @@ export const HEALTH_INPUT_ENABLED = import.meta.env.VITE_HEALTH_INPUT_ENABLED ==
  */
 export const OWNER_MARKET_ENABLED = import.meta.env.VITE_OWNER_MARKET === 'true'
 
+/*
+ * 사장님 이야기(사장님끼리 별명으로 글을 나누는 게시판). 메뉴와 처리방침 항목이 같은 값을 쓴다. DB에도 따로 열고 닫는 값이 있다(owner_talk.sql).
+ * 켜기 전에: 이용 규칙(talkRules.js)과 처리방침을 확정하고, 신고를 볼 사람을 정한다.
+ */
+export const OWNER_TALK_ENABLED = import.meta.env.VITE_OWNER_TALK === 'true'
+
 /**
  * 사장님 소식 넓히기와 사장님 팔로우. 화면과 처리방침 항목이 같은 값을 쓴다. DB에도 따로 끄고 켜는 스위치(app_switches의 feed)가 있다(owner_feed.sql).
  * 켜는 차례는 README.md의 "사장님 소식과 팔로우 켜기"

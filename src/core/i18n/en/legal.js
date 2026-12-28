@@ -468,4 +468,12 @@ export const legal = {
   '팔로우한 사장님의 새 소식 모아 보여 주기, 팔로우한 사람 수 세기. 광고 상품을 고르는 데는 쓰지 않습니다.': 'Showing new posts from the owners you follow and counting followers. Not used to choose advertised products.',
   '팔로우 기록은 팔로우를 끊거나 탈퇴하거나 그 가게의 사장님 연결이 끊길 때까지 보관합니다. 사장님 소식은 올린 날부터 1년이 지나면 지우며, 소식을 지우면 사진도 함께 지웁니다.': 'Follow records are kept until you unfollow, delete your account, or the owner is disconnected from the restaurant. Owner posts are deleted one year after posting, and deleting a post also deletes its photos.',
   '사장님 소식과 팔로우 관련 항목은 그 기능을 제공하기 시작한 날부터 적용됩니다.': 'The items about owner posts and follows apply from the day those features are first offered.',
+  '사장님 이야기 이용 시(선택): 별명, 업종, 시·도, 직원 규모, 쓴 글과 댓글, 도움돼요, 신고한 내용과 차단한 사장님, 이용을 제한한 경우 그 사유와 기간. 고르는 경우에만 운영 방식(파는 방식, 메뉴, 손님이 오는 방식, 예약, 가게 형태). 별명, 업종, 직원 규모, 글과 댓글은 게시판을 쓰는 사장님에게 보이고, 같은 시·도 사장님에게는 같은 지역의 글로 표시됩니다. 가게 이름과 고른 운영 방식은 보이지 않습니다.':
+    'When using Owner Talk (optional): nickname, type of business, province, staff size, posts and comments, helpful marks, reports made and owners blocked, and, if use is restricted, the reason and period. Operating style (pricing, menu, how guests come, reservations, independent or franchise) only if you choose it. Nickname, type of business, staff size, posts and comments are shown to owners who use the board, and owners in the same province see them marked as posts from the same region. Restaurant names and the chosen operating style are not shown.',
+  '사장님 이야기 글 보여 주기, 비슷한 가게의 글 골라 주기, 신고 처리. 광고 상품을 고르는 데는 쓰지 않습니다.':
+    'Showing Owner Talk posts, picking posts from similar restaurants, and handling reports. Not used to choose advertised products.',
+  '사장님 이야기의 소개, 글, 댓글은 직접 지우거나 그만두거나 가게 연결을 끊거나 탈퇴할 때까지 보관합니다. 운영자가 지운 글과 신고 기록(신고된 글 포함)은 처리한 날부터 3년 동안 보관합니다.':
+    'Owner Talk profiles, posts and comments are kept until you delete them, leave the board, disconnect your restaurant or close your account. Posts removed by the operator and report records (including the reported post) are kept for 3 years after handling.',
+  '사장님 이야기 관련 항목은 그 게시판을 제공하기 시작한 날부터 적용됩니다.':
+    'Items about Owner Talk apply from the day the board is first provided.',
 }
