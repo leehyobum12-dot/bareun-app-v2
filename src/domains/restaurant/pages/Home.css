@@ -1095,7 +1095,14 @@ body:has(.home--chat) .toast-stack {
   color: var(--ink-500);
 }
 .rd-news .rd-report,
-.rd-events .rd-report {
+.rd-events .rd-open--open {
+  color: var(--safe-600);
+}
+.rd-row .rd-open--break,
+.rd-row .rd-open--closed {
+  color: var(--danger-600);
+}
+.rd-report {
   margin-bottom: 0;
 }
 .rd-events {

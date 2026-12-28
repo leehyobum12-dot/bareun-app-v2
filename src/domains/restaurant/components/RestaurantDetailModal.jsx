@@ -16,6 +16,7 @@ import { useMediaQuery, WIDE_SCREEN } from '@/shared/hooks/useMediaQuery'
 import StoreBoard from './StoreBoard'
 import StorePhoto from './StorePhoto'
 import ShareStore from './ShareStore'
+import OpenNow from './OpenNow'
 import MenuBoard from './MenuBoard'
 import HourRows, { HourAsk, hourItems } from './HourRows'
 import DetailHead from './mobile/DetailHead'
@@ -51,7 +52,8 @@ export default function RestaurantDetailModal({ restaurant: r, onClose, onDirect
   const [reporting, setReporting] = useState(false)
   useModalA11y(cardRef, handleClose, { initialFocusRef: closeRef, visible: show })
 
-  const publicFacts = useStoreBoard(r.id)?.facts
+  const storeBoard = useStoreBoard(r.id)
+  const publicFacts = storeBoard?.facts
   const certs = parseCerts(r.certs)
   const official = officialCerts(r.certs)
   const level = sodiumLevel(r.est_sodium_mg)
@@ -71,6 +73,7 @@ export default function RestaurantDetailModal({ restaurant: r, onClose, onDirect
   const hasHours = r.open_time || r.closed_days || hourItems(r, publicFacts).some(({ shown }) => shown)
   const hours = hasHours && (
     <>
+      <OpenNow store={r} facts={publicFacts} today={storeBoard?.today} />
       {r.open_time && (
         <div className="rd-row"><dt>{tr('영업시간')}</dt><dd>{r.open_time.slice(0, 5)} ~ {r.close_time?.slice(0, 5)}</dd></div>
       )}
