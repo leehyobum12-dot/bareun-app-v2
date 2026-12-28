@@ -560,6 +560,19 @@
   .rd-actions .btn {
     min-height: var(--touch-lg);
   }
+  .rd-actions--share {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+  .rd-actions--share .btn:first-of-type {
+    padding-inline: 18px;
+  }
+  .rd-share-said {
+    order: -1;
+    grid-column: 1 / -1;
+    margin: 0;
+    font-size: var(--text-sm);
+    text-align: center;
+  }
 }
 
 /* 가로로 든 휴대폰: 밥상은 왼쪽, 글과 단추는 오른쪽 */
