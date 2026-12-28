@@ -2,9 +2,9 @@
 
 운영 DB의 구조를 저장소에서 다시 만들 수 있게 하고, 앞으로의 DB 변경은 모두 `supabase/migrations`의 파일로만 남기기 위한 안내다.
 
-## 지금 상태 (2026-12-27 기준)
+## 지금 상태 (2026-12-28 기준)
 
-- 운영 DB(`bareun-app-prod`)의 마이그레이션 기록에는 2026-12-22부터 적용한 것이 있고(12-26에 39개, 12-27에 50개), PR이 합쳐질 때마다 늘어난다. 기록 이름은 `supabase/sql`의 파일 이름과 같고, 한 파일을 나눠 적용하면 `store_kinds_in_steps`처럼 이름이 하나 더 생긴다. 7월부터 만든 처음 표(`restaurants`, `profiles` 등)는 기록이 없다.
+- 운영 DB(`bareun-app-prod`)의 마이그레이션 기록에는 2026-12-22부터 적용한 것이 있고(12-26에 39개, 12-27에 50개, 12-28에 61개), PR이 합쳐질 때마다 늘어난다. 기록 이름은 `supabase/sql`의 파일 이름과 같고, 한 파일을 나눠 적용하면 `store_kinds_in_steps`처럼 이름이 하나 더 생긴다. 7월부터 만든 처음 표(`restaurants`, `profiles` 등)는 기록이 없다.
 - 저장소에는 `supabase/migrations`가 없고, `supabase/sql`의 파일을 운영에 적용해 왔다.
 - PR마다 도는 권한 시험(`supabase/tests`)은 12월 23일 구조를 뜬 `schema.sql` 위에 `order.txt` 순서대로 `supabase/sql` 파일을 실행해 시험용 DB를 만든다. 운영 DB를 그대로 다시 만드는 것은 아니다.
 - 그래서 운영 DB에 무엇이 들어 있는지는 아직 운영 DB에만 정확히 남아 있다.
@@ -40,7 +40,7 @@ npx supabase migration repair --status reverted <REMOTE 칸의 번호를 모두,
 select string_agg(version, ' ' order by version) from supabase_migrations.schema_migrations;
 ```
 
-1단계 백업부터 4단계 확인까지는 운영 DB에 SQL을 적용하지 않는다. 그사이에 기록이 하나라도 생기면 3단계의 기준선에 들어가지 않거나 2단계에서 지우지 못해 기록이 어긋난다. 실행하기 전에 다른 작업 창(Claude 작업 포함)에도 그동안 SQL을 적용하지 말라고 알리고, 끝나면 다시 적용해도 된다고 알린다. 기준선을 마친 뒤 적용한 SQL은 새 마이그레이션 파일로 저장소에 남긴다.
+1단계 백업부터 4단계 확인까지는 운영 DB에 SQL을 적용하지 않는다. 그사이에 기록이 하나라도 생기면 3단계의 기준선에 들어가지 않거나 2단계에서 지우지 못해 기록이 어긋난다. Claude 작업은 PR이 합쳐지면 SQL을 바로 운영에 적용하므로, 실행하는 동안에는 PR을 합치지 않는다. 실행하기 전에 다른 작업 창(Claude 작업 포함)에도 그동안 SQL을 적용하지 말라고 알리고, 끝나면 다시 적용해도 된다고 알린다. 시작 직전과 4단계에서 `npx supabase migration list`를 다시 보고, 그사이 새 번호가 생겼으면 2단계부터 다시 한다. 기준선을 마친 뒤 적용한 SQL은 새 마이그레이션 파일로 저장소에 남긴다.
 
 ### 3. 지금 구조를 기준선으로 받기
 
@@ -51,7 +51,7 @@ npx supabase db pull
 
 `supabase/migrations/<시각>_remote_schema.sql`이 생기고, 운영 DB 기록에 이 파일 하나가 적용됨으로 남는다.
 
-`db pull`은 기본으로 `auth`와 `storage` 스키마를 빼고 받는다. 우리가 그 스키마에 만든 트리거나 정책(`auth.users`의 `on_auth_user_created` 트리거, `storage.objects`의 서류 정책 `business_docs_*` 4개)도 받으려면 이어서 실행한다.
+`db pull`은 우리가 만든 스키마(`public`, `api_guard`)를 받고, 기본으로 `auth`와 `storage`는 빼고 받는다. 우리가 그 스키마에 만든 트리거나 정책(`auth.users`의 `on_auth_user_created` 트리거, `storage.objects`의 정책 11개)도 받으려면 이어서 실행한다.
 
 ```bash
 npx supabase db pull --schema auth,storage
@@ -68,7 +68,8 @@ grep -nE "eyJ[A-Za-z0-9_-]{20,}|sk-[A-Za-z0-9]{20,}|hooks\.slack\.com/services" 
 
 ### 기준선에 들어가지 않는 것
 
-- **예약 작업(pg_cron, 2026-12-27에 19개이고 계속 늘어남)**: 구조가 아니라 `cron.job`의 데이터라 들어가지 않는다. 기준선을 넣은 다음 PR에서 `cron.schedule` 호출을 모은 마이그레이션을 따로 만든다(같은 이름으로 다시 부르면 그 작업을 고친다).
+- **예약 작업(pg_cron, 2026-12-28에 25개이고 계속 늘어남)**: 구조가 아니라 `cron.job`의 데이터라 들어가지 않는다. 기준선을 넣은 다음 PR에서 `cron.schedule` 호출을 모은 마이그레이션을 따로 만든다(같은 이름으로 다시 부르면 그 작업을 고친다).
+- **Storage 버킷 5개**(`business_docs`, `market_photos`, `news_photos`, `pipeline-raw`, `visit_photos`, 모두 비공개): 버킷은 `storage.buckets`의 데이터라 들어가지 않는다. 정책만 있고 버킷이 없으면 새 DB에서 업로드가 실패하므로, 예약 작업과 같은 PR에서 버킷을 만드는 마이그레이션도 만든다.
 - **Vault 비밀 값, Edge Function 비밀 값**: 저장소에 넣지 않는다. 이름만 이 문서나 README에 적는다.
 - **데이터**: 식당 자료는 데이터 수집 저장소(`python`)가 채운다.
 
