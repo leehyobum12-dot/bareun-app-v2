@@ -40,6 +40,7 @@ if (window.location.pathname === '/' || window.location.pathname.startsWith('/r/
   startFirstLoad(queryClient).catch(() => {}) // 실패하면 홈이 다시 받는다
 }
 const Help = lazy(() => import('@/domains/support/pages/Help'))
+const HelpBot = lazy(() => import('@/domains/support/pages/HelpBot'))
 const Saved = lazy(() => import('@/domains/stamps/pages/Saved'))
 const Stamps = lazy(() => import('@/domains/stamps/pages/Stamps'))
 const Diary = lazy(() => import('@/domains/stamps/pages/Diary'))
@@ -258,6 +259,7 @@ const routes = [
 
   /* 신고와 문의. 권리 침해 신고는 가입하지 않아도 할 수 있어야 한다 */
   { path: '/help', element: page(Help) },
+  { path: '/help/bot', element: page(HelpBot) },
 
   /* 동네 손맛: 인증 식당과 따로 모은 손님 추천 식당 */
   { path: '/local', element: page(Local) },
