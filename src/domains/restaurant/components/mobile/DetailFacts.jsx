@@ -1,6 +1,7 @@
 // domains/restaurant/components/mobile/DetailFacts.jsx — 휴대폰 가게 상세의 확인된 사실 (PC는 세 칸 카드와 표를 쓴다)
 import { useState } from 'react'
 import Icon from '@/shared/ui/Icon'
+import FactSource from '../FactSource'
 import { CERT_DESCRIPTIONS, CERT_NAME_TO_KEY } from '@/shared/constants/cert'
 import { tr } from '@/core/i18n'
 
@@ -24,6 +25,7 @@ export default function DetailFacts({ certs, official, sodium, sodiumTone, fit, 
   const [open, setOpen] = useState(false)
   const others = certs.filter((c) => !official.includes(c))
   return (
+    <>
     <ul className="m-facts">
       {official.length > 0 ? (
         <Fact icon="shield" tone="good">
@@ -48,5 +50,7 @@ export default function DetailFacts({ certs, official, sodium, sodiumTone, fit, 
       {phone && <Fact icon="phone">{phone}</Fact>}
       {hours && <Fact icon="calendar"><dl>{hours}</dl></Fact>}
     </ul>
+    <FactSource />
+    </>
   )
 }

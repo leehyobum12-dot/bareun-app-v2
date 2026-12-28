@@ -326,6 +326,7 @@ export const messages = {
   '추정 ': 'ước tính ',
   '공공 지정': 'Được chỉ định',
   '공공 지정 {count}개를 확인했어요': 'Đã xác nhận {count} chỉ định chính thức',
+  '인증 명단 {date} 기준': 'Danh sách chứng nhận tính đến {date}',
   '확인된 공공 지정이 없어요': 'Chưa có chỉ định chính thức nào được xác nhận',
   '나트륨 정보는 아직 없어요': 'Chưa có thông tin natri',
   '{official}개 확인': '{official} chứng nhận',
