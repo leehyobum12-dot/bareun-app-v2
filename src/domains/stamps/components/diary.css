@@ -4,6 +4,7 @@
 .di-top{display:flex;align-items:center;gap:10px;padding:16px 20px}
 .di-top h1{margin:0;font-size:var(--text-lg);font-weight:700}
 .di > .empty{margin:0 20px}
+.di-load{margin:0 16px 24px}
 .di-wait{margin:0 24px;text-align:center;font-size:var(--text-sm);color:var(--ink-500);word-break:keep-all}
 
 .di-cal{margin:0 16px 24px;padding:12px 12px 20px}

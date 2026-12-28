@@ -7,6 +7,7 @@ import { Soban } from '@/shared/ui/Dish'
 import { useToast } from '@/shared/ui/ToastProvider'
 import { useAppState } from '@/shared/hooks/useAppState'
 import { openDriveNavigation, openPlaceSearch } from '@/core/utils/openLink'
+import { ListWait } from '@/shared/ui/loading/Loading'
 import LocalFrame from '../components/LocalFrame'
 import { LocalApi } from '../api/local.api'
 import { useLocalChange, useLocalList, useMyLocal } from '../hooks/useLocal'
@@ -56,7 +57,7 @@ export default function LocalDetail() {
     <LocalFrame title={tr('추천 식당')} back="/local">
       {isError && !data ? (
         <div className="lc-in lc-body"><EmptyState title={tr('식당을 불러오지 못했어요')} description={tr('인터넷 연결을 확인한 뒤 다시 시도해 주세요.')} actionLabel={tr('다시 시도')} onAction={() => refetch()} /></div>
-      ) : !data ? <p className="lc-wait" role="status">{tr('불러오는 중이에요.')}</p> : !s ? (
+      ) : !data ? <ListWait className="lc-in lc-body" /> : !s ? (
         <div className="lc-in lc-body"><EmptyState title={tr('지금은 소개하지 않는 식당이에요')} description={tr('문을 닫았거나 다시 확인하고 있을 수 있어요.')} actionLabel={tr('동네 손맛 보기')} onAction={() => navigate('/local', { replace: true })} /></div>
       ) : (
         <>

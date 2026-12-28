@@ -581,3 +581,31 @@
     grid-column: 1;
   }
 }
+
+/* ── 기다리는 동안 ── */
+@media (max-width: 1023px) {
+  /* 위의 검색창과 아래의 목록 사이 가운데에 놓는다 */
+  .map-wait {
+    padding: 112px 24px var(--peek-h);
+  }
+  .m-row-wait-dish {
+    flex: none;
+    width: 60px;
+    height: 60px;
+    border-radius: 14px;
+  }
+  .m-detail-wait {
+    display: grid;
+    justify-items: center;
+    gap: 14px;
+    padding: 24px 20px calc(24px + env(safe-area-inset-bottom));
+  }
+  .m-detail-wait .wait-dot {
+    width: 120px;
+    height: 120px;
+  }
+  .m-detail-wait-row {
+    width: 100%;
+    height: 56px;
+  }
+}

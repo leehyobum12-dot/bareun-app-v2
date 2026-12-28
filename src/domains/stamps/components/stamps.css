@@ -26,7 +26,8 @@
 .stamps > section,.stamps > .empty{margin:0 20px 16px;padding:20px}
 .stamps h2{margin:0 0 14px;font-size:var(--text-base);font-weight:700}
 .stamps h2 span{color:var(--brand-600)}
-.stamps-wait,.stamps-note{margin:0 24px;text-align:center;font-size:var(--text-sm);color:var(--ink-500);word-break:keep-all}
+.stamps-wait{margin:0 20px}
+.stamps-note{margin:0 24px;text-align:center;font-size:var(--text-sm);color:var(--ink-500);word-break:keep-all}
 .stamps-hint{margin:0;font-size:var(--text-sm);color:var(--ink-700);word-break:keep-all}
 .gr-card{border-radius:var(--r-lg);background:var(--sun-400);text-align:center}
 .gr-card h2{margin:0;font-size:var(--text-2xl);line-height:1.3}

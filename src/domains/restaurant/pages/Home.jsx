@@ -6,7 +6,6 @@ import MobileFrame from '@/shared/ui/MobileFrame';
 import BrandMark from '@/shared/ui/BrandMark';
 import Dish from '@/shared/ui/Dish';
 import EmptyState from '@/shared/ui/EmptyState';
-import { SkeletonCard } from '@/shared/ui/Skeleton';
 import Button from '@/shared/ui/Button';
 import { useToast } from '@/shared/ui/ToastProvider';
 import { useAuth } from '@/domains/auth';
@@ -49,7 +48,9 @@ import ListSheet, { HANDLE } from '../components/ListSheet';
 import RegionPicker from '../components/RegionPicker';
 import { ProvinceRows, WhereToEat, WidenNear } from '../components/ScopeCards';
 import RestaurantCard from '../components/RestaurantCard';
+import StoreCardWait from '../components/desktop/StoreCardWait';
 import StoreRow from '../components/mobile/StoreRow';
+import StoreRowWait from '../components/mobile/StoreRowWait';
 import FoodTable from '../components/mobile/FoodTable';
 import { useRoute } from '@/domains/route/hooks/useRoute';
 import { useStoreBus } from '@/domains/route/hooks/useStoreBus';
@@ -57,6 +58,8 @@ import { useStopWalk } from '@/domains/route/hooks/useStopWalk';
 import { inRouteArea } from '@/domains/route/lib/areas';
 import RouteSheet from '@/domains/route/components/mobile/RouteSheet';
 import RoutePanel from '@/domains/route/components/desktop/RoutePanel';
+import DetailWait from '../components/DetailWait';
+import MapWait from '../components/MapWait';
 import RestaurantDetailModal from '../components/RestaurantDetailModal';
 import { isTranslated, locale, menuName, placeName, rich, searchKeyword, storeName, tr } from '@/core/i18n';
 
@@ -120,6 +123,7 @@ export default function Home() {
   const [cardLimit, setCardLimit] = useState(CARDS_STEP);
   const [fitKey, setFitKey] = useState(0);
   const [noMap, setNoMap] = useState(false); // 지도를 그릴 수 없는 기기
+  const [mapReady, setMapReady] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const sentinelRef = useRef(null);
   const [openDoc, setOpenDoc] = useState(null); // 처리방침이나 자료 출처 창
@@ -306,6 +310,10 @@ export default function Home() {
     enabled: validStoreId,
     initialData: () => list.cards.find(r => String(r.id) === storeId),
   });
+  // 누른 식당을 아직 받는 중이면 빈 창을 먼저 연다. 받은 뒤에는 그 창에 내용만 채워 다시 올라오지 않게 한다
+  const detailWaiting = validStoreId && detail === undefined && !detailFailed && !location.state?.route;
+  const waitedFor = useRef(null);
+  useEffect(() => { if (detailWaiting) waitedFor.current = storeId; else if (!storeId) waitedFor.current = null; }, [detailWaiting, storeId]);
   const detailMissing = Boolean(storeId) && (!validStoreId || detail === null);
   useEffect(() => {
     if (!detailMissing && !(storeId && detailFailed)) return;
@@ -537,6 +545,7 @@ export default function Home() {
       )}
     </section>
   );
+  const ItemWait = wide ? StoreCardWait : StoreRowWait;
   const StoreItem = wide ? RestaurantCard : StoreRow; // PC와 휴대폰은 목록 모양이 다르다
   const inSight = Boolean(shownArea) && (shownArea.spot || !spot); // '이 지도에 있는 식당'처럼 전체의 일부를 보는 중
   const filtered = Boolean(filters.keyword || filters.emd || filters.food || filters.storeKind || filters.cert);
@@ -587,7 +596,7 @@ export default function Home() {
           <EmptyState title={tr('이 지도 안에는 맞는 식당이 없어요')} description={tr('지도를 옮기거나 축소해 보세요.')}
             actionLabel={tr('전체 식당 보기')} onAction={showWhole} />
         ) : list.loading ? (
-          <>{[0, 1, 2].map(i => <SkeletonCard key={i} />)}</>
+          <>{[0, 1, 2, 3].map(i => <ItemWait key={i} />)}</>
         ) : list.failed && list.cards.length === 0 ? (
           <EmptyState title={tr('식당을 불러오지 못했어요')} description={tr('인터넷 연결을 확인한 뒤 다시 시도해 주세요.')}
             actionLabel={tr('다시 시도')} onAction={() => list.retry()} />
@@ -605,7 +614,7 @@ export default function Home() {
           ))
         )}
 
-        {!shownArea && isFetchingNextPage && <SkeletonCard />}
+        {!shownArea && isFetchingNextPage && <ItemWait />}
         {list.hasMore && !list.loading && <div ref={sentinelRef} style={{ height: 10 }} />}
         {!list.hasMore && !list.loading && list.cards.length > 0 && <p className="feed-end">{tr('마지막 식당이에요')}</p>}
       </div>}
@@ -709,9 +718,10 @@ export default function Home() {
             <Suspense fallback={null}>
               <StoreMap stores={mapStores} start={start} places={provinceMarkers} selectedId={storeId ?? pointed} position={nearAt} radius={nearRadius}
                 fit={Boolean(mapPicks) || (!near && !spot && !national)} fitKey={mapView} padding={mapPadding} allNames={Boolean(mapPicks)}
-                bottom={wide ? 0 : routeStore ? covered : lifted} route={mapRoute} onPick={route.pick} locating={locating} onLocate={findNear} onOpen={openDetail} onPlace={(key) => pickProvince(groups.find((g) => g.province === key))} onView={onMapMove} onSpot={openSpot} onUnavailable={() => setNoMap(true)} />
+                bottom={wide ? 0 : routeStore ? covered : lifted} route={mapRoute} onPick={route.pick} locating={locating} onLocate={findNear} onOpen={openDetail} onPlace={(key) => pickProvince(groups.find((g) => g.province === key))} onView={onMapMove} onSpot={openSpot} onUnavailable={() => setNoMap(true)} onReady={setMapReady} />
             </Suspense>
           )}
+          {!choosing && !noMap && <MapWait done={mapReady} />}
           {choosing ? null : noMap ? (
             <div className="map-notice" role="status">
               <p>{tr('이 기기에서는 지도를 보여드릴 수 없어요. 식당은 목록에서 찾아 주세요.')}</p>
@@ -773,10 +783,12 @@ export default function Home() {
         : <RouteSheet store={routeStore} route={route} bus={bus} stopWalk={stopWalk} focused={focused} onFocus={focusStep} onCover={setCovered} onClose={closeSheet} onNavigate={() => openKakao(routeStore)} />
       )}
 
+      {detailWaiting && <DetailWait onClose={closeSheet} />}
       {detail && validStoreId && !routeStore && (
         <RestaurantDetailModal
           key={detail.id}
           restaurant={detail}
+          opened={waitedFor.current === String(detail.id)}
           avoidTags={filters.avoidTags}
           diseases={diseases}
           sponsor={sponsor}
