@@ -59,3 +59,4 @@ friends
 store_auto_fill_log
 data_dates
 store_visitors
+store_covers
