@@ -776,7 +776,7 @@
   display: flex;
   gap: 4px;
 }
-@media (max-width: 767px) {
+@media (max-width: 1023px) {
   .owner .ow-main {
     padding-top: 16px;
   }
@@ -796,11 +796,21 @@
     display: none;
   }
 }
-@media (min-width: 768px) {
+@media (min-width: 600px) {
   .owner .ow-main {
     gap: 20px;
     padding: 20px 28px 40px;
   }
+}
+/* 태블릿: 옆 메뉴가 없으므로 한 줄 화면을 가운데에 읽기 좋은 폭으로 둔다 */
+@media (min-width: 600px) and (max-width: 1023px) {
+  .owner .admin-page {
+    width: 100%;
+    max-width: 736px;
+    margin-inline: auto;
+  }
+}
+@media (min-width: 1024px) {
   /* 입력 칸과 목록은 읽기 좋은 폭으로 */
   .owner .ow-main:not(.ow-cols) > :is(.ow-form, .desk-card, .ow-danger, .btn, .sup-lines, .sup-add) {
     width: 100%;
@@ -814,7 +824,7 @@
     margin: 0;
   }
 }
-@media (min-width: 1000px) {
+@media (min-width: 1024px) {
   .ow-cols {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));

@@ -84,19 +84,23 @@
 .sup-shop-note{margin:8px 4px 0}
 
 /* 넓은 화면: 품목 한 줄에 수량, 가격, 산 곳을 나란히. 날짜와 품목 더하기는 오른쪽에 둔다 */
-@media(min-width:768px){
+@media(min-width:600px){
   .sup-foot-in{display:flex;align-items:center;justify-content:flex-end;gap:24px;padding:14px 28px}
   .sup-foot p{margin:0;gap:0 16px}
   .sup-foot .btn{width:auto;min-width:200px}
 }
-@media(min-width:1200px){
+@media(min-width:1024px){
   .sup-main .ow-main{display:grid;grid-template-columns:minmax(0,1fr) 340px;grid-template-rows:repeat(7,auto) 1fr;align-items:start;column-gap:20px}
   .owner .sup-main .ow-main > *{grid-column:2;max-width:none}
-  .owner .sup-main .ow-main > .sup-lines{grid-column:1;grid-row:1 / 9;gap:0;border:1px solid var(--line);border-radius:var(--r-md);background:var(--surface);overflow:hidden}
+  .owner .sup-main .ow-main > .sup-lines{grid-column:1;grid-row:1 / 9;container-type:inline-size;gap:0;border:1px solid var(--line);border-radius:var(--r-md);background:var(--surface);overflow:hidden}
   .owner .sup-main .ow-main:not(:has(.sup-line)) > *{grid-column:1 / -1;width:100%;max-width:560px}
-  .owner .sup-main .sup-line{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr) minmax(0,1fr);align-items:center;gap:0 24px;border:0;border-radius:0}
+  .owner .sup-main .sup-line{border:0;border-radius:0}
   .sup-main .sup-line + .sup-line{border-top:1px solid var(--line)}
-  .sup-main .sup-price{margin:0;padding:0;border:0;border-bottom:1px solid var(--line-strong)}
-  .sup-main .sup-price:focus-within{border-color:var(--brand-500)}
-  .sup-main :is(.sup-cheaper,.sup-off){grid-column:1 / -1}
+  /* 목록 칸이 넉넉할 때만 한 줄에 나란히. 좁은 PC에서는 휴대폰처럼 쌓는다 */
+  @container (min-width:540px){
+    .owner .sup-main .sup-line{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr) minmax(0,1fr);align-items:center;gap:0 24px}
+    .sup-main .sup-price{margin:0;padding:0;border:0;border-bottom:1px solid var(--line-strong)}
+    .sup-main .sup-price:focus-within{border-color:var(--brand-500)}
+    .sup-main :is(.sup-cheaper,.sup-off){grid-column:1 / -1}
+  }
 }

@@ -27,13 +27,13 @@
 .team-row-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:6px;font-size:var(--text-xs);color:var(--ink-500)}
 .team-row-foot p{margin:0;word-break:keep-all}
 .team-row-foot button{flex:none;min-height:var(--touch-sm);padding:0 4px;border:0;background:none;color:var(--ink-500);text-decoration:underline}
-@media (max-width:479px){
+@media (max-width:599px){
   .owner .usage-tile{padding:14px}
   .owner .usage-score strong{font-size:var(--text-xl)}
   .owner .usage-score h2{word-break:keep-all}
 }
 .stock-main .field-hint{margin:0}
-@media (min-width:768px){
+@media (min-width:1024px){
   .owner .stock-main .ow-main > *{width:100%;max-width:680px}
 }
 @media (max-width:359px){
@@ -65,7 +65,7 @@
 .cal-shift button{display:grid;place-items:center;width:44px;height:44px;border:0;background:none;color:var(--ink-500)}
 .cal-time{display:flex;align-items:flex-end;gap:8px;margin-top:10px}
 .cal-time label{flex:1;min-width:0}
-@media (min-width:768px){
+@media (min-width:600px){
   .cal-day{min-height:84px;padding:4px}
 }
 @media (max-width:359px){
