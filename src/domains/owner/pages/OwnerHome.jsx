@@ -11,7 +11,7 @@ import TodayCard from '../components/TodayCard'
 import { useMarketPrices } from '../hooks/useSupply'
 import { supplyDraft } from '../lib/drafts'
 import { soonDates } from '../lib/ownerDates'
-import { cheaperPlaces } from '../lib/places'
+import { cheaperPlaces, missedSaving } from '../lib/places'
 import { stockRows } from '../lib/team'
 import { missing, todayBook } from '../lib/today'
 import { marketOf, monthlyTotals, trendOf, won } from '../lib/supply'
@@ -32,11 +32,24 @@ function Scores({ book, short, counted }) {
   )
 }
 
+/** 지난 30일 동안 가장 싼 곳 값으로 샀다면 덜 썼을 금액. 첫 화면 맨 위에 크게 둔다 */
+function Saving({ missed }) {
+  return (
+    <section className="card ow-saving" aria-label="더 싼 곳에서 샀다면">
+      <p>지난 30일 동안 가장 싼 곳 값으로 샀다면</p>
+      <strong>{won(missed)} 덜 썼어요</strong>
+      <small>내가 산 곳끼리 견줬고, 가격과 산 곳을 적은 품목만 셌어요</small>
+      <More {...toView('prices')}>어디가 쌌는지 보기</More>
+    </section>
+  )
+}
+
 function Approved({ store, supply, desk, team, calendar, onOpen }) {
   const { data: prices = [] } = useMarketPrices()
   const soon = soonDates(desk.dates, supply.today)
   const months = monthlyTotals(supply.orders, supply.today)
   const cheaper = cheaperPlaces(supply.items, supply.orders, supply.today)
+  const missed = missedSaving(supply.items, supply.orders, supply.today)
   const market = marketOf(supply.items, prices)
   const ready = !supply.isLoading && !supply.isError && !team.isLoading && !team.isError
   const data = { ...team, orders: supply.orders, events: calendar.events }
@@ -44,6 +57,7 @@ function Approved({ store, supply, desk, team, calendar, onOpen }) {
   const short = stockRows(team.stock, supply.items, supply.orders).filter((r) => r.status === 'out' || r.status === 'low')
   return (
     <>
+      {ready && missed > 0 && <Saving missed={missed} />}
       {ready && <Scores book={book} short={short} counted={team.stock.length > 0} />}
       {/* 휴대폰에서는 한 줄로 풀고, 발주와 오늘 할 일(ow-first)을 먼저 보여 준다 */}
       <div className="ow-stack">
