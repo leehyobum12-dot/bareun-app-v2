@@ -3,7 +3,7 @@
 import { addDays } from '../../../shared/utils/day.js'
 import { counter, squash } from './supply.js'
 
-const NATIVE = { 한: 1, 두: 2, 세: 3, 네: 4, 다섯: 5, 여섯: 6, 일곱: 7, 여덟: 8, 아홉: 9, 열: 10, 열한: 11, 열두: 12, 스무: 20 }
+const NATIVE = { 한: 1, 두: 2, 세: 3, 셋: 3, 네: 4, 넷: 4, 다섯: 5, 여섯: 6, 일곱: 7, 여덟: 8, 아홉: 9, 열: 10, 열한: 11, 열두: 12, 스무: 20 }
 const NUM = `(?:\\d+(?:\\.\\d+)?|열한|열두|열|스무|다섯|여섯|일곱|여덟|아홉|한|두|세|네)`
 const toNum = (s) => NATIVE[s] ?? Number(s)
 const COUNTERS = '봉지|박스|상자|마리|묶음|킬로|kg|망|봉|통|포|단|판|개|병|근|팩|캔|말|자루|관|장|모|손|두름|접'
@@ -28,7 +28,7 @@ export function moneyValue(text) {
 
 // 돈으로 보는 것: '원'으로 끝나거나, 숫자 뒤에 만·천·억이 붙은 것
 const UNIT_WORD = '[\\d일이삼사오육칠팔구십백천만억]'
-const MONEY = `(?:\\d[\\d,.]*(?:\\s?[십백천만억])+(?:\\s?\\d*[십백천])*(?:\\s?원)?|${UNIT_WORD}[\\d,일이삼사오육칠팔구십백천만억 ]*?원|\\d{1,3}(?:,\\d{3})+)`
+const MONEY = `(?:${UNIT_WORD}[\\d,.일이삼사오육칠팔구십백천만억 ]*?원|\\d[\\d,.]*(?:\\s?[십백천만억])+(?:\\s?\\d*[십백천])*|\\d{1,3}(?:,\\d{3})+)`
 
 const SALE_WORDS = [['card', '카드'], ['cash', '현금'], ['delivery', '배달(?:\\s?앱|의\\s?민족)?'], ['other_sales', '매출']]
 const COST_WORDS = [
@@ -36,6 +36,15 @@ const COST_WORDS = [
   ['fee', '수수료'], ['ads', '광고비|홍보비|전단'], ['labor', '인건비|일당|알바비'],
   ['other', '수리비|소모품|세탁비|청소비|보험료|주차비|기름값'],
 ]
+
+/** 음성 입력이 자주 틀리게 적는 모양을 바로잡는다. 그대로 두면 금액과 시간이 틀리게 읽힌다 */
+const tidy = (text) => text
+  .replace(/만(?:\s?만)+/g, '만')                 // '120 만만원'
+  .replace(/열\s?([12])(?=\s?시)/g, '1$1')         // '열1시'
+  .replace(/남\s+았/g, '남았')
+  .replace(/현금금/g, '현금')
+  .replace(/(^|\s)(?:이제|지금|아직|겨우|벌써|거의|딱)(?=\s)/g, '$1') // '양파는 이제 한 망'의 '이제'는 품목이 아니다
+  .replace(/ {2,}/g, ' ')
 
 /** 문장을 일 하나씩으로 자른다. 숫자 안의 쉼표와 점은 두고, '냉장고 문'의 '고'처럼 낱말 끝은 자르지 않는다 */
 export const clauses = (text) => text
@@ -53,7 +62,7 @@ const clock = (hour, minute, word, near) => {
   return `${String(h % 24).padStart(2, '0')}:${String(m).padStart(2, '0')}`
 }
 const hourOf = (time) => (time ? Number(time.slice(0, 2)) : null)
-const TIME = `(오전|오후|아침|저녁|밤|새벽|낮)?\\s?(\\d{1,2}|열한|열두|열|다섯|여섯|일곱|여덟|아홉|한|두|세|네)\\s?시(?!간)(?:\\s?(\\d{1,2})\\s?분|\\s?(반))?`
+const TIME = `(오전|오후|아침|저녁|밤|새벽|낮)?\\s?(\\d{1,2}|(?<![가-힣])(?:열한|열두|열|다섯|여섯|일곱|여덟|아홉|한|두|세|셋|네|넷))\\s?시(?!간)(?:\\s?(\\d{1,2})\\s?분|\\s?(반))?`
 
 function shiftOf(clause, person) {
   const times = [...clause.matchAll(new RegExp(TIME, 'g'))]
@@ -78,6 +87,8 @@ function shiftOf(clause, person) {
     const at = (h * 60 + m + minutes) % 1440
     start = `${String(Math.floor(at / 60)).padStart(2, '0')}:${String(at % 60).padStart(2, '0')}`
   } else if (!(came || worked) || /안\s?(나왔|왔)|못\s?(나왔|왔)|쉬/.test(clause)) return null
+  // 시각을 말했는데 못 읽었으면 평소 시간으로 덮지 않고 비워 둔다
+  else if (/시(?:에|부터|까지)/.test(clause)) return { type: 'shift', staff: person.id, name: person.name, start: '', end: '', rest: person.rest ?? 0, filled: [] }
   const filled = []
   if (!start && person.start) { start = person.start; filled.push('시작') }
   if (!end && person.end) { end = person.end; filled.push('끝') }
@@ -156,7 +167,7 @@ export function readSay(text, { staff = [], known = [], today }) {
   const items = []
   const other = []
   let day = today
-  for (const clause of clauses(text)) {
+  for (const clause of clauses(tidy(text))) {
     if (/그저께|그제/.test(clause)) day = addDays(today, -2)
     else if (/어제|어저께/.test(clause)) day = addDays(today, -1)
     else if (/오늘/.test(clause)) day = today
@@ -183,5 +194,7 @@ export function readSay(text, { staff = [], known = [], today }) {
     if (found.length) items.push(...found.map((item) => ({ ...item, day: item.type === 'stock' ? today : day, text: clause })))
     else other.push(todoOf(clause, body, day, today))
   }
-  return { items, other }
+  // 음성 입력이 같은 말을 두 번 적기도 한다. 재고는 한 품목에 하나만 남긴다
+  const seen = new Map(items.filter((i) => i.type === 'stock').map((i) => [`${i.name}|${i.unit}`, i]))
+  return { items: items.filter((i) => i.type !== 'stock' || seen.get(`${i.name}|${i.unit}`) === i), other }
 }

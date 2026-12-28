@@ -54,6 +54,17 @@ test('직원 시간', () => {
   assert.deepEqual(pick('준호 출근했어', 'start', 'end', 'filled'), [{ start: '17:00', end: '23:00', filled: ['시작', '끝'] }])
 })
 
+test('음성 입력이 틀리게 적은 모양', () => {
+  assert.deepEqual(pick('오늘 총 매출 120 만만원 나왔어.', 'amount'), [{ amount: 1200000 }])
+  assert.deepEqual(pick('전기세 2십3만 원 나갔어.', 'amount'), [{ amount: 230000 }])
+  assert.deepEqual(pick('배달 매출 8만700 원.', 'amount'), [{ amount: 80700 }])
+  assert.deepEqual(pick('민수 열1시에 출근했어.', 'start'), [{ start: '11:00' }])
+  assert.deepEqual(pick('양파는 이제 한 망밖에 안 남았어', 'name', 'qty'), [{ name: '양파', qty: 1 }])
+  assert.deepEqual(pick('민수 셋시 반에 갔어.', 'end'), [{ end: '15:30' }])
+  assert.deepEqual(pick('민수 여한시에 출근했어.', 'start', 'end'), [{ start: '', end: '' }]) // '여한시'를 1시로 읽지 않고 비워 둔다
+  assert.deepEqual(pick('식용유 2통 남 았어 식용유 2통 남았어', 'qty'), [{ qty: 2 }])
+})
+
 test('애매하거나 아직 안 한 일은 지어내지 않는다', () => {
   for (const text of ['민수 오늘 안 나왔어', '내일 양파 두 망 사야 해', '손님이 두 명 왔어', '냉장고 2개가 이상해', '민수 시급 올려 줘']) {
     assert.deepEqual(read(text).items, [], text)
