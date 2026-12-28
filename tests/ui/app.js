@@ -67,6 +67,7 @@ function newServer() {
     tables: { restaurants: stores(), profiles: [], user_health: [], owner_verifications: [], notifications: [], device_tokens: [], ai_chat_consents: [], standard_food_db: [] },
     rpc: {
       store_regions: () => regions(db.tables.restaurants),
+      data_dates: () => ({ certs: '2026-12-21' }),
       store_visitors: () => ({}),
       app_state: () => ({ off: {}, notices: [] }), stores_off_today: () => ({}), store_board: () => ({ today: null, news: [] }), store_events_now: () => [], stores_with_events: () => ({}), my_store_events: () => [],
       record_usage: () => null, record_health: () => null, local_list: () => [], my_feedback: () => [],
