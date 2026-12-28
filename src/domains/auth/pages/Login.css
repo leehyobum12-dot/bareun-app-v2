@@ -5,7 +5,8 @@
 .login-hero{position:relative}
 .login-lang{position:absolute;top:calc(14px + env(safe-area-inset-top));right:16px}
 .login-brand{display:flex;align-items:center;gap:10px;margin:0;font-size:var(--text-xl);font-weight:700;letter-spacing:-.02em}
-/* 다른 언어의 긴 이름이 언어 단추와 겹치지 않게 왼쪽에 놓는다 */
+/* 이름이 언어 단추와 겹치지 않게 왼쪽에 놓는다. 다른 언어는 이름이 길어 태블릿에서도 그렇게 한다 */
+@media(max-width:599px){.login-brand{align-self:stretch;padding-right:88px}}
 @media(max-width:1023px){:root:not(:lang(ko)) .login-brand{align-self:stretch;padding-right:88px}}
 @media(max-width:359px){:root:not(:lang(ko)) .login-brand{font-size:var(--text-base);white-space:nowrap}}
 .login-soban{width:min(260px,32dvh)}

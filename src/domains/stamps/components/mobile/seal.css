@@ -132,7 +132,7 @@
 }
 .gr-steps [aria-current] .grade-mark {
   border-radius: 50%;
-  outline: 3px solid var(--surface);
+  outline: 3px solid var(--brand-200);
 }
 .gr-steps li:has(.grade-mark) {
   min-width: 0;
