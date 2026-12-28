@@ -133,6 +133,7 @@ export const RestaurantApi = {
 
   /** 사장님이 알린 오늘 영업과 최근 소식, 공공 자료의 영업시간과 가격, 손님이 알려 준 메뉴 */
   getBoard: (id) => rpc('store_board', { p_store: id }, tr('가게 소식을 불러오지 못했습니다.')),
+  getDataDates: () => rpc('data_dates', undefined, tr('가게 소식을 불러오지 못했습니다.')),
   getEvents: (id) => rpc('store_events_now', { p_store: id }, tr('가게 소식을 불러오지 못했습니다.')),
   /** 행사가 있는 가게. { 식당 번호: 행사 } */
   listEvents: () => rpc('stores_with_events', undefined, tr('가게 소식을 불러오지 못했습니다.')),
@@ -141,6 +142,7 @@ export const RestaurantApi = {
   tellMenu: (id, tips) => rpc('tell_menu', { p_store: id, p_tips: tips }, tr('메뉴와 가격을 저장하지 못했습니다. 잠시 후 다시 시도해 주세요.')),
   /** 오늘 쉬거나 재료가 떨어진 가게. { 식당 번호: 'closed' | 'sold_out' | 'hours' } */
   listOffToday: () => rpc('stores_off_today', undefined, tr('오늘 쉬는 가게를 불러오지 못했습니다.')),
+  listVisitors: () => rpc('store_visitors', undefined, tr('오늘 쉬는 가게를 불러오지 못했습니다.')),
 
   /**
    * 지도 마커용 경량 조회

@@ -3,6 +3,7 @@ import Icon from '@/shared/ui/Icon';
 import MenuTags from '@/shared/ui/MenuTags';
 import SodiumBadge from '@/shared/ui/SodiumBadge';
 import KindTag from '../KindTag';
+import VisitorLine from '../VisitorLine';
 import StoreThumb from '../StoreThumb';
 import { areaParts } from '../../lib/regions';
 import { parseCerts } from '@/shared/utils/certs';
@@ -11,7 +12,7 @@ import { hasAvoidTagInfo } from '../../lib/avoidTags';
 import { formatDistance } from '../../lib/distance';
 import { originalName, placeName, storeName, tr } from '@/core/i18n';
 
-export default function StoreRow({ restaurant: r, off = null, photo, showDistance, healthFilterActive, onOpen, onDirections }) {
+export default function StoreRow({ restaurant: r, off = null, photo, visitors, showDistance, healthFilterActive, onOpen, onDirections }) {
   const hasLocation = Boolean(r.lat && r.lng);
   const place = r.emd ? placeName(...areaParts(r), r.emd) : (r.road_name || placeName(r.si));
   const certs = parseCerts(r.certs);
@@ -26,6 +27,7 @@ export default function StoreRow({ restaurant: r, off = null, photo, showDistanc
         <p className="m-row-place">
           {showDistance && r.distance_meters != null && <b>{formatDistance(r.distance_meters)} · </b>}{place}
         </p>
+        <VisitorLine people={visitors} className="m-row-visit" />
         <div className="m-row-tags">
           {OFF_LABEL[off] && <span className={`na-badge ${off === 'hours' ? 'na-warn' : 'r-card-off'}`}>{tr(OFF_LABEL[off])}</span>}
           {r.est_sodium_mg != null && <SodiumBadge sodium={r.est_sodium_mg} isMeasurable={r.is_measurable} compact />}

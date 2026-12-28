@@ -644,6 +644,13 @@ update public.friend_reports set closed_at = now() - interval '4 years';
 select public.clean_friends();
 select t.ok('보관 기간이 지난 것은 지움', (select count(*) from public.friends) + (select count(*) from public.friend_messages) + (select count(*) from public.friend_reports) + (select count(*) from public.friend_invites where created_at < now() - interval '30 days') = 0);
 
+select t.sees('anon', '인증 명단 날짜를 볼 수 있음', $$select public.data_dates() ? 'certs'$$, 'true');
+-- 목록의 다녀간 사람 수: 세 명부터 숫자만 보인다
+insert into public.store_visits (user_id, restaurant_id, visited_on) values (t.id('member'), 2, current_date), (t.id('owner'), 2, current_date), (t.id('member'), 2, current_date - 1);
+select t.sees('anon', '두 명만 다녀간 곳은 사람 수가 없음', $$select public.store_visitors() ? '2'$$, 'false');
+insert into public.store_visits (user_id, restaurant_id, visited_on) values (t.id('other'), 2, current_date);
+select t.sees('anon', '세 명이 다녀간 곳의 사람 수', $$select public.store_visitors() ->> '2'$$, '3');
+
 -- 9. 로그인한 사람이 만든 표와 함수가 지켜야 할 것
 select t.ok('표에 줄 단위 보호(RLS)가 켜져 있음: ' || relname, relrowsecurity) from pg_class c
  where relnamespace = 'public'::regnamespace and relkind in ('r', 'p') and not exists (select 1 from pg_depend d where d.objid = c.oid and d.deptype = 'e');

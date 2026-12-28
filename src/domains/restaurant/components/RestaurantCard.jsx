@@ -5,6 +5,7 @@ import Icon from '@/shared/ui/Icon';
 import MenuTags from '@/shared/ui/MenuTags';
 import SodiumBadge from '@/shared/ui/SodiumBadge';
 import KindTag from './KindTag';
+import VisitorLine from './VisitorLine';
 import StoreThumb from './StoreThumb';
 import { areaParts } from '../lib/regions';
 import { parseCerts } from '@/shared/utils/certs';
@@ -14,7 +15,7 @@ import { originalName, placeName, storeName, tr } from '@/core/i18n';
 import { formatDistance } from '../lib/distance';
 
 /** onPoint(id | null): 마우스를 올리거나 키보드로 들어오면 그 식당, 벗어나면 null. 지도가 그 핀을 키워 보여 준다 (PC) */
-export default function RestaurantCard({ restaurant: r, off = null, photo, showDistance, healthFilterActive, onOpen, onDirections, onPoint }) {
+export default function RestaurantCard({ restaurant: r, off = null, photo, visitors, showDistance, healthFilterActive, onOpen, onDirections, onPoint }) {
   const hasLocation = Boolean(r.lat && r.lng);
   const point = onPoint && hasLocation ? { onMouseEnter: () => onPoint(r.id), onMouseLeave: () => onPoint(null), onFocus: () => onPoint(r.id), onBlur: () => onPoint(null) } : null;
   return (
@@ -33,6 +34,7 @@ export default function RestaurantCard({ restaurant: r, off = null, photo, showD
           {/* 거리는 내 위치를 켰을 때만 안다 */}
           {showDistance && r.distance_meters != null && <b className="r-card-dist"> · {formatDistance(r.distance_meters)}</b>}
         </p>
+        <VisitorLine people={visitors} className="r-card-visit" />
       </div>
 
       <div className="r-card-foot">

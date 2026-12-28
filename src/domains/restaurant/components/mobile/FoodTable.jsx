@@ -8,8 +8,8 @@ import { FOODS } from '../../constants';
 
 const ON_TABLE = 4; // 많이 찾는 음식만 밥상에 올리고 나머지는 아래에 줄로 둔다
 
-/** onFood(FOODS의 name): 음식을 골랐을 때, onDraw: 식당 3곳 뽑기 */
-export default function FoodTable({ onFood, onDraw }) {
+/** onFood(FOODS의 name): 음식을 골랐을 때, onDraw: 식당 3곳 뽑기, onMenu: 메뉴 투표와 돌리기 */
+export default function FoodTable({ onFood, onDraw, onMenu }) {
   return (
     <section className="m-table" aria-labelledby="m-table-title">
       <div className="m-table-head">
@@ -31,6 +31,7 @@ export default function FoodTable({ onFood, onDraw }) {
       </nav>
       <div className="m-table-end">
         <Button size="lg" block onClick={onDraw}><Icon name="shuffle" size={20} />{tr('못 고르겠으면 골라 드릴게요')}</Button>
+        <Button variant="soft" size="lg" block onClick={onMenu}><Icon name="utensils" size={20} />{tr('메뉴 투표 · 돌리기')}</Button>
       </div>
     </section>
   );
