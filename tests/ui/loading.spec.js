@@ -22,9 +22,12 @@ test('화면 코드가 늦으면 누르자마자 다음 화면의 자리를 보�
 test('오래 걸리면 알려 주고, 더 걸리면 다시 시도할 수 있다', async ({ page, db, signIn }) => {
   await signIn()
   const answer = db.rpc.my_stamps
-  db.rpc.my_stamps = never
+  let asked
+  const request = new Promise((resolve) => { asked = resolve })
+  db.rpc.my_stamps = () => { asked(); return never() }
   await page.clock.install()
   await page.goto('/stamps')
+  await request // 화면 코드를 받는 동안의 안내가 아니라, 도장 목록을 기다리는 안내를 본다
   await expect(waiting(page)).toBeAttached()
   await page.clock.runFor(4_500)
   await expect(page.getByText('조금 오래 걸리고 있어요.')).toBeVisible()
