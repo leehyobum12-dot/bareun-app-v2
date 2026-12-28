@@ -186,8 +186,6 @@ export const legal = {
     "Items, countries and method of the transfer to Cloudflare: IP address and access records; the United States and other countries where Cloudflare has servers; sent over encrypted communication each time you use the app. Purpose: delivering the app's screens and security. Period: as long as Cloudflare needs to provide the service and meet its legal duties. Contact: privacyquestions@cloudflare.com. Nothing is transferred if you do not use the app.",
   '{day1}부터 웹 서비스 호스팅을 맡는 회사가 Vercel Inc.에서 아래 회사로 바뀝니다.':
     'From {day1}, the company that hosts the web service changes from Vercel Inc. to the company below.',
-  '글꼴: jsDelivr에서 받습니다. 글꼴을 받을 때 사용자의 브라우저에서 IP 주소가 전달됩니다.':
-    'Fonts: served by jsDelivr. Your browser sends your IP address when it downloads the font.',
   '알림: 알림을 켜면 사용자의 브라우저를 만든 회사(Google, Apple, Mozilla, Microsoft 등)의 알림 서버를 거쳐 암호화된 알림이 전달됩니다. 알림을 끄면 더 이상 보내지 않습니다.':
     'Notifications: if you turn on notifications, encrypted notifications are delivered through the notification server of the company that made your browser (Google, Apple, Mozilla, Microsoft and so on). We stop sending them when you turn notifications off.',
   '사장님이 가게 위치를 정하는 지도: OpenStreetMap(영국 OpenStreetMap Foundation)에서 받습니다. 이 지도를 볼 때 사용자의 브라우저에서 IP 주소와 보고 있는 지도 범위가 전달됩니다. 홈 지도는 앱과 같은 서버에서 받으므로 전달되지 않습니다.':
@@ -482,6 +480,10 @@ export const legal = {
   '친구 이어 주기, 메시지와 식당 전달, 신고 처리와 이용 제한. 메시지는 광고 상품을 고르거나 통계를 내는 데 쓰지 않으며, 운영자는 신고하면서 고른 메시지만 봅니다.': 'Connecting friends, delivering messages and restaurants, handling reports and restrictions. Messages are not used to choose ads or produce statistics, and staff see only the messages picked in a report.',
   '친구에게 보낸 메시지와 식당은 1년 동안 보관한 뒤 지웁니다. 친구를 끊거나 차단하거나 한쪽이 탈퇴하면 그 대화는 30일 뒤에 지웁니다. 30일을 두는 것은 상대가 괴롭힘을 신고할 수 있게 하기 위해서입니다. 끝난 초대는 30일, 신고 기록(상대의 별명, 고른 메시지, 적은 내용)은 처리한 날부터 3년 동안 보관합니다. 별명과 차단한 목록은 탈퇴하면 바로 지웁니다.': 'Messages and restaurants sent to friends are kept for 1 year and then deleted. If a friendship ends, someone is blocked, or either person leaves the service, that chat is deleted 30 days later, so that the other person can still report harassment. Ended invitations are kept for 30 days, and report records (the other person\'s nickname, picked messages, and what you wrote) for 3 years after they are handled. Your nickname and block list are deleted as soon as you leave.',
   '친구와 채팅 관련 항목은 그 기능을 제공하기 시작한 날부터 적용됩니다.': 'The items about friends and chat apply from the day we start providing that feature.',
+  '친구를 초대하거나 받아들이거나 메시지 · 식당을 보낼 때: 회원 번호, 시각, IP 주소. 통신비밀보호법에 따라 남기는 접속 기록이며, 다른 목적으로 쓰지 않습니다.': 'When you invite a friend, accept an invitation, or send a message or restaurant: member number, time and IP address. This is an access record kept under Korea\'s Protection of Communications Secrets Act and is not used for any other purpose.',
+  '친구와 채팅의 접속 기록은 통신비밀보호법에 따라 3개월 동안 다른 정보와 따로 보관한 뒤 지웁니다. 그 안에 탈퇴해도 기간을 채운 뒤에 지우며, 법원의 허가 등 법에서 정한 절차를 거친 요청에만 제공합니다.': 'Access records for friends and chat are kept separately from other information for 3 months under the Protection of Communications Secrets Act and then deleted. If you leave the service before then, they are deleted once the period ends. They are provided only in response to requests that follow the procedures set by law, such as court permission.',
+  '법에 따라 남기는 것': 'What the law requires us to keep',
+  '초대하거나 받아들이거나 보낸 시각과 IP 주소. 통신비밀보호법에 따라 3개월 동안 보관하며, 탈퇴해도 그때까지 남아요.': 'The time and IP address when you invite, accept or send. Kept for 3 months under the Protection of Communications Secrets Act, even if you leave the service.',
   '친구 기능에 쓰는 정보': 'Information used for Friends',
   '별명, 초대와 친구 관계, 주고받은 메시지와 식당, 읽은 때, 차단과 신고': 'Nickname, invitations and friendships, messages and restaurants exchanged, when they were read, blocks and reports',
   '친구 이어 주기, 메시지와 식당 전달, 신고 처리': 'Connecting friends, delivering messages and restaurants, handling reports',

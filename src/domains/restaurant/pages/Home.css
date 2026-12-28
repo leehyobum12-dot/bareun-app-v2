@@ -28,7 +28,7 @@
   gap: 12px;
   height: var(--header-h);
   padding: env(safe-area-inset-top) var(--gap) 0;
-  background: var(--surface);
+  background: var(--signature);
   transition: box-shadow var(--dur-base) var(--ease-standard);
 }
 .home-header.scrolled {
@@ -122,11 +122,9 @@
   background: var(--gray-50);
 }
 
-/* ── 인사말 ── */
+/* ── 인사말 ── 바탕색을 그대로 써서 노란 머리말과 나뉘고, 그 위의 흰 단추가 보인다 */
 .guide {
   padding: 16px var(--gap) 48px;
-  border-radius: 0 0 var(--r-xl) var(--r-xl);
-  background: var(--surface);
 }
 .guide-title {
   margin: 0;
@@ -151,7 +149,7 @@
 .guide-tag {
   padding: 3px 12px;
   border-radius: 999px;
-  background: var(--surface);
+  background: var(--gray-200);
   font-size: var(--text-sm);
   font-weight: 700;
 }
@@ -494,7 +492,7 @@ html:has(.home) {
   margin: 20px var(--gap) 0;
   padding: 14px 18px;
   border-radius: var(--r-md);
-  background: var(--gray-100);
+  background: var(--gray-200);
   font-size: var(--text-xs);
   line-height: 1.6;
   color: var(--ink-700);
@@ -769,7 +767,6 @@ html:has(.home) {
 }
 .list-sheet .guide {
   padding: 14px var(--gap) 0;
-  background: none;
 }
 .list-sheet .guide-title {
   display: none;
@@ -1346,9 +1343,6 @@ body:has(.home--chat) .toast-stack {
   .home--split .home-list {
     padding-bottom: calc(32px + var(--dock-h));
     min-width: 0;
-  }
-  .home--split .guide {
-    border-radius: 0 0 var(--r-xl) 0;
   }
   /* 검색창만 따라다니고, 필터는 마우스로도 다 보이게 줄을 바꿔 모두 펼친다 */
   .home--split .home-controls {

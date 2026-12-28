@@ -106,7 +106,7 @@ export default defineConfig(({ mode }) => ({
         name: '바른인증식당',
         short_name: '바른식당',
         description: '인증을 받은 전국 식당을 지도에서 찾는 앱',
-        theme_color: '#FFFFFF',
+        theme_color: '#F3F1EE',
         background_color: '#F3F1EE',
         display: 'standalone',
         orientation: 'portrait',
@@ -122,7 +122,8 @@ export default defineConfig(({ mode }) => ({
          globPatterns: ['**/*.{js,css,html,svg,woff2}'],
          // 관리자 화면은 그 화면을 열 때 받는다. 모든 손님이 미리 받으면 첫 방문의 요청 수가 크게 는다
          // 언어 자료도 고른 언어만 받는다. 받은 것은 sw.js가 저장한다
-         globIgnores: ['assets/admin/**', 'assets/Admin*.css', 'assets/lang/**'],
+         // 글꼴은 글자 묶음 92개로 나뉘어 있어 화면에 나온 글자의 것만 받는다. 이것도 sw.js가 저장한다
+         globIgnores: ['assets/admin/**', 'assets/Admin*.css', 'assets/lang/**', 'assets/fonts/**'],
       },
       // 홈 화면 아이콘은 설치할 때 휴대폰이 직접 받는다
       includeManifestIcons: false,

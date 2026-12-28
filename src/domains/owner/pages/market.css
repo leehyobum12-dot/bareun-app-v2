@@ -1,6 +1,6 @@
 /* 가게 물건 거래 */
 .mk-stack{display:flex;flex-direction:column;gap:14px}
-.mk-notice{padding:14px 16px;border-radius:var(--r-md);background:var(--gray-100);font-size:var(--text-sm);word-break:keep-all}
+.mk-notice{padding:14px 16px;border-radius:var(--r-md);background:var(--surface);font-size:var(--text-sm);word-break:keep-all}
 .mk-notice p{margin:0}
 .mk-notice button{min-height:var(--touch-sm);padding:0;border:0;background:none;color:var(--brand-700);font-weight:700;text-decoration:underline}
 .mk-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));gap:12px}

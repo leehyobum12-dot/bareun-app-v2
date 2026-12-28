@@ -42,3 +42,24 @@ test('로그인이 안 되는 사람에게는 이메일을 알려 준다', async
   await expect(page.getByRole('link', { name: /@gmail\.com/ })).toBeVisible()
   await expect(page.getByRole('button', { name: '아니요, 문의할게요' })).toHaveCount(0)
 })
+
+test('챗봇과 문의를 오가도 뒤로 가기로 빠져나온다', async ({ page, signIn }) => {
+  await signIn()
+  const back = page.getByRole('button', { name: '뒤로' })
+  const path = () => page.evaluate(() => location.pathname)
+  // 챗봇 주소로 바로 들어온 사람
+  await page.goto('/help/bot')
+  await back.click()
+  await expect(page).toHaveURL(/\/help$/)
+  await back.click()
+  await expect.poll(path).toBe('/')
+  // 마이페이지에서 들어와 챗봇에서 문의하러 간 사람
+  await page.goto('/mypage')
+  await page.getByRole('button', { name: '신고 · 문의' }).click()
+  await page.getByRole('button', { name: '챗봇에게 물어보기' }).click()
+  await page.getByRole('button', { name: '문의 남기기' }).click()
+  await expect(page).toHaveURL(/\/help$/)
+  await expect(page.getByLabel(/^내용/)).toBeVisible()
+  await back.click()
+  await expect(page).toHaveURL(/\/mypage$/)
+})

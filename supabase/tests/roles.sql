@@ -610,7 +610,7 @@ select t.ok('남은 소식 사진 찾기', count(*) = 2) from public.news_photos
 select t.blocked('member', '닫힌 친구 화면', 'select public.friend_board()', '아직 열지'), t.blocked('member', '닫힌 초대', 'select public.make_friend_invite()', '아직 열지'), t.blocked('anon', '비회원 친구 화면', 'select public.friend_board()');
 select t.blocked('admin', '친구를 닫고 채팅만 열기', 'select public.admin_open_friends(false, true)', '먼저'), t.allowed('admin', '친구만 열기', 'select public.admin_open_friends(true, false)');
 select t.nothing(who, '친구 표 직접 보기: ' || name, 'select 1 from public.' || name) from unnest(array['anon', 'member', 'admin']) who,
-  unnest(array['friend_state', 'friend_people', 'friend_invites', 'friends', 'friend_messages', 'friend_blocks', 'friend_reports', 'friend_bans']) name;
+  unnest(array['friend_state', 'friend_people', 'friend_invites', 'friends', 'friend_messages', 'friend_blocks', 'friend_reports', 'friend_bans', 'friend_log']) name;
 select t.blocked('member', '별명 없이 초대', 'select public.make_friend_invite()', '별명을'), t.blocked('member', '동의 없이 별명', $$select public.save_friend_name('밥친구', false)$$, '동의'),
        t.blocked('member', '운영자처럼 보이는 별명', $$select public.save_friend_name('바른 운영자', true)$$, '쓸 수 없는'), t.blocked('member', '전화번호 별명', $$select public.save_friend_name('01012345678', true)$$),
        t.allowed('member', '별명 정하기', $$select public.save_friend_name(' 밥친구 ', true)$$), t.allowed('other', '별명 정하기', $$select public.save_friend_name('국수파', true)$$), t.allowed('owner', '별명 정하기', $$select public.save_friend_name('사장', true)$$),
@@ -656,9 +656,12 @@ select t.blocked('owner', '1분에 스물한 번째 글', t.send(id, 7, '또'), 
 update public.friends set a = null where ended_at is null;
 select t.ok('탈퇴하면 친구가 끝나고 대화는 30일 남음', count(*) = 0) from public.friends where ended_at is null;
 select t.sees('owner', '탈퇴한 친구의 이름', $$select public.friend_board() -> 'friends' -> 0 ->> 'name'$$, '탈퇴한 회원');
+select t.ok('초대하고 보낸 때와 IP를 남김', count(distinct user_id) = 2 and bool_and(ip = '203.0.113.7')) from public.friend_log;
+insert into public.friend_log (user_id, created_at) values (t.id('member'), now() - interval '89 days'), (gen_random_uuid(), now() - interval '4 months');
 update public.friends set ended_at = now() - interval '31 days';
 update public.friend_reports set closed_at = now() - interval '4 years';
 select public.clean_friends();
+select t.ok('접속 기록은 석 달을 채우고 지움', min(created_at) between now() - interval '90 days' and now() - interval '88 days') from public.friend_log;
 select t.ok('보관 기간이 지난 것은 지움', (select count(*) from public.friends) + (select count(*) from public.friend_messages) + (select count(*) from public.friend_reports) + (select count(*) from public.friend_invites where created_at < now() - interval '30 days') = 0);
 
 select t.sees('anon', '인증 명단 날짜를 볼 수 있음', $$select public.data_dates() ? 'certs'$$, 'true');

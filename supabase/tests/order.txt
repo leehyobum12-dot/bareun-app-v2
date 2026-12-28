@@ -62,3 +62,4 @@ store_visitors
 talk_check
 store_covers
 usage_language
+friend_log
