@@ -182,6 +182,10 @@ export const AdminApi = {
   async openTalk(open) {
     return rpc('admin_open_talk', { p_open: open }, '바꾸지 못했습니다. 잠시 후 다시 시도해 주세요.')
   },
+  /** 켜면 모든 글과 댓글이 운영자가 확인한 뒤에 보인다 */
+  async checkTalk(on) {
+    return rpc('admin_check_talk', { p_on: on }, '바꾸지 못했습니다. 잠시 후 다시 시도해 주세요.')
+  },
   async saveTalk(id, { topic, title, body }) {
     return rpc('admin_save_talk', { p_id: id, p_topic: topic, p_title: title.trim(), p_body: body.trim() }, '저장하지 못했습니다.')
   },

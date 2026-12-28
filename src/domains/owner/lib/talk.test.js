@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs'
 import { CONTACT, contactIn, HOLD, HOLDS, holdIn, pickTalks } from './talk.js'
 
 test('화면과 DB가 같은 식으로 확인한다', () => {
-  const sql = readFileSync(new URL('../../../../supabase/sql/talk_words.sql', import.meta.url), 'utf8')
+  const sql = readFileSync(new URL('../../../../supabase/sql/talk_check.sql', import.meta.url), 'utf8')
   for (const re of [...CONTACT.map(([r]) => r), ...HOLD.map(([, r]) => r)]) assert.ok(sql.includes(`'${re}'`), re)
 })
 

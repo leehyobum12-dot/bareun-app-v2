@@ -170,7 +170,7 @@ function Comment({ store, item, canWrite }) {
   )
 }
 
-function Write({ store, post }) {
+function Write({ store, post, all }) {
   const { busy, save } = useTalkSave(store.id)
   const [id, setId] = useState(newId)
   const [body, setBody] = useState('')
@@ -185,7 +185,7 @@ function Write({ store, post }) {
     <form className="tk-write" onSubmit={submit}>
       <label><span className="label">댓글 쓰기</span>
         <textarea className="input tk-text" maxLength={500} value={body} placeholder="내 가게에서는 어떻게 하는지 알려 주세요" onChange={(e) => setBody(e.target.value)} /></label>
-      <Caught text={body} />
+      <Caught text={body} all={all} />
       <Button type="submit" block disabled={busy || !body.trim() || Boolean(contactIn(body))}>{busy ? '올리는 중…' : '댓글 올리기'}</Button>
     </form>
   )
@@ -214,7 +214,7 @@ function Post({ store, id, data, onOpen, onBack, onRules }) {
       <section className="card desk-card">
         <h2>댓글 {alive}</h2>
         {post.comments.length > 0 && <ul className="tk-comments">{post.comments.map((c) => <Comment key={c.id} store={store} item={c} canWrite={canWrite} />)}</ul>}
-        {post.live && (canWrite ? <Write store={store} post={post.id} />
+        {post.live && (canWrite ? <Write store={store} post={post.id} all={data.check_all} />
           : data.ban ? <p className="field-hint">글쓰기가 제한되어 댓글을 쓸 수 없어요.</p>
             : <Button variant="soft" block onClick={() => onOpen('talk-me')}>내 가게 소개를 적고 댓글 쓰기</Button>)}
       </section>

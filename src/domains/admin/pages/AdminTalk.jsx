@@ -21,8 +21,8 @@ const Quotes = ({ reports }) => reports.length > 0 && (
   <ul className="tool-quotes">{reports.map((r) => <li key={r.id}><span>{r.note ? <><q>{r.note}</q><small>{REASONS[r.reason]} · {koreaDay(r.at)}</small></> : <>{REASONS[r.reason]}<small>{koreaDay(r.at)}</small></>}</span></li>)}</ul>
 )
 
-/** 이유 칸과 단추. target은 글이나 신고의 번호 */
-function Acts({ target, title, name, acts, ban, canBan, onDone, onEdit }) {
+/** 이유 칸과 단추. target은 글이나 신고의 번호. first: 올리기 전 확인이라 이유 없이 보이게 할 수 있다 */
+function Acts({ target, title, name, acts, ban, canBan, first, onDone, onEdit }) {
   const confirm = useConfirm()
   const toast = useToast()
   const [reason, setReason] = useState('')
@@ -41,7 +41,7 @@ function Acts({ target, title, name, acts, ban, canBan, onDone, onEdit }) {
   }
   const act = async (key) => {
     if (key === 'remove' && !(await confirm(`‘${title}’을(를) 지울까요?\n\n글쓴이와 신고한 분에게 이유를 알려요. 잘못 지웠으면 다시 보이게 할 수 있어요.`, { danger: true, confirmLabel: '지우기' }))) return
-    await run(() => AdminApi.actTalk(target, key, reason.trim()), '처리하고 이유를 알렸습니다.')
+    await run(() => AdminApi.actTalk(target, key, reason.trim() || '운영자가 확인했어요.'), '처리하고 이유를 알렸습니다.')
   }
   const stop = async (days, label) => {
     if (await confirm(`${name ?? '이 사장님'}의 글쓰기를 ${label} 멈출까요?\n\n글을 읽는 것과 라운지의 다른 기능은 쓸 수 있어요.`, { danger: true, confirmLabel: '멈추기' })) {
@@ -55,7 +55,7 @@ function Acts({ target, title, name, acts, ban, canBan, onDone, onEdit }) {
       <input id={`why-${target}`} className="input" maxLength={200} value={reason} onChange={(e) => setReason(e.target.value)} />
       {(acts.length > 0 || onEdit) && (
         <div className="admin-actions">
-          {acts.map((key) => <Button key={key} size="sm" variant={key === 'remove' ? 'danger-ghost' : 'ghost'} disabled={busy || !wrote} onClick={() => act(key)}>{ACTS[key]}</Button>)}
+          {acts.map((key) => <Button key={key} size="sm" variant={key === 'remove' ? 'danger-ghost' : 'ghost'} disabled={busy || !(wrote || (first && key === 'show' && !reason.trim()))} onClick={() => act(key)}>{ACTS[key]}</Button>)}
           {onEdit && <Button size="sm" variant="ghost" onClick={onEdit}>고치기</Button>}
         </div>
       )}
@@ -85,11 +85,11 @@ function Item({ post, reports, onDone, onEdit }) {
       </div>
       <small>{[post.official ? '운영자 읽을거리' : post.name, post.store, TOPICS[post.topic], koreaDay(post.at)].filter(Boolean).join(' · ')}</small>
       <p style={{ whiteSpace: 'pre-line' }}>{post.body}</p>
-      {post.hold && <p><strong>{HOLDS[post.hold][0]}.</strong> 아직 아무에게도 보이지 않아요.</p>}
+      {post.status === 'held' && <p>{post.hold && <strong>{HOLDS[post.hold]?.[0] ?? '확인할 말이 있어요'}. </strong>}아직 다른 사장님에게 보이지 않아요. 규칙에 맞는지 애매하면 보이지 말아 주세요.</p>}
       {post.reason && <p>전에 적은 이유: {post.reason}</p>}
       {post.appeal && <p><strong>글쓴이 의견:</strong> {post.appeal}</p>}
       <Quotes reports={reports} />
-      <Acts target={post.id} title={title} name={post.name} acts={acts} ban={post.ban} canBan={!post.official} onDone={onDone} onEdit={post.official ? onEdit : undefined} />
+      <Acts target={post.id} title={title} name={post.name} acts={acts} ban={post.ban} canBan={!post.official} first={post.status === 'held'} onDone={onDone} onEdit={post.official ? onEdit : undefined} />
     </article>
   )
 }
@@ -150,6 +150,17 @@ export default function AdminTalk() {
     }
     refresh()
   }
+  const toggleCheck = async () => {
+    const on = !data.check_all
+    if (!on && !(await confirm('먼저 확인하기를 끌까요?\n\n새 글과 댓글이 바로 보이고, 자동 확인에 걸린 것만 기다려요. 자동 확인은 많은 말을 놓쳐요.', { danger: true, confirmLabel: '끄기' }))) return
+    try {
+      await AdminApi.checkTalk(on)
+      toast.success(on ? '이제 모든 글을 먼저 확인합니다.' : '먼저 확인하기를 껐습니다.')
+    } catch (e) {
+      toast.error(e.message)
+    }
+    refresh()
+  }
   const reportsOf = (id) => data.reports.filter((r) => r.post === id)
   const isTodo = (p) => p.status === 'held' || Boolean(p.appeal) || reportsOf(p.id).length > 0
   const todo = data?.posts.filter(isTodo) ?? []
@@ -168,6 +179,11 @@ export default function AdminTalk() {
                   <Button variant="ghost" onClick={() => setWriting('new')}>읽을거리 쓰기</Button>
                 </div>
               </Card>
+              {data.check_all != null && (
+                <Card title={data.check_all ? '모든 글을 먼저 확인해요' : '자동 확인에 걸린 글만 먼저 확인해요'} sub={data.check_all ? '글과 댓글은 운영자가 ‘보이기’를 눌러야 다른 사장님에게 보여요' : '나머지 글과 댓글은 올리면 바로 보여요'} wide>
+                  <div className="admin-actions"><Button variant="ghost" onClick={toggleCheck}>{data.check_all ? '먼저 확인하기 끄기' : '모든 글 먼저 확인하기'}</Button></div>
+                </Card>
+              )}
               {writing && <Writer key={writing.id ?? 'new'} post={writing === 'new' ? null : writing} onClose={() => setWriting(null)} onDone={refresh} />}
               <div className="tool-picks tool-filters" role="group" aria-label="보고 싶은 글">
                 {[[false, `확인할 것 ${todo.length}`], [true, '최근 글 모두']].map(([key, name]) => <button key={name} type="button" className={`chip ${all === key ? 'on' : ''}`} aria-pressed={all === key} onClick={() => setAll(key)}>{name}</button>)}

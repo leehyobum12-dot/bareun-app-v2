@@ -22,7 +22,7 @@ export const CHECKS = [
   '대가를 받고 쓰는 글이면 그 사실을 적었어요',
 ]
 
-// 아래 식은 supabase/sql/talk_words.sql의 assert_talk_words, talk_hold와 글자까지 같아야 한다 (talk.test.js가 견준다)
+// 아래 식은 supabase/sql/talk_check.sql의 assert_talk_words, talk_hold와 글자까지 같아야 한다 (talk.test.js가 견준다)
 /** 있으면 올릴 수 없다 */
 export const CONTACT = [
   ['(^|[^0-9])0(1[016789]|2|[3-6][1-5]|70|50[0-9])[^0-9,]{0,3}[0-9]{3,4}[^0-9,]{0,3}[0-9]{4}([^0-9]|$)', '전화번호가 들어 있어요. 지우면 올릴 수 있어요.'],

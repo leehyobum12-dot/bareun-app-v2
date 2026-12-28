@@ -111,3 +111,12 @@ test('메뉴 묶음이 모두 보여도 좁은 휴대폰에서 화면이 옆으�
     expect(await page.evaluate(() => document.documentElement.scrollWidth), `${width}px`).toBeLessThanOrEqual(width)
   }
 })
+
+test('모든 글을 먼저 확인하는 동안에는 글을 쓰기 전에 알려 준다', async ({ page, signIn, db }) => {
+  await openTalk({ page, signIn, db }, board({ me: MY, check_all: true }))
+  await page.getByRole('button', { name: '글쓰기' }).click()
+  await expect(page.getByText('지금은 운영자가 모든 글과 댓글을 확인한 뒤에 보여요.')).toBeVisible()
+  await expect(page.getByRole('button', { name: '운영자 확인 요청하기' })).toBeVisible()
+  await page.getByRole('textbox', { name: '내용' }).fill('다 같이 가격을 올리면 어떨까요')
+  await expect(page.getByText('이대로는 보이지 않을 수 있어요.')).toBeVisible()
+})
