@@ -40,6 +40,7 @@ const LEGACY_CACHES = [
   'osm-tiles',
   'leaflet-cdn',
   'daum-postcode',
+  'cdn-fonts', // 글꼴을 jsDelivr에서 받던 때
 ]
 
 self.addEventListener('activate', (event) => {
@@ -177,17 +178,17 @@ registerRoute(
 )
 
 // ─────────────────────────────────────────────
-// 6. Google Fonts — StaleWhileRevalidate (선택)
+// 6. 글꼴 — 우리 사이트의 Pretendard. 한 번 받으면 연결이 없어도 쓴다
 // ─────────────────────────────────────────────
-// Pretendard 폰트는 거의 변경되지 않으므로 CacheFirst도 가능
 registerRoute(
-  ({ url }) => url.hostname === 'cdn.jsdelivr.net',
+  ({ url, sameOrigin }) => sameOrigin && url.pathname.startsWith('/assets/fonts/'),
   new CacheFirst({
-    cacheName: 'cdn-fonts',
+    cacheName: 'fonts',
     plugins: [
+      // 지워진 파일 대신 온 첫 화면(HTML)을 저장하지 않는다
+      { cacheWillUpdate: async ({ response }) => (response.ok && !response.headers.get('Content-Type')?.includes('html') ? response : null) },
       new ExpirationPlugin({
         maxEntries: 120, // Pretendard는 글자 묶음별로 90여 개 파일로 나뉘어 있다
-        maxAgeSeconds: 60 * 24 * 60 * 60,  // 60일
         purgeOnQuotaError: true,
       }),
     ],
