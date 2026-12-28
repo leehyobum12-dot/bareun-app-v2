@@ -36,6 +36,6 @@ export default defineConfig({
     url: `http://localhost:${PORT}`,
     timeout: 120_000,
     reuseExistingServer: !process.env.CI,
-    env: { VITE_SUPABASE_URL: 'https://mock.supabase.co', VITE_SUPABASE_ANON_KEY: 'test', VITE_OWNER_MARKET: 'true' },
+    env: { VITE_SUPABASE_URL: 'https://mock.supabase.co', VITE_SUPABASE_ANON_KEY: 'test', VITE_OWNER_MARKET: 'true', VITE_OWNER_TALK: 'true' },
   },
 })
