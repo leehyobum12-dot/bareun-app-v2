@@ -7,7 +7,7 @@ import { districtOf, DISTRICTS } from '../../../shared/constants/region.js'
 import { placeName, tr } from '../../../core/i18n/index.js'
 
 export const REGULAR = [3, 5, 10]
-const PLACES = [5, 15, 30]
+export const PLACES = [5, 15, 30]
 const PLACE_NAMES = { 5: '다섯 식당', 15: '열다섯 식당', 30: '서른 식당' }
 
 /** have가 넘은 마지막 단계와 다음 단계 */

@@ -26,7 +26,7 @@ function StampGrid({ list }) {
   )
 }
 
-/** 휴대폰의 도장. 받은 단계는 도장에 새긴 숫자로 보인다 */
+/** 휴대폰의 도장. 받은 단계는 도장에 새긴 숟가락 개수로 보인다 */
 function SealGrid({ list, name }) {
   return (
     <ul className="seal-grid">

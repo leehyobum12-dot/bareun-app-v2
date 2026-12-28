@@ -15,11 +15,6 @@
 .seal-cut {
   fill: var(--seal-paper);
 }
-.seal-tag { /* 단계 숫자 자리. 둘레 무늬와 붙지 않게 인주 테두리를 둔다 */
-  fill: var(--seal-paper);
-  stroke: currentColor;
-  stroke-width: 4;
-}
 .seal-line {
   fill: none;
   stroke: var(--seal-paper);
@@ -31,14 +26,6 @@
   stroke: currentColor;
   stroke-width: 2.4;
   stroke-linecap: round;
-}
-.seal-level {
-  fill: currentColor;
-  font-size: 14px; /* 그림(viewBox 100) 안의 크기라 글자 크기 설정과 상관없다 */
-  font-weight: 700;
-}
-.seal:not(.on) .seal-level {
-  fill: var(--ink-500);
 }
 .seal-specks {
   fill: var(--seal-paper);

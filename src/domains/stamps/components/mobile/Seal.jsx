@@ -1,5 +1,6 @@
 // 휴대폰의 밥도장 그림. 떡살처럼 테두리와 가운데 무늬를 새겨 인주 한 가지 색으로 찍은 모양이다 (장식용)
 // 색은 seal.css가 정한다: 찍힌 곳은 currentColor, 파낸 곳은 --seal-paper
+import { GUIDE, PLACES, REGULAR } from '../../lib/stamps'
 import './seal.css'
 
 const C = 50
@@ -19,7 +20,6 @@ const square = (r) => `M${around(180, (a) => {
 
 const dots = (n, r, size) => around(n, (a, i) => { const [x, y] = point(r, a).split(' '); return <circle key={i} className="seal-cut" cx={x} cy={y} r={size} /> })
 const petals = (n, r) => around(n, (a, i) => {
-  if (Math.sin(a) > 0.93) return null // 아래쪽은 단계 숫자 자리
   const [x, y] = point(r, a).split(' ')
   return <ellipse key={i} className="seal-cut" cx={x} cy={y} rx="4.2" ry="1.9" transform={`rotate(${(a * 180) / Math.PI} ${x} ${y})`} />
 })
@@ -34,13 +34,24 @@ const bowl = (
     <path className="seal-ink" d="M35 59c8 4 22 4 30 0" />
   </>
 )
-const spoon = (
-  <>
-    <ellipse className="seal-cut" cx="41" cy="34" rx="7.4" ry="10" />
-    <path className="seal-line" d="M41 42v27" strokeWidth="4" />
-    <path className="seal-line" d="M54 25l1.5 44M62 25l-1.5 44" strokeWidth="3.4" />
-  </>
-)
+/** 단골 도장의 무늬: 단계만큼 숟가락을 부채처럼 편다 */
+const SPREAD = { 1: [0], 2: [-15, 15], 3: [-27, 0, 27] }
+const spoons = (count) => SPREAD[count].map((turn) => (
+  <g key={turn} transform={`rotate(${turn} 50 78)`}>
+    <ellipse className="seal-cut" cx="50" cy="32" rx="8" ry="11" />
+    <path className="seal-line" d="M50 41v33" strokeWidth="4.4" />
+  </g>
+))
+/** 다른 도장은 무늬 아래에 단계만큼 작은 숟가락을 놓는다 */
+const smallSpoons = (count) => Array.from({ length: count }, (_, i) => {
+  const x = 50 + (i - (count - 1) / 2) * 12
+  return (
+    <g key={i}>
+      <ellipse className="seal-cut" cx={x} cy="69" rx="4.5" ry="5.8" />
+      <path className="seal-line" d={`M${x} 73v11`} strokeWidth="3" />
+    </g>
+  )
+})
 const house = (
   <>
     <path className="seal-cut" d="M24 45c9-2 15-8 18-16h16c3 8 9 14 18 16l-2 5H26z" />
@@ -68,24 +79,25 @@ const sign = (
   </>
 )
 
-/** 단계가 있는 도장은 오를수록 꽃잎이 늘어난다 */
-const petalCount = (level, steps, counts) => counts[Math.max(0, steps.indexOf(level))]
+/** 받은 단계는 1, 2, 3. 오를수록 꽃잎과 숟가락이 늘어난다. 아직 못 받았으면 첫 단계의 모양이다 */
+const STEPS = { regular: REGULAR, places: PLACES, guide: GUIDE }
+const stageOf = (name, level) => Math.max(0, STEPS[name]?.indexOf(level) ?? 0) + 1
 
 const SEALS = {
   first: () => ({ edge: flower(47, 0, 0), rim: <>{ring(42.5)}{dots(28, 37.5, 1.3)}</>, motif: bowl }),
-  regular: (level) => {
-    const n = petalCount(level, [3, 5, 10], [8, 12, 16])
-    return { edge: flower(48, n, 5), rim: petals(n * 2, 40), motif: spoon }
+  regular: (stage) => {
+    const n = [8, 12, 16][stage - 1]
+    return { edge: flower(48, n, 5), rim: petals(n * 2, 40), motif: spoons(stage) }
   },
-  places: (level) => {
-    const n = petalCount(level, [5, 15, 30], [8, 12, 16])
+  places: (stage) => {
+    const n = [8, 12, 16][stage - 1]
     return { edge: flower(48, n, 4), rim: <path className="seal-line" d={flower(41.5, n, 3.5)} strokeWidth="2" />, motif: house }
   },
   round: () => ({ edge: flower(47, 0, 0), rim: <>{waves(16, 41)}{ring(36.5, 1.4)}</>, motif: road }),
   keeper: () => ({ edge: square(43), rim: <path className="seal-line" d={square(37.5)} strokeWidth="2" />, motif: lens }),
-  guide: (level) => {
-    const n = petalCount(level, [3, 7, 15], [4, 8, 12])
-    return { edge: flower(48, n, n === 4 ? 8 : 5), rim: <>{ring(39, 1.6)}{dots(24, 35, 1)}</>, motif: sign }
+  guide: (stage) => {
+    const n = [4, 8, 12][stage - 1]
+    return { edge: flower(48, n, n === 4 ? 8 : 5), rim: <>{ring(40, 1.6)}</>, motif: sign }
   },
 }
 
@@ -101,18 +113,15 @@ const specks = (name) => {
 
 /** name: 도장의 key(first, regular, places, round, keeper) 또는 'guide'. level: 받은 단계. on: 받았는지 */
 export default function Seal({ name, level, on = true, seed = name, className = '' }) {
-  const { edge, rim, motif } = SEALS[name](level)
+  const stage = stageOf(name, level)
+  const { edge, rim, motif } = SEALS[name](stage)
+  const small = level > 0 && name !== 'regular'
   return (
     <svg className={`seal ${on ? 'on' : ''} ${className}`} viewBox="0 0 100 100" aria-hidden="true" focusable="false">
       <path className="seal-body" d={edge} />
       {rim}
-      <g transform={level ? 'translate(3.5 -.5) scale(.93)' : 'translate(1 1.5) scale(.98)'}>{motif}</g>
-      {level > 0 && (
-        <>
-          <rect className="seal-tag" x="35" y="72" width="30" height="18" rx="9" />
-          <text className="seal-level" x="50" y="86.2" textAnchor="middle">{level}</text>
-        </>
-      )}
+      <g transform={small ? 'translate(10 -3) scale(.8)' : 'translate(1 1.5) scale(.98)'}>{motif}</g>
+      {small && smallSpoons(stage)}
       {on && <g className="seal-specks">{specks(seed)}</g>}
     </svg>
   )
