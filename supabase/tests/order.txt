@@ -58,4 +58,5 @@ owner_feed
 friends
 store_auto_fill_log
 data_dates
+store_visitors
 usage_language
