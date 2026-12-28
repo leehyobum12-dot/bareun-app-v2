@@ -1,6 +1,6 @@
 /* 사장님 이야기 */
 .tk-stack{display:flex;flex-direction:column;gap:14px}
-.tk-notice{padding:14px 16px;border-radius:var(--r-md);background:var(--gray-100);font-size:var(--text-sm);word-break:keep-all}
+.tk-notice{padding:14px 16px;border-radius:var(--r-md);background:var(--surface);font-size:var(--text-sm);word-break:keep-all}
 .tk-notice p{margin:0}
 .tk-notice button{min-height:var(--touch-sm);padding:0;border:0;background:none;color:var(--brand-700);font-weight:700;text-decoration:underline}
 .tk-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,360px),1fr));gap:12px}
