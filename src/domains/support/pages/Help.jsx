@@ -1,6 +1,6 @@
 // 신고 · 문의 (/help). 문의는 회원만, 권리 침해 신고는 누구나 보낸다
-import { useState } from 'react'
-import { useNavigate, useSearchParams } from 'react-router-dom'
+import { useEffect, useState } from 'react'
+import { useLocation, useNavigate, useSearchParams } from 'react-router-dom'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useAuth } from '@/domains/auth'
 import { useAppState } from '@/shared/hooks/useAppState'
@@ -10,6 +10,7 @@ import Icon from '@/shared/ui/Icon'
 import { useToast } from '@/shared/ui/ToastProvider'
 import { SupportApi } from '../api/support.api'
 import { KIND_NAMES, MAX_BODY, REASONS, reasonName, STATUS_NAMES } from '../lib/feedback'
+import { dropDraft, FIRST_TOPICS, readDraft } from '../lib/helpBot'
 import '../components/support.css'
 import { locale, storeName, tr } from '@/core/i18n'
 
@@ -25,12 +26,15 @@ const PRIVACY = {
 function FeedbackForm({ kind, storeId }) {
   const toast = useToast()
   const queryClient = useQueryClient()
-  const [reason, setReason] = useState('')
+  // 챗봇에서 넘어왔으면 적은 글이 들어 있다. 보내기는 손님이 직접 누른다
+  const [draft] = useState(() => (kind === 'inquiry' ? readDraft() : {}))
+  const [reason, setReason] = useState(REASONS[kind].some(([key]) => key === draft.reason) ? draft.reason : '')
   const [target, setTarget] = useState('')
-  const [body, setBody] = useState('')
+  const [body, setBody] = useState(typeof draft.body === 'string' ? draft.body : '')
   const [contact, setContact] = useState('')
   const [busy, setBusy] = useState(false)
   const rights = kind === 'rights'
+  useEffect(() => { if (kind === 'inquiry') dropDraft() }, [kind])
 
   const submit = async (e) => {
     e.preventDefault()
@@ -118,6 +122,7 @@ export default function Help() {
   const { user } = useAuth()
   const navigate = useNavigate()
   const [params, setParams] = useSearchParams()
+  const fromBot = useLocation().state?.write === true // 챗봇에서 문의하러 왔으면 챗봇을 다시 권하지 않는다
   const { off } = useAppState()
   const kind = params.get('kind') === 'rights' ? 'rights' : 'inquiry'
   const storeId = /^\d{1,15}$/.test(params.get('store') ?? '') ? Number(params.get('store')) : null
@@ -129,6 +134,16 @@ export default function Help() {
           <button className="ow-back" onClick={() => (window.history.state?.idx > 0 ? navigate(-1) : navigate('/'))} aria-label={tr('뒤로')}><Icon name="arrow-left" size={24} /></button>
           <h1>{tr('신고 · 문의')}</h1>
         </div>
+        {kind === 'inquiry' && !fromBot && (
+          <section className="card hb-card">
+            <h2>{tr('바로 답을 찾아보세요')}</h2>
+            <p>{tr('자주 묻는 것은 챗봇이 기다리지 않게 바로 알려 드려요.')}</p>
+            <div className="hb-chips">
+              {FIRST_TOPICS.slice(0, 4).map((t) => <button key={t.key} type="button" className="chip" onClick={() => navigate(`/help/bot?q=${t.key}`)}>{tr(t.ask)}</button>)}
+            </div>
+            <Button block onClick={() => navigate('/help/bot')}>{tr('챗봇에게 물어보기')}</Button>
+          </section>
+        )}
         <div className="support-kinds" role="group" aria-label={tr('종류')}>
           {KINDS.map(([key, icon, name, desc]) => (
             <button key={key} type="button" aria-pressed={kind === key} onClick={() => setParams({ kind: key }, { replace: true })}>

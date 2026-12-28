@@ -160,6 +160,23 @@ export const AdminApi = {
   async banMarket(post, days, reason) {
     return rpc('admin_ban_market', { p_post: post, p_days: days, p_reason: reason }, '처리하지 못했습니다.')
   },
+  /* 사장님 이야기 (supabase/sql/owner_talk.sql) */
+  async getTalk() {
+    return rpc('admin_talk', {}, '사장님 이야기를 불러오지 못했습니다.')
+  },
+  async openTalk(open) {
+    return rpc('admin_open_talk', { p_open: open }, '바꾸지 못했습니다. 잠시 후 다시 시도해 주세요.')
+  },
+  async saveTalk(id, { topic, title, body }) {
+    return rpc('admin_save_talk', { p_id: id, p_topic: topic, p_title: title.trim(), p_body: body.trim() }, '저장하지 못했습니다.')
+  },
+  async actTalk(post, action, reason) {
+    return rpc('admin_act_talk', { p_post: post, p_action: action, p_reason: reason }, '처리하지 못했습니다.')
+  },
+  /** target: 글이나 신고의 번호. days: 0이면 풀고, null이면 풀 때까지 */
+  async banTalk(target, days, reason) {
+    return rpc('admin_ban_talk', { p_target: target, p_days: days, p_reason: reason }, '처리하지 못했습니다.')
+  },
   /** before: 화면에서 본 값. 그사이 다른 사람이 바꿨으면 DB가 저장을 막는다 */
   async editStore(id, before, after, note) {
     return rpc('admin_edit_store', { p_id: id, p_before: before, p_after: after, p_note: note }, '식당 정보를 저장하지 못했습니다.')
