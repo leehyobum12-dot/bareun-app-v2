@@ -330,6 +330,15 @@
     right: -14px;
     width: 92px;
   }
+  .home--split .r-card-photo {
+    top: 12px;
+    right: 12px;
+    width: 56px;
+    height: 56px;
+  }
+  .home--split .r-card--photo .r-card-body {
+    padding-right: 68px;
+  }
   .home--split .r-card .menu-tags {
     padding-right: 56px;
   }

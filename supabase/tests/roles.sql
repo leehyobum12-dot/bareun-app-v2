@@ -567,6 +567,7 @@ select t.allowed('owner', '사진이 있는 소식', t.post(1, jsonb_build_objec
 select t.sees('anon', '비회원도 소식을 봄', $$select jsonb_array_length(public.store_feed(2) -> 'posts')$$, '2'), t.sees('member', '새 소식 수', $$select public.my_follows() ->> 'fresh'$$, '2');
 select t.sees('member', '소식에 가게 이름', $$select public.my_follows() #>> '{posts,0,name}'$$, '사장님 식당'), t.sees('other', '팔로우하지 않으면 비어 있음', $$select jsonb_array_length(public.my_follows() -> 'posts')$$, '0');
 select t.sees(w.who, '소식 사진', $$select count(*) from storage.objects where bucket_id = 'news_photos'$$, n) from (values ('anon', '1'), ('member', '1'), ('owner', '2')) w (who, n);
+select t.sees('anon', '목록 사진은 사진이 있는 소식에서', $$select public.store_covers() ->> '2'$$, 'c0000000-0000-4000-8000-000000000003/76000000-0000-4000-8000-000000000001.jpg');
 select t.sees('owner', '사장님은 수만 봄', $$select (public.my_store_news(2) ->> 'followers') || (public.my_store_news(2)::text ~ 'b0000000')$$, '1false'), t.blocked('other', '남의 가게 소식 관리', 'select public.my_store_news(2)', '내 가게가 아니');
 select t.allowed('member', '소식을 봄', 'select public.see_follows()');
 update public.store_follows set seen_at = now() + interval '1 minute';
@@ -579,6 +580,7 @@ select t.ok('신고가 관리자에게 감', count(*) = 3) from public.feedback 
 select t.sees('member', '가린 소식의 사진', $$select count(*) from storage.objects where bucket_id = 'news_photos'$$, '0'), t.sees('owner', '사장님은 까닭을 봄', $$select public.my_store_news(2) #>> '{posts,0,why}'$$, 'report');
 select t.allowed('admin', '확인하고 다시 보이기', $$select public.admin_hide_news('76000000-0000-4000-8000-000000000001', false)$$), t.sees('member', '확인한 소식은 신고만으로 가리지 않음', t.report(1, 'photo'), 'false');
 select t.allowed('admin', '소식 숨기기', $$select public.admin_hide_news('76000000-0000-4000-8000-000000000001', true)$$), t.sees('anon', '숨긴 소식은 안 보임', $$select jsonb_array_length(public.store_feed(2) -> 'posts')$$, '1');
+select t.sees('anon', '숨긴 소식의 사진은 목록에도 없음', $$select public.store_covers() ? '2'$$, 'false');
 select t.ok('사장님께 알림 세 번', count(*) = 3) from public.notifications where user_id = t.id('owner') and deeplink = '/owner?view=tell';
 select t.allowed('admin', '스위치 끄기', $$select public.admin_set_switch('feed', false)$$), t.sees('anon', '끄면 사진도 안 보임', $$select count(*) from storage.objects where bucket_id = 'news_photos'$$, '0'), t.allowed('member', '꺼도 팔로우는 끊을 수 있음', 'select public.follow_store(2, false)');
 select t.ok('끊으면 기록이 없어짐', count(*) = 0) from public.store_follows;

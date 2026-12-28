@@ -41,6 +41,7 @@
 비회원 기능   public.send_feedback(text,text,text,bigint,text)
 비회원 기능   public.start_group_pick(integer)
 비회원 기능   public.store_board(bigint)
+비회원 기능   public.store_covers()
 비회원 기능   public.store_events_now(bigint)
 비회원 기능   public.store_feed(bigint)
 비회원 기능   public.store_regions()
