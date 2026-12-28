@@ -150,12 +150,11 @@ export default function StoreEdit({ store, onBack, onChanged, onDisconnected }) 
               <label className="label" htmlFor="store_name">가게 이름</label>
               <input
                 id="store_name"
-                className="input"
+                className="input ow-locked"
                 value={store?.store_name ?? ''}
                 readOnly
-                style={{ background: 'var(--surface-warm)', color: 'var(--ink-500)' }}
               />
-              <p style={{ fontSize: 'var(--text-xs)', color: 'var(--ink-500)', marginTop: 4 }}>
+              <p className="ow-note">
                 * 상호명은 승인 후 변경할 수 없습니다
               </p>
             </div>
@@ -167,7 +166,7 @@ export default function StoreEdit({ store, onBack, onChanged, onDisconnected }) 
                 variant="ghost"
                 size="sm"
                 onClick={() => setShowAddrModal(true)}
-                style={{ marginBottom: 10 }}
+                className="ow-addr-find"
               >
                 주소 검색하기
               </Button>
@@ -175,7 +174,7 @@ export default function StoreEdit({ store, onBack, onChanged, onDisconnected }) 
               {roadName && (
                 <div className="ow-addrbox">
                   <p><strong>도로명:</strong> {roadName}</p>
-                  <p style={{ fontSize: 'var(--text-xs)', color: 'var(--ink-500)' }}>
+                  <p className="ow-addr-lot">
                     지번: {lotNum || '(없음)'}
                   </p>
                 </div>
@@ -245,7 +244,7 @@ export default function StoreEdit({ store, onBack, onChanged, onDisconnected }) 
             <Button variant="ghost" block onClick={() => disconnect('unlink')} disabled={busy}>
               가게 관리 연동 해제 (가게 양도)
             </Button>
-            <Button variant="danger-ghost" block onClick={() => disconnect('close')} disabled={busy} style={{ marginTop: 10 }}>
+            <Button variant="danger-ghost" block onClick={() => disconnect('close')} disabled={busy}>
               식당 폐업 신고하기 (영구 숨김)
             </Button>
             <p>* 연동 해제 시 다른 사장님이 이 가게를 다시 등록할 수 있습니다.<br />* 폐업 시 가게가 지도에서 완전히 사라집니다.</p>

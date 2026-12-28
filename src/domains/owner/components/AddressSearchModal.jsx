@@ -87,8 +87,8 @@ export default function AddressSearchModal({ onClose, onComplete }) {
                     </button>
                 </div>
                 {failed ? (
-                    <div style={{ padding: '48px 24px', textAlign: 'center' }}>
-                        <p style={{ marginBottom: 16 }}>주소 검색을 불러오지 못했습니다.<br />네트워크 연결을 확인해 주세요.</p>
+                    <div className="ow-addrmodal-fail">
+                        <p>주소 검색을 불러오지 못했습니다.<br />네트워크 연결을 확인해 주세요.</p>
                         <Button variant="ghost" onClick={restart}>다시 시도</Button>
                     </div>
                 ) : step === 'search' ? (

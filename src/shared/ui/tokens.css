@@ -8,9 +8,6 @@
   /* Signature — 달걀노른자 노랑. 홈 머리말 · 로그인 · 밥도장 등급 카드에만 쓴다 (docs/DESIGN.md) */
   --signature:#FFC530;
 
-  /* Sun — 더 쓰지 않는다(2026-12-28 --signature와 회색·흰색으로 옮김). 열린 PR이 옛 이름을 써도 깨지지 않게 남겨 두고, 아무도 안 쓰면 지운다 */
-  --sun-400:var(--signature); --sun-200:#FFE7B0; --sun-100:#FFF3D9; --sun-50:#FFF9EC;
-
   /* Gray — 바탕과 선에 쓰는 따뜻한 회색. 색은 브랜드와 신호에만 남기고 면은 회색으로 둔다 */
   --gray-50:#FAF9F7; --gray-100:#F3F1EE; --gray-200:#E8E4DF; --gray-300:#D9D3CC;
 

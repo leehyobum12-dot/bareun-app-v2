@@ -58,8 +58,7 @@ export default function PinPicker({ address, start, onConfirm, onBack }) {
             </div>
             <div className="ow-pin-map" role="group" aria-label="가게 위치 지도. 화살표 키로 움직이고 더하기, 빼기 키로 확대·축소합니다.">
                 <MapContainer center={start ?? KOREA} zoom={start ? START_ZOOM[start.precision] : KOREA_ZOOM}
-                    scrollWheelZoom="center" touchZoom="center" doubleClickZoom="center"
-                    style={{ width: '100%', height: '100%' }}>
+                    scrollWheelZoom="center" touchZoom="center" doubleClickZoom="center">
                     <TileLayer url={TILE_URL} attribution={TILE_ATTRIBUTION} maxZoom={19} />
                     <Watcher onChange={setView} />
                 </MapContainer>

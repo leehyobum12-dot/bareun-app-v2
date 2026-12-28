@@ -125,3 +125,18 @@
 .tool-members .btn{flex-shrink:0;white-space:nowrap}
 .tool-item .tool-same{display:block;min-height:var(--touch-sm);font-size:var(--text-xs)}
 .tool-days{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+
+/* 글쓴이가 바꾼 줄을 그대로 보여 준다 */
+.tool-lines {
+  white-space: pre-line;
+}
+.input.tool-long {
+  min-height: 220px;
+  padding: 12px;
+}
+.btn.tool-after {
+  margin-top: 12px;
+}
+.btn.tool-more {
+  margin-top: 16px;
+}
