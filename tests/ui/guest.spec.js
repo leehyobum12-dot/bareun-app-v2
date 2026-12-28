@@ -78,7 +78,7 @@ test('상세에서 지정의 뜻을 펼쳐 보고 틀린 정보를 알린다', a
   await page.goto('/r/1')
   await expect(page.locator('.rd-scroll')).toContainText('나트륨 줄이기 실천음식점')
   if (project.name === '휴대폰') {
-    await expect(page.locator('.rd-actions button')).toHaveCount(1) // 큰 단추는 길찾기 하나
+    await expect(page.locator('.rd-actions button')).toHaveText(['보내기', '길찾기'])
     await page.getByRole('button', { name: '공공 지정 2개를 확인했어요' }).click()
     await expect(page.getByText('나트륨 줄이기에 참여해 지정받은 곳이에요.')).toBeVisible()
   }

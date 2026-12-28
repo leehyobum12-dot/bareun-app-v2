@@ -15,6 +15,7 @@ import { useSlideSheet } from '@/shared/hooks/useSlideSheet'
 import { useMediaQuery, WIDE_SCREEN } from '@/shared/hooks/useMediaQuery'
 import StoreBoard from './StoreBoard'
 import StorePhoto from './StorePhoto'
+import ShareStore from './ShareStore'
 import MenuBoard from './MenuBoard'
 import HourRows, { HourAsk, hourItems } from './HourRows'
 import DetailHead from './mobile/DetailHead'
@@ -104,6 +105,7 @@ export default function RestaurantDetailModal({ restaurant: r, onClose, onDirect
   // 자주 쓰지 않는 일은 조용한 줄로 둬서 아래 '길찾기'만 눈에 띄게 한다
   const links = (
     <>
+      {wide && <ShareStore store={r} address={r.road_name || place} />}
       <button type="button" onClick={second.open}><Icon name={second.icon} size={22} /><span>{second.name}</span><Icon name="chevron-right" size={18} /></button>
       <button type="button" onClick={() => setReporting(true)}><Icon name="flag" size={22} /><span>{tr('정보가 달라요')}</span><Icon name="chevron-right" size={18} /></button>
     </>
@@ -154,7 +156,8 @@ export default function RestaurantDetailModal({ restaurant: r, onClose, onDirect
                 {end}
               </div>
             </div>
-            <div className="rd-actions">
+            <div className="rd-actions rd-actions--share">
+              <ShareStore store={r} address={r.road_name || place} button />
               <Button size="lg" disabled={!canGo} onClick={go}><Icon name="navigation" size={20} />{tr('길찾기')}</Button>
             </div>
           </>
