@@ -80,7 +80,7 @@ test('관리자가 끄면 팔로우와 새 소식 화면이 사라지고 예전 
   await expect(page.getByRole('button', { name: /사장님 팔로우/ })).toHaveCount(0)
   await page.goto('/mypage')
   await expect(page.getByText('저장한 식당')).toBeVisible()
-  await expect(page.getByText('내 사람들')).toHaveCount(0)
+  await expect(page.getByRole('button', { name: /팔로우한 사장님/ })).toHaveCount(0)
   await page.goto('/following')
   await expect(page.getByText('지금은 볼 수 없어요')).toBeVisible()
   expect(db.called('my_follows')).toEqual([])

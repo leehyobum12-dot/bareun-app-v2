@@ -182,5 +182,5 @@ test('관리자가 닫아 두면 마이페이지에 보이지 않는다', async 
   db.fail.add('friend_board')
   await page.goto('/mypage')
   await expect(page.getByRole('button', { name: '저장한 식당' })).toBeVisible()
-  await expect(page.getByText('내 사람들')).toHaveCount(0)
+  await expect(page.getByRole('button', { name: '친구', exact: true })).toHaveCount(0)
 })
