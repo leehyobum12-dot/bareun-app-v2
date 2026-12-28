@@ -408,6 +408,17 @@ html:has(.home) {
 .r-card-body {
   padding-right: 112px;
 }
+/* 사장님이 올린 사진은 그림처럼 모서리 밖으로 내지 않고 카드 안에 둔다 */
+.r-card-photo {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  width: 88px;
+  height: 88px;
+  border-radius: var(--r-md);
+  object-fit: cover;
+  background: var(--gray-100);
+}
 .r-card h3 {
   margin: 0;
   font-size: var(--text-xl);
@@ -436,6 +447,20 @@ html:has(.home) {
   margin: 2px 0 0;
   font-size: var(--text-sm);
   color: var(--ink-700);
+}
+/* 목록의 다녀간 회원 수 (휴대폰 줄도 같은 모양) */
+.r-card-visit,
+.m-row-visit {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin: 2px 0 0;
+  font-size: var(--text-xs);
+  color: var(--ink-500);
+}
+.r-card-visit .icon,
+.m-row-visit .icon {
+  flex: none;
 }
 .r-card-dist {
   white-space: nowrap;
@@ -1203,6 +1228,27 @@ body:has(.home--chat) .toast-stack {
   margin: -8px 0;
   color: var(--brand-700);
   font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+/* 공공 지정·나트륨 아래: 인증 명단 날짜와 출처 */
+.rd-source {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 12px;
+  margin: 8px 0 0;
+  font-size: var(--text-xs);
+  color: var(--ink-500);
+}
+.rd-source button {
+  min-height: var(--touch-sm);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ink-700);
+  font-size: inherit;
+  font-weight: 600;
   text-decoration: underline;
   text-underline-offset: 3px;
 }

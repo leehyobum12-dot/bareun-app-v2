@@ -51,6 +51,8 @@ const LocalNew = lazy(() => import('@/domains/local/pages/LocalNew'))
 const LocalMine = lazy(() => import('@/domains/local/pages/LocalMine'))
 const Today = lazy(() => import('@/domains/picks/pages/Today'))
 const GroupPick = lazy(() => import('@/domains/picks/pages/GroupPick'))
+const MenuPick = lazy(() => import('@/domains/picks/pages/MenuPick'))
+const MenuVote = lazy(() => import('@/domains/picks/pages/MenuVote'))
 const Friends = lazy(() => import('@/domains/friends/pages/Friends'))
 const Invite = lazy(() => import('@/domains/friends/pages/Invite'))
 const FriendChat = lazy(() => import('@/domains/friends/pages/Chat'))
@@ -273,6 +275,8 @@ const routes = [
   /* 오늘 여기 어때요와 같이 고르기. 링크를 받은 사람이 로그인 없이 투표한다 */
   { path: '/today', element: page(Today) },
   { path: '/pick/:id', element: page(GroupPick) },
+  { path: '/menu', element: page(MenuPick) },
+  { path: '/menu/:id', element: page(MenuVote) },
 
   /* 친구 초대. 링크를 받은 사람이 먼저 보고 로그인한다 */
   ...(FRIENDS_ENABLED ? [{ path: '/friends/invite/:id', element: page(Invite) }] : []),
