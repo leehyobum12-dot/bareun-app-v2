@@ -17,7 +17,7 @@ import StoreSearch from './StoreSearch'
 import { useSupply } from '../hooks/useSupply'
 import { useDesk } from '../hooks/useDesk'
 import { useCalendar, useTeam } from '../hooks/useTeam'
-import { OWNER_MARKET_ENABLED } from '@/core/config/env'
+import { OWNER_MARKET_ENABLED, OWNER_TALK_ENABLED } from '@/core/config/env'
 import { urgentDates } from '../lib/ownerDates'
 import { todayKst } from '@/shared/utils/day'
 import './owner.css'
@@ -35,6 +35,7 @@ const Say = lazy(() => import('./Say'))
 const Attendance = lazy(() => import('./Attendance'))
 const Schedule = lazy(() => import('./Schedule'))
 const Market = lazy(() => import('./Market'))
+const Talk = lazy(() => import('./Talk'))
 const Stock = lazy(() => import('./Stock'))
 const SupportPrograms = lazy(() => import('./SupportPrograms'))
 const SupplyHistory = part(() => import('./SupplyHistory'), 'SupplyHistory')
@@ -65,7 +66,10 @@ export default function OwnerDashboard() {
    */
   const { state } = useLocation()
   const [params] = useSearchParams()
-  const nav = state ?? (OWNER_MARKET_ENABLED && params.get('view') === 'market' ? { view: 'market-mine' } : null) // 거래 알림에서 바로 연다
+  // 알림에서 바로 여는 화면
+  const linked = params.get('view')
+  const nav = state ?? (OWNER_MARKET_ENABLED && linked === 'market' ? { view: 'market-mine' }
+    : OWNER_TALK_ENABLED && ['talk-mine', 'talk-post'].includes(linked) ? { view: linked, target: params.get('post') } : null)
   const open = (view, claim = null) => navigate('/owner', { state: { view, claim } })
   const openSupply = (view, target = null) => navigate('/owner', { state: { view, target } })
   const goBack = () => navigate(-1)
@@ -277,6 +281,10 @@ export default function OwnerDashboard() {
 
     if (OWNER_MARKET_ENABLED && view.startsWith('market') && !locked) {
       return <Market store={store} userId={user.id} view={view} target={nav.target} onOpen={openSupply} onBack={goBack} />
+    }
+
+    if (OWNER_TALK_ENABLED && view.startsWith('talk') && !locked) {
+      return <Talk store={store} view={view} target={nav.target} onOpen={openSupply} onBack={goBack} />
     }
 
     // 지원사업. 직원 수를 함께 보여 줘 직원 기록을 다 불러온 뒤에 연다

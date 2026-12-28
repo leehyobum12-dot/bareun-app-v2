@@ -285,6 +285,16 @@ Vercel과 다른 점: `assets` 파일은 무료 요청 횟수를 아끼려고 Wo
 3. `.env.production`에 `VITE_OWNER_MARKET=true`를 넣고 배포합니다. 메뉴와 처리방침 항목이 함께 나옵니다.
 4. 관리자 > 가게 물건 거래에서 게시판을 엽니다. 급히 닫을 때도 여기서 닫습니다.
 
+### 사장님 이야기 켜기
+
+사장님끼리 별명으로 글을 나누는 게시판은 꺼 두었습니다. 이용 규칙(`src/shared/legal/talkRules.js`)과 처리방침을 확정하고, 신고를 볼 사람을 정한 뒤에 켭니다.
+
+1. `supabase/sql/owner_talk.sql`을 `supabase/sql/owner_market.sql` 다음에 실행합니다. 실행해도 닫힌 채로 있습니다.
+2. `.env.production`에 `VITE_OWNER_TALK=true`를 넣고 배포합니다. 메뉴와 처리방침 항목이 함께 나옵니다.
+3. 관리자 > 사장님 이야기에서 읽을거리를 올리고 게시판을 엽니다. 급히 닫을 때도 여기서 닫습니다.
+
+자동 확인에 쓰는 말은 `src/domains/owner/lib/talk.js`와 `owner_talk.sql`에 똑같이 적습니다. 다르면 `npm test`가 알려 줍니다.
+
 ### 화면 자동 시험
 
 `npm run test:ui`는 앱을 빌드해 비회원, 회원, 사장님, 관리자의 주요 화면을 휴대폰과 PC 크기로 눌러 봅니다. PR마다 저절로 돌고, 실패하면 합칠 수 없습니다. 운영 서버에는 연결하지 않고 `tests/ui/app.js`의 시험용 답을 씁니다. 처음 한 번은 `npx playwright install chromium`이 필요합니다.

@@ -16,7 +16,7 @@ import { AppWait, PageWait } from '@/shared/ui/loading/Loading'
 import ConnectionError from '@/shared/ui/ConnectionError'
 import { reportCrash } from '@/core/lib/health'
 import { recordReason, startUsage } from '@/core/lib/usage'
-import { HEALTH_INPUT_ENABLED, OWNER_MARKET_ENABLED } from '@/core/config/env'
+import { HEALTH_INPUT_ENABLED, OWNER_MARKET_ENABLED, OWNER_TALK_ENABLED } from '@/core/config/env'
 import { startFirstLoad } from '@/domains/restaurant/lib/storeQueries'
 import { showLanguage, useLanguage } from '@/core/i18n'
 import { queryClient } from '@/app/providers/QueryProvider'
@@ -67,6 +67,7 @@ const AdminMembers = lazy(() => import('@/domains/admin/pages/AdminMembers'))
 const AdminFeedback = lazy(() => import('@/domains/admin/pages/AdminFeedback'))
 const AdminLocal = lazy(() => import('@/domains/admin/pages/AdminLocal'))
 const AdminMarket = lazy(() => import('@/domains/admin/pages/AdminMarket'))
+const AdminTalk = lazy(() => import('@/domains/admin/pages/AdminTalk'))
 const AdminNotices = lazy(() => import('@/domains/admin/pages/AdminNotices'))
 const AdminSecurity = lazy(() => import('@/domains/admin/pages/AdminSecurity'))
 const AdminLog = lazy(() => import('@/domains/admin/pages/AdminLog'))
@@ -330,6 +331,7 @@ const routes = [
                   { path: 'feedback', element: <AdminFeedback /> },
                   { path: 'local', element: <AdminLocal /> },
                   ...(OWNER_MARKET_ENABLED ? [{ path: 'market', element: <AdminMarket /> }] : []),
+                  ...(OWNER_TALK_ENABLED ? [{ path: 'talk', element: <AdminTalk /> }] : []),
                   { path: 'notices', element: <AdminNotices /> },
                   { path: 'log', element: <AdminLog /> },
                   { path: 'security', element: <AdminSecurity /> },
