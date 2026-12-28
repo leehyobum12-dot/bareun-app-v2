@@ -59,5 +59,6 @@ friends
 store_auto_fill_log
 data_dates
 store_visitors
+talk_check
 store_covers
 usage_language

@@ -411,6 +411,9 @@ create function t.flag(n integer, target text, reason text, note text default nu
 select t.blocked('owner', '열지 않은 이야기', 'select public.talk_board(2)', '열지 않았어요');
 select t.blocked('owner', '사장님이 이야기 열기', 'select public.admin_open_talk(true)');
 select t.allowed('admin', '이야기 열기', 'select public.admin_open_talk(true)');
+select t.ok('처음에는 모든 글을 먼저 확인', check_all) from public.talk_state;
+select t.blocked('owner', '사장님이 먼저 확인 끄기', 'select public.admin_check_talk(false)');
+select t.allowed('admin', '먼저 확인 끄기', 'select public.admin_check_talk(false)');
 select t.blocked(who, '이야기 보기', 'select public.talk_board(2)') from unnest(array['anon', 'member', 'other']) who;
 select t.blocked('owner', '표 바로 읽기: ' || name, 'select * from public.' || name, 'permission denied') from unnest(array['talk_people', 'talk_posts', 'talk_likes', 'talk_reports', 'talk_blocks', 'talk_bans']) name;
 select t.blocked('owner', '소개를 적기 전에 글쓰기', t.talk(1), '소개를 먼저');
@@ -474,6 +477,20 @@ select t.allowed('owner', '제한돼도 볼 수 있음', 'select public.talk_boa
 select t.allowed('admin', '제한 풀기', $$select public.admin_ban_talk('78000000-0000-4000-8000-000000000001', 0, '')$$);
 select t.allowed('admin', '읽을거리 올리기', $$select public.admin_save_talk('76000000-0000-4000-8000-000000000009', 'save', '재고 적는 법', '하루 한 번 적어요')$$);
 select t.blocked('admin', '사장님 글을 운영자가 고치기', $$select public.admin_save_talk('76000000-0000-4000-8000-000000000002', 'save', '바꾼 제목', '바꾼 내용')$$, '운영자가 쓴');
+-- 모든 글을 먼저 확인하는 동안: 보통 글도 기다리고, 보이게 하면 그때 알린다
+select t.allowed('admin', '먼저 확인 켜기', 'select public.admin_check_talk(true)');
+select t.sees('other', '보통 댓글도 확인 전', t.reply(5, 2, '저도 그렇게 해요'), 'held');
+select t.sees('owner', '확인 전인 댓글은 글쓴이에게도 안 보임', $$select jsonb_array_length(public.talk_post(2, '76000000-0000-4000-8000-000000000002') -> 'comments')$$, '0');
+select t.ok('확인 전에는 알리지 않음', count(*) = 0) from public.notifications where user_id = t.id('owner') and deeplink = '/owner?view=talk-post&post=76000000-0000-4000-8000-000000000002';
+select t.allowed('admin', '댓글 보이기', $$select public.admin_act_talk('77000000-0000-4000-8000-000000000005', 'show', '운영자가 확인했어요.')$$);
+select t.ok('보이게 하면 글쓴이에게 알림', count(*) = 1) from public.notifications where user_id = t.id('owner') and deeplink = '/owner?view=talk-post&post=76000000-0000-4000-8000-000000000002';
+select t.sees('owner', '고친 글도 다시 확인', t.talk(2, '{"body": "뼈는 두 번 씻어요"}'), 'held');
+select t.sees('other', '확인 전에는 안 보임', $$select count(*) from jsonb_array_elements(public.talk_board(1) -> 'posts') p where p ->> 'id' = '76000000-0000-4000-8000-000000000002'$$, '0');
+select t.allowed('admin', '글 보이기', $$select public.admin_act_talk('76000000-0000-4000-8000-000000000002', 'show', '운영자가 확인했어요.')$$);
+select t.allowed('other', '먼저 확인한 글도 개인정보 신고', t.flag(5, '76000000-0000-4000-8000-000000000002', 'privacy'));
+select t.ok('올리기 전 확인만 거친 글은 먼저 가림', hidden_until > now()) from public.talk_posts where id = '76000000-0000-4000-8000-000000000002';
+select t.allowed('admin', '신고를 확인하고 보이기', $$select public.admin_act_talk('76000000-0000-4000-8000-000000000002', 'show', '문제가 없어요')$$);
+select t.allowed('admin', '먼저 확인 다시 끄기', 'select public.admin_check_talk(false)');
 select t.allowed('other', '차단', $$select public.block_talk(1, '76000000-0000-4000-8000-000000000002')$$);
 select t.sees(who, '차단하면 서로의 글이 안 보이고 읽을거리는 보임', format($$select count(*) from jsonb_array_elements(public.talk_board(%s) -> 'posts') p where not (p ->> 'mine')::boolean$$, store), '1') from (values ('owner', 2), ('other', 1)) v (who, store);
 select t.blocked('other', '차단한 사장님의 글에 댓글', t.reply(3, 2, '안녕하세요'), '쓸 수 없는');

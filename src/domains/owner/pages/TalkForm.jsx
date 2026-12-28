@@ -25,14 +25,15 @@ function Pick({ label, options, value, onChange, off }) {
   )
 }
 
-/** 자동 확인에 걸린 것. 연락처는 지워야 하고, 나머지는 고치지 않으면 운영자가 먼저 본다 */
-export function Caught({ text }) {
+/** 자동 확인에 걸린 것. 연락처는 지워야 하고, 나머지는 고치지 않으면 운영자가 먼저 본다. all: 지금은 모든 글을 운영자가 먼저 본다 */
+export function Caught({ text, all }) {
   const contact = contactIn(text)
   const hold = HOLDS[holdIn(text)]
   return (
     <div role="status">
       {contact && <p className="tk-stop"><strong>이대로는 올릴 수 없어요</strong>{contact}</p>}
-      {hold && <p className="tk-stop soft"><strong>{hold[0]}</strong>{hold[1]} 고치지 않으면 운영자가 확인한 뒤에 보여요.</p>}
+      {hold && <p className="tk-stop soft"><strong>{hold[0]}</strong>{hold[1]} {all ? '이대로는 보이지 않을 수 있어요.' : '고치지 않으면 운영자가 확인한 뒤에 보여요.'}</p>}
+      {all && !contact && !hold && <p className="field-hint">지금은 운영자가 모든 글과 댓글을 확인한 뒤에 보여요.</p>}
     </div>
   )
 }
@@ -91,7 +92,7 @@ export function TalkMe({ store, data, onBack, onRules, onDone }) {
   )
 }
 
-export function TalkForm({ store, post, onOpen, onBack, onRules }) {
+export function TalkForm({ store, data, post, onOpen, onBack, onRules }) {
   const { busy, save } = useTalkSave(store.id)
   const [id] = useState(() => post?.id ?? newId())
   const [form, setForm] = useState({ topic: post?.topic ?? '', title: post?.title ?? '', body: post?.body ?? '' })
@@ -111,14 +112,14 @@ export function TalkForm({ store, post, onOpen, onBack, onRules }) {
           <Pick label="이야깃거리" options={Object.entries(TOPICS)} value={form.topic} onChange={set('topic')} />
           <label><span className="label">제목</span><input className="input" value={form.title} maxLength={60} placeholder="예) 남은 육수는 어떻게 보관하세요?" onChange={(e) => set('title')(e.target.value)} /></label>
           <label><span className="label">내용</span><textarea className="input tk-text tall" value={form.body} maxLength={2000} onChange={(e) => set('body')(e.target.value)} /></label>
-          <Caught text={text} />
+          <Caught text={text} all={data.check_all} />
         </section>
         <section className="card desk-card">
           <h2>올리기 전에</h2>
           {CHECKS.map((c) => <Check key={c} on={checked.includes(c)} onChange={(on) => setChecked((list) => (on ? [...list, c] : list.filter((x) => x !== c)))}>{c}</Check>)}
           <button type="button" className="ow-consent-link" onClick={onRules}>올릴 수 없는 글 보기</button>
           <p className="field-hint" role="status">{why}</p>
-          <Button type="submit" block disabled={busy || Boolean(why)}>{busy ? '올리는 중…' : holdIn(text) ? '운영자 확인 요청하기' : post ? '고친 글 올리기' : '글 올리기'}</Button>
+          <Button type="submit" block disabled={busy || Boolean(why)}>{busy ? '올리는 중…' : data.check_all || holdIn(text) ? '운영자 확인 요청하기' : post ? '고친 글 올리기' : '글 올리기'}</Button>
         </section>
       </form>
     </OwnerPage>

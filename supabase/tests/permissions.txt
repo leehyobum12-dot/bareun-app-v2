@@ -64,6 +64,7 @@
 회원 기능     public.admin_ban_market(uuid,integer,text)
 회원 기능     public.admin_ban_talk(uuid,integer,text)
 회원 기능     public.admin_block_member(uuid,text,integer)
+회원 기능     public.admin_check_talk(boolean)
 회원 기능     public.admin_close_feedback(bigint,text,text)
 회원 기능     public.admin_close_friend_report(uuid,text,text)
 회원 기능     public.admin_closed_evidence(bigint)
