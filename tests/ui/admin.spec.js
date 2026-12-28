@@ -190,3 +190,29 @@ test('관리자는 확인할 글만 먼저 보고, 이유를 적어 처리한다
   await page.getByRole('button', { name: '올리기', exact: true }).click()
   await expect.poll(() => db.called('admin_save_talk')[0]).toMatchObject({ p_topic: 'save', p_title: '재고 적는 법' })
 })
+
+for (const korean of [false, true]) test(`${korean ? '내국인' : '외국인'} 유입을 언어와 들어온 곳으로 나눠 본다`, async ({ page, db }) => {
+  const period = (n) => ({ visitors: n, visits: n * 2, known_visits: n * 10, member_visits: 4, abroad: n, in_korea: n, avg_seconds: 95, detail_visits: n, login_visits: 3, action_visits: 5 })
+  db.rpc.admin_visitors = ({ p_days }) => ({
+    since: ago(500), now: period(40), prev: period(20),
+    days: Array.from({ length: p_days }, (_, i) => ({ day: ago(24 * (p_days - 1 - i)).slice(0, 10), visits: 5 + (i * 7) % 12 })),
+    langs: [{ key: 'en', count: 44, abroad: 30, avg_seconds: 100 }, { key: 'ja', count: 20, abroad: 8, avg_seconds: 90 }, { key: 'zh-TW', count: 16, abroad: 2, avg_seconds: 80 }],
+    sources: [{ key: 'google.com', count: 50 }, { key: 'reddit.com', count: 30 }],
+    devices: [{ key: 'mobile', count: 70 }, { key: 'desktop', count: 10 }],
+    actions: [{ key: 'directions', count: 5 }],
+  })
+  await page.goto(korean ? '/admin/domestic' : '/admin/foreign')
+  await expect(page.getByRole('heading', { name: korean ? '내국인 유입' : '외국인 유입' })).toBeVisible()
+  await expect(page.getByText('해외 40회, 한국 40회')).toBeVisible()
+  await expect(page.getByText('중국어 (번체)')).toHaveCount(korean ? 0 : 2)
+  await expect(page.getByText('reddit.com')).toBeVisible()
+  await page.getByRole('button', { name: '30일', exact: true }).click()
+  await expect.poll(() => db.called('admin_visitors').at(-1)).toEqual({ p_days: 30, p_korean: korean })
+})
+
+test('외국인 방문이 없으면 숫자 대신 안내가 나온다', async ({ page, db }) => {
+  const none = { visitors: 0, visits: 0, known_visits: 0, member_visits: 0, abroad: 0, in_korea: 0, avg_seconds: 0, detail_visits: 0, login_visits: 0, action_visits: 0 }
+  db.rpc.admin_visitors = () => ({ since: null, now: none, prev: none, days: [], langs: [], sources: [], devices: [], actions: [] })
+  await page.goto('/admin/foreign')
+  await expect(page.getByText('아직 모인 기록이 없어요')).toBeVisible()
+})

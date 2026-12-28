@@ -87,6 +87,9 @@ export async function setLanguage(next) {
   listeners.forEach((listener) => listener())
 }
 
+/** 고른 언어. 한국어만 있는 사장님, 관리자 화면에서도 손님이 고른 것을 준다 */
+export const chosenLanguage = () => chosen ?? 'ko'
+
 /** 고른 언어. 바뀌면 화면을 다시 그린다 */
 export const useLanguage = () => useSyncExternalStore(subscribe, () => chosen)
 

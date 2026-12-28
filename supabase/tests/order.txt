@@ -61,3 +61,4 @@ data_dates
 store_visitors
 talk_words
 store_covers
+usage_language
