@@ -69,6 +69,7 @@ function newServer() {
       store_regions: () => regions(db.tables.restaurants),
       data_dates: () => ({ certs: '2026-12-21' }),
       store_visitors: () => ({}),
+      store_covers: () => ({}),
       app_state: () => ({ off: {}, notices: [] }), stores_off_today: () => ({}), store_board: () => ({ today: null, news: [] }), store_events_now: () => [], stores_with_events: () => ({}), my_store_events: () => [],
       record_usage: () => null, record_health: () => null, local_list: () => [], my_feedback: () => [],
       my_stamps: () => ({ today: new Date().toISOString().slice(0, 10), keeper: false, saved: [], places: [], recent: [], together: [] }),
