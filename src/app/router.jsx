@@ -79,7 +79,7 @@ const AdminLog = lazy(() => import('@/domains/admin/pages/AdminLog'))
 const AdminStatus = lazy(() => import('@/domains/admin/pages/AdminStatus'))
 const AdminRisks = lazy(() => import('@/domains/admin/pages/AdminRisks'))
 const AdminUsage = lazy(() => import('@/domains/admin/pages/AdminUsage'))
-const AdminForeign = lazy(() => import('@/domains/admin/pages/AdminForeign'))
+const AdminVisitors = lazy(() => import('@/domains/admin/pages/AdminVisitors'))
 
 /* ── 공통 UI ── */
 /**
@@ -332,7 +332,8 @@ const routes = [
                 children: [
                   { index: true, element: <AdminOverview /> },
                   { path: 'usage', element: <AdminUsage /> },
-                  { path: 'foreign', element: <AdminForeign /> },
+                  { path: 'foreign', element: <AdminVisitors key="foreign" /> },
+                  { path: 'domestic', element: <AdminVisitors key="domestic" korean /> },
                   { path: 'growth', element: <AdminGrowth /> },
                   { path: 'chat', element: <AdminChat /> },
                   { path: 'stores', element: <AdminStores /> },

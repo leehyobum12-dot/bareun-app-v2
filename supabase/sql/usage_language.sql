@@ -1,7 +1,7 @@
--- 외국인 유입: 어느 언어로 봤는지와 한국 시간대의 기기인지를 방문에 더하고, 관리자용 집계를 만든다
+-- 외국인 유입과 내국인 유입: 어느 언어로 봤는지와 한국 시간대의 기기인지를 방문에 더하고, 관리자용 집계를 만든다
 -- admin_stats.sql 다음에, 화면을 배포하기 전에 한 번 실행한다. 두 값을 보내지 않는 이전 화면도 그대로 기록된다.
 --
--- 국적은 알 수 없고 묻지도 않는다. 한국어가 아닌 화면으로 본 방문을 센다. 한국에 사는 외국인도 들어 있다.
+-- 국적은 알 수 없고 묻지도 않는다. 한국어가 아닌 화면으로 본 방문을 외국인, 한국어 화면으로 본 방문을 내국인으로 센다.
 -- 시간대는 이름을 저장하지 않고 한국 시간인지 아닌지만 남긴다. 어느 나라인지는 모은 적이 없으므로 알 수 없다.
 begin;
 
@@ -118,34 +118,34 @@ $$;
 revoke all on function public.record_usage(uuid, uuid, text, text, boolean, boolean, jsonb, bigint[], jsonb, jsonb, text, boolean) from public, anon, authenticated;
 grant execute on function public.record_usage(uuid, uuid, text, text, boolean, boolean, jsonb, bigint[], jsonb, jsonb, text, boolean) to anon;
 
--- 2. 한 기간의 합계. admin_foreign만 부른다
-create function public.usage_foreign_totals(p_from timestamptz, p_to timestamptz)
+-- 2. 한 기간의 합계. admin_visitors만 부른다
+create function public.usage_group_totals(p_korean boolean, p_from timestamptz, p_to timestamptz)
 returns jsonb
 language sql
 stable
 set search_path = ''
 as $$
   select jsonb_build_object(
-    'visitors', count(distinct v.visitor_id) filter (where v.lang <> 'ko'),
-    'visits', count(*) filter (where v.lang <> 'ko'),
+    'visitors', count(distinct v.visitor_id) filter (where (v.lang = 'ko') = p_korean),
+    'visits', count(*) filter (where (v.lang = 'ko') = p_korean),
     'known_visits', count(v.lang),
-    'member_visits', count(*) filter (where v.lang <> 'ko' and v.is_member),
-    'abroad', count(*) filter (where v.lang <> 'ko' and not v.korea_time),
-    'in_korea', count(*) filter (where v.lang <> 'ko' and v.korea_time),
-    'avg_seconds', coalesce(round(avg(v.seconds) filter (where v.lang <> 'ko')), 0),
-    'detail_visits', count(*) filter (where v.lang <> 'ko' and exists (
+    'member_visits', count(*) filter (where (v.lang = 'ko') = p_korean and v.is_member),
+    'abroad', count(*) filter (where (v.lang = 'ko') = p_korean and not v.korea_time),
+    'in_korea', count(*) filter (where (v.lang = 'ko') = p_korean and v.korea_time),
+    'avg_seconds', coalesce(round(avg(v.seconds) filter (where (v.lang = 'ko') = p_korean)), 0),
+    'detail_visits', count(*) filter (where (v.lang = 'ko') = p_korean and exists (
       select 1 from public.usage_screens s where s.visit_id = v.id and s.screen = 'detail' and s.views > 0)),
-    'login_visits', count(*) filter (where v.lang <> 'ko' and exists (
+    'login_visits', count(*) filter (where (v.lang = 'ko') = p_korean and exists (
       select 1 from public.usage_screens s where s.visit_id = v.id and s.screen = 'login' and s.views > 0)),
-    'action_visits', count(*) filter (where v.lang <> 'ko' and exists (
+    'action_visits', count(*) filter (where (v.lang = 'ko') = p_korean and exists (
       select 1 from public.usage_actions a where a.visit_id = v.id)))
   from public.usage_visits v
   where v.started_at >= p_from and v.started_at < p_to;
 $$;
-revoke all on function public.usage_foreign_totals(timestamptz, timestamptz) from public, anon, authenticated;
+revoke all on function public.usage_group_totals(boolean, timestamptz, timestamptz) from public, anon, authenticated;
 
 -- 3. 관리자용 집계. 기간을 나누는 법은 usage_report와 같다
-create function public.admin_foreign(p_days integer)
+create function public.admin_visitors(p_days integer, p_korean boolean)
 returns jsonb
 language plpgsql
 stable
@@ -161,7 +161,7 @@ begin
   if not public.is_admin() then
     raise exception '관리자만 볼 수 있습니다.';
   end if;
-  if p_days is null or p_days not in (1, 7, 30, 90) then
+  if p_korean is null or p_days is null or p_days not in (1, 7, 30, 90) then
     raise exception '볼 수 없는 기간입니다.';
   end if;
 
@@ -171,36 +171,36 @@ begin
 
   return jsonb_build_object(
     'since', (select min(started_at) from public.usage_visits where lang is not null),
-    'now', public.usage_foreign_totals(v_from, now()),
-    'prev', public.usage_foreign_totals(v_from - v_shift, now() - v_shift),
+    'now', public.usage_group_totals(p_korean, v_from, now()),
+    'prev', public.usage_group_totals(p_korean, v_from - v_shift, now() - v_shift),
     'days', (
       select jsonb_agg(jsonb_build_object('day', d.day, 'visits', coalesce(t.visits, 0)) order by d.day)
         from (select v_first + i as day from generate_series(0, p_days - 1) i) d
         left join (
           select (started_at at time zone 'Asia/Seoul')::date as day, count(*) as visits
-            from public.usage_visits where started_at >= v_from and lang <> 'ko' group by 1
+            from public.usage_visits where started_at >= v_from and (lang = 'ko') = p_korean group by 1
         ) t using (day)),
     'langs', (
       select coalesce(jsonb_agg(jsonb_build_object('key', lang, 'count', n, 'abroad', abroad, 'avg_seconds', avg_seconds) order by n desc, lang), '[]')
         from (select lang, count(*) as n, count(*) filter (where not korea_time) as abroad, round(avg(seconds)) as avg_seconds
-                from public.usage_visits where started_at >= v_from and lang <> 'ko' group by lang) t),
+                from public.usage_visits where started_at >= v_from and (lang = 'ko') = p_korean group by lang) t),
     'sources', (
       select coalesce(jsonb_agg(jsonb_build_object('key', source, 'count', n) order by n desc, source), '[]')
         from (select source, count(*) as n from public.usage_visits
-               where started_at >= v_from and lang <> 'ko' group by source order by n desc, source limit 100) t),
+               where started_at >= v_from and (lang = 'ko') = p_korean group by source order by n desc, source limit 100) t),
     'devices', (
       select coalesce(jsonb_agg(jsonb_build_object('key', device, 'count', n) order by n desc, device), '[]')
         from (select device, count(*) as n from public.usage_visits
-               where started_at >= v_from and lang <> 'ko' group by device) t),
+               where started_at >= v_from and (lang = 'ko') = p_korean group by device) t),
     'actions', (
       select coalesce(jsonb_agg(jsonb_build_object('key', action, 'count', n) order by n desc, action), '[]')
         from (select a.action, count(*) as n from public.usage_actions a join public.usage_visits v on v.id = a.visit_id
-               where v.started_at >= v_from and v.lang <> 'ko' group by a.action) t)
+               where v.started_at >= v_from and (v.lang = 'ko') = p_korean group by a.action) t)
   );
 end;
 $$;
-revoke all on function public.admin_foreign(integer) from public, anon, authenticated;
-grant execute on function public.admin_foreign(integer) to authenticated;
+revoke all on function public.admin_visitors(integer, boolean) from public, anon, authenticated;
+grant execute on function public.admin_visitors(integer, boolean) to authenticated;
 
 select public.accept_security();
 
@@ -209,7 +209,7 @@ commit;
 notify pgrst, 'reload schema';
 
 -- 되돌리기 (모은 언어와 시간대 기록은 지워진다). 화면을 먼저 되돌린 뒤에 한다:
---   drop function public.admin_foreign(integer), public.usage_foreign_totals(timestamptz, timestamptz),
+--   drop function public.admin_visitors(integer, boolean), public.usage_group_totals(boolean, timestamptz, timestamptz),
 --     public.record_usage(uuid, uuid, text, text, boolean, boolean, jsonb, bigint[], jsonb, jsonb, text, boolean);
 --   admin_stats.sql의 6번(record_usage 만들기와 권한)을 다시 실행하고
 --   alter table public.usage_visits drop column lang, drop column korea_time;

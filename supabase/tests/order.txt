@@ -57,4 +57,4 @@ owner_talk
 owner_feed
 friends
 store_auto_fill_log
-usage_foreign
+usage_language
