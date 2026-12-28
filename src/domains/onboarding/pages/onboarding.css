@@ -20,11 +20,24 @@
 .consent-check span{font-size:var(--text-base);color:var(--ink-700);font-weight:600}
 .consent-link{font-size:var(--text-sm);font-weight:700;color:var(--ink-500);text-decoration:underline;flex:none;padding:8px}
 .ob-cat-name{display:flex;align-items:center;gap:10px;font-size:var(--text-base);font-weight:700;color:var(--ink-700);margin-bottom:12px}
-.ob-cat-ic{display:grid;place-items:center;width:34px;height:34px;border-radius:10px;font-size:18px}
+.ob-cat-ic {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: var(--r-sm);
+  background: var(--gray-100);
+  color: var(--ink-700);
+}
 .ob-disease-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .ob-disease{position:relative;min-height:var(--touch-lg);padding:0 16px;border:1.5px solid var(--line-strong);border-radius:var(--r-md);background:var(--surface);color:var(--ink-700);font-size:var(--text-base);font-weight:700;transition:border-color var(--dur-fast) var(--ease-standard),background var(--dur-fast) var(--ease-standard),color var(--dur-fast) var(--ease-standard);text-align:left;display:flex;align-items:center}
 .ob-disease:active{transform:scale(.96)}
-.ob-disease.on{box-shadow:var(--shadow-1)}
+.ob-disease.on {
+  border-color: var(--brand-600);
+  background: var(--brand-50);
+  color: var(--brand-700);
+  box-shadow: var(--shadow-1);
+}
 .ob-disease-check{margin-right:8px;font-weight:700}
 .ob-stage{margin-bottom:28px}
 .ob-stage-title{font-size:var(--text-lg);font-weight:700;color:var(--ink-900);margin-bottom:4px}
@@ -33,7 +46,20 @@
 .ob-stage-opt{display:flex;align-items:center;gap:14px;text-align:left;min-height:var(--touch-lg);padding:12px 16px;border:1.5px solid var(--line-strong);border-radius:var(--r-md);background:var(--surface);transition:border-color var(--dur-fast) var(--ease-standard),background var(--dur-fast) var(--ease-standard),color var(--dur-fast) var(--ease-standard)}
 .ob-stage-opt:active{transform:scale(.98)}
 .ob-stage-opt.on{border-color:var(--brand-600);background:var(--brand-50);box-shadow:var(--shadow-1)}
-.ob-stage-ic{font-size:22px;flex:none}
+/* 단계 점: 나트륨 신호와 같은 주의 · 위험 색. 모름은 회색 */
+.ob-stage-ic {
+  flex: none;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--gray-300);
+}
+.ob-stage-ic--warn {
+  background: var(--warn-600);
+}
+.ob-stage-ic--danger {
+  background: var(--danger-600);
+}
 .ob-stage-opt b{display:block;font-size:var(--text-base);color:var(--ink-900)}
 .ob-stage-opt small{display:block;font-size:var(--text-xs);color:var(--ink-500);margin-top:2px}
 .ob-stage-opt.on b{color:var(--brand-700)}.consent-link{background:none;border:0;font:inherit;cursor:pointer}

@@ -7,9 +7,6 @@
 이 문서는 **역할과 규칙만** 적고 색 코드나 픽셀 값은 적지 않는다. 값을 두 곳에
 적으면 언젠가 어긋나기 때문이다. 값은 아래 단일 출처에서 본다.
 
-> 기준 시점: PR #96(바탕과 배지를 회색으로, 글씨와 움직임을 차분하게) 이후.
-> #96이 합쳐지기 전에는 `--gray-*` 토큰이 main에 없다.
-
 ## 누구를 위한 화면인가
 
 - 만성질환(고혈압 · 당뇨 · 콩팥병 · 고지혈증)이 있는 사람과 그 가족. 50~60대가 많다
@@ -129,9 +126,9 @@ PC와 휴대폰(설치한 앱 포함)은 **같은 규칙**을 쓴다. 설치한 
 
 ## 확인창과 안내
 
-- `window.confirm` · `alert`를 새로 쓰지 않는다. 앱 안의 아래 시트로 묻는다
-  (공용 확인 시트는 아직 없다. 만들 때 `shared/ui/ConfirmSheet.jsx`로 두고
-  `legal-sheet` 모양을 따른다)
+- `window.confirm` · `alert`를 쓰지 않는다. `useConfirm()`
+  (`shared/ui/ConfirmProvider.jsx`)으로 앱 안에서 묻는다. 휴대폰은 아래 시트,
+  PC는 가운데 창으로 열린다
 - 비어 있는 화면은 `EmptyState`, 오류는 `ConnectionError` · `ErrorBoundary`,
   기다리는 중은 `shared/ui/loading`을 쓴다(앱을 열 때 `AppWait`, 화면을 열 때
   `PageWait`, 화면 안의 내용은 `ListWait`). 4초가 넘으면 안내가, 12초가 넘으면
@@ -178,11 +175,10 @@ PC와 휴대폰(설치한 앱 포함)은 **같은 규칙**을 쓴다. 설치한 
 ## 아직 남은 정리 (디자인 빚)
 
 규칙이 생기기 전에 만든 곳이라 아직 규칙과 다르다. 고칠 때 이 목록에서 지운다.
+(2026-12-28 기준. 이모지와 `window.confirm`은 모두 정리했다)
 
-- 사장님 · 관리자 · 오류 화면의 이모지 (`OwnerDashboard`, `StoreEdit`,
-  `StoreRegistration`, `StoreSearch`, `AdminDashboard`, `ErrorBoundary`)
-- `window.confirm` 약 25곳 (폐업 신고 · 연동 해제 · 관리자 작업 등)
-- `--sun-200` · `--sun-400` 노랑 면 (홈 머리말, 로그인, 마이페이지 표지, 밥도장, 관리자 메뉴)
-- `style={{ }}` 약 100곳 (사장님 화면에 많음)
-- 화면 너비 기준 768px · 1000px (`tokens.css`, `admin.css`, `usage.css`, `tools.css`, `picks.css`, `local.css`)
-- 인증 배지 이모지(`cert.js`의 `icon`). 사장님 가게 등록 화면(`StoreRegistration`)에 나온다
+- `--sun-200` · `--sun-400` 노랑 면 약 20곳 (홈 머리말, 로그인, 마이페이지 표지, 밥도장, 관리자 메뉴, 언어 고르기)
+- `style={{ }}` 약 90곳 (사장님 화면에 많음)
+- 600px · 1024px이 아닌 화면 너비 기준 (`Home.css`, `admin.css`, `chat.css`,
+  `local.css`, `owner.css`, `picks.css`, `risks.css`, `supply.css`, `team.css`,
+  `tokens.css`, `tools.css`, `usage.css`). 그 화면을 고칠 때 600px이나 1024px로 옮긴다

@@ -667,7 +667,7 @@ export const messages = {
   '다른 계정으로 로그인': 'Đăng nhập bằng tài khoản khác',
   '화면을 불러오는 중<br>문제가 생겼어요': 'Đã xảy ra lỗi<br>khi tải màn hình',
   '일시적인 오류일 수 있습니다.<br>아래 버튼을 눌러 다시 시도해 주세요.': 'Có thể đây chỉ là lỗi tạm thời.<br>Hãy chạm nút bên dưới để thử lại.',
-  '새로고침 하기 🔄': 'Tải lại 🔄',
+  '새로고침 하기': 'Tải lại',
   '이용 기록 남기기': 'Ghi lại cách tôi dùng ứng dụng',
   '서비스를 고치는 데 도움이 돼요': 'Giúp chúng tôi cải thiện dịch vụ',
   '이 기기의 이용을 기록하지 않아요': 'Thiết bị này không bị ghi lại',
