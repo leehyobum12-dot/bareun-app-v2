@@ -3,6 +3,13 @@
    PC(1024px~)는 Home.css에서 고치고, 이 파일은 PC에 아무 영향을 주지 않는다.
    크기 기준: 이름 17 · 본문 15 · 보조 13, 누르는 곳 44px 이상, 굵은 글씨는 이름과 단추에만 */
 
+/* 앱 이름은 제목 글꼴로 */
+@media (max-width: 1023px) {
+  .brand h1 {
+    font-family: var(--font-title);
+  }
+}
+
 /* ── 세로로 든 화면의 머리말·검색·AI 입력창 (가로로 든 휴대폰은 Home.css 맨 아래) ── */
 @media (max-width: 1023px) and (min-height: 501px) {
   .home {
