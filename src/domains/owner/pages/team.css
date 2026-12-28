@@ -72,3 +72,10 @@
   .cal{padding-inline:4px}
   .cal-mark{letter-spacing:-.05em}
 }
+
+/* 라운지 첫 화면 맨 위: 가장 싼 곳 값이었다면 덜 썼을 금액 */
+.ow-saving{display:grid;gap:4px;padding:20px;grid-column:1 / -1;order:-2} /* 휴대폰에서 큰 숫자 칸(-1)보다도 위 */
+.ow-saving p{margin:0;font-size:var(--text-sm);color:var(--ink-700)}
+.ow-saving strong{font-size:var(--text-2xl);font-weight:700;line-height:1.3;color:var(--ink-900)}
+.ow-saving small{font-size:var(--text-xs);color:var(--ink-500)}
+.ow-saving > a{justify-self:start;margin-top:4px}
