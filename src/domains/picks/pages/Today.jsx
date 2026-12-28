@@ -21,7 +21,8 @@ import { regionsQuery } from '@/domains/restaurant/lib/storeQueries'
 import { useFilterStore } from '@/domains/restaurant/stores/filterStore'
 import PickFrame from '../components/PickFrame'
 import PickStore from '../components/PickStore'
-import { ballotPath, myBallots } from '../lib/ballot'
+import PickTabs from '../components/PickTabs'
+import { ballotPath, storeBallots } from '../lib/ballot'
 import { DRAW_SIZE, isDrawable } from '../lib/draw'
 import { poolQuery } from '../lib/pool'
 import { useDrawStore } from '../stores/drawStore'
@@ -85,7 +86,7 @@ export default function Today() {
   const group = groupByProvince(index).find((g) => g.province === area?.province)
   // 제주처럼 나뉜 곳이 적으면 창을 열지 않고 바로 바꾼다
   const siblings = group && group.sigungu.length > 1 && group.sigungu.length <= FEW ? [null, ...group.sigungu.map((r) => r.sigungu)].filter((s) => s !== area.sigungu) : []
-  const ballots = myBallots()
+  const ballots = storeBallots.list()
   const free = !list?.length || list.length < DRAW_SIZE || list.some((p) => !p.keep)
   const again = () => { if (!redraw(pool)) toast.success(tr('여기서 고를 수 있는 식당은 모두 보여드렸어요.')) }
 
@@ -102,6 +103,7 @@ export default function Today() {
         )}
       </>
     )}>
+      <PickTabs />
       <p className="pk-lead">{tr('인증 식당 가운데 {DRAW_SIZE}곳을 골라 드려요. 마음에 드는 곳은 고정하고 다시 뽑아 보세요.', { DRAW_SIZE })}</p>
       <div className="scroll-x pk-areas" role="group" aria-label={tr('어디서 고를까요?')}>
         <button type="button" className={`chip ${isRegion ? 'on' : ''}`} aria-haspopup="dialog" onClick={openPicker}

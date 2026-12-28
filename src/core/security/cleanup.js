@@ -18,6 +18,7 @@ import { supabase } from '@/core/lib/supabase'
 import { useFilterStore } from '@/domains/restaurant/stores/filterStore'
 import { useChatStore } from '@/domains/chat/stores/chatStore'
 import { useDrawStore } from '@/domains/picks/stores/drawStore'
+import { useMenuStore } from '@/domains/picks/stores/menuStore'
 import { forgetBallots } from '@/domains/picks/lib/ballot'
 import { menuDraft, supplyDraft } from '@/domains/owner/lib/drafts'
 
@@ -33,6 +34,7 @@ export function forgetPerson() {
   useFilterStore.setState(useFilterStore.getInitialState())
   useFilterStore.getState().forgetScope()
   useDrawStore.setState(useDrawStore.getInitialState()) // 내 위치가 있을 수 있다
+  useMenuStore.setState(useMenuStore.getInitialState())
   forgetBallots()
   useChatStore.setState(useChatStore.getInitialState()) // 대화에 건강 이야기가 있을 수 있다
 }

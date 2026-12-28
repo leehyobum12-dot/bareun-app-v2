@@ -1,0 +1,39 @@
+/* 메뉴 고르기에서 PC에만 쓰는 배치 (휴대폰은 menu.css) */
+@media (min-width: 1024px) {
+  .pk-tabs {
+    width: 360px;
+  }
+  .mn-result {
+    grid-template-columns: 96px minmax(0, 1fr) auto;
+    gap: 20px;
+    padding: 16px 24px;
+  }
+  .mn-result .dish {
+    width: 96px;
+  }
+  .mn-result .btn {
+    grid-column: auto;
+  }
+  .mn-foods {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 14px;
+  }
+  .mn-food {
+    flex-direction: column;
+    justify-content: center;
+    padding: 18px 10px 16px;
+    text-align: center;
+  }
+  .mn-food .dish {
+    width: 88px;
+  }
+  .mn-food span {
+    flex: none;
+    font-size: var(--text-base);
+  }
+  .mn-food .pk-check {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+  }
+}

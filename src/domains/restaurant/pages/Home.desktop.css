@@ -1,5 +1,12 @@
 /* 홈에서 PC에만 쓰는 배치 (휴대폰은 Home.mobile.css) */
 @media (min-width: 1024px) {
+  /* 오늘 여기 어때요와 메뉴 고르기를 나란히 둔다 */
+  .guide-picks {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 8px;
+  }
+
   /* ── 가게 상세: 목록 자리에 꼭 맞게 놓아 지도를 가리지 않는다 ── */
   .rd-overlay {
     top: 76px; /* 머리말 아래 (Home.css의 --header-h) */
