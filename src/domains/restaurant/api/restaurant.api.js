@@ -2,7 +2,7 @@
 
 import { from, rpc, run } from '@/core/lib/api';
 import { PAGE_SIZE, RESTAURANT_PUBLIC_COLUMNS } from '../constants';
-import { searchColumns, searchWords } from '../lib/search';
+import { searchColumns, searchWords, spellings } from '../lib/search';
 import { containsPattern, orIlikePattern, orArrayLiteral } from '@/shared/utils/postgrestSearch';
 import { tr } from '@/core/i18n';
 
@@ -35,8 +35,7 @@ function applySearchFilters(q, filters) {
   }
   // or()를 여러 번 부르면 모두 만족해야 한다: 낱말마다 어느 칸에든 들어 있어야 찾는다
   for (const word of searchWords(filters.keyword)) {
-    const pattern = orIlikePattern(word);
-    q = q.or(searchColumns(word).map((column) => `${column}.ilike.${pattern}`).join(','));
+    q = q.or(spellings(word).flatMap((same) => searchColumns(same).map((column) => `${column}.ilike.${orIlikePattern(same)}`)).join(','));
   }
   return q;
 }

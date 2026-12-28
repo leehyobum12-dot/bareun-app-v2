@@ -8,6 +8,17 @@ const DONG_NUMBERS = { 1: '일', 2: '이', 3: '삼' };
 /** '이도2동'처럼 숫자로 쓴 동네를 DB에 있는 '이도이동'으로 바꾼다 */
 const spellDong = (word) => word.replace(/([가-힣])([1-3])(?=동$)/, (_, name, n) => name + DONG_NUMBERS[n]);
 
+// 가게마다 다르게 적는 같은 말
+const SPELLINGS = [['돈까스', '돈가스', '돈카츠'], ['짜장', '자장'], ['떡볶이', '떡볶기']];
+
+/** 낱말과, 같은 말을 다르게 적은 것들. '흑돼지돈가스'는 '흑돼지돈까스'도 찾는다 */
+export function spellings(word) {
+  const group = SPELLINGS.find((same) => same.some((s) => word.includes(s)));
+  if (!group) return [word];
+  const mine = group.find((s) => word.includes(s));
+  return [word, ...group.filter((s) => s !== mine).map((s) => word.replace(mine, s))];
+}
+
 /** 검색어의 낱말들. 식당은 이 낱말을 모두 가져야 한다 */
 export function searchWords(keyword) {
   const words = [...new Set((keyword ?? '').split(/[\s,]+/).filter(Boolean).map(spellDong))];

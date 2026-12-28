@@ -49,10 +49,10 @@ export default function HourRows({ store, facts, onJoin }) {
             <dd>
               {shown?.source === 'public' && factLines(publicText).map((line, i) => <span key={i} lang={line.korean ? 'ko' : undefined}>{line.text}</span>)}
               {shown?.source === 'guest' && <span>{FORMAT[kind](shown.value)}{shown.people === 1 && <small className="mt-wait ht-inline">{tr('확인 전')}</small>}</span>}
-              {shown?.source === 'public' && kind === 'hours' && <small>{tr('한국관광공사 자료예요. 가기 전에 전화로 확인해 주세요.')}</small>}
+              {shown?.source === 'public' && kind === 'hours' && <small>{store.phone ? tr('한국관광공사 자료예요. 가기 전에 전화로 확인해 주세요.') : tr('한국관광공사 자료예요. 전화번호가 아직 없으니 가기 전에 지도에서 확인해 주세요.')}</small>}
               {shown?.source === 'public' && oks > 0 && <small>{tr('손님 {count}명이 맞다고 했어요.', { count: oks })}</small>}
               {shown?.source === 'public' && shown.other && <small>{tr("손님 한 분은 '{value}'라고 알려 줬어요.", { value: FORMAT[kind](shown.other) })}</small>}
-              {shown?.source === 'guest' && <small>{shown.people > 1 ? tr('손님 {count}명이 같게 알려 줬어요.', { count: shown.people }) : tr('손님 한 분이 알려 줬어요. 가기 전에 전화로 확인해 주세요.')}</small>}
+              {shown?.source === 'guest' && <small>{shown.people > 1 ? tr('손님 {count}명이 같게 알려 줬어요.', { count: shown.people }) : store.phone ? tr('손님 한 분이 알려 줬어요. 가기 전에 전화로 확인해 주세요.') : tr('손님 한 분이 알려 줬어요. 전화번호가 아직 없으니 가기 전에 지도에서 확인해 주세요.')}</small>}
               {open && !shown && <button type="button" className="ht-tell" onClick={() => start([kind])}><Icon name="plus" size={16} />{tr('알려 주기')}</button>}
               {open && shown && (mine ? (
                 <button type="button" className="ht-tell" onClick={() => start([kind])}>{tr('내 답 고치기')}</button>
