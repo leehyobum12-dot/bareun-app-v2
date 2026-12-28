@@ -19,6 +19,7 @@ import PhotoPicker from './PhotoPicker'
 import Seal from './mobile/Seal'
 import './diary.css'
 import './diaryForm.css'
+import './desktop/diary.desktop.css'
 
 export default function DiarySheet({ entry, onClose, onRemove }) {
   const { store } = entry
@@ -57,27 +58,34 @@ export default function DiarySheet({ entry, onClose, onRemove }) {
         {/* 창 아래의 단추를 가리지 않게 도장 소식은 알림 대신 여기에 적는다 */}
         {entry.news && <p className="di-news" role="status">{entry.news}</p>}
 
-        <dl className="df-known">
-          <div><dt>{tr('날짜')}</dt><dd>{dayText(entry.on, { month: 'long', day: 'numeric', weekday: 'long' })}</dd></div>
-          <div><dt>{tr('식당')}</dt><dd><Dish store={store} /><span><strong>{storeName(store.store_name)}</strong><small>{placeName(districtOf(store), store.emd)}</small></span></dd></div>
-        </dl>
-        <StorePhoto name={storeName(store.store_name)} facts={facts} />
+        {/* 휴대폰은 위에서 아래로 한 줄, PC는 왼쪽에 아는 것과 메뉴, 오른쪽에 사진과 느낌을 나란히 둔다 */}
+        <div className="df-cols">
+          <div>
+            <dl className="df-known">
+              <div><dt>{tr('날짜')}</dt><dd>{dayText(entry.on, { month: 'long', day: 'numeric', weekday: 'long' })}</dd></div>
+              <div><dt>{tr('식당')}</dt><dd><Dish store={store} /><span><strong>{storeName(store.store_name)}</strong><small>{placeName(districtOf(store), store.emd)}</small></span></dd></div>
+            </dl>
+            <StorePhoto name={storeName(store.store_name)} facts={facts} />
 
-        <MenuPicker store={store} facts={facts} rows={rows} onChange={setRows} />
-        <PhotoPicker photos={photos} saved={saved} onChange={setPhotos} />
-
-        <section className="df-part" aria-labelledby="df-feel">
-          <h3 id="df-feel">{tr('느낌')}</h3>
-          <div className="di-feel" role="group" aria-labelledby="df-feel">
-            {feelings().map(([key, label]) => (
-              <button key={key} type="button" className={`chip ${feeling === key ? 'on' : ''}`} aria-pressed={feeling === key} onClick={() => setFeeling(feeling === key ? null : key)}>{label}</button>
-            ))}
+            <MenuPicker store={store} facts={facts} rows={rows} onChange={setRows} />
           </div>
-        </section>
-        <label htmlFor="di-memo">{tr('한 줄 남기기')} <small>{tr('안 써도 괜찮아요')}</small></label>
-        <textarea id="di-memo" className="textarea" rows={2} maxLength={MEMO_MAX} value={memo} onChange={(e) => setMemo(e.target.value)} aria-describedby="di-memo-note" />
-        <p className="di-note"><span id="di-memo-note">{tr('나만 볼 수 있어요. 건강 정보나 다른 사람의 이름은 적지 마세요.')}</span><b>{memo.length}/{MEMO_MAX}</b></p>
-        {onRemove && <button type="button" className="di-remove" disabled={write.isPending} onClick={onRemove}>{tr('이 기록 지우기')}</button>}
+          <div>
+            <PhotoPicker photos={photos} saved={saved} onChange={setPhotos} />
+
+            <section className="df-part" aria-labelledby="df-feel">
+              <h3 id="df-feel">{tr('느낌')}</h3>
+              <div className="di-feel" role="group" aria-labelledby="df-feel">
+                {feelings().map(([key, label]) => (
+                  <button key={key} type="button" className={`chip ${feeling === key ? 'on' : ''}`} aria-pressed={feeling === key} onClick={() => setFeeling(feeling === key ? null : key)}>{label}</button>
+                ))}
+              </div>
+            </section>
+            <label htmlFor="di-memo">{tr('한 줄 남기기')} <small>{tr('안 써도 괜찮아요')}</small></label>
+            <textarea id="di-memo" className="textarea" rows={2} maxLength={MEMO_MAX} value={memo} onChange={(e) => setMemo(e.target.value)} aria-describedby="di-memo-note" />
+            <p className="di-note"><span id="di-memo-note">{tr('나만 볼 수 있어요. 건강 정보나 다른 사람의 이름은 적지 마세요.')}</span><b>{memo.length}/{MEMO_MAX}</b></p>
+            {onRemove && <button type="button" className="di-remove" disabled={write.isPending} onClick={onRemove}>{tr('이 기록 지우기')}</button>}
+          </div>
+        </div>
         <div className="di-actions">
           <Button type="button" variant="soft" disabled={write.isPending} onClick={close}>{onRemove ? tr('닫기') : tr('나중에')}</Button>
           <Button type="submit" disabled={!changed || write.isPending}>{write.isPending ? tr('남기는 중') : tr('일기에 남기기')}</Button>
