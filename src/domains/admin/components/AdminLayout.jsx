@@ -4,7 +4,7 @@ import { Outlet, useLocation, useNavigate } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
 import Icon from '@/shared/ui/Icon'
 import MobileFrame from '@/shared/ui/MobileFrame'
-import { OWNER_MARKET_ENABLED } from '@/core/config/env'
+import { OWNER_MARKET_ENABLED, OWNER_TALK_ENABLED } from '@/core/config/env'
 import { statusQuery, todoQuery } from '../api/admin.api'
 import SideNav from './SideNav'
 import '../pages/admin.css'
@@ -29,6 +29,7 @@ const MENU = [
   { group: '손님', items: [
     { to: '/admin/members', icon: 'users', name: '회원' },
     { to: '/admin/feedback', icon: 'flag', name: '신고 · 문의' },
+    ...(OWNER_TALK_ENABLED ? [{ to: '/admin/talk', icon: 'message', name: '사장님 이야기' }] : []),
     { to: '/admin/notices', icon: 'megaphone', name: '공지 · 기능' },
   ] },
   { group: '안전', items: [
