@@ -4,7 +4,7 @@
 //
 // 역할:
 //   1. JWT 검증 (Anon Key)
-//   2. Service Role로 내 서류 폴더의 파일을 모두 삭제
+//   2. Service Role로 내 서류와 밥 일기 사진을 모두 삭제
 //   3. Service Role로 비즈니스 데이터 정리
 //   4. Auth Admin API로 auth.users 삭제 (CASCADE 자동 발동)
 //
@@ -87,19 +87,19 @@ Deno.serve(async (req) => {
     })
 
     // ─────────────────────────────────────────────
-    // Step A: 서류 파일 삭제
+    // Step A: 서류와 밥 일기 사진 삭제
     // 심사에 내지 않고 올리기만 한 파일도 남지 않도록 내 폴더를 통째로 비운다.
-    // 하나라도 실패하면 탈퇴를 멈춘다. 계정이 먼저 사라지면 서류를 다시 찾아 지울 수 없다
+    // 하나라도 실패하면 탈퇴를 멈춘다. 계정이 먼저 사라지면 파일을 다시 찾아 지울 수 없다
     // ─────────────────────────────────────────────
-    const docs = adminClient.storage.from('business_docs')
-    for (const folder of [`${user.id}/biz`, `${user.id}/certs`]) {
+    for (const [bucket, folder] of [['business_docs', `${user.id}/biz`], ['business_docs', `${user.id}/certs`], ['visit_photos', user.id]]) {
+      const box = adminClient.storage.from(bucket)
       while (true) {
-        const { data: files, error: listError } = await docs.list(folder, { limit: 100 })
+        const { data: files, error: listError } = await box.list(folder, { limit: 100 })
         stopOn(listError)
         if (!files?.length) break
-        const { data: removed, error: removeError } = await docs.remove(files.map((f) => `${folder}/${f.name}`))
+        const { data: removed, error: removeError } = await box.remove(files.map((f) => `${folder}/${f.name}`))
         stopOn(removeError)
-        if (!removed?.length) stopOn({ message: '서류 파일이 지워지지 않음' })
+        if (!removed?.length) stopOn({ message: '파일이 지워지지 않음' })
       }
     }
 

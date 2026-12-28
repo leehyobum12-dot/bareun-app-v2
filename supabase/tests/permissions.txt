@@ -20,6 +20,9 @@
 규칙          storage.objects business_docs_select (SELECT) using ((bucket_id = 'business_docs'::text) AND (((storage.foldername(name))[1] = (( SELECT public.get_jwt_uid() AS get_jwt_uid))::text) OR public.admin_doc_open(name)))
 규칙          storage.objects market_photos_insert (INSERT) check ((bucket_id = 'market_photos'::text) AND (name ~ '^[0-9a-f-]{36}/[0-9a-f-]{36}\.jpg$'::text) AND ((storage.foldername(name))[1] = (( SELECT public.get_jwt_uid() AS get_jwt_uid))::text) AND public.can_add_market_photo())
 규칙          storage.objects market_photos_select (SELECT) using ((bucket_id = 'market_photos'::text) AND public.can_see_market_photo(name))
+규칙          storage.objects visit_photos_delete (DELETE) using ((bucket_id = 'visit_photos'::text) AND ((storage.foldername(name))[1] = (( SELECT public.get_jwt_uid() AS get_jwt_uid))::text))
+규칙          storage.objects visit_photos_insert (INSERT) check ((bucket_id = 'visit_photos'::text) AND public.can_add_visit_photo(name))
+규칙          storage.objects visit_photos_select (SELECT) using ((bucket_id = 'visit_photos'::text) AND ((storage.foldername(name))[1] = (( SELECT public.get_jwt_uid() AS get_jwt_uid))::text))
 비회원 기능   api_guard.block_app_write()
 비회원 기능   api_guard.check_request()
 비회원 기능   public.app_state()
@@ -103,6 +106,7 @@
 회원 기능     public.block_market_owner(bigint,uuid)
 회원 기능     public.can_add_market_photo()
 회원 기능     public.can_add_review_doc()
+회원 기능     public.can_add_visit_photo(text)
 회원 기능     public.can_see_market_photo(text)
 회원 기능     public.cancel_claim(bigint)
 회원 기능     public.claim_restaurant(bigint)
@@ -132,6 +136,7 @@
 회원 기능     public.my_diary(date)
 회원 기능     public.my_feedback()
 회원 기능     public.my_local()
+회원 기능     public.my_photo_diary()
 회원 기능     public.my_stamps()
 회원 기능     public.my_store_calendar(bigint)
 회원 기능     public.my_store_desk(bigint)
@@ -166,7 +171,7 @@
 회원 기능     public.tell_menu(bigint,jsonb)
 회원 기능     public.unblock_market_owner(bigint)
 회원 기능     public.usage_report(integer)
-회원 기능     public.write_diary(bigint,text,text)
+회원 기능     public.write_diary(bigint,text,text,jsonb)
 회원 표       ai_chat_consents 넣기
 회원 표       ai_chat_consents 보기
 회원 표       ai_chat_consents 지우기

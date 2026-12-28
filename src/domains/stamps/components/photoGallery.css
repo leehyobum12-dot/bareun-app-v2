@@ -1,0 +1,147 @@
+/* 밥 일기의 사진 모아 보기와 크게 보기 */
+.pg {
+  padding: 0 16px;
+}
+.pg-kinds {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 20px;
+}
+.pg-none {
+  margin: 32px 0;
+  text-align: center;
+  color: var(--ink-500);
+}
+.pg h2 {
+  margin: 0 0 10px;
+  font-size: var(--text-lg);
+  font-weight: 700;
+}
+.pg h2 small {
+  font-size: var(--text-sm);
+  font-weight: 400;
+  color: var(--ink-500);
+}
+.pg ul {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+  margin: 0 0 24px;
+  padding: 0;
+  list-style: none;
+}
+.pg li button {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  border-radius: var(--r-sm);
+  background: var(--gray-200);
+}
+.pg li img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.pg-view {
+  position: fixed;
+  inset: 0;
+  z-index: 1900;
+  display: flex;
+  flex-direction: column;
+  background: var(--ink-900);
+  color: var(--on-color);
+}
+.pg-view:focus {
+  outline: none;
+}
+.pg-view button {
+  color: inherit;
+}
+.pg-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: calc(6px + env(safe-area-inset-top)) 8px 6px 20px;
+  font-size: var(--text-sm);
+}
+.pg-bar button,
+.pg-stage button {
+  display: grid;
+  place-items: center;
+  width: var(--touch-md);
+  height: var(--touch-md);
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+}
+.pg-stage {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+}
+.pg-stage img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.pg-stage button {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  background: var(--overlay);
+}
+.pg-stage button:disabled {
+  visibility: hidden;
+}
+.pg-stage .pg-prev {
+  left: 8px;
+}
+.pg-stage .pg-next {
+  right: 8px;
+}
+.pg-about {
+  width: 100%;
+  max-width: 640px;
+  max-height: 40%;
+  margin: 0 auto;
+  padding: 16px 20px calc(16px + env(safe-area-inset-bottom));
+  overflow-y: auto;
+}
+.pg-about p {
+  margin: 0 0 6px;
+  overflow-wrap: anywhere;
+}
+.pg-about strong,
+.pg-about small {
+  display: block;
+}
+.pg-about strong {
+  font-size: var(--text-lg);
+}
+.pg-about small {
+  font-size: var(--text-sm);
+}
+.pg-about > button {
+  min-height: var(--touch-md);
+  padding: 0;
+  border: 0;
+  background: none;
+  font-size: var(--text-sm);
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+@media (min-width: 1024px) {
+  .pg ul {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 8px;
+  }
+}

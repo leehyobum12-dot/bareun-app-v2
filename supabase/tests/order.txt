@@ -52,3 +52,4 @@ store_events
 support_programs
 store_photos
 owner_market
+diary_form

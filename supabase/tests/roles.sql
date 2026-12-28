@@ -414,6 +414,28 @@ begin
 end;
 $$;
 
+-- 밥 일기의 메뉴와 사진: 본인만 보고, 자기 기록에만 올린다
+insert into public.store_visits (id, user_id, restaurant_id, visited_on) overriding system value values (900, t.id('member'), 1, current_date), (901, t.id('other'), 1, current_date);
+create function t.photo(who text, visit text, last int) returns text language sql stable as $$ select t.id(who) || '/' || visit || '_people_00000000-0000-4000-8000-' || lpad(last::text, 12, '0') || '.jpg' $$;
+create function t.add_photo(name text) returns text language sql stable as $$ select format('insert into storage.objects (bucket_id, name) values (''visit_photos'', %L)', name) $$;
+insert into storage.objects (bucket_id, name) values ('visit_photos', t.photo('member', '900', 1));
+select t.allowed('member', '일기에 메뉴 적기', $$select public.write_diary(900, 'again', '좋았다', '[{"name": "갈치조림", "price": 13000}, {"name": "공깃밥", "price": null}]')$$);
+select t.allowed('member', '예전 앱의 일기 적기', $$select public.write_diary(900, null, '좋았다')$$);
+select t.blocked('member', '이름 없는 메뉴', $$select public.write_diary(900, null, null, '[{"price": 13000}]')$$, '메뉴를');
+select t.blocked('member', '이상한 가격', $$select public.write_diary(900, null, null, '[{"name": "갈치조림", "price": "싸다"}]')$$, '가격을');
+select t.blocked('other', '남의 일기 적기', $$select public.write_diary(900, null, null, '[]')$$, '찾을 수 없');
+select t.sees('member', '내 사진 일기', $$select jsonb_array_length(public.my_photo_diary() -> 0 -> 'photos')$$, '1'), t.sees('other', '남의 사진 일기', 'select public.my_photo_diary()', '[]');
+select t.nothing(who, '남의 일기 사진', $$select id from storage.objects where bucket_id = 'visit_photos'$$), t.nothing(who, '남의 일기 사진 지우기', $$delete from storage.objects where bucket_id = 'visit_photos'$$)
+  from (values ('anon'), ('other'), ('owner'), ('admin')) w (who);
+select t.allowed('member', '내 기록에 사진 올리기', t.add_photo(t.photo('member', '900', 2))),
+       t.blocked('member', '남의 기록에 사진 올리기', t.add_photo(t.photo('member', '901', 2)), 'row-level security'),
+       t.blocked('other', '남의 폴더에 사진 올리기', t.add_photo(t.photo('member', '900', 2)), 'row-level security'),
+       t.blocked('member', '이상한 이름의 사진', t.add_photo(t.photo('member', 'x', 2)), 'row-level security');
+select t.blocked('member', '사진이 남은 기록 지우기', 'select public.remove_visit(900)', '사진을'), t.allowed('other', '사진이 없는 기록 지우기', 'select public.remove_visit(901)');
+insert into storage.objects (bucket_id, name) select 'visit_photos', t.photo('member', '900', i) from generate_series(3, 5) i;
+select t.blocked('member', '한 종류의 다섯 번째 사진', t.add_photo(t.photo('member', '900', 6)), 'row-level security'),
+       t.allowed('member', '다른 종류의 사진', t.add_photo(replace(t.photo('member', '900', 6), 'people', 'food'))), t.blocked('member', '모르는 종류의 사진', t.add_photo(replace(t.photo('member', '900', 6), 'people', 'etc')), 'row-level security');
+
 -- 9. 로그인한 사람이 만든 표와 함수가 지켜야 할 것
 select t.ok('표에 줄 단위 보호(RLS)가 켜져 있음: ' || relname, relrowsecurity) from pg_class c
  where relnamespace = 'public'::regnamespace and relkind in ('r', 'p') and not exists (select 1 from pg_depend d where d.objid = c.oid and d.deptype = 'e');
