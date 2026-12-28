@@ -1,6 +1,6 @@
 // 도움말 챗봇 (/help/bot). 정해 둔 답을 바로 보여 주고, 모르는 것은 문의로 넘긴다. 사람으로 오해하지 않게 '자동 답변'이라고 적는다
 import { useEffect, useRef, useState } from 'react'
-import { useNavigate, useSearchParams } from 'react-router-dom'
+import { useLocation, useNavigate, useSearchParams } from 'react-router-dom'
 import { useAuth } from '@/domains/auth'
 import MobileFrame from '@/shared/ui/MobileFrame'
 import Button from '@/shared/ui/Button'
@@ -13,9 +13,8 @@ const EMAIL = 'leehyobum12@gmail.com' // 이용약관에 적힌 문의 주소
 
 const Bot = ({ children }) => <div className="hb-bubble"><small>{tr('자동 답변')}</small>{children}</div>
 
-function Answer({ turn, last, onAsk, onDone }) {
+function Answer({ turn, last, onAsk, onDone, onGo }) {
   const { user } = useAuth()
-  const navigate = useNavigate()
   const { topic, note, health } = turn
   if (note) return <Bot><p>{note}</p></Bot>
   if (!topic) {
@@ -30,7 +29,7 @@ function Answer({ turn, last, onAsk, onDone }) {
     <>
       <Bot>
         <p>{tr(topic.answer)}</p>
-        <Button block onClick={() => navigate(topic.to[1])}>{tr(topic.to[0])}</Button>
+        <Button block onClick={() => onGo(topic.to[1])}>{tr(topic.to[0])}</Button>
       </Bot>
       {/* 문의는 로그인해야 보낼 수 있어서, 로그인이 안 되는 사람에게는 이메일을 알려 준다 */}
       {topic.email && !user ? (
@@ -49,6 +48,10 @@ function Answer({ turn, last, onAsk, onDone }) {
 export default function HelpBot() {
   const navigate = useNavigate()
   const [params] = useSearchParams()
+  const fromHelp = useLocation().state?.fromHelp === true
+  // 신고 · 문의로 돌아갈 때 방문 기록을 새로 쌓으면, 뒤로 가기가 두 화면만 오가며 빠져나가지 못한다
+  const backToHelp = () => (fromHelp ? navigate(-1) : navigate('/help', { replace: true }))
+  const go = (to) => (to === '/help' ? backToHelp() : navigate(to, { replace: to.startsWith('/help') }))
   const [turns, setTurns] = useState(() => {
     const topic = topicBy(params.get('q'))
     return topic ? [{ text: tr(topic.ask), topic, picked: true }] : []
@@ -70,7 +73,7 @@ export default function HelpBot() {
   // 직접 적은 글만 옮긴다. 단추를 눌러 물은 것은 종류만 골라 둔다
   const ask = (turn) => {
     keepDraft({ reason: turn.topic?.reason ?? turn.reason ?? '', body: turn.picked ? '' : turn.text ?? '' })
-    navigate('/help', { state: { write: true } })
+    backToHelp()
   }
   const done = () => setTurns((all) => [...all, { thanks: true }])
 
@@ -78,7 +81,7 @@ export default function HelpBot() {
     <MobileFrame as="main" wide>
       <div className="support hb">
         <div className="support-top">
-          <button className="ow-back" onClick={() => (window.history.state?.idx > 0 ? navigate(-1) : navigate('/help'))} aria-label={tr('뒤로')}><Icon name="arrow-left" size={24} /></button>
+          <button className="ow-back" onClick={backToHelp} aria-label={tr('뒤로')}><Icon name="arrow-left" size={24} /></button>
           <h1>{tr('도움말 챗봇')}</h1>
           <button type="button" className="support-link hb-human" onClick={() => ask(turns.findLast((t) => t.text) ?? {})}>{tr('문의 남기기')}</button>
         </div>
@@ -88,7 +91,7 @@ export default function HelpBot() {
           {turns.map((turn, i) => (turn.thanks ? <Bot key={i}><p>{tr('다행이에요. 더 궁금한 점이 있으면 적어 주세요.')}</p></Bot> : (
             <div className="hb-turn" key={i}>
               <p className="hb-bubble hb-me">{turn.text}</p>
-              <Answer turn={turn} last={i === turns.length - 1} onAsk={ask} onDone={done} />
+              <Answer turn={turn} last={i === turns.length - 1} onAsk={ask} onDone={done} onGo={go} />
             </div>
           )))}
         </div>
