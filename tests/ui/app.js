@@ -73,6 +73,7 @@ function newServer() {
       my_store_desk: () => ({ today: null, news: [], dates: [], menus: [] }), my_supply_orders: () => [], recent_market_prices: () => [], recent_retail_prices: () => [],
       admin_menu_tips: () => [], admin_hour_tips: () => [], open_support_programs: () => [],
       my_store_team: () => ({ staff: [], shifts: [], pays: [], stock: [], ledger: [] }),
+      friend_board: () => ({ chat: false, name: null, ban: null, waiting: [], friends: [], blocks: [], reports: [] }),
       my_store_calendar: () => ({ marks: [], events: [] }),
     },
     called: (name) => db.calls.filter((c) => c.name === name).map((c) => c.body),

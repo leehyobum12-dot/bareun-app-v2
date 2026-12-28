@@ -16,7 +16,7 @@ import { AppWait, PageWait } from '@/shared/ui/loading/Loading'
 import ConnectionError from '@/shared/ui/ConnectionError'
 import { reportCrash } from '@/core/lib/health'
 import { recordReason, startUsage } from '@/core/lib/usage'
-import { HEALTH_INPUT_ENABLED, OWNER_MARKET_ENABLED, OWNER_TALK_ENABLED } from '@/core/config/env'
+import { FRIENDS_ENABLED, HEALTH_INPUT_ENABLED, OWNER_MARKET_ENABLED, OWNER_TALK_ENABLED } from '@/core/config/env'
 import { startFirstLoad } from '@/domains/restaurant/lib/storeQueries'
 import { showLanguage, useLanguage } from '@/core/i18n'
 import { queryClient } from '@/app/providers/QueryProvider'
@@ -50,6 +50,9 @@ const LocalNew = lazy(() => import('@/domains/local/pages/LocalNew'))
 const LocalMine = lazy(() => import('@/domains/local/pages/LocalMine'))
 const Today = lazy(() => import('@/domains/picks/pages/Today'))
 const GroupPick = lazy(() => import('@/domains/picks/pages/GroupPick'))
+const Friends = lazy(() => import('@/domains/friends/pages/Friends'))
+const Invite = lazy(() => import('@/domains/friends/pages/Invite'))
+const FriendChat = lazy(() => import('@/domains/friends/pages/Chat'))
 const MyPage = lazy(() => import('@/domains/account/pages/MyPage'))
 const Alerts = lazy(() => import('@/domains/account/pages/Alerts'))
 const OwnerDashboard = lazy(() => import('@/domains/owner/pages/OwnerDashboard'))
@@ -68,6 +71,7 @@ const AdminFeedback = lazy(() => import('@/domains/admin/pages/AdminFeedback'))
 const AdminLocal = lazy(() => import('@/domains/admin/pages/AdminLocal'))
 const AdminMarket = lazy(() => import('@/domains/admin/pages/AdminMarket'))
 const AdminTalk = lazy(() => import('@/domains/admin/pages/AdminTalk'))
+const AdminFriends = lazy(() => import('@/domains/admin/pages/AdminFriends'))
 const AdminNotices = lazy(() => import('@/domains/admin/pages/AdminNotices'))
 const AdminSecurity = lazy(() => import('@/domains/admin/pages/AdminSecurity'))
 const AdminLog = lazy(() => import('@/domains/admin/pages/AdminLog'))
@@ -269,6 +273,9 @@ const routes = [
   { path: '/today', element: page(Today) },
   { path: '/pick/:id', element: page(GroupPick) },
 
+  /* 친구 초대. 링크를 받은 사람이 먼저 보고 로그인한다 */
+  ...(FRIENDS_ENABLED ? [{ path: '/friends/invite/:id', element: page(Invite) }] : []),
+
   /* ── 가입해야 쓰는 화면 (건강 정보·알림·가게 등록·관리자) ── */
   {
     element: <RequireAuth />,
@@ -302,6 +309,7 @@ const routes = [
           { path: '/diary', element: page(Diary, 'month') },
           { path: '/local/new', element: page(LocalNew) },
           { path: '/local/mine', element: page(LocalMine) },
+          ...(FRIENDS_ENABLED ? [{ path: '/friends', element: page(Friends) }, { path: '/friends/:room', element: page(FriendChat) }] : []),
 
           /*
            * [수정] /owner는 온보딩 완료 사용자 모두 접근 가능
@@ -332,6 +340,7 @@ const routes = [
                   { path: 'local', element: <AdminLocal /> },
                   ...(OWNER_MARKET_ENABLED ? [{ path: 'market', element: <AdminMarket /> }] : []),
                   ...(OWNER_TALK_ENABLED ? [{ path: 'talk', element: <AdminTalk /> }] : []),
+                  ...(FRIENDS_ENABLED ? [{ path: 'friends', element: <AdminFriends /> }] : []),
                   { path: 'notices', element: <AdminNotices /> },
                   { path: 'log', element: <AdminLog /> },
                   { path: 'security', element: <AdminSecurity /> },
