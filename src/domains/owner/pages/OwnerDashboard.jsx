@@ -1,7 +1,7 @@
 // src/domains/owner/pages/OwnerDashboard.jsx
 
 import { lazy, Suspense, useEffect } from 'react'
-import { useLocation, useNavigate } from 'react-router-dom'
+import { useLocation, useNavigate, useSearchParams } from 'react-router-dom'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import MobileFrame from '@/shared/ui/MobileFrame'
 import Button from '@/shared/ui/Button'
@@ -17,6 +17,7 @@ import StoreSearch from './StoreSearch'
 import { useSupply } from '../hooks/useSupply'
 import { useDesk } from '../hooks/useDesk'
 import { useCalendar, useTeam } from '../hooks/useTeam'
+import { OWNER_MARKET_ENABLED } from '@/core/config/env'
 import { urgentDates } from '../lib/ownerDates'
 import { todayKst } from '@/shared/utils/day'
 import './owner.css'
@@ -33,6 +34,7 @@ const StoreTell = lazy(() => import('./StoreTell'))
 const Say = lazy(() => import('./Say'))
 const Attendance = lazy(() => import('./Attendance'))
 const Schedule = lazy(() => import('./Schedule'))
+const Market = lazy(() => import('./Market'))
 const Stock = lazy(() => import('./Stock'))
 const SupportPrograms = lazy(() => import('./SupportPrograms'))
 const SupplyHistory = part(() => import('./SupplyHistory'), 'SupplyHistory')
@@ -61,7 +63,9 @@ export default function OwnerDashboard() {
    * 어느 화면인지는 방문 기록(location.state)에 둔다.
    * useState로 두면 휴대폰의 뒤로 버튼이 수정·등록 화면이 아니라 라운지 전체를 빠져나간다.
    */
-  const { state: nav } = useLocation()
+  const { state } = useLocation()
+  const [params] = useSearchParams()
+  const nav = state ?? (OWNER_MARKET_ENABLED && params.get('view') === 'market' ? { view: 'market-mine' } : null) // 거래 알림에서 바로 연다
   const open = (view, claim = null) => navigate('/owner', { state: { view, claim } })
   const openSupply = (view, target = null) => navigate('/owner', { state: { view, target } })
   const goBack = () => navigate(-1)
@@ -269,6 +273,10 @@ export default function OwnerDashboard() {
       }
       if (view === 'schedule') return <Schedule store={store} calendar={calendar} desk={desk} onDate={(id) => openSupply('date', id)} />
       return <Attendance store={store} team={team} calendar={calendar} onNew={() => openSupply('staff-edit')} />
+    }
+
+    if (OWNER_MARKET_ENABLED && view.startsWith('market') && !locked) {
+      return <Market store={store} userId={user.id} view={view} target={nav.target} onOpen={openSupply} onBack={goBack} />
     }
 
     // 지원사업. 직원 수를 함께 보여 줘 직원 기록을 다 불러온 뒤에 연다

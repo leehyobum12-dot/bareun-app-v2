@@ -146,6 +146,20 @@ export const AdminApi = {
   async hideEvent(id, hidden) {
     return rpc('admin_hide_event', { p_id: id, p_hidden: hidden }, '바꾸지 못했습니다. 잠시 후 다시 시도해 주세요.')
   },
+  /* 가게 물건 거래 (supabase/sql/owner_market.sql) */
+  async getMarket() {
+    return rpc('admin_market', {}, '가게 물건 거래를 불러오지 못했습니다.')
+  },
+  async openMarket(open) {
+    return rpc('admin_open_market', { p_open: open }, '바꾸지 못했습니다. 잠시 후 다시 시도해 주세요.')
+  },
+  async actMarket(post, action, reason) {
+    return rpc('admin_act_market', { p_post: post, p_action: action, p_reason: reason }, '처리하지 못했습니다.')
+  },
+  /** days: 0이면 풀고, null이면 풀 때까지 */
+  async banMarket(post, days, reason) {
+    return rpc('admin_ban_market', { p_post: post, p_days: days, p_reason: reason }, '처리하지 못했습니다.')
+  },
   /** before: 화면에서 본 값. 그사이 다른 사람이 바꿨으면 DB가 저장을 막는다 */
   async editStore(id, before, after, note) {
     return rpc('admin_edit_store', { p_id: id, p_before: before, p_after: after, p_note: note }, '식당 정보를 저장하지 못했습니다.')

@@ -276,6 +276,15 @@ Vercel과 다른 점: `assets` 파일은 무료 요청 횟수를 아끼려고 Wo
 
 관리자 "회원" 화면(글쓰기 멈추기)과 신고 · 문의 찾기는 `supabase/sql/menu_tips.sql` 다음에 `supabase/sql/member_control.sql`을 실행하고 앱을 배포합니다. 앱이 먼저면 회원 화면과 신고 · 문의 목록이 열리지 않습니다.
 
+### 가게 물건 거래 켜기
+
+사장님끼리 가게 물건을 거래하는 게시판은 꺼 두었습니다. 이용 규칙(`src/shared/legal/marketRules.js`)과 처리방침을 확정하고, 통신판매업 신고가 필요한지 확인한 뒤에 켭니다.
+
+1. `supabase/sql/owner_market.sql`을 실행합니다. 실행해도 닫힌 채로 있습니다.
+2. `market-photos` 함수를 배포하고, SQL 파일 아래쪽에 적힌 예약을 실행합니다. 보관 기간이 지난 사진 파일을 지웁니다.
+3. `.env.production`에 `VITE_OWNER_MARKET=true`를 넣고 배포합니다. 메뉴와 처리방침 항목이 함께 나옵니다.
+4. 관리자 > 가게 물건 거래에서 게시판을 엽니다. 급히 닫을 때도 여기서 닫습니다.
+
 ### 화면 자동 시험
 
 `npm run test:ui`는 앱을 빌드해 비회원, 회원, 사장님, 관리자의 주요 화면을 휴대폰과 PC 크기로 눌러 봅니다. PR마다 저절로 돌고, 실패하면 합칠 수 없습니다. 운영 서버에는 연결하지 않고 `tests/ui/app.js`의 시험용 답을 씁니다. 처음 한 번은 `npx playwright install chromium`이 필요합니다.

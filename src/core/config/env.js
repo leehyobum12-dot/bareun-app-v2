@@ -70,3 +70,9 @@ export const HOST_MOVE = /^\d{4}-\d{2}-\d{2}$/.test(import.meta.env.VITE_HOST_MO
  * 다시 켜기 전에: 식당의 avoid_tags를 채우고, 필터에 쓰지 않는 질환(avoidTags.js에 기준이 없는 것)과 단계는 입력 화면에서 뺀다.
  */
 export const HEALTH_INPUT_ENABLED = import.meta.env.VITE_HEALTH_INPUT_ENABLED === 'true'
+
+/**
+ * 가게 물건 거래(사장님끼리 쓰는 게시판). 메뉴와 처리방침 항목이 같은 값을 쓴다. DB에도 따로 열고 닫는 값이 있다(owner_market.sql).
+ * 켜기 전에: 이용 규칙(marketRules.js)과 처리방침을 확정하고, 통신판매업 신고가 필요한지 확인한다.
+ */
+export const OWNER_MARKET_ENABLED = import.meta.env.VITE_OWNER_MARKET === 'true'

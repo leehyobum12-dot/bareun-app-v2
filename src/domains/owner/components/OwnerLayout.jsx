@@ -5,6 +5,7 @@ import MobileFrame from '@/shared/ui/MobileFrame'
 import NoticeBar from '@/shared/ui/NoticeBar'
 import SideNav from '@/domains/admin/components/SideNav'
 import { useAuth } from '@/domains/auth'
+import { OWNER_MARKET_ENABLED } from '@/core/config/env'
 import '@/domains/admin/pages/admin.css'
 import '@/domains/admin/pages/usage.css'
 import '../pages/owner.css'
@@ -30,6 +31,10 @@ const MENU = [
     { view: 'stock', icon: 'list-checks', name: '재고' },
     { view: 'prices', icon: 'tag', name: '시세와 상품' },
   ] },
+  ...(OWNER_MARKET_ENABLED ? [{ group: '거래', items: [
+    { view: 'market', within: ['market-post', 'market-form'], icon: 'bag', name: '가게 물건 거래' },
+    { view: 'market-mine', within: ['market-info'], icon: 'message', name: '내 글과 연락' },
+  ] }] : []),
   { group: '메뉴', items: [
     { view: 'menuboard', icon: 'chart', name: '메뉴 현황' },
     { view: 'menus', within: ['menu-note'], icon: 'soup', name: '메뉴 노트' },

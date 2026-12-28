@@ -24,6 +24,12 @@ verify_jwt = false
 import_map = "./functions/support-programs/deno.json"
 entrypoint = "./functions/support-programs/index.ts"
 
+[functions.market-photos]
+enabled = true
+verify_jwt = false
+import_map = "./functions/market-photos/deno.json"
+entrypoint = "./functions/market-photos/index.ts"
+
 [functions.retail-prices]
 enabled = true
 verify_jwt = false
