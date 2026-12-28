@@ -1,0 +1,49 @@
+/* PC의 밥 일기: 달력과 기록을 나란히, 일기 쓰는 창은 두 칸으로. 휴대폰에는 영향을 주지 않는다 */
+@media (min-width: 1024px) {
+  .di {
+    max-width: 1080px;
+  }
+  .di-tabs {
+    max-width: 400px;
+  }
+  .di > .di-load {
+    max-width: 400px;
+  }
+  .di-book {
+    display: grid;
+    grid-template-columns: 416px minmax(0, 1fr);
+    align-items: start;
+    gap: 0 8px;
+  }
+  /* 기록을 내려 읽는 동안에도 달력에서 날짜를 고를 수 있다 */
+  .di-book > .di-cal {
+    position: sticky;
+    top: 16px;
+    margin-right: 0;
+  }
+
+  .di-sheet {
+    max-width: 880px;
+    padding: 24px;
+    border-radius: var(--r-lg);
+    box-shadow: var(--shadow-3);
+    animation-name: dialog-in;
+    animation-duration: var(--dur-base);
+  }
+  .df-cols {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+    gap: 32px;
+  }
+  .df-cols > div > .df-part:first-child {
+    margin-top: 0;
+  }
+  .di-sheet .di-actions {
+    bottom: -24px;
+    grid-template-columns: 120px 240px;
+    justify-content: end;
+    margin: 12px -24px -24px;
+    padding: 12px 24px 24px;
+  }
+}
