@@ -6,6 +6,7 @@ import QueryProvider from '@/app/providers/QueryProvider'
 import ErrorBoundary from '@/shared/ui/ErrorBoundary'
 import AppRouter from './router'
 import '@/shared/ui/tokens.css'
+import '@/shared/ui/titleFont.css'
 import '@/shared/ui/components.css'
 import {ReactQueryDevtools} from '@tanstack/react-query-devtools'
 

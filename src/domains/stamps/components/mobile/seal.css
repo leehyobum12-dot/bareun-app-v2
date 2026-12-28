@@ -11,6 +11,16 @@
 }
 
 /* ── 내 밥도장 ── */
+/* 화면 이름과 등급 이름은 제목 글꼴로. PC는 desktop/stamps.desktop.css */
+@media (max-width: 1023px) {
+  .stamps-top h1,
+  .gr-card h2 {
+    font-family: var(--font-title);
+  }
+  .gr-card h2 small {
+    font-family: var(--font-body);
+  }
+}
 .seal-grid {
   display: flex;
   flex-wrap: wrap;

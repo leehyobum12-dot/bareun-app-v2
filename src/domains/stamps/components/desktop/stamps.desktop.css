@@ -1,0 +1,11 @@
+/* 내 밥도장에서 PC에만 쓰는 모양 (휴대폰은 mobile/seal.css) */
+@media (min-width: 1024px) {
+  /* 화면 이름과 등급 이름은 제목 글꼴로 */
+  .stamps-top h1,
+  .gr-card h2 {
+    font-family: var(--font-title);
+  }
+  .gr-card h2 small {
+    font-family: var(--font-body);
+  }
+}

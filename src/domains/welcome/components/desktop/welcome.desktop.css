@@ -21,6 +21,7 @@
   align-items: center;
   gap: 10px;
   margin: 0;
+  font-family: var(--font-title);
   font-size: var(--text-xl);
   font-weight: 700;
   letter-spacing: -.02em;
@@ -38,6 +39,7 @@
 }
 .wd h1 {
   margin: 0;
+  font-family: var(--font-title);
   font-size: calc(var(--text-3xl) * 1.6);
   font-weight: 700;
   letter-spacing: -.035em;

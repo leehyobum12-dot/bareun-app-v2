@@ -1,0 +1,22 @@
+/* shared/ui/titleFont.css — 우리가 직접 그린 제목 글꼴 '밥공기'. 만드는 법은 tools/title-font/build.py
+   여기서는 글꼴만 알린다. 어디에 쓸지는 휴대폰과 PC의 CSS에서 따로 정한다.
+   앱 이름, 큰 제목, 등급 이름에만 쓴다. 작은 글씨와 지도에는 쓰지 않는다.
+   아래 글자만 들어 있으므로 문구를 바꾸면 글자도 더해야 한다(titleFont.test.js가 확인한다) */
+@font-face {
+  font-family: 'Bapgonggi Title';
+  font-weight: 700;
+  font-display: swap; /* 받는 동안에는 본문 글꼴로 바로 보인다 */
+  src: url('../assets/fonts/bapgonggi-title.woff2') format('woff2');
+  unicode-range: U+20, U+2C, U+33, U+35, U+37, U+39, U+ADF8, U+B0B4,
+    U+B294, U+B2F9, U+B3C4, U+B418, U+B4DC, U+B4E0, U+B514, U+B978,
+    U+B987, U+BC14, U+BC25, U+BE48, U+C0C1, U+C11C, U+C2DC, U+C2DD,
+    U+C2EC, U+C544, U+C548, U+C5B4, U+C5D0, U+C694, U+C774, U+C778,
+    U+C7A5, U+C99D, U+C9C1, U+CCA9, U+D55C;
+}
+:root {
+  --font-title: var(--font-body);
+}
+/* 한글만 그렸으므로 다른 언어 화면은 본문 글꼴 그대로 둔다 */
+:root:lang(ko) {
+  --font-title: 'Bapgonggi Title', var(--font-body);
+}
