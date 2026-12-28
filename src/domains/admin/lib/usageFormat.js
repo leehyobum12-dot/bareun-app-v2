@@ -34,6 +34,7 @@ export const PROBLEM_KINDS = { error: '앱 오류', crash: '화면 멈춤', serv
 export const timeLabel = (at) => new Date(at).toLocaleString('ko-KR', { month: 'long', day: 'numeric', hour: 'numeric', minute: '2-digit' })
 export const megabytes = (bytes) => `${count(Math.round(bytes / 1024 / 1024))}MB`
 
+export const LANG_NAMES = { en: '영어', 'zh-CN': '중국어 (간체)', 'zh-TW': '중국어 (번체)', ja: '일본어', vi: '베트남어' }
 export const DEVICE_NAMES = { mobile: '휴대폰', tablet: '태블릿', desktop: 'PC' }
 
 export const ACTION_NAMES = { directions: '길찾기', call: '전화', kakaomap: '카카오맵', reserve: '예약' }

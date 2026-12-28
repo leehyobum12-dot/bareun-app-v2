@@ -299,6 +299,11 @@ export const AdminApi = {
     return rpc('usage_report', { p_days: days }, '이용 분석을 불러오지 못했습니다.')
   },
 
+  /** 외국인 유입, 내국인 유입: 한국어 화면으로 본 방문인지로 나눈다 (supabase/sql/usage_language.sql). days: 1, 7, 30, 90 */
+  async getVisitors(days, korean) {
+    return rpc('admin_visitors', { p_days: days, p_korean: korean }, '유입을 불러오지 못했습니다.')
+  },
+
   /**
    * [v3.2 수정] 반려 처리 (사유 지원)
    * @param {Object} item - 심사 항목
@@ -348,6 +353,13 @@ export const risksQuery = {
 export const insightsQuery = (days) => ({
   queryKey: ['admin', 'insights', days],
   queryFn: async () => ({ days, data: await AdminApi.getInsights(days) }),
+  staleTime: 60_000,
+})
+
+/** 새 기간을 받는 동안 이전 숫자가 보이므로 어느 기간인지 함께 담는다 */
+export const visitorsQuery = (days, korean) => ({
+  queryKey: ['admin', 'visitors', korean, days],
+  queryFn: async () => ({ days, data: await AdminApi.getVisitors(days, korean) }),
   staleTime: 60_000,
 })
 
