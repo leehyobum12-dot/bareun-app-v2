@@ -448,4 +448,9 @@ export const legal = {
     "Attendance marks and the owner's schedule are kept until you delete them, disconnect the store or close your account.",
   '사장님 라운지의 근태 달력과 내 일정 관련 항목은 그 화면을 제공하기 시작한 날부터 적용됩니다.':
     "The items on the attendance calendar and My Schedule in the owner lounge apply from the day those screens become available.",
+  '식당 사진: 한국관광공사 서버에서 받습니다. 사진이 있는 식당을 열면 사용자의 브라우저에서 IP 주소가 전달됩니다.': 'Restaurant photos: loaded from the Korea Tourism Organization\'s server. When you open a restaurant that has a photo, your browser sends your IP address.',
+  '식당 사진 관련 항목은 사진을 보여 주기 시작한 날부터 적용됩니다.': 'The items about restaurant photos apply from the day the photos are first shown.',
+  '식당 사진': 'Restaurant photos',
+  '한국관광공사 국문 관광정보의 사진(공공누리 제1유형 또는 제3유형)을 관광공사 서버에서 그대로 불러와 보여드립니다. 자르거나 고치지 않습니다.': 'Photos from the Korea Tourism Organization\'s Korean tourism information (Korea Open Government License Type 1 or Type 3) are loaded as they are from the organization\'s server. We do not crop or alter them.',
+  '사진을 내리고 싶은 사장님이나 사진에 찍힌 분은 식당 화면의 \'정보가 달라요\'로 알려 주세요. 로그인하지 않아도 보낼 수 있습니다.': 'Owners who want a photo taken down, or people who appear in a photo, can tell us through \'Report wrong info\' on the restaurant screen. You do not need to sign in.',
 }

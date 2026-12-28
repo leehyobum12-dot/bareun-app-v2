@@ -1042,4 +1042,7 @@ export const messages = {
   '찾는 곳이 없어요. 다른 이름으로 찾거나 지도를 눌러 주세요.': 'No places found. Try another name or tap the map.',
   '지도를 눌러 골라도 돼요.': 'You can also tap the map.',
   '가게까지 걸어서 {time}': '{time} walk to the restaurant',
+  '{store_name} 사진': 'Photo of {store_name}',
+  '사진: 한국관광공사': 'Photo: Korea Tourism Organization',
+  '공공누리 제{type}유형': 'KOGL Type {type}',
 }
