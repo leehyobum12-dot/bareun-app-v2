@@ -310,7 +310,7 @@ Vercel과 다른 점: `assets` 파일은 무료 요청 횟수를 아끼려고 Wo
 
 ### 친구와 채팅 켜기
 
-링크로 초대한 친구끼리 식당과 글을 주고받는 기능은 꺼 두었습니다. 이용 규칙과 처리방침(`src/shared/legal/termsContent.js`의 `FRIENDS`)을 확정하고, 신고를 볼 사람을 정한 뒤에 켭니다.
+링크로 초대한 친구끼리 식당과 글을 주고받는 기능입니다. 지금은 2번까지 했고, 손님에게는 보이지 않습니다. 이용 규칙과 처리방침(`src/shared/legal/termsContent.js`의 `FRIENDS`)을 확정하고, 신고를 볼 사람을 정한 뒤에 켭니다.
 
 1. `supabase/sql/friends.sql`과 `supabase/sql/friend_log.sql`을 차례로 실행합니다. 실행해도 닫힌 채로 있습니다.
 2. `.env.production`에 `VITE_FRIENDS=true`를 넣고 배포합니다. 처리방침 항목이 나옵니다. 메뉴는 3번까지 해야 보입니다.
