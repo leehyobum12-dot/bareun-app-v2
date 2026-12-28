@@ -10,6 +10,7 @@ import { menuName, storeName, tr } from '@/core/i18n'
 import { usePhotoDiary, usePhotoUrls } from '../hooks/useDiary'
 import { photoKinds, photoMonths } from '../lib/diary'
 import './photoGallery.css'
+import './desktop/photoGallery.desktop.css'
 
 const altOf = ({ entry }) => tr('{day} {store}에서 찍은 사진', { day: dayText(entry.on), store: storeName(entry.store.store_name) })
 
