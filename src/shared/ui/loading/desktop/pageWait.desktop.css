@@ -1,0 +1,30 @@
+/* PC의 기다리는 화면. 핸드폰에는 영향을 주지 않는다 */
+@media (min-width: 1024px) {
+  .wait-d-body {
+    width: 100%;
+    max-width: 640px;
+    margin: 0 auto;
+    padding: 24px 20px;
+  }
+  .wait-d-top {
+    display: flex;
+    align-items: center;
+    height: 44px;
+    margin-bottom: 16px;
+  }
+  .wait-d--side {
+    display: grid;
+    grid-template-columns: 240px minmax(0, 1fr);
+    min-height: 100dvh;
+  }
+  .wait-d--side .wait-d-body {
+    max-width: 960px;
+  }
+  .wait-d-menu {
+    display: grid;
+    align-content: start;
+    gap: 28px;
+    padding: 32px 24px;
+    background: var(--surface);
+  }
+}

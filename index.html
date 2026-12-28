@@ -22,9 +22,11 @@
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-title" content="바른식당" />
+    <noscript><style>.boot { display: none !important }</style></noscript>
   </head>
   <body>
-    <div id="root"></div>
+    <!-- 앱 코드를 받는 동안 보인다. shared/ui/loading/Loading.jsx의 AppWait와 같은 그림이다 -->
+    <div id="root"><div class="boot"><svg class="boot-bowl" width="72" height="72" viewBox="0 0 48 48" aria-hidden="true"><path d="M4 21h40c0 10-6 17-13 20v3H17v-3C10 38 4 31 4 21z" fill="var(--brand-600,#C8430C)"/><path d="m16 29 6 6 11-11" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M17 14c-3-4 3-5 0-10M25 14c-3-4 3-5 0-10M33 14c-3-4 3-5 0-10" fill="none" stroke="var(--brand-600,#C8430C)" stroke-width="3" stroke-linecap="round"/></svg></div></div>
     <noscript>바른인증식당을 이용하려면 JavaScript를 켜 주세요.</noscript>
     <script type="module" src="/src/main.jsx"></script>
   </body>

@@ -1,0 +1,14 @@
+/* 핸드폰의 기다리는 화면. PC에는 영향을 주지 않는다 */
+@media (max-width: 1023px) {
+  .wait-m {
+    max-width: 640px;
+    margin: 0 auto;
+    padding: calc(16px + env(safe-area-inset-top)) 20px 0;
+  }
+  .wait-m-top {
+    display: flex;
+    align-items: center;
+    height: 44px;
+    margin-bottom: 16px;
+  }
+}

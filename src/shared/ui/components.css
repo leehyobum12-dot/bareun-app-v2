@@ -63,7 +63,6 @@ button.ow-back{display:grid;place-items:center;width:44px;height:44px;margin-lef
   border:0;background:none;font-size:24px;line-height:1;color:var(--ink-700)}
 
 /* 로딩 */
-.loader{display:grid;place-items:center;min-height:100dvh}
 .spinner{width:36px;height:36px;border-radius:50%;border:4px solid var(--line);border-top-color:var(--brand-600);animation:spin .8s linear infinite}
 
 /* 토스트 */

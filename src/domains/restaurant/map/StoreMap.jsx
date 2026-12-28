@@ -23,6 +23,7 @@ const MAINLAND = [127.75, 36.4];
 const PAN_LIMIT = [[119, 22], [137, 42]]; // 남쪽은 휴대폰 아래 칸이 지도를 반쯤 가려도 제주가 그 위로 올라올 만큼 둔다
 const MIN_ZOOM = 4.8;
 const MAX_ZOOM = 18.5;
+const DRAW_WAIT_MS = 4000;
 const TAP_SLOP = 8;       // 손가락이 핀에서 조금 벗어나도 누른 것으로 본다 (px)
 const SAME_SPOT = 4e-5;   // 약 4m. 더 확대해도 따로 누를 수 없는 거리
 
@@ -57,9 +58,10 @@ function boxAround([lat, lng], radius) {
  * bottom: 지도 단추와 출처 표시를 띄울 높이(px)
  * onView(ids, view): 지도를 움직여 보이는 식당이 바뀜(가운데에서 가까운 순). 전체에 맞춘 상태면 null
  *   view는 보고 있는 곳 { center: [위도, 경도], radius(m), zoom }
+ * onReady(준비됨): 지도가 그려지면 true, 치워지면 false
  * onSpot(ids): 같은 자리에 겹친 식당들을 누름
  */
-export default function StoreMap({ stores, start, places, selectedId, position, radius, fit, fitKey, padding, bottom, allNames, locating, route = null, onPick, onLocate, onOpen, onPlace, onView, onSpot, onUnavailable }) {
+export default function StoreMap({ stores, start, places, selectedId, position, radius, fit, fitKey, padding, bottom, allNames, locating, route = null, onPick, onLocate, onOpen, onPlace, onView, onSpot, onUnavailable, onReady }) {
   const box = useRef(null);
   const [map, setMap] = useState(null); // 식당 층까지 준비된 지도
   const [zoom, setZoom] = useState(null);
@@ -127,6 +129,15 @@ export default function StoreMap({ stores, start, places, selectedId, position, 
       made?.remove();
     };
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
+
+  useEffect(() => {
+    if (!map || !onReady) return;
+    // 땅 그림이 오기 전에는 온통 바다색이라 잘못 보인다. 다 그려진 뒤에 알리되, 못 받아도 기다리게만 하지 않는다
+    const done = () => onReady(true);
+    const timer = setTimeout(done, DRAW_WAIT_MS);
+    map.once('idle', done);
+    return () => { clearTimeout(timer); map.off('idle', done); onReady(false); };
+  }, [map, onReady]);
 
   // 연결이 돌아오면 못 받은 지도를 다시 받는다
   useEffect(() => {

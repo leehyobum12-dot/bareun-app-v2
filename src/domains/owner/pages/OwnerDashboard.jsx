@@ -1,42 +1,54 @@
 // src/domains/owner/pages/OwnerDashboard.jsx
 
-import { useEffect } from 'react'
+import { lazy, Suspense, useEffect } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import MobileFrame from '@/shared/ui/MobileFrame'
 import Button from '@/shared/ui/Button'
 import Icon from '@/shared/ui/Icon'
 import EmptyState from '@/shared/ui/EmptyState'
+import { ListWait, PageWait } from '@/shared/ui/loading/Loading'
 import { useAuth } from '@/domains/auth'
 import { useToast } from '@/shared/ui/ToastProvider'
 import { OwnerApi } from '../api/owner.api'
 import OwnerLayout from '../components/OwnerLayout'
 import OwnerHome from './OwnerHome'
 import StoreSearch from './StoreSearch'
-import StoreRegistration from './StoreRegistration'
-import MenuManager from './MenuManager'
-import StoreEdit from './StoreEdit'
-import SupplyOrder from './SupplyOrder'
-import { SupplyHistory, SupplyItem } from './SupplyHistory'
-import SupplyPrices from './SupplyPrices'
 import { useSupply } from '../hooks/useSupply'
-import StoreTell from './StoreTell'
-import Say from './Say'
-import OwnerDates, { OwnerDateForm } from './OwnerDates'
-import MenuNotes, { MenuNoteForm } from './MenuNotes'
 import { useDesk } from '../hooks/useDesk'
 import { useCalendar, useTeam } from '../hooks/useTeam'
-import Attendance from './Attendance'
-import Schedule from './Schedule'
-import Stock from './Stock'
-import StaffBoard, { StaffForm, Staffer } from './Staff'
-import MoneyBoard, { LedgerEntries } from './Ledger'
-import { MenuBoard, ShopBoard, SupplyBoard } from './Boards'
 import { urgentDates } from '../lib/ownerDates'
 import { todayKst } from '@/shared/utils/day'
-import SupportPrograms from './SupportPrograms'
 import './owner.css'
 import { useConfirm } from '@/shared/ui/ConfirmProvider'
+
+// 첫 화면(한눈에 보기, 가게 찾기)만 바로 받고, 나머지는 그 메뉴를 열 때 받는다
+const part = (load, name) => lazy(() => load().then((all) => ({ default: all[name] })))
+const StoreRegistration = lazy(() => import('./StoreRegistration'))
+const MenuManager = lazy(() => import('./MenuManager'))
+const StoreEdit = lazy(() => import('./StoreEdit'))
+const SupplyOrder = lazy(() => import('./SupplyOrder'))
+const SupplyPrices = lazy(() => import('./SupplyPrices'))
+const StoreTell = lazy(() => import('./StoreTell'))
+const Say = lazy(() => import('./Say'))
+const Attendance = lazy(() => import('./Attendance'))
+const Schedule = lazy(() => import('./Schedule'))
+const Stock = lazy(() => import('./Stock'))
+const SupportPrograms = lazy(() => import('./SupportPrograms'))
+const SupplyHistory = part(() => import('./SupplyHistory'), 'SupplyHistory')
+const SupplyItem = part(() => import('./SupplyHistory'), 'SupplyItem')
+const OwnerDates = lazy(() => import('./OwnerDates'))
+const OwnerDateForm = part(() => import('./OwnerDates'), 'OwnerDateForm')
+const MenuNotes = lazy(() => import('./MenuNotes'))
+const MenuNoteForm = part(() => import('./MenuNotes'), 'MenuNoteForm')
+const StaffBoard = lazy(() => import('./Staff'))
+const StaffForm = part(() => import('./Staff'), 'StaffForm')
+const Staffer = part(() => import('./Staff'), 'Staffer')
+const MoneyBoard = lazy(() => import('./Ledger'))
+const LedgerEntries = part(() => import('./Ledger'), 'LedgerEntries')
+const MenuBoard = part(() => import('./Boards'), 'MenuBoard')
+const ShopBoard = part(() => import('./Boards'), 'ShopBoard')
+const SupplyBoard = part(() => import('./Boards'), 'SupplyBoard')
 
 export default function OwnerDashboard() {
   const confirm = useConfirm()
@@ -124,7 +136,7 @@ export default function OwnerDashboard() {
     ['owner', 'restaurants', 'markers'].map((key) => queryClient.invalidateQueries({ queryKey: [key] }))
   )
 
-  if (storeLoading) return <MobileFrame><div className="ow-loading">정보를 불러오는 중…</div></MobileFrame>
+  if (storeLoading) return <PageWait side />
 
   // 조회에 실패했을 때 '가게 없음'으로 보이면 이미 있는 가게를 또 등록하게 된다
   if (storeError && !store)
@@ -153,11 +165,13 @@ export default function OwnerDashboard() {
 
   if (view === 'registration')
     return (
-      <StoreRegistration
-        initialData={store ?? nav?.claim ?? null}
-        onBack={goBack}
-        onDone={async () => { await invalidateOwner(); goHome() }}
-      />
+      <Suspense fallback={<PageWait />}>
+        <StoreRegistration
+          initialData={store ?? nav?.claim ?? null}
+          onBack={goBack}
+          onDone={async () => { await invalidateOwner(); goHome() }}
+        />
+      </Suspense>
     )
 
   const banner = (
@@ -206,7 +220,7 @@ export default function OwnerDashboard() {
     </>
   )
 
-  const loading = <div className="ow-loading">정보를 불러오는 중…</div>
+  const loading = <ListWait className="admin-page" />
   const checking = !status && !statusError
   const page = () => {
     if (checking) return loading
@@ -307,5 +321,7 @@ export default function OwnerDashboard() {
   }
 
   // 지난 발주를 고치는 화면은 '발주 내역' 메뉴에 든다
-  return <OwnerLayout view={view === 'order' && target ? 'orders' : view} locked={locked && !checking} urgent={urgentDates(desk.dates, todayKst()).length}>{page()}</OwnerLayout>
+  return <OwnerLayout view={view === 'order' && target ? 'orders' : view} locked={locked && !checking} urgent={urgentDates(desk.dates, todayKst()).length}>
+      <Suspense key={view} fallback={loading}>{page()}</Suspense>
+    </OwnerLayout>
 }
