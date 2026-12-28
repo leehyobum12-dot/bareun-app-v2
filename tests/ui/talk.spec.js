@@ -65,7 +65,7 @@ test('전화번호는 막고, 가격을 맞추자는 글은 확인을 요청한�
   await expect(page.getByText('담합이 될 수 있어요')).toBeVisible()
   db.rpc.save_talk_post = () => 'held'
   await page.getByRole('button', { name: '운영자 확인 요청하기' }).click()
-  await expect(page.getByText('운영자가 확인한 뒤에 보여요.')).toBeVisible()
+  await expect(page.getByText('운영자가 확인한 뒤에 보여요.', { exact: true })).toBeVisible()
   expect(db.called('save_talk_post')[0].p_post).toMatchObject({ topic: 'save', checked: true })
 })
 

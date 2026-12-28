@@ -54,4 +54,7 @@ store_photos
 owner_market
 diary_form
 owner_talk
+owner_feed
+friends
+store_auto_fill_log
 usage_foreign

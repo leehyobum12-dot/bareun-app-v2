@@ -7,6 +7,8 @@ import { reasonName } from '@/domains/support/lib/feedback'
 import { CERT_OPTIONS } from '@/shared/constants/cert'
 import { AVOID_TAG_OPTIONS, BIZ_TYPE } from '@/shared/constants/tag'
 import Button from '@/shared/ui/Button'
+import { useNewsPhotos } from '@/domains/feed/hooks/useFeed'
+import '@/domains/feed/components/feed.css'
 import EmptyState from '@/shared/ui/EmptyState'
 import Icon from '@/shared/ui/Icon'
 import { useToast } from '@/shared/ui/ToastProvider'
@@ -197,13 +199,20 @@ function NewsCard({ storeId }) {
         {data.map((n) => (
           <li key={n.id}>
             <div><strong>{n.hidden ? '숨김' : '보임'}</strong><small>{timeLabel(n.at)}</small></div>
-            <p className="tool-body">{n.body}</p>
+            <p className="tool-body">{n.title && <strong>{n.title}<br /></strong>}{n.body}</p>
+            {n.photos?.length > 0 && <NewsPhotos paths={n.photos} />}
+            {n.why === 'report' && <p className="tool-body">사람이 찍힌 사진이라는 신고가 들어와 먼저 가렸어요. 괜찮으면 다시 보이게 해 주세요.</p>}
             <Button size="sm" variant="ghost" disabled={busy} onClick={() => toggle(n)}>{n.hidden ? '다시 보이게 하기' : '숨기기'}</Button>
           </li>
         ))}
       </ul>
     </Card>
   )
+}
+
+function NewsPhotos({ paths }) {
+  const urls = useNewsPhotos(paths)
+  return <div className="fd-thumbs">{paths.filter((p) => urls[p]).map((p, i) => <a key={p} href={urls[p]} target="_blank" rel="noreferrer"><img src={urls[p]} alt={`소식 사진 ${i + 1}`} loading="lazy" /></a>)}</div>
 }
 
 /** 사장님이 올린 행사. 소식처럼 문제가 있는 것만 숨긴다 */

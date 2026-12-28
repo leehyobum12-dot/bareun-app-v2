@@ -160,6 +160,21 @@ export const AdminApi = {
   async banMarket(post, days, reason) {
     return rpc('admin_ban_market', { p_post: post, p_days: days, p_reason: reason }, '처리하지 못했습니다.')
   },
+  /* 친구와 채팅 (supabase/sql/friends.sql). 대화를 읽는 기능은 없고, 회원이 신고하며 고른 메시지만 온다 */
+  async getFriends() {
+    return rpc('admin_friends', {}, '친구와 채팅을 불러오지 못했습니다.')
+  },
+  async openFriends(open, chat) {
+    return rpc('admin_open_friends', { p_open: open, p_chat: chat }, '바꾸지 못했습니다. 잠시 후 다시 시도해 주세요.')
+  },
+  /** ban: none, 7, 30, long(풀 때까지) */
+  async closeFriendReport(id, ban, reason) {
+    return rpc('admin_close_friend_report', { p_id: id, p_ban: ban, p_reason: reason }, '처리하지 못했습니다.')
+  },
+  async unbanFriend(user) {
+    return rpc('admin_unban_friend', { p_user: user }, '처리하지 못했습니다.')
+  },
+
   /* 사장님 이야기 (supabase/sql/owner_talk.sql) */
   async getTalk() {
     return rpc('admin_talk', {}, '사장님 이야기를 불러오지 못했습니다.')
@@ -184,8 +199,9 @@ export const AdminApi = {
   async showStore(id, show, note) {
     return rpc('admin_show_store', { p_id: id, p_show: show, p_note: note }, '처리하지 못했습니다.')
   },
-  async getLogs({ store = null, before = null }) {
-    return rpc('admin_logs', { p_store: store, p_before: before }, '작업 기록을 불러오지 못했습니다.')
+  /** auto: 수집 저장소가 저절로 채운 것(store_auto_fill)도 함께. 식당별로 볼 때는 늘 함께 온다 */
+  async getLogs({ store = null, before = null, auto = false }) {
+    return rpc('admin_logs', { p_store: store, p_before: before, p_auto: auto }, '작업 기록을 불러오지 못했습니다.')
   },
   /** 개인정보를 열어 본 기록과 최근 30일 동안 접속한 곳 */
   async getAccessLogs(before = null) {

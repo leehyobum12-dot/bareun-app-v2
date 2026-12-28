@@ -147,6 +147,22 @@ test('관리자는 이유를 적어야 신고된 글을 가리거나 지운다',
   await expect.poll(() => db.called('admin_act_market')[0]).toEqual({ p_post: 'p1', p_action: 'hide', p_reason: '각인을 확인해요' })
 })
 
+test('친구 신고: 고른 메시지만 보고 이용을 제한한다', async ({ page, db }) => {
+  const data = { open: true, chat: false, people: 12, pairs: 7, week: 3, bans: [], reports: [{ id: 'r1', name: '국수파', reason: 'money', note: '자꾸 돈을 달래요', messages: [{ text: '돈 좀 보내 줘', at: ago(3) }], at: ago(2), left: false, before: 1, ban: null }] }
+  Object.assign(db.rpc, { admin_friends: () => data, admin_close_friend_report: () => { data.reports = []; return null }, admin_open_friends: (b) => { data.chat = b.p_chat; return null } })
+  await page.goto('/admin/friends')
+  await expect(page.getByText('돈 좀 보내 줘')).toBeVisible()
+  await expect(page.getByRole('button', { name: '7일 제한' })).toBeDisabled()
+  await page.getByRole('textbox', { name: /이유/ }).fill('돈을 요구함')
+  await page.getByRole('button', { name: '7일 제한' }).click()
+  await confirmBox(page).getByRole('button', { name: '7일 제한' }).click()
+  await expect(page.getByText('처리할 신고가 없어요')).toBeVisible()
+  expect(db.called('admin_close_friend_report')).toEqual([{ p_id: 'r1', p_ban: '7', p_reason: '돈을 요구함' }])
+  await page.getByRole('button', { name: '채팅 열기' }).click()
+  await confirmBox(page).getByRole('button', { name: '열기' }).click()
+  await expect(page.getByText('친구와 채팅이 열려 있어요')).toBeVisible()
+})
+
 test('관리자는 확인할 글만 먼저 보고, 이유를 적어 처리한다', async ({ page, db }) => {
   const post = (id, more) => ({ id, topic: 'save', title: '육수값이 올랐어요', body: '다 같이 가격 올리면 어떨까요?', official: false, comment: false, status: 'open', hidden_until: null, reason: null, appeal: null, hold: null, at: ago(5), name: '밤골목 솥', store: '바다식당', ban: null, ...more })
   Object.assign(db.rpc, {

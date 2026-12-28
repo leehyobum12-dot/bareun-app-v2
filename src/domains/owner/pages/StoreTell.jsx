@@ -9,6 +9,8 @@ import OwnerPage from '../components/OwnerPage'
 import { DeskApi } from '../api/desk.api'
 import { useDeskSave } from '../hooks/useDesk'
 import EventSection from '../components/EventSection'
+import PostSection from '../components/PostSection'
+import { useFeedOn } from '@/domains/feed/hooks/useFeed'
 import './owner.css'
 import './supply.css'
 import './desk.css'
@@ -95,14 +97,15 @@ function NewsForm({ store }) {
 
 export default function StoreTell({ store, desk }) {
   const confirm = useConfirm()
+  const feedOn = useFeedOn()
   const { busy, save } = useDeskSave(store.id)
   const remove = async (news) => (await confirm('이 소식을 지울까요?\n\n지우면 되돌릴 수 없어요.', { danger: true, confirmLabel: '지우기' })) && save(() => DeskApi.removeNews(news.id), '소식을 지웠어요.')
   return (
     <OwnerPage title="손님에게 알리기" cols>
       <TodayForm key={JSON.stringify(desk.today)} store={store} notice={desk.today} />
       <EventSection store={store} />
-      <NewsForm store={store} />
-      {desk.news.length > 0 && (
+      {feedOn ? <PostSection store={store} /> : <NewsForm store={store} />}
+      {!feedOn && desk.news.length > 0 && (
         <section className="card desk-card">
           <h2>올린 소식</h2>
           <ul className="desk-news">

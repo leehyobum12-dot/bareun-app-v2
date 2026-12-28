@@ -21,7 +21,7 @@ export function useDeskSave(storeId) {
     try {
       const result = await work()
       // 손님 화면의 안내(['store-board'])도 바로 바뀌어야 한다
-      await Promise.all([['owner', 'desk', storeId], ['store-board']].map((queryKey) => queryClient.invalidateQueries({ queryKey })))
+      await Promise.all([['owner', 'desk', storeId], ['store-board'], ['feed']].map((queryKey) => queryClient.invalidateQueries({ queryKey })))
       toast.success(typeof message === 'function' ? message(result) : message)
       return true
     } catch (e) {

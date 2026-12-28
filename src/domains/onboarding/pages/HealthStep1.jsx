@@ -78,7 +78,7 @@ export default function HealthStep1() {
         {DISEASE_CATEGORIES.map((cat, ci) => (
           <section key={cat.id} className="reveal" style={{ '--d': `${80 + ci * 60}ms`, marginBottom: 24 }}>
             <h2 className="ob-cat-name">
-              <span className="ob-cat-ic" style={{ background: cat.bg, color: cat.color }}>{cat.icon}</span>
+              <span className="ob-cat-ic" aria-hidden="true"><Icon name={cat.icon} size={20} /></span>
               {tr(cat.name)}
             </h2>
             <div className="ob-disease-grid">
@@ -86,7 +86,6 @@ export default function HealthStep1() {
                 const on = selected.includes(d)
                 return (
                   <button key={d} type="button" className={`ob-disease ${on ? 'on' : ''}`}
-                    style={on ? { borderColor: cat.color, background: cat.bg, color: cat.color } : undefined}
                     aria-pressed={on} onClick={() => toggle(d)}>
                     {on && <Icon name="check" size={18} strokeWidth={3} className="ob-disease-check" />}{tr(d)}
                   </button>

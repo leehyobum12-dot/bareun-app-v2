@@ -25,8 +25,10 @@ import DetailPanel from './desktop/DetailPanel'
 import StoreStamp from '@/domains/stamps/components/StoreStamp'
 import { areaParts } from '../lib/regions'
 import { useStoreBoard } from '../hooks/useStoreBoard'
+import { useFeedOn } from '@/domains/feed/hooks/useFeed'
 import { isTranslated, locale, placeName, storeName, tr } from '@/core/i18n'
 
+const StoreFeed = lazy(() => import('@/domains/feed/components/StoreFeed'))
 const StoreReport = lazy(() => import('@/domains/support/components/StoreReport'))
 
 /* 전화번호 → tel: 링크 (숫자와 + 만 남김) */
@@ -52,6 +54,7 @@ export default function RestaurantDetailModal({ restaurant: r, onClose, onDirect
   const [reporting, setReporting] = useState(false)
   useModalA11y(cardRef, handleClose, { initialFocusRef: closeRef, visible: show })
 
+  const feedOn = useFeedOn()
   const storeBoard = useStoreBoard(r.id)
   const publicFacts = storeBoard?.facts
   const certs = parseCerts(r.certs)
@@ -95,7 +98,8 @@ export default function RestaurantDetailModal({ restaurant: r, onClose, onDirect
   const go = () => onDirections(r)
   const board = (
     <>
-      <StoreBoard storeId={r.id} onReport={setReporting} />
+      <StoreBoard storeId={r.id} onReport={setReporting} showNews={!feedOn} />
+      {feedOn && <Suspense fallback={null}><StoreFeed key={r.id} store={r} onJoin={() => onJoin('follow')} /></Suspense>}
       <StorePhoto key={r.id} name={storeName(r.store_name)} facts={publicFacts} />
     </>
   )

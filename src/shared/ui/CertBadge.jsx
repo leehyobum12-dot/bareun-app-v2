@@ -1,5 +1,6 @@
 // shared/ui/CertBadge.jsx
 import { CERT_TOKENS } from '@/shared/constants/cert'
+import Icon from './Icon'
 import { tr } from '@/core/i18n'
 
 /**
@@ -13,8 +14,7 @@ import { tr } from '@/core/i18n'
 export default function CertBadge({ cert, showIcon = false }) {
   const t = CERT_TOKENS[cert] ?? { 
     bg: 'var(--neutral-100)', 
-    color: 'var(--ink-500)', 
-    icon: '🏷️' 
+    color: 'var(--ink-500)',
   }
   
   const name = tr(cert)
@@ -25,7 +25,7 @@ export default function CertBadge({ cert, showIcon = false }) {
       style={{ background: t.bg, color: t.color }}
       title={name}
     >
-      {showIcon && <span style={{ marginRight: 4 }}>{t.icon}</span>}
+      {showIcon && <Icon name="shield" size={14} />}
       {name}
     </span>
   )

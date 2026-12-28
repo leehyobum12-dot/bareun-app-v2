@@ -41,16 +41,6 @@ export const CERT_KEY_TO_NAME = {
 }
 
 /**
- * 배지별 아이콘 (UI 표시용)
- */
-export const CERT_ICONS = {
-  'food_safety': '🛡️',
-  'model_restaurant': '🏆',
-  'low_sodium': '🧂',
-  'safe_restaurant': '✅',
-}
-
-/**
  * 배지별 설명 (휴대폰 가게 상세에서 지정의 뜻을 펼쳐 볼 때)
  * 지정한 기관이 밝힌 만큼만 적고, 건강에 좋다거나 안전하다고 보증하지 않는다
  */
@@ -70,22 +60,18 @@ export const CERT_DESCRIPTIONS = {
 export const CERT_TOKENS = {
   '식품안심업소': { 
     bg: 'var(--gray-100)', 
-    color: 'var(--ink-700)', 
-    icon: '🛡️' 
+    color: 'var(--ink-700)'
   },
   '모범음식점': { 
     bg: 'var(--gray-100)', 
-    color: 'var(--ink-700)', 
-    icon: '🏆' 
+    color: 'var(--ink-700)'
   },
   '나트륨 줄이기 실천음식점': { 
     bg: 'var(--gray-100)', 
-    color: 'var(--ink-700)', 
-    icon: '🧂' 
+    color: 'var(--ink-700)'
   },
   '안심식당': { 
     bg: 'var(--gray-100)', 
-    color: 'var(--ink-700)', 
-    icon: '✅' 
+    color: 'var(--ink-700)'
   },
 }
