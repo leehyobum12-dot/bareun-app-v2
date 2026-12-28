@@ -4,7 +4,7 @@ import { useAuth } from '@/domains/auth'
 import { useToast } from '@/shared/ui/ToastProvider'
 import { StampsApi } from '../api/stamps.api'
 import { KINDS } from '../lib/kinds'
-import { visitNews } from '../lib/stamps'
+import { newSeal, visitNews } from '../lib/stamps'
 import { tr } from '@/core/i18n'
 
 /** 내 저장과 다녀온 기록. 로그인하지 않았으면 부르지 않는다 */
@@ -48,7 +48,7 @@ export function useStamps() {
       start(() => StampsApi.visit(storeId), (after) => {
         queryClient.invalidateQueries({ queryKey: ['diary'] })
         const made = after?.recent.find((v) => v.store.id === storeId && v.on === after.today)
-        if (made) onDone({ ...made, news: visitNews(before, after) })
+        if (made) onDone({ ...made, news: visitNews(before, after), seal: newSeal(before, after) })
         else toast.success(tr('다녀온 기록을 남겼어요.'))
       })
     },

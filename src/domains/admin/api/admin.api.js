@@ -119,6 +119,14 @@ export const AdminApi = {
   async getStore(id) {
     return rpc('admin_store', { p_id: id }, '식당을 불러오지 못했습니다.')
   },
+  /** 손님이 알려 준 영업시간과 쉬는 날 최근 30개 (supabase/sql/hour_tips.sql) */
+  async getHourTips(id = null) {
+    return rpc('admin_hour_tips', { p_store: id }, '손님이 알려 준 영업시간을 불러오지 못했습니다.')
+  },
+  async hideHourTip(id, hidden) {
+    return rpc('admin_hide_hour_tip', { p_id: id, p_hidden: hidden }, '바꾸지 못했습니다. 잠시 후 다시 시도해 주세요.')
+  },
+
   /** 손님이 알려 준 메뉴와 가격 최근 30개. 식당 번호가 없으면 모든 식당 (supabase/sql/menu_tips.sql) */
   async getMenuTips(id = null) {
     return rpc('admin_menu_tips', { p_store: id }, '손님이 알려 준 메뉴를 불러오지 못했습니다.')
@@ -131,6 +139,12 @@ export const AdminApi = {
   },
   async hideNews(id, hidden) {
     return rpc('admin_hide_news', { p_id: id, p_hidden: hidden }, '바꾸지 못했습니다. 잠시 후 다시 시도해 주세요.')
+  },
+  async getStoreEvents(id) {
+    return rpc('admin_store_events', { p_store: id }, '사장님 행사를 불러오지 못했습니다.')
+  },
+  async hideEvent(id, hidden) {
+    return rpc('admin_hide_event', { p_id: id, p_hidden: hidden }, '바꾸지 못했습니다. 잠시 후 다시 시도해 주세요.')
   },
   /** before: 화면에서 본 값. 그사이 다른 사람이 바꿨으면 DB가 저장을 막는다 */
   async editStore(id, before, after, note) {

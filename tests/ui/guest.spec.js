@@ -1,5 +1,5 @@
 // 로그인하지 않은 손님
-import { cards, expect, openList, test } from './app.js'
+import { cards, expect, openList, openMap, test } from './app.js'
 
 test('홈에서 식당을 찾는다', async ({ page, db }) => {
   await page.goto('/')
@@ -11,6 +11,27 @@ test('홈에서 식당을 찾는다', async ({ page, db }) => {
   await page.getByRole('textbox', { name: '식당 검색' }).fill('없는식당이름')
   await expect(page.getByText('검색 결과가 없어요').first()).toBeVisible()
   expect(db.called('store_regions').length).toBeGreaterThan(0)
+})
+
+test('휴대폰은 밥상에서 음식을 고르고 뒤로 가면 다시 고른다', async ({ page }, { project }) => {
+  test.skip(project.name === 'PC', 'PC는 목록 위의 단추로 고른다')
+  await page.goto('/')
+  const title = page.getByRole('heading', { name: '오늘은 뭐 드실래요?' })
+  await page.locator('.m-table').getByRole('button', { name: '국밥·탕·면' }).click()
+  await expect(cards(page)).toHaveCount(2)
+  await expect(title).toHaveCount(0)
+  // 상세를 닫으면 밥상이 아니라 보던 목록으로 돌아온다
+  await cards(page).filter({ hasText: '바른국밥' }).locator('.m-row-link').click()
+  await expect(page).toHaveURL(/\/r\/1$/)
+  await page.goBack()
+  await expect(cards(page)).toHaveCount(2)
+  await page.goBack()
+  await expect(title).toBeVisible()
+  // 고르던 음식은 비워지고, 검색은 이어서 적을 수 있다
+  await page.getByRole('textbox', { name: '식당 검색' }).pressSequentially('갈치')
+  await expect(page.getByRole('textbox', { name: '식당 검색' })).toHaveValue('갈치')
+  await expect(cards(page).filter({ hasText: '한라면옥' })).toHaveCount(0)
+  await expect(cards(page).filter({ hasText: '애월갈치' })).toBeVisible()
 })
 
 test('지역을 바꾼다', async ({ page }) => {
@@ -26,6 +47,7 @@ test('지역을 바꾼다', async ({ page }) => {
 
 test('음식과 개인 식당·체인점을 겹쳐 고른다', async ({ page }) => {
   await page.goto('/')
+  await openMap(page)
   const chip = (name) => page.locator('.home-controls').getByRole('button', { name, exact: true })
   await chip('국밥·탕·면').click()
   await openList(page)
@@ -56,13 +78,82 @@ test('상세에서 지정의 뜻을 펼쳐 보고 틀린 정보를 알린다', a
   await page.goto('/r/1')
   await expect(page.locator('.rd-scroll')).toContainText('나트륨 줄이기 실천음식점')
   if (project.name === '휴대폰') {
-    await expect(page.locator('.rd-actions button')).toHaveCount(1) // 큰 단추는 길찾기 하나
+    await expect(page.locator('.rd-actions button')).toHaveText(['보내기', '길찾기'])
     await page.getByRole('button', { name: '공공 지정 2개를 확인했어요' }).click()
     await expect(page.getByText('나트륨 줄이기에 참여해 지정받은 곳이에요.')).toBeVisible()
   }
   await expect(page.getByRole('button', { name: '카카오맵' })).toBeVisible()
   await page.getByRole('button', { name: '정보가 달라요' }).click()
   await expect(page.getByRole('dialog')).toHaveCount(2)
+})
+
+test('앱 안에서 가는 길을 찾고 입체 지도를 평면으로 바꾼다', async ({ page, context }) => {
+  await context.grantPermissions(['geolocation'])
+  await context.setGeolocation({ latitude: 33.4632, longitude: 126.3105, accuracy: 10 })
+  await page.goto('/r/2')
+  await page.locator('.rd-actions').getByRole('button', { name: '길찾기' }).click()
+  await expect(page.getByRole('heading', { name: '애월갈치 가는 길' })).toBeVisible()
+  await expect(page.locator('.map-locate')).toBeHidden()
+  const car = page.getByRole('button', { name: /^자동차 .*분/ })
+  const walk = page.getByRole('button', { name: /^도보 .*분/ })
+  await expect(car).toHaveAttribute('aria-pressed', 'true')
+  await walk.click()
+  await expect(walk).toHaveAttribute('aria-pressed', 'true')
+  await expect(page.getByText('보통 걸음으로 걸을 때의 예상 시간이에요.')).toBeVisible()
+  const open = page.getByRole('button', { name: '꺾는 곳 보기' }) // 휴대폰은 눌러야 펼쳐진다
+  if (await open.count()) await open.click()
+  await page.locator('.rt-steps').getByRole('button', { name: /^출발/ }).click()
+  await page.getByRole('button', { name: '평면으로 보기' }).click()
+  await expect(page.getByRole('button', { name: '입체로 보기' })).toBeVisible()
+  await page.getByRole('button', { name: '길찾기 닫기' }).click()
+  await expect(page.locator('.rd-scroll')).toContainText('갈치조림')
+})
+
+test('출발할 곳을 이름으로 찾아 바꾸고 내 위치로 되돌린다', async ({ page, context }) => {
+  await context.grantPermissions(['geolocation'])
+  await context.setGeolocation({ latitude: 33.4632, longitude: 126.3105, accuracy: 10 })
+  const asked = []
+  page.on('request', (r) => asked.push(decodeURIComponent(r.url())))
+  await page.goto('/r/2')
+  await page.locator('.rd-actions').getByRole('button', { name: '길찾기' }).click()
+  await expect(page.getByText('내 위치에서 출발')).toBeVisible()
+  await page.getByRole('button', { name: '출발지 바꾸기' }).click()
+  const search = page.getByRole('searchbox', { name: '출발할 곳 찾기' })
+  await search.fill('없는이름쀍')
+  await expect(page.getByText('찾는 곳이 없어요.')).toBeVisible()
+  await search.fill('제주공항')
+  await page.getByRole('button', { name: /^제주국제공항 ?제주특별자치도 제주시$/ }).click()
+  await expect(page.getByText('제주국제공항에서 출발')).toBeVisible()
+  await expect(page.getByRole('button', { name: /^자동차 .*분/ })).toBeVisible()
+  expect(asked.filter((url) => url.includes('제주공항') || url.includes('쀍'))).toEqual([]) // 적은 글자는 밖으로 보내지 않는다
+  await page.getByRole('button', { name: '내 위치로' }).click()
+  await expect(page.getByText('내 위치에서 출발')).toBeVisible()
+})
+
+test('가게 근처 정류장에 올 버스와 버스가 있는 자리를 보여 준다', async ({ page, context, db }) => {
+  await context.grantPermissions(['geolocation'])
+  await context.setGeolocation({ latitude: 33.4632, longitude: 126.3105, accuracy: 10 })
+  await page.goto('/r/2')
+  await page.locator('.rd-actions').getByRole('button', { name: '길찾기' }).click()
+  await page.getByRole('button', { name: '버스', exact: true }).click()
+  const line = page.getByRole('button', { name: /^202/ })
+  await expect(line).toContainText('7분 뒤')
+  await expect(page.getByText(/가게까지 걸어서 .*분/)).toBeVisible()
+  await expect(line).toContainText('정류장 4개 전')
+  await line.click()
+  await expect(line).toHaveAttribute('aria-pressed', 'true')
+  await expect(page.getByText('지도에 202번 버스 1대가 보여요.')).toBeVisible()
+  await page.getByRole('button', { name: /^애월리사무소/ }).click()
+  await expect(page.getByRole('button', { name: /^애월리사무소/ })).toHaveAttribute('aria-expanded', 'true')
+  const asked = db.calls.filter((c) => c.name === 'bus').map((c) => c.body)
+  expect(asked[0]).toEqual({ action: 'stops', store: 2 }) // 손님 위치는 보내지 않는다
+  expect(JSON.stringify(asked)).not.toMatch(/33\.46|126\.31/)
+  db.fail.add('bus')
+  await page.goto('/')
+  await page.goto('/r/2')
+  await page.locator('.rd-actions').getByRole('button', { name: '길찾기' }).click()
+  await page.getByRole('button', { name: '버스', exact: true }).click()
+  await expect(page.getByText('버스 정보를 불러오지 못했어요.')).toBeVisible({ timeout: 15_000 })
 })
 
 test('없는 식당 주소는 안내한다', async ({ page }) => {
@@ -86,12 +177,90 @@ test('식당을 받지 못하면 없다고 하지 않고 실패했다고 알린�
   await expect(page.getByText('조건에 맞는 식당이 없어요')).toHaveCount(0)
 })
 
-test('처음 온 손님은 언어를 고른다', async ({ page, context }) => {
-  await context.addInitScript(() => { if (!sessionStorage.asked) { sessionStorage.asked = '1'; localStorage.removeItem('lang') } })
-  await page.goto('/')
-  await page.locator('.lang-gate').getByRole('button', { name: /English/ }).click()
-  await expect(page.getByRole('button', { name: 'Log in' })).toBeVisible()
-  await expect(page).toHaveTitle('Bareun Certified Restaurants')
+test.describe('처음 온 손님', () => {
+  test.beforeEach(({ context }) => context.addInitScript(() => {
+    if (sessionStorage.fresh) return
+    sessionStorage.fresh = '1'
+    localStorage.removeItem('lang')
+    localStorage.removeItem('intro-seen')
+  }))
+
+  test('앱 소개를 보고 시작하면 다음부터는 바로 식당이 열린다', async ({ page }) => {
+    await page.goto('/')
+    await expect(page.getByRole('heading', { level: 1 })).toContainText('안심되는 밥상')
+    await expect(page.getByText('전국 인증 식당 4곳')).toBeVisible()
+    await expect(page.getByRole('button', { name: /^카카오/ })).toBeVisible()
+    await expect(page.getByRole('button', { name: /^구글/ })).toBeVisible()
+    await page.getByRole('button', { name: '식당 찾아보기' }).click()
+    await expect(page.locator('.home')).toBeVisible()
+    await page.reload()
+    await expect(page.locator('.home')).toBeVisible()
+  })
+
+  test('AI에게 묻는 모습을 보고 가입으로 넘어간다', async ({ page }) => {
+    await page.goto('/')
+    await page.locator('.ai-stage').scrollIntoViewIfNeeded()
+    await expect(page.getByText('함께 나눠 드시기 좋은 한식으로 골랐어요.')).toBeVisible()
+    // 질문마다 다른 특징을 보여 준다
+    await page.getByRole('button', { name: '동네를 정해서' }).click()
+    await expect(page.locator('.ai-map')).toContainText('콩나물국밥')
+    await expect(page.getByText('질문에 동네를 적으면 그 동네에서 찾아요.')).toBeVisible()
+    await page.getByRole('button', { name: '덜 짠 국물 요리' }).click()
+    await expect(page.locator('.ai-certs').getByText('나트륨 줄이기 실천음식점').first()).toBeVisible()
+    await page.locator('.wm-ai, .wd-ai').getByRole('button', { name: 'AI에게 물어보기' }).click()
+    await expect(page).toHaveURL(/\/login$/)
+    await expect(page.getByRole('heading', { level: 1 })).toContainText('AI 채팅은')
+  })
+
+  test('앱의 특징 그림은 화면에 들어올 때 움직이고 다시 볼 수 있다', async ({ page }) => {
+    await page.goto('/')
+    const health = page.locator('.fd').filter({ hasText: '내 건강에 맞지 않는 곳은 빼고 봐요' })
+    await expect(health.locator('.fd-scene')).not.toHaveClass(/on/)
+    await health.scrollIntoViewIfNeeded()
+    await expect(health.locator('.fd-scene')).toHaveClass(/on/)
+    await expect(health.locator('.fd-gone').first()).toHaveCSS('opacity', '0')
+    await health.getByRole('button', { name: /다시 보기/ }).click()
+    await expect(health.locator('.fd-gone').first()).toHaveCSS('opacity', '1')
+    await expect(health.getByText('예정', { exact: true })).toBeVisible()
+  })
+
+  test('사장님 라운지 소개에서 가게 등록으로 넘어간다', async ({ page }) => {
+    await page.goto('/')
+    const lounge = page.getByRole('region', { name: '사장님이라면 라운지를 써 보세요' })
+    await expect(lounge.locator('.fd')).toHaveCount(3)
+    await lounge.getByRole('button', { name: '가게 등록하기' }).click()
+    await expect(page).toHaveURL(/\/login$/)
+    await expect(page.getByRole('heading', { level: 1 })).toContainText('가게를 등록하려면')
+  })
+
+  test('소개 화면에서 언어를 바꾼다', async ({ page }) => {
+    await page.goto('/')
+    await page.getByRole('button', { name: /Change language/ }).click()
+    await expect(page.getByRole('menuitemradio', { name: '한국어' })).toBeFocused()
+    await page.keyboard.press('Escape')
+    await expect(page.getByRole('menu')).toHaveCount(0)
+    await page.getByRole('button', { name: /Change language/ }).click()
+    await page.getByRole('menuitemradio', { name: 'English' }).click()
+    await expect(page).toHaveTitle('Bareun Certified Restaurants')
+    await page.getByRole('button', { name: 'Find restaurants' }).click()
+    await expect(page.getByRole('button', { name: 'Log in' })).toBeVisible()
+  })
+
+  test('식당 링크로 들어오면 소개가 끼어들지 않는다', async ({ page }) => {
+    await page.goto('/r/2')
+    await expect(page.locator('.rd-scroll')).toContainText('갈치조림')
+    await page.keyboard.press('Escape')
+    await expect(page.locator('.home')).toBeVisible()
+    await expect(page.getByRole('button', { name: '식당 찾아보기' })).toHaveCount(0)
+  })
+
+  test.describe('일본어 기기', () => {
+    test.use({ locale: 'ja-JP' })
+    test('기기의 언어로 시작한다', async ({ page }) => {
+      await page.goto('/')
+      await expect(page.getByRole('button', { name: 'お店を探す' })).toBeVisible()
+    })
+  })
 })
 
 test('PC는 상세를 연 채 머리말과 지도를 쓴다', async ({ page }, { project }) => {

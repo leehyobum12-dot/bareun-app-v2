@@ -14,6 +14,10 @@ export const DATA_SOURCES_DOC = {
       paragraphs: ['식품의약품안전처, 음식점 위생등급 지정 현황'],
     },
     {
+      heading: '모범음식점',
+      paragraphs: ['행정안전부, 모범음식점 정보'],
+    },
+    {
       heading: '나트륨 줄이기 실천음식점',
       paragraphs: ['식품의약품안전처, 나트륨 줄이기 실천음식점 지정업체 대장'],
     },
@@ -29,6 +33,13 @@ export const DATA_SOURCES_DOC = {
       paragraphs: [
         '한국관광공사 국문 관광정보(대표 메뉴, 영업시간, 휴무)와 행정안전부 착한가격업소 현황(메뉴와 가격)에서 이름과 주소가 같은 식당의 것을 보여드립니다. 사장님이나 관리자가 적은 정보가 있으면 그것을 먼저 보여드립니다.',
         '자료를 만든 뒤에 바뀌었을 수 있습니다. 고치거나 내리고 싶은 사장님은 식당 화면의 \'정보가 달라요\'로 알려 주세요.',
+      ],
+    },
+    {
+      heading: '식당 사진',
+      paragraphs: [
+        '한국관광공사 국문 관광정보의 사진(공공누리 제1유형 또는 제3유형)을 관광공사 서버에서 그대로 불러와 보여드립니다. 자르거나 고치지 않습니다.',
+        '사진을 내리고 싶은 사장님이나 사진에 찍힌 분은 식당 화면의 \'정보가 달라요\'로 알려 주세요. 로그인하지 않아도 보낼 수 있습니다.',
       ],
     },
     {
@@ -56,7 +67,10 @@ export const DATA_SOURCES_DOC = {
     },
     {
       heading: '지도',
-      paragraphs: ['© OpenStreetMap 기여자(ODbL), Overture Maps Foundation'],
+      paragraphs: [
+        '© OpenStreetMap 기여자(ODbL), Overture Maps Foundation',
+        '출발지 찾기의 장소 이름: Overture Maps Foundation을 통해 받은 Meta, Microsoft(CDLA Permissive 2.0), Foursquare(Apache 2.0) 자료',
+      ],
     },
     {
       heading: '알아두실 점',

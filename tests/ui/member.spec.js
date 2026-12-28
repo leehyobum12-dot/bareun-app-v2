@@ -27,6 +27,26 @@ test('상세에서 오늘 소식과 내 방문 기록을 본다', async ({ page,
   await expect(page.getByText('2번 다녀왔어요')).toBeVisible()
 })
 
+test('휴대폰은 다녀오면 방금 찍은 도장을 크게 보여 준다', async ({ page, signIn, db }, { project }) => {
+  test.skip(project.name === 'PC', 'PC는 도장 그림을 띄우지 않는다')
+  await signIn()
+  const store = { ...db.tables.restaurants[1], shown: true }
+  const today = new Date().toLocaleDateString('sv-SE', { timeZone: 'Asia/Seoul' })
+  let visits = 2
+  db.rpc.my_stamps = () => ({ today, keeper: false, saved: [], places: [{ ...store, visits, first: '2026-01-02', last: today }], recent: visits > 2 ? [{ id: 9, on: today, store }] : [], together: [] })
+  db.rpc.add_visit = () => { visits = 3; return null }
+  await page.goto('/r/2')
+  await expect(page.locator('.st-board .seal.on')).toHaveCount(2)
+  await page.getByRole('button', { name: '다녀왔어요' }).click()
+  const sheet = page.getByRole('dialog', { name: '밥은 어땠어요?' })
+  await expect(sheet.locator('.seal-press')).toBeVisible()
+  await expect(sheet).toContainText('단골 도장을 찍었어요!')
+  await sheet.getByRole('button', { name: '나중에' }).click()
+  await expect(page.locator('.seal-head')).toContainText('단골 도장을 받았어요')
+  await page.goto('/stamps')
+  await expect(page.locator('.seal-grid li.on')).toHaveCount(2)
+})
+
 test('마이페이지에서 로그아웃한다', async ({ page, signIn }) => {
   await signIn()
   await page.goto('/mypage')
@@ -98,4 +118,138 @@ test('손님이 메뉴와 가격을 알려 준다', async ({ page, signIn, db })
   await page.getByRole('button', { name: '알려 주기', exact: true }).click()
   await expect(page.locator('.rd-menu')).toContainText('11,000원확인 전')
   expect(db.called('tell_menu')).toEqual([{ p_store: 1, p_tips: [{ name: '소머리국밥', price: 11000 }] }])
+})
+
+test('손님이 영업시간과 쉬는 날을 눌러서 알려 준다', async ({ page, signIn, db }) => {
+  await signIn()
+  const facts = { hour_tips: {}, hour_oks: {}, my_hours: null }
+  db.rpc.store_board = () => ({ today: null, news: [], facts })
+  db.rpc.tell_hours = ({ p_hours, p_closed }) => {
+    facts.hour_tips = { hours: { value: p_hours, people: 1 }, closed: { value: p_closed, people: 1 } }
+    facts.my_hours = { hours: p_hours, closed: p_closed }
+  }
+  await page.goto('/r/1')
+  await page.getByRole('button', { name: /영업시간을 알려 주세요/ }).click()
+  const sheet = page.getByRole('dialog', { name: /몇 시|쉬는 날/ })
+  await sheet.getByRole('button', { name: '11:00' }).click()
+  await sheet.getByRole('button', { name: '21:00' }).click()
+  await sheet.getByRole('button', { name: '월요일' }).click()
+  await sheet.getByRole('button', { name: '알려 주기' }).click()
+  await expect(page.getByText('매주 월요일')).toBeVisible()
+  expect(db.called('tell_hours')).toEqual([{ p_store: 1, p_hours: '11:00~21:00', p_closed: '1' }])
+})
+
+test('저장한 식당과 상세에 행사가 보인다', async ({ page, signIn, db }) => {
+  await signIn()
+  const [store] = db.tables.restaurants
+  const today = new Date().toLocaleDateString('sv-SE', { timeZone: 'Asia/Seoul' })
+  const event = { id: 'e1', kind: 'price', menu: '갈치조림', regular: 15000, price: 13000, extra: null, days: 'weekday', from: '13:30', to: '15:00', until: '2027-01-10', note: '포장은 빼요' }
+  db.rpc.stores_with_events = () => ({ [store.id]: event })
+  db.rpc.store_events_now = () => [event]
+  db.rpc.my_stamps = () => ({ today, keeper: false, saved: [{ ...store, kind: 'regular', shown: true }], places: [], recent: [], together: [] })
+  await page.goto('/saved')
+  await expect(page.getByText('갈치조림 13,000원 · 평일 13:30~15:00 · 1월 10일까지')).toBeVisible()
+  await page.getByRole('button', { name: new RegExp(store.store_name) }).first().click()
+  await expect(page.getByText('사장님이 알린 행사')).toBeVisible()
+  await expect(page.getByText('평소 15,000원')).toBeVisible()
+})
+
+test('사장님이 재고를 세고 직원을 더하고 매출을 적는다', async ({ page, signIn, db }) => {
+  await signIn({ user_type: 'owner' })
+  db.tables.restaurants[1].owner_id = ME
+  db.tables.owner_verifications = [{ id: 'v1', restaurant_id: 2, owner_id: ME, status: 'approved', updated_at: ago(1) }]
+  db.rpc.save_owner_stock = () => null
+  db.rpc.save_owner_staff = () => null
+  db.rpc.save_owner_entry = () => null
+  db.rpc.save_owner_event = () => null
+  db.rpc.save_owner_mark = () => null
+  const open = async (group, name) => {
+    const link = page.locator('.admin-menu a', { hasText: name })
+    await expect(link).toBeAttached()
+    if (!(await link.isVisible())) await page.locator('.admin-groups a', { hasText: group }).click() // 휴대폰은 묶음을 먼저 고른다
+    await link.click()
+  }
+  await page.goto('/owner')
+
+  await open('발주', '재고')
+  await page.getByRole('textbox', { name: '품목 이름' }).fill('쌀')
+  await page.getByRole('textbox', { name: '단위' }).fill('20kg 포')
+  await page.getByRole('button', { name: '더하기', exact: true }).click()
+  await page.getByRole('textbox', { name: '쌀 남은 수량 (포)' }).fill('2')
+  await page.getByRole('button', { name: '재고 저장' }).click()
+  await expect.poll(() => db.called('save_owner_stock')[0]?.p_items).toEqual([{ name: '쌀', unit: '20kg 포', qty: 2, low: 1 }])
+
+  await open('직원', '직원 현황')
+  await page.getByRole('button', { name: '직원 더하기' }).first().click()
+  await page.getByRole('textbox', { name: '이름 또는 부르는 이름' }).fill('민지')
+  await page.getByRole('textbox', { name: '한 시간에 주는 돈(원)' }).fill('10000')
+  await expect(page.getByText(/최저임금 .*보다 적어요/)).toBeVisible()
+  await page.getByRole('textbox', { name: '한 시간에 주는 돈(원)' }).fill('11000')
+  db.rpc.my_store_team = () => ({ staff: [{ id: 's1', name: '민지', role: '', payType: 'hour', pay: 11000, rest: 0 }], shifts: [], pays: [], stock: [], ledger: [] })
+  await page.getByRole('button', { name: '저장하기' }).click()
+  await expect.poll(() => db.called('save_owner_staff')[0]?.p_data).toMatchObject({ name: '민지', payType: 'hour', pay: 11000 })
+
+  await expect(page.locator('.sup-row', { hasText: '민지' })).toBeVisible()
+  await open('직원', '근태 달력')
+  await page.getByRole('button', { name: '병가', exact: true }).click()
+  await expect.poll(() => db.called('save_owner_mark')[0]).toMatchObject({ p_staff: 's1', p_kind: 'sick' })
+
+  await open('개인', '내 일정')
+  await page.getByRole('textbox', { name: '할 일' }).fill('세무 상담')
+  await page.getByRole('button', { name: '일정 적기' }).click()
+  await expect.poll(() => db.called('save_owner_event')[0]).toMatchObject({ p_title: '세무 상담', p_at: null })
+
+  await open('가계부', '매출·지출 적기')
+  await page.getByRole('textbox', { name: '카드(원)' }).fill('350000')
+  await page.getByRole('button', { name: '적기', exact: true }).click()
+  await expect.poll(() => db.called('save_owner_entry')[0]).toMatchObject({ p_category: 'card', p_amount: 350000 })
+})
+
+test('사장님이 우리 지역 지원사업을 보고 숨긴다', async ({ page, signIn, db }) => {
+  await signIn({ user_type: 'owner' })
+  db.tables.restaurants[1].owner_id = ME
+  db.tables.owner_verifications = [{ id: 'v1', restaurant_id: 2, owner_id: ME, status: 'approved', updated_at: ago(1) }]
+  const row = { org: '중소벤처기업부', sido: null, sigungu: null, field: '고용·창업', summary: '요약', target: '소상공인', due_text: '상시신청', due_end: null, url: 'https://plus.gov.kr/a', checked: '2026-01-01' }
+  db.rpc.open_support_programs = () => [{ ...row, id: 'a', name: '노란우산 장려금' }]
+  await page.goto('/owner')
+  await page.getByRole('button', { name: '로그아웃' }).waitFor({ state: 'attached' })
+  await page.evaluate(() => history.pushState({ usr: { view: 'support' }, key: 'sp' }, ''))
+  await page.reload()
+  await expect(page.getByText('노란우산 장려금')).toBeVisible()
+  await page.getByRole('button', { name: '관심 없어요' }).click()
+  await expect(page.getByText('노란우산 장려금')).toBeHidden()
+  await page.getByRole('button', { name: '숨긴 1건 다시 보기' }).click()
+  await expect(page.getByText('노란우산 장려금')).toBeVisible()
+})
+
+test('사장님이 말로 적고 확인해서 저장한다', async ({ page, signIn, db }) => {
+  await signIn({ user_type: 'owner' })
+  db.tables.restaurants[1].owner_id = ME
+  db.tables.owner_verifications = [{ id: 'v1', restaurant_id: 2, owner_id: ME, status: 'approved', updated_at: ago(1) }]
+  db.rpc.my_store_team = () => ({
+    staff: [{ id: 's1', name: '민수', role: '홀', payType: 'hour', pay: 11000, start: '10:00', end: '16:00', rest: 30, contract: true, healthDue: null, leftOn: null }],
+    shifts: [], pays: [], stock: [], ledger: [],
+  })
+  db.rpc.save_supply_order = () => null
+  db.rpc.save_owner_shift = () => null
+  db.rpc.delete_supply_order = () => null
+  db.rpc.delete_owner_shift = () => null
+  db.rpc.save_owner_event = () => null
+  db.rpc.delete_owner_event = () => null
+
+  await page.goto('/owner')
+  await page.getByRole('button', { name: '말로 적기' }).click()
+  await page.getByRole('textbox', { name: '적을 말' }).fill('양파 두 망 3만 원에 샀고, 민수는 오늘 11시에 나왔어. 냉장고 문 고쳐야 해.')
+  await page.getByRole('button', { name: '나눠 적기' }).click()
+  await expect(page.getByText('1망 15,000원으로 적어요')).toBeVisible()
+  await expect(page.getByText('“냉장고 문 고쳐야 해”')).toBeVisible()
+  expect(db.called('save_supply_order')).toHaveLength(0) // 누르기 전에는 저장하지 않는다
+  await page.getByRole('button', { name: '3건 저장하기' }).click()
+  await expect.poll(() => db.called('save_supply_order')[0]?.p_items).toEqual([{ name: '양파', unit: '망', qty: 2, place: null, price: 15000 }])
+  await expect.poll(() => db.called('save_owner_shift')[0]).toMatchObject({ p_staff: 's1', p_start: '11:00', p_end: '16:00', p_break: 30 })
+  await expect.poll(() => db.called('save_owner_event')[0]).toMatchObject({ p_title: '냉장고 문 고쳐야 해', p_at: null })
+  await page.getByRole('button', { name: '방금 저장한 것 되돌리기' }).click()
+  await expect.poll(() => db.called('delete_supply_order')).toHaveLength(1)
+  await expect.poll(() => db.called('delete_owner_shift')).toHaveLength(1)
+  await expect.poll(() => db.called('delete_owner_event')).toHaveLength(1)
 })

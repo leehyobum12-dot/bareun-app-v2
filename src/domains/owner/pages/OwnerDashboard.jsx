@@ -1,33 +1,54 @@
 // src/domains/owner/pages/OwnerDashboard.jsx
 
-import { useEffect } from 'react'
+import { lazy, Suspense, useEffect } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import MobileFrame from '@/shared/ui/MobileFrame'
 import Button from '@/shared/ui/Button'
 import Icon from '@/shared/ui/Icon'
 import EmptyState from '@/shared/ui/EmptyState'
+import { ListWait, PageWait } from '@/shared/ui/loading/Loading'
 import { useAuth } from '@/domains/auth'
 import { useToast } from '@/shared/ui/ToastProvider'
 import { OwnerApi } from '../api/owner.api'
 import OwnerLayout from '../components/OwnerLayout'
 import OwnerHome from './OwnerHome'
 import StoreSearch from './StoreSearch'
-import StoreRegistration from './StoreRegistration'
-import MenuManager from './MenuManager'
-import StoreEdit from './StoreEdit'
-import SupplyOrder from './SupplyOrder'
-import { SupplyHistory, SupplyItem } from './SupplyHistory'
-import SupplyPrices from './SupplyPrices'
 import { useSupply } from '../hooks/useSupply'
-import StoreTell from './StoreTell'
-import OwnerDates, { OwnerDateForm } from './OwnerDates'
-import MenuNotes, { MenuNoteForm } from './MenuNotes'
 import { useDesk } from '../hooks/useDesk'
+import { useCalendar, useTeam } from '../hooks/useTeam'
 import { urgentDates } from '../lib/ownerDates'
 import { todayKst } from '@/shared/utils/day'
 import './owner.css'
 import { useConfirm } from '@/shared/ui/ConfirmProvider'
+
+// 첫 화면(한눈에 보기, 가게 찾기)만 바로 받고, 나머지는 그 메뉴를 열 때 받는다
+const part = (load, name) => lazy(() => load().then((all) => ({ default: all[name] })))
+const StoreRegistration = lazy(() => import('./StoreRegistration'))
+const MenuManager = lazy(() => import('./MenuManager'))
+const StoreEdit = lazy(() => import('./StoreEdit'))
+const SupplyOrder = lazy(() => import('./SupplyOrder'))
+const SupplyPrices = lazy(() => import('./SupplyPrices'))
+const StoreTell = lazy(() => import('./StoreTell'))
+const Say = lazy(() => import('./Say'))
+const Attendance = lazy(() => import('./Attendance'))
+const Schedule = lazy(() => import('./Schedule'))
+const Stock = lazy(() => import('./Stock'))
+const SupportPrograms = lazy(() => import('./SupportPrograms'))
+const SupplyHistory = part(() => import('./SupplyHistory'), 'SupplyHistory')
+const SupplyItem = part(() => import('./SupplyHistory'), 'SupplyItem')
+const OwnerDates = lazy(() => import('./OwnerDates'))
+const OwnerDateForm = part(() => import('./OwnerDates'), 'OwnerDateForm')
+const MenuNotes = lazy(() => import('./MenuNotes'))
+const MenuNoteForm = part(() => import('./MenuNotes'), 'MenuNoteForm')
+const StaffBoard = lazy(() => import('./Staff'))
+const StaffForm = part(() => import('./Staff'), 'StaffForm')
+const Staffer = part(() => import('./Staff'), 'Staffer')
+const MoneyBoard = lazy(() => import('./Ledger'))
+const LedgerEntries = part(() => import('./Ledger'), 'LedgerEntries')
+const MenuBoard = part(() => import('./Boards'), 'MenuBoard')
+const ShopBoard = part(() => import('./Boards'), 'ShopBoard')
+const SupplyBoard = part(() => import('./Boards'), 'SupplyBoard')
 
 export default function OwnerDashboard() {
   const confirm = useConfirm()
@@ -89,6 +110,8 @@ export default function OwnerDashboard() {
 
   const supply = useSupply(store?.id, Boolean(store) && !locked)
   const desk = useDesk(store?.id, Boolean(store) && !locked)
+  const team = useTeam(store?.id, Boolean(store) && !locked)
+  const calendar = useCalendar(store?.id, Boolean(store) && !locked)
 
   // [F-7] 연동 취소 (pending/rejected → owner_id 해제)
   const cancel = async () => {
@@ -113,7 +136,7 @@ export default function OwnerDashboard() {
     ['owner', 'restaurants', 'markers'].map((key) => queryClient.invalidateQueries({ queryKey: [key] }))
   )
 
-  if (storeLoading) return <MobileFrame><div className="ow-loading">정보를 불러오는 중…</div></MobileFrame>
+  if (storeLoading) return <PageWait side />
 
   // 조회에 실패했을 때 '가게 없음'으로 보이면 이미 있는 가게를 또 등록하게 된다
   if (storeError && !store)
@@ -142,11 +165,13 @@ export default function OwnerDashboard() {
 
   if (view === 'registration')
     return (
-      <StoreRegistration
-        initialData={store ?? nav?.claim ?? null}
-        onBack={goBack}
-        onDone={async () => { await invalidateOwner(); goHome() }}
-      />
+      <Suspense fallback={<PageWait />}>
+        <StoreRegistration
+          initialData={store ?? nav?.claim ?? null}
+          onBack={goBack}
+          onDone={async () => { await invalidateOwner(); goHome() }}
+        />
+      </Suspense>
     )
 
   const banner = (
@@ -195,7 +220,7 @@ export default function OwnerDashboard() {
     </>
   )
 
-  const loading = <div className="ow-loading">정보를 불러오는 중…</div>
+  const loading = <ListWait className="admin-page" />
   const checking = !status && !statusError
   const page = () => {
     if (checking) return loading
@@ -233,6 +258,50 @@ export default function OwnerDashboard() {
         : <MenuNotes store={store} desk={desk} bought={supply.items} onNew={() => openSupply('menu-note')} onEdit={(id) => openSupply('menu-note', id)} />
     }
 
+    // 사장님 일정과 직원 근태 달력
+    if (['schedule', 'attendance'].includes(view) && !locked) {
+      if (team.isLoading || calendar.isLoading || desk.isLoading) return loading
+      if (team.isError || calendar.isError || desk.isError) {
+        return (
+          <div className="admin-page"><EmptyState title="불러오지 못했어요" description="네트워크 연결을 확인하고 다시 시도해 주세요."
+            actionLabel="다시 시도" onAction={() => { team.refetch(); calendar.refetch(); desk.refetch() }} /></div>
+        )
+      }
+      if (view === 'schedule') return <Schedule store={store} calendar={calendar} desk={desk} onDate={(id) => openSupply('date', id)} />
+      return <Attendance store={store} team={team} calendar={calendar} onNew={() => openSupply('staff-edit')} />
+    }
+
+    // 지원사업. 직원 수를 함께 보여 줘 직원 기록을 다 불러온 뒤에 연다
+    if (view === 'support' && !locked) {
+      if (team.isLoading) return loading
+      return <SupportPrograms store={store} staff={team.isError ? null : team.staff} onOpen={openSupply} />
+    }
+
+    // 직원, 재고, 가계부, 분야별 현황판. 다 불러온 뒤에 연다
+    if (['say', 'supply', 'stock', 'menuboard', 'staff', 'staffer', 'staff-edit', 'money', 'ledger', 'shop'].includes(view) && !locked) {
+      if (team.isLoading || supply.isLoading || desk.isLoading) return loading
+      if (team.isError || supply.isError || desk.isError) {
+        return (
+          <div className="admin-page"><EmptyState title="불러오지 못했어요" description="네트워크 연결을 확인하고 다시 시도해 주세요."
+            actionLabel="다시 시도" onAction={() => { team.refetch(); supply.refetch(); desk.refetch() }} /></div>
+        )
+      }
+      const person = team.staff.find((p) => p.id === nav.target)
+      if (view === 'say') return <Say store={store} supply={supply} team={team} />
+      if (view === 'supply') return <SupplyBoard supply={supply} team={team} onOpen={openSupply} />
+      if (view === 'stock') return <Stock store={store} supply={supply} team={team} onOrder={() => openSupply('order')} />
+      if (view === 'menuboard') return <MenuBoard supply={supply} desk={desk} onOpen={openSupply} />
+      if (view === 'shop') return <ShopBoard store={store} desk={desk} onOpen={openSupply} />
+      if (view === 'money') return <MoneyBoard team={team} supply={supply} onWrite={() => openSupply('ledger')} />
+      if (view === 'ledger') return <LedgerEntries store={store} team={team} />
+      if (view === 'staffer' && person) return <Staffer key={person.id} store={store} person={person} team={team} onBack={goBack} onEdit={() => openSupply('staff-edit', person.id)} />
+      if (view === 'staff-edit' && (person || !nav.target)) {
+        return <StaffForm key={nav.target ?? 'new'} store={store} person={person} onBack={goBack}
+          onSaved={(removed) => (removed ? navigate('/owner', { state: { view: 'staff' }, replace: true }) : goBack())} />
+      }
+      return <StaffBoard team={team} onNew={() => openSupply('staff-edit')} onOpen={(id) => openSupply('staffer', id)} />
+    }
+
     // 발주 화면. 주소만 남기고 새로고침해도 기록을 다 불러온 뒤에 연다
     if (['order', 'orders', 'item', 'prices'].includes(view) && !locked) {
       if (supply.isLoading) return loading
@@ -248,9 +317,11 @@ export default function OwnerDashboard() {
           onOrder={(id) => openSupply('order', id)} onItem={(key) => openSupply('item', key)} />
       )
     }
-    return <OwnerHome store={store} supply={supply} desk={desk} locked={locked} banner={banner} onOpen={openSupply} />
+    return <OwnerHome store={store} supply={supply} desk={desk} team={team} calendar={calendar} locked={locked} banner={banner} onOpen={openSupply} />
   }
 
   // 지난 발주를 고치는 화면은 '발주 내역' 메뉴에 든다
-  return <OwnerLayout view={view === 'order' && target ? 'orders' : view} locked={locked && !checking} urgent={urgentDates(desk.dates, todayKst()).length}>{page()}</OwnerLayout>
+  return <OwnerLayout view={view === 'order' && target ? 'orders' : view} locked={locked && !checking} urgent={urgentDates(desk.dates, todayKst()).length}>
+      <Suspense key={view} fallback={loading}>{page()}</Suspense>
+    </OwnerLayout>
 }

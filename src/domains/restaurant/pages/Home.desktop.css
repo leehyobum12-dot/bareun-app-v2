@@ -191,6 +191,11 @@
     flex: 1;
     min-width: 0;
   }
+  .d-links .rd-share-said {
+    grid-column: 1 / -1;
+    margin: 0;
+    font-size: var(--text-sm);
+  }
   .d-links .icon {
     flex: none;
     color: var(--ink-500);
@@ -263,5 +268,35 @@
   }
   .home--split .r-card-btn {
     margin-left: auto;
+  }
+}
+
+/* ── 기다리는 동안 ── */
+@media (min-width: 1024px) {
+  .map-wait {
+    padding: 24px;
+  }
+  .d-card-wait .wait-dot {
+    position: absolute;
+    top: 16px;
+    right: 16px;
+    width: 72px;
+    height: 72px;
+  }
+  .d-card-wait .wait-text {
+    flex: none;
+    padding-right: 96px;
+  }
+  .d-wait {
+    display: grid;
+    gap: 16px;
+    padding: 24px;
+  }
+  .d-wait .wait-dot {
+    width: 104px;
+    height: 104px;
+  }
+  .d-wait-row {
+    height: 72px;
   }
 }

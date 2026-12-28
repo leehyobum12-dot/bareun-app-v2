@@ -16,6 +16,7 @@ import MenuTips from '../components/MenuTips'
 import LogList from '../components/LogList'
 import StoreState from '../components/StoreState'
 import { Card } from '../components/UsageParts'
+import { eventLine } from '@/shared/utils/storeEvent'
 import { AdminApi } from '../api/admin.api'
 import { timeLabel } from '../lib/usageFormat'
 import '@/domains/owner/pages/owner.css'
@@ -205,6 +206,42 @@ function NewsCard({ storeId }) {
   )
 }
 
+/** 사장님이 올린 행사. 소식처럼 문제가 있는 것만 숨긴다 */
+function EventsCard({ storeId }) {
+  const confirm = useConfirm()
+  const toast = useToast()
+  const queryClient = useQueryClient()
+  const [busy, setBusy] = useState(false)
+  const { data = [] } = useQuery({ queryKey: ['admin', 'events', storeId], queryFn: () => AdminApi.getStoreEvents(storeId) })
+  if (!data.length) return null
+  const toggle = async (e) => {
+    if (!e.hidden && !(await confirm('이 행사를 손님 화면에서 숨길까요?\n\n사장님 화면에는 숨겨졌다고 보여요.', { confirmLabel: '숨기기' }))) return
+    setBusy(true)
+    try {
+      await AdminApi.hideEvent(e.id, !e.hidden)
+      toast.success(e.hidden ? '다시 보이게 했습니다.' : '행사를 숨겼습니다.')
+      await Promise.all([['admin'], ['store-board']].map((queryKey) => queryClient.invalidateQueries({ queryKey })))
+    } catch (err) {
+      toast.error(err.message)
+    } finally {
+      setBusy(false)
+    }
+  }
+  return (
+    <Card title="사장님 행사" sub="최근 20개">
+      <ul className="status-list">
+        {data.map((e) => (
+          <li key={e.id}>
+            <div><strong>{e.hidden ? '숨김' : '보임'}</strong><small>{timeLabel(e.at)}</small></div>
+            <p className="tool-body">{eventLine(e)}{e.note && ` · 조건: ${e.note}`}</p>
+            <Button size="sm" variant="ghost" disabled={busy} onClick={() => toggle(e)}>{e.hidden ? '다시 보이게 하기' : '숨기기'}</Button>
+          </li>
+        ))}
+      </ul>
+    </Card>
+  )
+}
+
 export default function AdminPlace() {
   const confirm = useConfirm()
   const { storeId } = useParams()
@@ -278,6 +315,7 @@ export default function AdminPlace() {
               </Card>
             )}
             <NewsCard storeId={store.id} />
+            <EventsCard storeId={store.id} />
             <MenuTips storeId={store.id} />
             <Card title="정보 고치기"><EditForm key={dataUpdatedAt} store={store} owned={data.owned} onSaved={reload} /></Card>
             <Card title="이 식당의 작업 기록"><LogList store={store.id} /></Card>

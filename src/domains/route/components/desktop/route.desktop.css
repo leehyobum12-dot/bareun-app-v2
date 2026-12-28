@@ -1,0 +1,25 @@
+/* PC 길찾기의 배치. 자리와 폭은 가게 상세(.rd-overlay)와 같다. 휴대폰에는 영향을 주지 않는다 */
+@media (min-width: 1024px) {
+  .rt-panel .rt-head {
+    padding: 12px 24px;
+    border-bottom: 1px solid var(--line);
+  }
+  .rt-panel .rt-top {
+    display: grid;
+    gap: 12px;
+    padding: 20px 24px 16px;
+    border-bottom: 1px solid var(--line);
+  }
+  .rt-panel .rt-places {
+    max-height: 40vh; /* 노트북에서도 아래 단추가 밀려나지 않게 */
+  }
+  .rt-panel .rt-more {
+    flex: 1;
+    min-height: 0;
+    padding: 8px 24px 24px;
+    overflow-y: auto;
+  }
+  .rt-panel .rd-actions {
+    grid-template-columns: 1fr;
+  }
+}

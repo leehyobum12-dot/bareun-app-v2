@@ -26,6 +26,15 @@ const stores = () => [
   store(4, '서귀밥상', { sigungu: '서귀포시', region: '서귀포시 성산읍', si: '서귀포시', emd: '성산읍', road_name: '제주특별자치도 서귀포시 성산읍 성산로 4', lat: 33.43, lng: 126.91 }),
 ]
 
+const BUS = {
+  stops: { stops: [
+    { city: '39', id: 'JEB1', name: '애월항', number: null, lat: 33.4625, lng: 126.3325, meters: 72 },
+    { city: '39', id: 'JEB2', name: '애월리사무소', number: null, lat: 33.4631, lng: 126.3301, meters: 214 },
+  ] },
+  arrivals: { arrivals: [{ route: 'R202', number: '202', kind: '간선버스', seconds: 420, stops: 4, low: true }] },
+  buses: { buses: [{ id: '제주1', order: 10, stop: '하귀', lat: 33.47, lng: 126.34 }] },
+}
+
 /** 고른 조건에 맞는 줄. 앱이 식당을 받을 때 쓰는 조건만 안다 */
 function pick(rows, url) {
   const search = decodeURIComponent(url.search)
@@ -56,11 +65,13 @@ function newServer() {
     tables: { restaurants: stores(), profiles: [], user_health: [], owner_verifications: [], notifications: [], device_tokens: [], ai_chat_consents: [], standard_food_db: [] },
     rpc: {
       store_regions: () => regions(db.tables.restaurants),
-      app_state: () => ({ off: {}, notices: [] }), stores_off_today: () => ({}), store_board: () => ({ today: null, news: [] }),
+      app_state: () => ({ off: {}, notices: [] }), stores_off_today: () => ({}), store_board: () => ({ today: null, news: [] }), store_events_now: () => [], stores_with_events: () => ({}), my_store_events: () => [],
       record_usage: () => null, record_health: () => null, local_list: () => [], my_feedback: () => [],
       my_stamps: () => ({ today: new Date().toISOString().slice(0, 10), keeper: false, saved: [], places: [], recent: [], together: [] }),
       my_store_desk: () => ({ today: null, news: [], dates: [], menus: [] }), my_supply_orders: () => [], recent_market_prices: () => [], recent_retail_prices: () => [],
-      admin_menu_tips: () => [],
+      admin_menu_tips: () => [], admin_hour_tips: () => [], open_support_programs: () => [],
+      my_store_team: () => ({ staff: [], shifts: [], pays: [], stock: [], ledger: [] }),
+      my_store_calendar: () => ({ marks: [], events: [] }),
     },
     called: (name) => db.calls.filter((c) => c.name === name).map((c) => c.body),
   }
@@ -84,7 +95,7 @@ async function answer(route, db) {
 
   if (area === 'auth') return name === 'logout' ? route.fulfill({ status: 204, headers: CORS }) : send(db.user)
   if (area === 'storage') return send(url.pathname.includes('/sign/') ? { signedURL: '/object/sign/x?token=1' } : { Key: 'k', path: 'x', Id: '1' })
-  if (area === 'functions') return send({ success: true })
+  if (area === 'functions') return send(name === 'bus' ? BUS[body?.action] ?? {} : { success: true })
   if (rest[0] === 'rpc') {
     if (db.rpc[name]) return send((await db.rpc[name](body ?? {})) ?? null)
     db.unknown.add(`rpc ${name}`)
@@ -125,6 +136,7 @@ export const test = base.extend({
       new URL(route.request().url()).origin === SERVER ? answer(route, db) : route.abort()) // 글꼴 같은 바깥 자료는 받지 않는다
     await context.addInitScript(() => {
       localStorage.lang ??= 'ko'
+      localStorage['intro-seen'] ??= '1'
       localStorage['home-scope'] ??= JSON.stringify({ scope: { kind: 'region', province: '제주특별자치도', sigungu: null }, recent: [] })
     })
     await run(db)
@@ -156,9 +168,17 @@ export const test = base.extend({
   },
 })
 
-/** 휴대폰 홈은 지도가 먼저 보이고 목록은 접혀 있다 */
-export async function openList(page) {
+/** 휴대폰 홈은 밥상에서 음식을 먼저 묻는다. 고르지 않고 지도로 들어간다 */
+export async function openMap(page) {
   await page.locator('.home').waitFor()
+  const all = page.getByRole('button', { name: '지도 보기' }).and(page.locator('.m-table-all'))
+  if (await all.count()) await all.click()
+}
+/** 지도가 먼저 보이고 목록은 접혀 있다 */
+export async function openList(page) {
+  await openMap(page)
+  // 밥상에서 넘어온 직후에는 목록이 아직 없을 수 있다. 기다리지 않으면 접힌 채로 지나간다
+  if (page.viewportSize().width < 1024) await page.locator('.sheet-toggle').waitFor()
   const closed = page.locator('.sheet-toggle[aria-expanded=false]')
   if (await closed.count()) await closed.click()
 }

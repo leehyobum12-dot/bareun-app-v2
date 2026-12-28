@@ -28,3 +28,19 @@
 @media(min-width:1024px){
   .mt-sheet{max-width:440px;padding:24px;border-radius:var(--r-lg);box-shadow:var(--shadow-3);animation-name:dialog-in;animation-duration:var(--dur-base)}
 }
+
+/* 영업시간과 쉬는 날을 눌러서 알려 주기 */
+.ht-actions{grid-template-columns:minmax(max-content,1fr) 2fr}
+.ht-step{display:flex;justify-content:space-between;gap:12px;margin:0 0 4px;font-size:var(--text-sm);color:var(--ink-500)}
+.ht-step span{flex:none;font-variant-numeric:tabular-nums}
+.ht-times{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.ht-days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+.ht-chip{min-height:var(--touch-md);padding:0 4px;border:0;border-radius:var(--r-md);background:var(--neutral-100);color:var(--ink-900);font-size:var(--text-sm);font-weight:700;font-variant-numeric:tabular-nums}
+.ht-chip.on{background:var(--brand-600);color:var(--on-color)}
+.ht-wide{display:block;width:100%;margin-top:8px}
+.ht-other{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:12px;font-size:var(--text-sm);font-weight:600}
+.ht-other .input{width:160px}
+.rd-row dd small.ht-inline{display:inline-block;margin:0 0 0 6px;vertical-align:1px}
+.rd-row dd .ht-check{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+.ht-check button,.ht-tell{display:inline-flex;align-items:center;gap:4px;min-height:var(--touch-sm);padding:0 14px;border:0;border-radius:999px;background:var(--brand-50);color:var(--brand-700);font-size:var(--text-sm);font-weight:700}
+.ht-tell{width:fit-content;margin-top:6px}

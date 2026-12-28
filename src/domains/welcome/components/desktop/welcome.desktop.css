@@ -1,0 +1,144 @@
+/* PC의 앱 소개. 핸드폰은 mobile/welcome.mobile.css에서 고친다 */
+.wd {
+  display: flex;
+  flex-direction: column;
+  max-width: 1440px;
+  min-height: 100dvh;
+  margin: 0 auto;
+  padding: 0 48px 16px;
+}
+.wd-head {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  height: 80px;
+}
+.wd-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  font-size: var(--text-xl);
+  font-weight: 700;
+  letter-spacing: -.02em;
+}
+.wd-hero {
+  display: grid;
+  flex: 1;
+  grid-template-columns: minmax(400px, 5fr) 7fr;
+  gap: 56px;
+  max-height: 720px;
+}
+.wd-copy {
+  align-self: center;
+  word-break: keep-all;
+}
+.wd h1 {
+  margin: 0;
+  font-size: calc(var(--text-3xl) * 1.6);
+  font-weight: 700;
+  letter-spacing: -.035em;
+  line-height: 1.2;
+  text-wrap: balance;
+}
+.wd-sub {
+  max-width: 26em;
+  margin: 16px 0 0;
+  color: var(--ink-700);
+  font-size: var(--text-lg);
+}
+.wd-count {
+  min-height: 1.6em; /* 식당 수가 늦게 와도 아래가 밀리지 않게 */
+  margin: 8px 0 20px;
+  color: var(--brand-600);
+  font-size: var(--text-lg);
+  font-weight: 700;
+}
+.wd-go {
+  padding-inline: 32px;
+}
+.wd-end {
+  align-self: center;
+  margin-bottom: 40px;
+}
+.wd-login {
+  max-width: 480px;
+  margin-top: 28px;
+  padding-top: 20px;
+  border-top: 1px solid var(--line-strong);
+}
+.wd-login h2 {
+  margin: 0 0 12px;
+  color: var(--ink-700);
+  font-size: var(--text-sm);
+  font-weight: 600;
+}
+.wd-login .oauth-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); /* 좁은 PC에서는 긴 언어도 한 줄에 들어가게 위아래로 */
+  gap: 12px;
+}
+.wd-scene {
+  align-self: center;
+  aspect-ratio: 660 / 520; /* MapScene의 view와 같은 비율. 그림이 잘리지 않는다 */
+  overflow: hidden;
+  border-radius: var(--r-xl);
+}
+.wd-points {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 24px 32px;
+  margin: 24px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.wd-points li {
+  display: flex;
+  gap: 14px;
+  line-height: 1.5;
+  word-break: keep-all;
+}
+.wd-points .icon {
+  flex: none;
+  color: var(--brand-600);
+}
+.wd-points strong {
+  font-weight: 700;
+}
+/* 아래의 AI 소개로 내려가는 제목. 화살표는 아래를 가리킨다 */
+.wd-points button {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font-weight: inherit;
+  text-align: left;
+}
+.wd-points button .icon {
+  transform: rotate(90deg);
+}
+.wd-points p {
+  margin: 2px 0 0;
+  color: var(--ink-700);
+  font-size: var(--text-sm);
+}
+.wd .wc-legal {
+  display: flex;
+  gap: 8px;
+  margin: 12px 0 0 -8px;
+}
+.wd .wc-legal button {
+  min-height: var(--touch-sm);
+  padding: 0 8px;
+  border: 0;
+  background: none;
+  color: var(--ink-500);
+  font-size: var(--text-xs);
+  text-decoration: underline;
+}

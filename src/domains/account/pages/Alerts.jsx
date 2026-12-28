@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom'
 import EmptyState from '@/shared/ui/EmptyState'
 import Icon from '@/shared/ui/Icon'
 import MobileFrame from '@/shared/ui/MobileFrame'
+import { ListWait } from '@/shared/ui/loading/Loading'
 import { usePush } from '@/shared/hooks/usePush'
 import { locale, tr } from '@/core/i18n'
 import { useNotifications } from '../hooks/useNotifications'
@@ -34,7 +35,7 @@ export default function Alerts() {
         {isError && !list.length ? (
           <EmptyState title={tr('알림을 불러오지 못했어요.')} description={tr('인터넷 연결을 확인한 뒤 다시 시도해 주세요.')} actionLabel={tr('다시 시도')} onAction={() => refetch()} />
         ) : isLoading ? (
-          <p className="mp-wait" role="status">{tr('알림을 불러오는 중이에요.')}</p>
+          <ListWait className="mp-wait" />
         ) : list.length === 0 ? (
           <EmptyState title={tr('도착한 알림이 없어요.')} />
         ) : (

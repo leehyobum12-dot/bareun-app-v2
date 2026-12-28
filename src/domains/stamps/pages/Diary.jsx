@@ -2,6 +2,7 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import MobileFrame from '@/shared/ui/MobileFrame'
+import { ListWait } from '@/shared/ui/loading/Loading'
 import EmptyState from '@/shared/ui/EmptyState'
 import Dish from '@/shared/ui/Dish'
 import Icon from '@/shared/ui/Icon'
@@ -107,14 +108,14 @@ export default function Diary() {
         {isError && (!data || isPlaceholderData) ? (
           <EmptyState title={tr('기록을 불러오지 못했어요')} description={tr('인터넷 연결을 확인한 뒤 다시 시도해 주세요.')} actionLabel={tr('다시 시도')} onAction={() => refetch()} />
         ) : !data ? (
-          <p className="di-wait" role="status">{tr('불러오는 중이에요.')}</p>
+          <ListWait shape="month" className="di-load" />
         ) : !data.oldest ? (
           <EmptyState title={tr('첫 일기를 기다리고 있어요')} description={tr('식당에 다녀온 뒤 가게 상세에서 ‘다녀왔어요’를 누르면 그날의 일기가 생겨요.')} actionLabel={tr('새 식당 찾아보기')} onAction={() => navigate('/')} />
         ) : (
           <>
             {/* 달을 넘기는 동안 앞 달의 기록이 새 달의 칸에 섞이지 않게 비워 둔다 */}
             <Calendar month={shown} today={data.today} oldest={data.oldest} entries={isPlaceholderData ? [] : data.entries} onMonth={setMonth} />
-            {isPlaceholderData ? <p className="di-wait" role="status">{tr('불러오는 중이에요.')}</p> : (
+            {isPlaceholderData ? <ListWait className="di-load" /> : (
               <ol className="di-list">
                 {data.entries.map((e, i) => <Entry key={e.id} entry={e} first={data.entries[i - 1]?.on !== e.on} onOpen={(id) => navigate(`/r/${id}`, { state: { fromApp: true } })} onWrite={setWriting} />)}
               </ol>

@@ -3,11 +3,13 @@ import { useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import Button from '@/shared/ui/Button'
 import Dish from '@/shared/ui/Dish'
+import { useMediaQuery, WIDE_SCREEN } from '@/shared/hooks/useMediaQuery'
 import { useModalA11y } from '@/shared/hooks/useModalA11y'
 import { dayText } from '@/shared/utils/day'
 import { storeName, tr } from '@/core/i18n'
 import { useWriteDiary } from '../hooks/useDiary'
 import { feelings, MEMO_MAX } from '../lib/diary'
+import Seal from './mobile/Seal'
 import './diary.css'
 
 export default function DiarySheet({ entry, onClose, onRemove }) {
@@ -15,6 +17,7 @@ export default function DiarySheet({ entry, onClose, onRemove }) {
   const [memo, setMemo] = useState(entry.memo ?? '')
   const write = useWriteDiary(onClose)
   const cardRef = useRef(null)
+  const wide = useMediaQuery(WIDE_SCREEN)
   const changed = feeling !== (entry.feeling ?? null) || memo.trim() !== (entry.memo ?? '')
   useModalA11y(cardRef, onClose, { initialFocusRef: cardRef })
 
@@ -24,6 +27,7 @@ export default function DiarySheet({ entry, onClose, onRemove }) {
       <form className="di-sheet" ref={cardRef} tabIndex={-1} role="dialog" aria-modal="true" aria-labelledby="di-sheet-title"
         onClick={(e) => e.stopPropagation()}
         onSubmit={(e) => { e.preventDefault(); e.stopPropagation(); if (changed && !write.isPending) write.mutate({ id: entry.id, feeling, memo }) }}>
+        {entry.seal && !wide && <Seal className="seal-press" {...entry.seal} />}
         <h2 id="di-sheet-title">{tr('밥은 어땠어요?')}</h2>
         {/* 창 아래의 단추를 가리지 않게 도장 소식은 알림 대신 여기에 적는다 */}
         {entry.news && <p className="di-news" role="status">{entry.news}</p>}

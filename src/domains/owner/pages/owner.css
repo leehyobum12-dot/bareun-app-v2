@@ -655,7 +655,7 @@
 .ow-stack {
   display: contents;
 }
-.ow-main > .usage-tiles, .ow-stack > :is(.ow-supply, .ow-supply-wait, .ow-today, .desk-wait, .ow-soon) {
+.ow-main > .usage-tiles, .ow-stack > :is(.ow-supply, .ow-supply-wait, .ow-today, .desk-wait, .ow-soon, .ow-list) {
   order: -1;
 }
 .owner .usage-card > :is(.desk-dates, .sup-market) {

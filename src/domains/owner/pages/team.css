@@ -1,0 +1,74 @@
+/* 직원, 재고, 가계부 */
+.sup-tag.warn{background:var(--warn-100);color:var(--warn-600)}
+.sup-row .sup-tag{display:inline-block;margin:4px 6px 0 0}
+.field-label-like{margin:0;font-size:var(--text-sm);font-weight:700}
+.team-check{display:flex!important;align-items:center;gap:10px;min-height:var(--touch-sm);font-size:var(--text-base)}
+.team-check input{width:22px;height:22px;accent-color:var(--brand-600)}
+.team-form{display:grid;gap:12px;margin-top:12px}
+.team-form label{display:block;min-width:0}
+.team-note{margin:0;word-break:keep-all}
+.team-month{display:flex;align-items:center;justify-content:center;gap:16px}
+.team-month button{width:var(--touch-md);height:var(--touch-md);border:1.5px solid var(--line-strong);border-radius:50%;background:var(--surface);color:var(--ink-900);font-size:var(--text-xl)}
+.team-month button:disabled{color:var(--ink-100)}
+.team-month strong{min-width:7em;text-align:center}
+.team-list,.team-bars{margin:12px 0 0;padding:0;list-style:none}
+.team-list li{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line)}
+.team-list li > span{flex:1;min-width:0;overflow-wrap:anywhere}
+.team-list strong,.team-list small{display:block}
+.team-list small{font-size:var(--text-xs);color:var(--ink-500)}
+.team-list b{flex:none;font-variant-numeric:tabular-nums}
+.team-list button{display:grid;place-items:center;flex:none;width:44px;height:44px;margin-right:-10px;padding:0;border:0;background:none;color:var(--ink-500)}
+.team-plus{color:var(--safe-600)}
+.team-bars li + li{margin-top:12px}
+.team-bars div{display:flex;justify-content:space-between;gap:12px;font-size:var(--text-sm)}
+.team-bars small{margin-left:6px;color:var(--ink-500);font-size:var(--text-xs)}
+.team-bars b{flex:none;font-variant-numeric:tabular-nums}
+.team-bars i{display:block;height:8px;margin-top:4px;border-radius:4px;background:var(--brand-500)}
+.team-row-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:6px;font-size:var(--text-xs);color:var(--ink-500)}
+.team-row-foot p{margin:0;word-break:keep-all}
+.team-row-foot button{flex:none;min-height:var(--touch-sm);padding:0 4px;border:0;background:none;color:var(--ink-500);text-decoration:underline}
+@media (max-width:479px){
+  .owner .usage-tile{padding:14px}
+  .owner .usage-score strong{font-size:var(--text-xl)}
+  .owner .usage-score h2{word-break:keep-all}
+}
+.stock-main .field-hint{margin:0}
+@media (min-width:768px){
+  .owner .stock-main .ow-main > *{width:100%;max-width:680px}
+}
+@media (max-width:359px){
+  .owner .usage-tile{padding:12px}
+  .owner .usage-score strong{font-size:var(--text-lg)}
+  .owner .usage-score .icon{top:12px;right:12px}
+}
+/* 달력: 직원 근태와 사장님 일정 */
+.cal{padding:12px 8px}
+.cal-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:2px;margin-top:10px}
+.cal-week{padding:2px 0;text-align:center;font-size:var(--text-xs);color:var(--ink-500)}
+.cal-day{display:flex;flex-direction:column;align-items:stretch;gap:2px;min-width:0;min-height:64px;padding:3px 1px;border:1.5px solid transparent;border-radius:var(--r-sm);background:none;color:var(--ink-900);text-align:center}
+.cal-day b{font-size:var(--text-sm);line-height:1.4}
+.cal-day.sun b{color:var(--danger-600)}
+.cal-day.today b{align-self:center;min-width:22px;border-radius:999px;background:var(--brand-600);color:var(--surface)}
+.cal-day[aria-pressed="true"]{border-color:var(--ink-900)}
+.cal-day em{font-style:normal;font-size:var(--text-xs);color:var(--ink-500)}
+.cal-mark{display:block;overflow:hidden;white-space:nowrap;border-radius:4px;font-style:normal;font-size:var(--text-xs);line-height:1.5;background:var(--surface-warm);color:var(--ink-700)}
+.cal-mark.worked,.cal-mark.mine{background:var(--safe-100);color:var(--safe-600)}
+.cal-mark.leave,.cal-mark.work{background:var(--brand-50);color:var(--brand-700)}
+.cal-mark.sick,.cal-mark.due{background:var(--warn-100);color:var(--warn-600)}
+.cal-mark.absent{background:var(--danger-100);color:var(--danger-600)}
+.cal-people{margin:0;padding:0;list-style:none}
+.cal-person{padding:12px 0;border-top:1px solid var(--line)}
+.cal-person:first-child{border-top:0;padding-top:0}
+.cal-person p{margin:0 0 8px}
+.cal-person small{font-size:var(--text-xs);color:var(--ink-500)}
+.cal-shift{display:flex;align-items:center;justify-content:space-between;font-size:var(--text-sm)}
+.cal-shift button{display:grid;place-items:center;width:44px;height:44px;border:0;background:none;color:var(--ink-500)}
+.cal-time{display:flex;align-items:flex-end;gap:8px;margin-top:10px}
+.cal-time label{flex:1;min-width:0}
+@media (min-width:768px){
+  .cal-day{min-height:84px;padding:4px}
+}
+@media (max-width:359px){
+  .cal{padding-inline:4px}
+  .cal-mark{letter-spacing:-.05em}
+}

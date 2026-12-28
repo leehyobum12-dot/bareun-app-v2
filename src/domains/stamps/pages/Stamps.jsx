@@ -1,10 +1,13 @@
 // 내 밥도장 (/stamps): 내 등급, 이번 달 목표, 밥 일기로 가는 단추, 전문 뱃지, 모은 도장. 저장한 식당은 /saved
 import { useNavigate } from 'react-router-dom'
 import MobileFrame from '@/shared/ui/MobileFrame'
+import { ListWait } from '@/shared/ui/loading/Loading'
 import EmptyState from '@/shared/ui/EmptyState'
 import Dish from '@/shared/ui/Dish'
 import Icon from '@/shared/ui/Icon'
 import { useStamps } from '../hooks/useStamps'
+import { useMediaQuery, WIDE_SCREEN } from '@/shared/hooks/useMediaQuery'
+import Seal from '../components/mobile/Seal'
 import GradeCard from '../components/GradeCard'
 import { countStamps, gradeOf, GUIDE, guideBadges, MONTH_GOAL, monthGoal } from '../lib/stamps'
 import '../components/stamps.css'
@@ -24,12 +27,35 @@ function StampGrid({ list }) {
   )
 }
 
+/** 휴대폰의 도장. 받은 단계는 도장에 새긴 숟가락 개수로 보인다 */
+function SealGrid({ list, name }) {
+  return (
+    <ul className="seal-grid">
+      {list.map((s) => (
+        <li key={s.key} className={s.done ? 'on' : ''}>
+          <Seal name={name ?? s.key} level={s.level} on={s.done} />
+          <strong>{s.name}<span className="sr-only">{s.done ? tr(' 받음') : tr(' 아직 못 받음')}</span></strong>
+          <small>{s.text}</small>
+        </li>
+      ))}
+    </ul>
+  )
+}
+
 export default function Stamps() {
   const navigate = useNavigate()
   const { data, isError, refetch } = useStamps()
   const stamps = data && countStamps(data)
   const guides = data && guideBadges(data)
   const goal = data && monthGoal(data)
+  const wide = useMediaQuery(WIDE_SCREEN)
+  const collected = data && (
+    <section className="card">
+      <h2>{tr('모은 도장')}</h2>
+      {wide ? <StampGrid list={stamps.list} /> : <SealGrid list={stamps.list} />}
+      {!stamps.total && <p className="stamps-hint">{tr('식당에 다녀온 뒤 가게 상세에서 ‘다녀왔어요’를 누르면 첫 도장을 찍어 드려요.')}</p>}
+    </section>
+  )
 
   return (
     <MobileFrame as="main" wide>
@@ -42,10 +68,12 @@ export default function Stamps() {
         {isError && !data ? (
           <EmptyState title={tr('기록을 불러오지 못했어요')} description={tr('인터넷 연결을 확인한 뒤 다시 시도해 주세요.')} actionLabel={tr('다시 시도')} onAction={() => refetch()} />
         ) : !data ? (
-          <p className="stamps-wait" role="status">{tr('불러오는 중이에요.')}</p>
+          <ListWait shape="tiles" className="stamps-wait" />
         ) : (
           <>
-            <GradeCard grade={gradeOf(data)} />
+            <GradeCard grade={gradeOf(data)} marks={!wide} />
+            {/* 휴대폰은 모은 도장을 먼저 보여 준다 */}
+            {!wide && collected}
 
             <section className="card st-goal">
               <div>
@@ -55,8 +83,8 @@ export default function Stamps() {
                   {goal.months > 0 && tr(' 지금까지 {months}달 이뤘어요.', { months: goal.months })}
                 </p>
               </div>
-              <ol className="st-cells" aria-label={tr('{MONTH_GOAL}곳 가운데 {have}곳', { MONTH_GOAL, have: Math.min(goal.have, MONTH_GOAL) })}>
-                {Array.from({ length: MONTH_GOAL }, (_, i) => <li key={i} className={goal.have > i ? 'on' : ''}><i>{goal.have > i ? <Icon name="check" size={22} /> : i + 1}</i></li>)}
+              <ol className={wide ? 'st-cells' : 'seal-cells'} aria-label={tr('{MONTH_GOAL}곳 가운데 {have}곳', { MONTH_GOAL, have: Math.min(goal.have, MONTH_GOAL) })}>
+                {Array.from({ length: MONTH_GOAL }, (_, i) => <li key={i} className={goal.have > i ? 'on' : ''}>{wide ? <i>{goal.have > i ? <Icon name="check" size={22} /> : i + 1}</i> : <Seal name="first" on={goal.have > i} />}</li>)}
               </ol>
               {goal.have < MONTH_GOAL && <button type="button" className="st-find" onClick={() => navigate('/')}>{tr('새 식당 찾아보기')}</button>}
             </section>
@@ -75,15 +103,11 @@ export default function Stamps() {
 
             <section className="card st-guides">
               <h2>{tr('전문 뱃지 · 동네 길잡이')}</h2>
-              {guides.length > 0 && <StampGrid list={guides} />}
+              {guides.length > 0 && (wide ? <StampGrid list={guides} /> : <SealGrid list={guides} name="guide" />)}
               <p className="stamps-hint">{tr('한 동네에서 서로 다른 식당 {GUIDE}곳에 다녀오면 받아요. 같은 식당은 한 번만 세요.', { GUIDE: GUIDE.join(tr('곳, ')) })}</p>
             </section>
 
-            <section className="card">
-              <h2>{tr('모은 도장')}</h2>
-              <StampGrid list={stamps.list} />
-              {!stamps.total && <p className="stamps-hint">{tr('식당에 다녀온 뒤 가게 상세에서 ‘다녀왔어요’를 누르면 첫 도장을 찍어 드려요.')}</p>}
-            </section>
+            {wide && collected}
 
             <p className="stamps-note">{tr('저장과 기록은 나만 볼 수 있어요. 직접 누른 기록이라 방문을 확인한 것은 아니에요.')}</p>
           </>

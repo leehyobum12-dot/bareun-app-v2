@@ -5,12 +5,13 @@ const CLOSE_MS = 280 // tokens.css의 --dur-slow와 같게 둔다
 
 /*
  * - 처음 그려진 다음 프레임에 show=true → 슬라이드업 재생
+ * - opened: 이미 열려 있던 창을 이어받으면 처음부터 올라와 있다
  * - close(): 내려가는 애니메이션이 끝난 뒤 onClose를 한 번만 부른다
  * - 닫히는 도중 휴대폰 뒤로가기로 창이 먼저 사라지면 예약된 onClose를 취소한다
  *   (취소하지 않으면 뒤로가기가 두 번 실행되어 이전 화면까지 나가 버린다)
  */
-export function useSlideSheet(onClose) {
-  const [show, setShow] = useState(false)
+export function useSlideSheet(onClose, opened = false) {
+  const [show, setShow] = useState(opened)
   const timer = useRef(null)
   const onCloseRef = useRef(onClose)
   onCloseRef.current = onClose

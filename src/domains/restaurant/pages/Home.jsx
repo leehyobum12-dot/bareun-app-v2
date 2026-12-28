@@ -6,7 +6,6 @@ import MobileFrame from '@/shared/ui/MobileFrame';
 import BrandMark from '@/shared/ui/BrandMark';
 import Dish from '@/shared/ui/Dish';
 import EmptyState from '@/shared/ui/EmptyState';
-import { SkeletonCard } from '@/shared/ui/Skeleton';
 import Button from '@/shared/ui/Button';
 import { useToast } from '@/shared/ui/ToastProvider';
 import { useAuth } from '@/domains/auth';
@@ -49,7 +48,18 @@ import ListSheet, { HANDLE } from '../components/ListSheet';
 import RegionPicker from '../components/RegionPicker';
 import { ProvinceRows, WhereToEat, WidenNear } from '../components/ScopeCards';
 import RestaurantCard from '../components/RestaurantCard';
+import StoreCardWait from '../components/desktop/StoreCardWait';
 import StoreRow from '../components/mobile/StoreRow';
+import StoreRowWait from '../components/mobile/StoreRowWait';
+import FoodTable from '../components/mobile/FoodTable';
+import { useRoute } from '@/domains/route/hooks/useRoute';
+import { useStoreBus } from '@/domains/route/hooks/useStoreBus';
+import { useStopWalk } from '@/domains/route/hooks/useStopWalk';
+import { inRouteArea } from '@/domains/route/lib/areas';
+import RouteSheet from '@/domains/route/components/mobile/RouteSheet';
+import RoutePanel from '@/domains/route/components/desktop/RoutePanel';
+import DetailWait from '../components/DetailWait';
+import MapWait from '../components/MapWait';
 import RestaurantDetailModal from '../components/RestaurantDetailModal';
 import { isTranslated, locale, menuName, placeName, rich, searchKeyword, storeName, tr } from '@/core/i18n';
 
@@ -107,12 +117,16 @@ export default function Home() {
   const { mapPicks, clearMapPicks, setRegions: setChatRegions } = useChatStore();
 
   // [useState] 필터 외 UI 상태
+  // 손님이 가입 안내 띠를 닫으면 이 창에서는 다시 보이지 않고, 그 자리를 내용에 돌려준다
+  const [dockClosed, setDockClosed] = useState(() => sessionStorage.getItem('chat-dock-closed') === '1');
+  const closeDock = () => { sessionStorage.setItem('chat-dock-closed', '1'); setDockClosed(true); };
   const [area, setArea] = useState(null); // 손님이 지도를 움직인 뒤 보이는 식당 { ids, spot }. 전체를 보는 중이면 null
   const [view, setView] = useState(null); // 손님이 지도를 움직여 보고 있는 곳 { center, radius, zoom }
   const [pointed, setPointed] = useState(null); // PC 목록에서 마우스를 올리거나 고른 식당. 지도에서 그 핀을 키워 보여 준다
   const [cardLimit, setCardLimit] = useState(CARDS_STEP);
   const [fitKey, setFitKey] = useState(0);
   const [noMap, setNoMap] = useState(false); // 지도를 그릴 수 없는 기기
+  const [mapReady, setMapReady] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const sentinelRef = useRef(null);
   const [openDoc, setOpenDoc] = useState(null); // 처리방침이나 자료 출처 창
@@ -299,6 +313,10 @@ export default function Home() {
     enabled: validStoreId,
     initialData: () => list.cards.find(r => String(r.id) === storeId),
   });
+  // 누른 식당을 아직 받는 중이면 빈 창을 먼저 연다. 받은 뒤에는 그 창에 내용만 채워 다시 올라오지 않게 한다
+  const detailWaiting = validStoreId && detail === undefined && !detailFailed && !location.state?.route;
+  const waitedFor = useRef(null);
+  useEffect(() => { if (detailWaiting) waitedFor.current = storeId; else if (!storeId) waitedFor.current = null; }, [detailWaiting, storeId]);
   const detailMissing = Boolean(storeId) && (!validStoreId || detail === null);
   useEffect(() => {
     if (!detailMissing && !(storeId && detailFailed)) return;
@@ -353,24 +371,45 @@ export default function Home() {
   // chat: AI 대화도 한 칸으로 쌓는다. 대화에서 연 상세를 닫으면 대화로 돌아온다
   // 지역 고르는 창도 한 칸으로 쌓아, 휴대폰 뒤로가기로 창만 닫히게 한다
   const picking = Boolean(location.state?.pick) && !storeId;
-  const openPicker = (province) => { if (!picking) navigate('/', { state: { pick: true, province, fromApp: true } }); };
+  // browse: 휴대폰에서 음식을 골라 지도와 목록으로 들어간 상태. 한 칸으로 쌓아 뒤로가기로 밥상에 돌아온다
+  const browse = Boolean(location.state?.browse);
+  const openPicker = (province) => { if (!picking) navigate('/', { state: { pick: true, province, fromApp: true, browse } }); };
   const chatOff = useAppState().off.chat; // 관리자가 채팅을 꺼 두면 안내 글이 들어 있다
+  const dock = CHAT_ENABLED && !(dockClosed && !user && chatOff === undefined);
   const chatOpen = CHAT_ENABLED && chatOff === undefined && Boolean(user) && Boolean(location.state?.chat);
-  const openChat = () => { if (!chatOpen) navigate('/', { state: { chat: true, fromApp: true } }); };
+  const openChat = () => { if (!chatOpen) navigate('/', { state: { chat: true, fromApp: true, browse } }); };
   // 가입해야 쓰는 기능(MEMBER_FEATURES)을 눌렀을 때
   const join = (feature) => navigate('/login', { state: { feature } });
   const openDetail = (id) => {
     // 빠르게 두 번 누르면 같은 상세가 두 칸 쌓여 뒤로가기를 두 번 해야 한다
     if (window.location.pathname === `/r/${id}`) return;
     // PC는 상세를 연 채 지도에서 다른 식당을 누를 수 있다. 그때는 쌓지 않고 바꿔, 닫으면 바로 목록으로 돌아간다
-    navigate(`/r/${id}`, { replace: Boolean(storeId), state: { fromApp: !storeId || fromApp, chat: chatOpen } });
+    navigate(`/r/${id}`, { replace: Boolean(storeId), state: { fromApp: !storeId || fromApp, chat: chatOpen, browse } });
   };
   const closeSheet = () => (fromApp ? navigate(-1) : navigate('/', { replace: true }));
-  // 가게 위치만 카카오맵에 넘긴다. 경로는 카카오맵이 계산하고, 내 위치는 보내지 않는다
+  // 앱 안에서 길을 찾는다. 계산은 이 기기에서 하고 내 위치는 보내지 않는다
+  // 지도를 그릴 수 없는 기기에서는 가게 위치만 카카오맵에 넘긴다. 경로는 카카오맵이 계산한다
+  const openKakao = (r) => openDriveNavigation({ name: r.store_name, lat: r.lat, lng: r.lng });
   const openDirections = (r) => {
     recordAction('directions');
-    openDriveNavigation({ name: r.store_name, lat: r.lat, lng: r.lng });
+    if (noMap || !inRouteArea([r.lng, r.lat])) return openKakao(r);
+    navigate(`/r/${r.id}`, { state: { fromApp: true, route: true, chat: chatOpen, browse } });
   };
+  const routeStore = detail && validStoreId && location.state?.route && !noMap && detail.lat && detail.lng && inRouteArea([detail.lng, detail.lat]) ? detail : null;
+  const route = useRoute(routeStore);
+  const bus = useStoreBus(routeStore, route.mode === 'bus');
+  const stopWalk = useStopWalk(routeStore, bus.stop);
+  const [focused, setFocused] = useState(null); // 크게 보는 꺾는 곳의 순서
+  const focusStep = (i) => setFocused((now) => (now === i ? null : i)); // 다시 누르면 전체 경로로 돌아간다
+  const [covered, setCovered] = useState(0);    // 휴대폰에서 길찾기 칸이 가린 높이
+  useEffect(() => { setFocused(null); }, [routeStore?.id, route.steps]);
+  const mapRoute = useMemo(() => (routeStore ? {
+    store: routeStore, goal: [routeStore.lng, routeStore.lat], 
+    // 버스를 볼 때는 고른 정류장에서 가게까지 걷는 길을 그린다
+    ...(bus.map ? { start: bus.stop ? [bus.stop.lng, bus.stop.lat] : null, line: stopWalk?.line ?? null, mode: 'walk' } : { start: route.start?.at ?? null, line: route.route?.line ?? null, mode: route.mode }),
+    steps: route.steps, sights: route.sights, picking: route.picking, focus: focused === null || route.picking ? null : route.steps[focused]?.at ?? null,
+    bus: bus.map,
+  } : null), [routeStore, route.start, route.route, route.mode, route.steps, route.sights, route.picking, focused, bus.map, bus.stop, stopWalk]);
 
   const groups = useMemo(() => groupByProvince(index), [index]);
   const pickProvince = (group) => {
@@ -400,16 +439,39 @@ export default function Home() {
     : shownArea ? tr('이 지도에')
     : filters.avoidTags ? tr('건강 필터 식당') : tr('{place} 식당', { place: scopeName });
 
+  /*
+   * 휴대폰은 어디에서 먹을지 정한 뒤 무엇을 먹을지부터 묻는다 (밥상).
+   * 가게 링크로 바로 들어왔거나 AI 추천을 보는 중이거나 전국을 볼 때는 묻지 않는다
+   */
+  const choosing = !wide && Boolean(scope) && !nationwide && !browse && !mapPicks && !storeId;
+  const enter = (view, chosen = null) => {
+    showWhole();
+    setFood(chosen);
+    setViewMode(view);
+    navigate('/', { state: { browse: true, fromApp: true } });
+  };
+  // 밥상으로 돌아오면 고르던 조건을 비워 처음부터 다시 고르게 한다
+  useEffect(() => { if (choosing) reset(); }, [choosing, reset]);
+  // 밥상에서 연 AI가 식당을 추천하면, 대화를 닫은 뒤 그 지도를 이어서 보게 한다
+  const showPicks = !wide && Boolean(mapPicks) && !browse && !storeId && !chatOpen && !picking;
+  useEffect(() => { if (showPicks) navigate('/', { replace: true, state: { browse: true, fromApp } }); }, [showPicks, fromApp, navigate]);
+  const onSearch = (text) => {
+    setSearch(text);
+    if (!choosing || !text) return;
+    setViewMode('list');
+    navigate('/', { state: { browse: true, fromApp: true } });
+  };
+
   // 검색·음식·지역·조건 — 휴대폰에서는 지도 위에 떠 있고, 넓은 화면에서는 목록 위에 놓인다
   const controls = (
     <div className="home-controls">
       <div className="search">
         <Icon name="search" size={22} className="search-ico" />
-        <input value={search} onChange={e => setSearch(e.target.value)} enterKeyHint="search" maxLength={50} placeholder={tr('식당, 메뉴, 지역 검색')} aria-label={tr('식당 검색')} />
+        <input value={search} onChange={e => onSearch(e.target.value)} enterKeyHint="search" maxLength={50} placeholder={tr('식당, 메뉴, 지역 검색')} aria-label={tr('식당 검색')} />
         {search && <button className="search-clear" onClick={() => setSearch('')} aria-label={tr('지우기')}><Icon name="close" size={14} strokeWidth={2.6} /></button>}
       </div>
 
-      {!national && (
+      {!national && !choosing && (
         <nav className="scroll-x foodbar" aria-label={tr('음식')}>
           {FOODS.map(({ name, dish }) => (
             <button key={name} className={`chip chip-food ${food === name ? 'on' : ''}`} aria-pressed={food === name}
@@ -423,12 +485,13 @@ export default function Home() {
           <span className="locate-label">{scopeName}</span>
           <Icon name="chevron-right" size={16} className="locate-more" />
         </button>
-        {oneRegion && emds.length > 1 && (
+        {choosing && <button type="button" className="m-table-all" onClick={() => enter('map')}><Icon name="map" size={18} />{tr('지도 보기')}</button>}
+        {!choosing && oneRegion && emds.length > 1 && (
           <select value={emd} onChange={e => setEmd(e.target.value)} aria-label={tr('동네')}>
             {['전체 동네', ...emds].map(e => <option key={e} value={e}>{placeName(e)}</option>)}
           </select>
         )}
-        {!national && <>
+        {!national && !choosing && <>
         <nav className="chips-row" aria-label={tr('가게 종류')}>
           {STORE_KINDS.map(({ label, value, icon }) => (
             <button key={value} className={`chip chip-cert ${storeKind === value ? 'on' : ''}`} aria-pressed={storeKind === value}
@@ -486,6 +549,7 @@ export default function Home() {
       )}
     </section>
   );
+  const ItemWait = wide ? StoreCardWait : StoreRowWait;
   const StoreItem = wide ? RestaurantCard : StoreRow; // PC와 휴대폰은 목록 모양이 다르다
   const inSight = Boolean(shownArea) && (shownArea.spot || !spot); // '이 지도에 있는 식당'처럼 전체의 일부를 보는 중
   const filtered = Boolean(filters.keyword || filters.emd || filters.food || filters.storeKind || filters.cert);
@@ -536,7 +600,7 @@ export default function Home() {
           <EmptyState title={tr('이 지도 안에는 맞는 식당이 없어요')} description={tr('지도를 옮기거나 축소해 보세요.')}
             actionLabel={tr('전체 식당 보기')} onAction={showWhole} />
         ) : list.loading ? (
-          <>{[0, 1, 2].map(i => <SkeletonCard key={i} />)}</>
+          <>{[0, 1, 2, 3].map(i => <ItemWait key={i} />)}</>
         ) : list.failed && list.cards.length === 0 ? (
           <EmptyState title={tr('식당을 불러오지 못했어요')} description={tr('인터넷 연결을 확인한 뒤 다시 시도해 주세요.')}
             actionLabel={tr('다시 시도')} onAction={() => list.retry()} />
@@ -554,7 +618,7 @@ export default function Home() {
           ))
         )}
 
-        {!shownArea && isFetchingNextPage && <SkeletonCard />}
+        {!shownArea && isFetchingNextPage && <ItemWait />}
         {list.hasMore && !list.loading && <div ref={sentinelRef} style={{ height: 10 }} />}
         {!list.hasMore && !list.loading && list.cards.length > 0 && <p className="feed-end">{tr('마지막 식당이에요')}</p>}
       </div>}
@@ -583,6 +647,7 @@ export default function Home() {
   const lifted = viewMode === 'hidden' && !asking ? HANDLE : peek;
   // 휴대폰은 위쪽 검색·필터와 아래쪽 목록만큼 비워서 맞춘다. 넓은 화면은 지도를 가리는 것이 없다
   const mapPadding = useMemo(() => {
+    if (routeStore && !wide) return { top: 40, right: 64, bottom: covered + 40, left: 40, cover: covered };
     if (wide) return { top: 60, right: 60, bottom: 60, left: 60 };
     if (asking) return { top: 24, right: 24, bottom: peek + 30, left: 24, cover: peek };
     const bottom = peek;
@@ -590,7 +655,7 @@ export default function Home() {
     return short // 가로로 든 휴대폰: 검색·필터가 한 줄
       ? { top: 80, right: 70, bottom: bottom + gap, left: 40, cover: bottom, coverTop: 64 }
       : { top: 142, right: 40, bottom: bottom + gap, left: 40, cover: bottom, coverTop: 112 };
-  }, [wide, short, asking, mapPicks, peek]);
+  }, [wide, short, asking, mapPicks, peek, routeStore, covered]);
   // 지도를 다시 맞출 때를 정한다: 조건, 추천, 내 위치, '전체 보기'가 바뀔 때
   const mapView = JSON.stringify([fitKey, filters, mapPicks?.map((p) => p.id), Boolean(near)]);
   // 전국 화면의 시·도 이름표. 지도에 놓을 자리를 모르는 시·도는 목록에만 나온다
@@ -626,14 +691,14 @@ export default function Home() {
 
   return (
     <MobileFrame as="main" wide>
-      <div className={`home ${wide ? 'home--split' : 'home--map'} ${CHAT_ENABLED ? 'home--chat' : ''} ${mapPicks ? 'home--picks' : ''}`} style={wide ? undefined : { '--peek-h': `${lifted}px` }}>
+      <div className={`home ${wide ? 'home--split' : 'home--map'} ${dock ? 'home--chat' : ''} ${mapPicks ? 'home--picks' : ''} ${routeStore ? 'home--route' : ''}`} style={wide ? undefined : { '--peek-h': `${lifted}px` }}>
         <header className={`home-header ${scrolled ? 'scrolled' : ''}`}>
           <div className="brand">
             <BrandMark size={38} />
             <div><h1>{tr('바른인증식당')}</h1><em>{tr('어디서 드시든, 안심되는 밥상')}</em></div>
           </div>
-          {/* 로그인한 손님은 자리가 좁아 마이페이지에서 바꾼다 */}
-          {!user && <LanguageButton />}
+          {/* 로그인한 손님은 휴대폰에서 자리가 좁아 마이페이지에서 바꾼다 */}
+          {(!user || wide) && <LanguageButton full={wide} />}
           {user
             ? <button className="home-mypage" onClick={() => navigate('/mypage')}><Icon name="user" size={18} />{tr('마이페이지')}</button>
             : <button className="home-mypage" onClick={() => join()}><Icon name="user" size={18} />{tr('로그인')}</button>}
@@ -650,16 +715,18 @@ export default function Home() {
         )}
 
         {/* ── 지도 ── 마커를 누르면 바로 가게 상세가 열림 */}
-        <div className="map-stage">
+        <div className={`map-stage ${choosing ? 'map-stage--table' : ''}`}>
           {!wide && scope && controls}
-          {!noMap && (
+          {choosing && <FoodTable onFood={(name) => enter('list', name)} onDraw={() => navigate('/today')} />}
+          {!choosing && !noMap && (
             <Suspense fallback={null}>
               <StoreMap stores={mapStores} start={start} places={provinceMarkers} selectedId={storeId ?? pointed} position={nearAt} radius={nearRadius}
                 fit={Boolean(mapPicks) || (!near && !spot && !national)} fitKey={mapView} padding={mapPadding} allNames={Boolean(mapPicks)}
-                bottom={wide ? 0 : lifted} locating={locating} onLocate={findNear} onOpen={openDetail} onPlace={(key) => pickProvince(groups.find((g) => g.province === key))} onView={onMapMove} onSpot={openSpot} onUnavailable={() => setNoMap(true)} />
+                bottom={wide ? 0 : routeStore ? covered : lifted} route={mapRoute} onPick={route.pick} locating={locating} onLocate={findNear} onOpen={openDetail} onPlace={(key) => pickProvince(groups.find((g) => g.province === key))} onView={onMapMove} onSpot={openSpot} onUnavailable={() => setNoMap(true)} onReady={setMapReady} />
             </Suspense>
           )}
-          {noMap ? (
+          {!choosing && !noMap && <MapWait done={mapReady} />}
+          {choosing ? null : noMap ? (
             <div className="map-notice" role="status">
               <p>{tr('이 기기에서는 지도를 보여드릴 수 없어요. 식당은 목록에서 찾아 주세요.')}</p>
               {!wide && scope && <Button size="sm" onClick={() => setViewMode('list')}>{tr('목록 보기')}</Button>}
@@ -680,7 +747,7 @@ export default function Home() {
             </div>
           )}
           {/* 옮긴 자리의 식당은 손님이 누를 때만 받는다. 지도를 움직일 때마다 받으면 느리고, 보던 목록이 사라진다 */}
-          {canSearchHere && !asking && (
+          {canSearchHere && !asking && !choosing && (
             <button type="button" className="search-here" onClick={searchHere}><Icon name="refresh" size={18} />{tr('이 지역에서 찾기')}</button>
           )}
           {/* AI가 추천한 식당만 지도에 남아 있을 때, 전체로 돌아가는 길을 늘 보여 준다 */}
@@ -689,7 +756,7 @@ export default function Home() {
               {tr('AI 추천 {picks}곳만 표시 중', { picks: mapPicks.length })}<b>{tr('전체 보기')}</b>
             </button>
           )}
-          {asking ? ask : !wide && (
+          {routeStore || choosing ? null : asking ? ask : !wide && (
             <ListSheet view={viewMode} onChange={setViewMode}
               peek={peek} title={listTitle} preview={todayCard} scrollRef={listScrollRef}>
               {/* 건강 필터나 광고 안내가 있을 때만 위에 두고, 아니면 식당부터 보여 준다 */}
@@ -702,7 +769,7 @@ export default function Home() {
 
         {/* ── AI 채팅 ── */}
         {chatOpen && <ChatPanel avoidTags={filters.avoidTags} diseases={diseases} onOpenStore={openDetail} onClose={closeSheet} />}
-        {CHAT_ENABLED && (chatOff !== undefined ? <ChatDockOff message={chatOff} /> : user ? <ChatDock onOpen={openChat} /> : <ChatDockLocked onJoin={() => join('chat')} />)}
+        {dock && (chatOff !== undefined ? <ChatDockOff message={chatOff} /> : user ? <ChatDock onOpen={openChat} /> : <ChatDockLocked onJoin={() => join('chat')} onClose={closeDock} />)}
       </div>
 
       {picking && (
@@ -715,10 +782,17 @@ export default function Home() {
 
       {openDoc && <LegalModal doc={openDoc} onClose={() => setOpenDoc(null)} />}
 
-      {detail && validStoreId && (
+      {routeStore && (wide
+        ? <RoutePanel store={routeStore} route={route} bus={bus} stopWalk={stopWalk} focused={focused} onFocus={focusStep} onClose={closeSheet} onNavigate={() => openKakao(routeStore)} />
+        : <RouteSheet store={routeStore} route={route} bus={bus} stopWalk={stopWalk} focused={focused} onFocus={focusStep} onCover={setCovered} onClose={closeSheet} onNavigate={() => openKakao(routeStore)} />
+      )}
+
+      {detailWaiting && <DetailWait onClose={closeSheet} />}
+      {detail && validStoreId && !routeStore && (
         <RestaurantDetailModal
           key={detail.id}
           restaurant={detail}
+          opened={waitedFor.current === String(detail.id)}
           avoidTags={filters.avoidTags}
           diseases={diseases}
           sponsor={sponsor}

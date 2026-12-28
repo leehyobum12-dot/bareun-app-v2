@@ -1,6 +1,7 @@
 // 저장한 식당 (/saved): 단골, 관심, 같이 고르기. 같이 고르기에서는 골라서 바로 투표를 만든다
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import MobileFrame from '@/shared/ui/MobileFrame'
+import { ListWait } from '@/shared/ui/loading/Loading'
 import Button from '@/shared/ui/Button'
 import EmptyState from '@/shared/ui/EmptyState'
 import Icon from '@/shared/ui/Icon'
@@ -10,6 +11,7 @@ import { MAX_PICKS } from '@/domains/picks/lib/draw'
 import { useDrawStore } from '@/domains/picks/stores/drawStore'
 import { RestaurantApi } from '@/domains/restaurant/api/restaurant.api'
 import { useOffToday } from '@/domains/restaurant/hooks/useOffToday'
+import { useEventStores } from '@/domains/restaurant/hooks/useStoreEvents'
 import { districtOf } from '@/shared/constants/region'
 import StoreRow from '../components/StoreRow'
 import { useStamps } from '../hooks/useStamps'
@@ -27,6 +29,7 @@ export default function Saved() {
   const picking = kind.key === 'together' && list.length > 0
 
   const { data: offToday } = useOffToday()
+  const events = useEventStores()
   const off = useAppState().off.group_pick
   const start = useStartPick()
   const { unpicked, setUnpicked } = useDrawStore()
@@ -56,7 +59,7 @@ export default function Saved() {
         {isError && !data ? (
           <EmptyState title={tr('저장한 식당을 불러오지 못했어요')} description={tr('인터넷 연결을 확인한 뒤 다시 시도해 주세요.')} actionLabel={tr('다시 시도')} onAction={() => refetch()} />
         ) : !data ? (
-          <p className="stamps-wait" role="status">{tr('불러오는 중이에요.')}</p>
+          <ListWait className="stamps-wait" />
         ) : (
           <>
             <div className="sv-tabs" role="group" aria-label={tr('저장 종류')}>
@@ -76,7 +79,7 @@ export default function Saved() {
                       const visits = data.places.find((p) => p.id === s.id)?.visits
                       const name = storeName(s.store_name)
                       return (
-                        <StoreRow key={s.id} store={s} busy={busy} off={offToday?.[s.id]}
+                        <StoreRow key={s.id} store={s} busy={busy} off={offToday?.[s.id]} event={events?.[s.id]}
                           note={[placeName(districtOf(s), s.emd), visits && tr('{visits}번 다녀왔어요', { visits })].filter(Boolean).join(' · ')}
                           onOpen={(id) => navigate(`/r/${id}`, { state: { fromApp: true } })}
                           action={picking ? tr('빼기') : tr('저장 풀기')}

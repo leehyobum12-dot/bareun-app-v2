@@ -27,6 +27,7 @@ store_kinds
 menu_tips
 risk_forecast
 member_control
+hour_tips
 
 # schema.sql에 이미 들어 있어 다시 실행하지 않는 것
 # admin_stats
@@ -45,3 +46,8 @@ member_control
 # stamp_goals
 # usage_stats
 collect_watch
+owner_team
+owner_calendar
+store_events
+support_programs
+store_photos

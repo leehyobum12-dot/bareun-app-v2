@@ -63,13 +63,13 @@ button.ow-back{display:grid;place-items:center;width:44px;height:44px;margin-lef
   border:0;background:none;font-size:24px;line-height:1;color:var(--ink-700)}
 
 /* 로딩 */
-.loader{display:grid;place-items:center;min-height:100dvh}
 .spinner{width:36px;height:36px;border-radius:50%;border:4px solid var(--line);border-top-color:var(--brand-600);animation:spin .8s linear infinite}
 
 /* 토스트 */
-.toast-stack{position:fixed;left:50%;transform:translateX(-50%);
+/* 알림이 없을 때도 자리(위아래를 함께 정하면 화면 가운데를 덮는다)가 누르기를 가로채지 않게, 알림만 누를 수 있다 */
+.toast-stack{pointer-events:none;position:fixed;left:50%;transform:translateX(-50%);
   bottom:calc(24px + env(safe-area-inset-bottom));z-index:2000;display:flex;flex-direction:column;gap:8px;width:min(92%,420px)}
-.toast{background:var(--toast-bg);color:var(--on-color);padding:14px 20px;border-radius:var(--r-md);
+.toast{pointer-events:auto;background:var(--toast-bg);color:var(--on-color);padding:14px 20px;border-radius:var(--r-md);
   font-size:var(--text-sm);font-weight:600;box-shadow:var(--shadow-3);animation:rise var(--dur-base) var(--ease-out) both}
 .toast.error{background:var(--danger-600)}
 .toast.success{background:var(--safe-600)}

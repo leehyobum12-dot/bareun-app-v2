@@ -76,7 +76,8 @@ px, 새 그림자를 화면 CSS에 직접 쓰지 않는다.
 
 ## 움직임
 
-- 허용: 누를 때 살짝 줄어드는 반응, 시트 · 토스트가 나타날 때, 스켈레톤 · 스피너
+- 허용: 누를 때 살짝 줄어드는 반응, 시트 · 토스트가 나타날 때, 기다리는 동안의 표시(스켈레톤 · 스피너 · 김이
+  오르는 그릇 · 지도 핀). 내용이 오면 멈춘다
 - 금지: 계속 반복하는 강조(깜빡임 · 맥박), 목록이 줄줄이 올라오는 등장, 마우스를
   올리면 떠오르는 카드
 - `prefers-reduced-motion`은 `tokens.css`가 이미 처리한다. 끄지 않는다
@@ -123,6 +124,8 @@ PC와 휴대폰(설치한 앱 포함)은 **같은 규칙**을 쓴다. 설치한 
 - **화면 글자와 버튼에 이모지를 넣지 않는다.** 이모지는 기기마다 모양이 다르고
   선 아이콘과 섞이면 정돈되지 않아 보인다
 - 음식 그림(`shared/assets/dishes`)은 장식이다. 정보는 글자로도 보여야 한다
+- 밥도장 그림(`stamps/components/mobile/Seal.jsx`, `GradeMark.jsx`)도 음식 그림처럼
+  그림 안의 색을 따로 정한다. 그 색을 버튼 · 글자 · 면에 쓰지 않는다
 
 ## 확인창과 안내
 
@@ -130,7 +133,9 @@ PC와 휴대폰(설치한 앱 포함)은 **같은 규칙**을 쓴다. 설치한 
   (공용 확인 시트는 아직 없다. 만들 때 `shared/ui/ConfirmSheet.jsx`로 두고
   `legal-sheet` 모양을 따른다)
 - 비어 있는 화면은 `EmptyState`, 오류는 `ConnectionError` · `ErrorBoundary`,
-  기다리는 중은 `Skeleton`을 쓴다
+  기다리는 중은 `shared/ui/loading`을 쓴다(앱을 열 때 `AppWait`, 화면을 열 때
+  `PageWait`, 화면 안의 내용은 `ListWait`). 4초가 넘으면 안내가, 12초가 넘으면
+  '다시 시도'가 저절로 나온다
 - `style={{ ... }}`로 모양을 직접 넣지 않는다. 클래스로 옮긴다
   (위치나 계산된 값처럼 CSS로 못 쓰는 것만 예외)
 
@@ -177,7 +182,7 @@ PC와 휴대폰(설치한 앱 포함)은 **같은 규칙**을 쓴다. 설치한 
 - 사장님 · 관리자 · 오류 화면의 이모지 (`OwnerDashboard`, `StoreEdit`,
   `StoreRegistration`, `StoreSearch`, `AdminDashboard`, `ErrorBoundary`)
 - `window.confirm` 약 25곳 (폐업 신고 · 연동 해제 · 관리자 작업 등)
-- `--sun-200` · `--sun-400` 노랑 면 (홈 머리말, 로그인, 마이페이지 표지, 밥도장, 관리자 메뉴, 언어 고르기)
+- `--sun-200` · `--sun-400` 노랑 면 (홈 머리말, 로그인, 마이페이지 표지, 밥도장, 관리자 메뉴)
 - `style={{ }}` 약 100곳 (사장님 화면에 많음)
 - 화면 너비 기준 768px · 1000px (`tokens.css`, `admin.css`, `usage.css`, `tools.css`, `picks.css`, `local.css`)
 - 인증 배지 이모지(`cert.js`의 `icon`). 사장님 가게 등록 화면(`StoreRegistration`)에 나온다

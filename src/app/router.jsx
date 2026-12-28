@@ -1,6 +1,6 @@
 // src/app/router.jsx
 
-import { lazy, Suspense, useEffect, useRef } from 'react'
+import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import {
   createBrowserRouter,
   RouterProvider,
@@ -12,6 +12,7 @@ import {
 } from 'react-router-dom'
 import { useAuth, MEMBER_FEATURES, featureOfPath, rememberFeature, rememberedFeature, rememberedStore } from '@/domains/auth'
 import { ErrorFallback } from '@/shared/ui/ErrorBoundary'
+import { AppWait, PageWait } from '@/shared/ui/loading/Loading'
 import ConnectionError from '@/shared/ui/ConnectionError'
 import { reportCrash } from '@/core/lib/health'
 import { recordReason, startUsage } from '@/core/lib/usage'
@@ -19,6 +20,7 @@ import { HEALTH_INPUT_ENABLED } from '@/core/config/env'
 import { startFirstLoad } from '@/domains/restaurant/lib/storeQueries'
 import { showLanguage, useLanguage } from '@/core/i18n'
 import { queryClient } from '@/app/providers/QueryProvider'
+import { introSeen, skipIntro } from '@/domains/welcome'
 import { getOnboardingResumePath } from '@/domains/onboarding/lib/resume'
 
 /* ── Lazy Pages ── */
@@ -28,9 +30,13 @@ const HealthStep1 = lazy(() => import('@/domains/onboarding/pages/HealthStep1'))
 const HealthStep2 = lazy(() => import('@/domains/onboarding/pages/HealthStep2'))
 const loadHome = () => import('@/domains/restaurant/pages/Home')
 const Home = lazy(loadHome)
-// 홈으로 들어온 경우 회원 정보를 기다리는 동안 홈 코드를 미리 받아 둔다
+const loadWelcome = () => import('@/domains/welcome/pages/Welcome')
+const Welcome = lazy(loadWelcome)
+// 홈으로 들어온 경우 회원 정보를 기다리는 동안 홈 코드를 미리 받아 둔다.
+// 처음 온 손님에게는 소개가 먼저 보이므로, 무거운 홈과 지도는 소개를 받은 다음에 받는다
 if (window.location.pathname === '/' || window.location.pathname.startsWith('/r/')) {
-  loadHome().catch(() => {}) // 실패하면 화면을 그릴 때 다시 시도한다
+  const introFirst = window.location.pathname === '/' && !introSeen()
+  Promise.resolve(introFirst && loadWelcome()).catch(() => {}).then(loadHome).catch(() => {}) // 실패하면 화면을 그릴 때 다시 시도한다
   startFirstLoad(queryClient).catch(() => {}) // 실패하면 홈이 다시 받는다
 }
 const Help = lazy(() => import('@/domains/support/pages/Help'))
@@ -67,19 +73,20 @@ const AdminRisks = lazy(() => import('@/domains/admin/pages/AdminRisks'))
 const AdminUsage = lazy(() => import('@/domains/admin/pages/AdminUsage'))
 
 /* ── 공통 UI ── */
-const Loader = () => <div className="loader"><div className="spinner" /></div>
-
 /**
  * [R-2 개선] Suspense 래핑 헬퍼
- * 반복 코드를 제거하고 일관된 fallback 보장
+ * 화면 코드를 받는 동안 그 화면과 비슷한 모양(shape)을 보여 준다.
+ * 화면마다 key를 달리한다. 같으면 느린 인터넷에서 눌러도 다 받을 때까지 이전 화면이 그대로 남는다.
  */
-const page = (Component) => (
-  <Suspense fallback={<Loader />}>
+let pages = 0
+const page = (Component, shape, side) => (
+  <Suspense key={`page-${pages++}`} fallback={<PageWait shape={shape} side={side} />}>
     <Component />
   </Suspense>
 )
 /**
  * 누구나 보는 첫 화면 (지도·목록·가게 상세)
+ * - 이 기기에서 처음 연 사람 → 앱 소개 (식당 링크로 들어왔으면 건너뛴다)
  * - 로그인하지 않은 사람 → Home
  * - 가입을 마치지 않은 사람(약관·건강 정보 전) → 이어서 가입
  * - 가입이 필요한 기능을 누르고 로그인한 사람 → 그 기능
@@ -106,16 +113,19 @@ function Landing() {
   if (new URLSearchParams(search).get('guest') === '1' || pathname !== '/') {
     guestMode.current = true
   }
-  if (loading || feature) return <Loader />
+  if (pathname !== '/') skipIntro()
+  const [, startHome] = useState(false)
+  if (loading || feature) return <AppWait />
   if (loadError) return <ConnectionError onRetry={retry} onLogout={logout} />
   if (user && !user.onboardingCompleted) return <Navigate to={getOnboardingResumePath(user)} replace />
 
   if (user?.userType === 'admin' && !guestMode.current) {
     return <Navigate to="/admin" replace />
   }
+  if (!user && !introSeen()) return <Suspense fallback={<AppWait />}><Welcome onStart={() => startHome(true)} /></Suspense>
   // 로그인 만료·로그아웃으로 사람이 바뀌면 이전 사람의 위치와 목록이 남지 않게 새로 그린다
   return (
-    <Suspense fallback={<Loader />}>
+    <Suspense fallback={<AppWait />}>
       <Home key={user?.id ?? 'guest'} />
     </Suspense>
   )
@@ -127,7 +137,7 @@ function Landing() {
    ────────────────────────────────────────────── */
 function RequireGuest() {
   const { user, loading, loadError, retry, logout } = useAuth()
-  if (loading) return <Loader />
+  if (loading) return <AppWait />
   if (loadError) return <ConnectionError onRetry={retry} onLogout={logout} />
   if (user) {
     // 약관 동의 후 이탈한 사용자는 약관이 아니라 건강정보 입력부터 이어간다
@@ -142,7 +152,7 @@ function RequireGuest() {
 function RequireAuth() {
   const { user, loading, loadError, retry, logout } = useAuth()
   const { pathname } = useLocation()
-  if (loading) return <Loader />
+  if (loading) return <AppWait />
   if (loadError) return <ConnectionError onRetry={retry} onLogout={logout} />
   if (!user) return <Navigate to="/login" replace state={{ feature: featureOfPath(pathname) }} />
   return <Outlet />
@@ -153,7 +163,7 @@ function RequireAuth() {
    ────────────────────────────────────────────── */
 function RequireOnboarding() {
   const { user, loading } = useAuth()
-  if (loading) return <Loader />
+  if (loading) return <AppWait />
   if (user?.onboardingCompleted) return <Navigate to="/" replace />
   // 이미 약관에 동의했으면 약관 화면을 건너뛰고 건강정보 입력으로
   if (HEALTH_INPUT_ENABLED && user?.termsAgreed) return <Navigate to="/health/step1" replace />
@@ -167,7 +177,7 @@ function RequireOnboarding() {
    ────────────────────────────────────────────── */
 function RequireTerms() {
   const { user, loading } = useAuth()
-  if (loading) return <Loader />
+  if (loading) return <AppWait />
   if (!user?.termsAgreed) return <Navigate to="/terms" replace />
   if (!HEALTH_INPUT_ENABLED) return <Navigate to="/mypage" replace />
   return <Outlet />
@@ -178,7 +188,7 @@ function RequireTerms() {
    ────────────────────────────────────────────── */
 function RequireOnboarded() {
   const { user, loading } = useAuth()
-  if (loading) return <Loader />
+  if (loading) return <AppWait />
   if (!user?.onboardingCompleted) {
     return <Navigate to={getOnboardingResumePath(user)} replace />
   }
@@ -196,7 +206,7 @@ const ROLE_HIERARCHY = {
 
 function RequireRole({ role }) {
   const { user, loading } = useAuth()
-  if (loading) return <Loader />
+  if (loading) return <AppWait />
 
   const allowed = ROLE_HIERARCHY[user?.userType] ?? []
   if (!allowed.includes(role)) return <Navigate to="/" replace />
@@ -241,6 +251,9 @@ const routes = [
     ],
   },
 
+  /* 앱 소개를 다시 보거나 홍보 링크로 쓰는 주소 */
+  { path: '/intro', element: page(Welcome) },
+
   /* 신고와 문의. 권리 침해 신고는 가입하지 않아도 할 수 있어야 한다 */
   { path: '/help', element: page(Help) },
 
@@ -281,8 +294,8 @@ const routes = [
           { path: '/mypage', element: page(MyPage) },
           { path: '/alerts', element: page(Alerts) },
           { path: '/saved', element: page(Saved) },
-          { path: '/stamps', element: page(Stamps) },
-          { path: '/diary', element: page(Diary) },
+          { path: '/stamps', element: page(Stamps, 'tiles') },
+          { path: '/diary', element: page(Diary, 'month') },
           { path: '/local/new', element: page(LocalNew) },
           { path: '/local/mine', element: page(LocalMine) },
 
@@ -292,7 +305,7 @@ const routes = [
            * - owner:  사장님 라운지
            * 데이터 보호는 RLS가 담당
            */
-          { path: '/owner', element: page(OwnerDashboard) },
+          { path: '/owner', element: page(OwnerDashboard, 'rows', true) },
 
           /* admin 전용 (유지) */
           {
@@ -300,7 +313,7 @@ const routes = [
             children: [
               {
                 path: '/admin',
-                element: <Suspense fallback={<Loader />}><AdminGate><AdminLayout /></AdminGate></Suspense>,
+                element: <Suspense fallback={<AppWait />}><AdminGate><AdminLayout /></AdminGate></Suspense>,
                 children: [
                   { index: true, element: <AdminOverview /> },
                   { path: 'usage', element: <AdminUsage /> },

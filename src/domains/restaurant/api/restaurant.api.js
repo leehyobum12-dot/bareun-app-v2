@@ -2,7 +2,7 @@
 
 import { from, rpc, run } from '@/core/lib/api';
 import { PAGE_SIZE, RESTAURANT_PUBLIC_COLUMNS } from '../constants';
-import { searchColumns, searchWords } from '../lib/search';
+import { searchColumns, searchWords, spellings } from '../lib/search';
 import { containsPattern, orIlikePattern, orArrayLiteral } from '@/shared/utils/postgrestSearch';
 import { tr } from '@/core/i18n';
 
@@ -35,8 +35,7 @@ function applySearchFilters(q, filters) {
   }
   // or()를 여러 번 부르면 모두 만족해야 한다: 낱말마다 어느 칸에든 들어 있어야 찾는다
   for (const word of searchWords(filters.keyword)) {
-    const pattern = orIlikePattern(word);
-    q = q.or(searchColumns(word).map((column) => `${column}.ilike.${pattern}`).join(','));
+    q = q.or(spellings(word).flatMap((same) => searchColumns(same).map((column) => `${column}.ilike.${orIlikePattern(same)}`)).join(','));
   }
   return q;
 }
@@ -133,7 +132,11 @@ export const RestaurantApi = {
 
   /** 사장님이 알린 오늘 영업과 최근 소식, 공공 자료의 영업시간과 가격, 손님이 알려 준 메뉴 */
   getBoard: (id) => rpc('store_board', { p_store: id }, tr('가게 소식을 불러오지 못했습니다.')),
+  getEvents: (id) => rpc('store_events_now', { p_store: id }, tr('가게 소식을 불러오지 못했습니다.')),
+  /** 행사가 있는 가게. { 식당 번호: 행사 } */
+  listEvents: () => rpc('stores_with_events', undefined, tr('가게 소식을 불러오지 못했습니다.')),
   /** 손님이 메뉴와 가격 알려 주기. [{ name, price }], price가 null이면 내가 알려 준 것을 지운다 */
+  tellHours: (id, { hours = null, closed = null }) => rpc('tell_hours', { p_store: id, p_hours: hours, p_closed: closed }, tr('저장하지 못했습니다. 잠시 후 다시 시도해 주세요.')),
   tellMenu: (id, tips) => rpc('tell_menu', { p_store: id, p_tips: tips }, tr('메뉴와 가격을 저장하지 못했습니다. 잠시 후 다시 시도해 주세요.')),
   /** 오늘 쉬거나 재료가 떨어진 가게. { 식당 번호: 'closed' | 'sold_out' | 'hours' } */
   listOffToday: () => rpc('stores_off_today', undefined, tr('오늘 쉬는 가게를 불러오지 못했습니다.')),

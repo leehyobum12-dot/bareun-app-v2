@@ -33,7 +33,7 @@ export default function RegionPicker({ regions, failed, onRetry, scope, recent, 
   const [chosen, setChosen] = useState(province ?? (scope?.kind === 'region' ? scope.province : null));
   const [text, setText] = useState('');
   const open = groups.find((g) => g.province === chosen) ?? groups[0];
-  const found = useMemo(() => findRegions(regions, text), [regions, text]);
+  const found = useMemo(() => findRegions(regions, text, (r) => `${placeName(shortProvince(r.province))} ${placeName(r.sigungu)}`), [regions, text]);
   const known = recent.filter((r) => groups.some((g) => g.province === r.province && (!r.sigungu || g.sigungu.some((s) => s.sigungu === r.sigungu))));
   const isOn = (r) => scope?.kind === 'region' && scope.province === r.province && scope.sigungu === (r.sigungu ?? null);
 

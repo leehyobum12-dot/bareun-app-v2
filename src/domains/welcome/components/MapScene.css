@@ -1,0 +1,59 @@
+.wc-scene {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.wc-route,
+.wc-route-edge {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 1;
+  animation: wc-draw 1.6s .4s var(--ease-standard) both; /* 처음 열 때 식당까지 한 번 그려진다 */
+}
+.wc-route-edge {
+  stroke: var(--surface);
+  stroke-width: 18;
+}
+.wc-route {
+  stroke: var(--brand-600);
+  stroke-width: 10;
+}
+.wc-here-edge {
+  fill: var(--surface);
+}
+.wc-here {
+  fill: var(--info-600);
+}
+.wc-pin {
+  fill: var(--surface);
+  stroke: var(--line-strong);
+}
+.wc-check {
+  fill: var(--brand-600);
+  stroke: var(--surface);
+  stroke-width: 5;
+}
+.wc-check-mark {
+  fill: none;
+  stroke: var(--on-color);
+  stroke-width: 6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+@keyframes wc-draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+}
+.wc-arrived {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: wc-arrive .4s 1.9s var(--ease-out) both;
+}
+@keyframes wc-arrive {
+  from {
+    opacity: 0;
+    transform: scale(.4);
+  }
+}

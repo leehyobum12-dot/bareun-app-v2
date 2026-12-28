@@ -17,3 +17,4 @@ const makeDraft = (key) => ({
 
 export const supplyDraft = makeDraft('supply-draft')
 export const menuDraft = makeDraft('menu-draft')
+export const sayDraft = makeDraft('say-draft')

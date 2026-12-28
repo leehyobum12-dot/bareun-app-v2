@@ -1,0 +1,84 @@
+/* 휴대폰 길찾기의 배치. PC에는 영향을 주지 않는다 */
+@media (max-width: 1023px) {
+  .rt-sheet {
+    position: fixed;
+    inset: auto 0 0;
+    z-index: 1200; /* AI 입력창(1100)보다 위, 알림보다 아래 */
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    max-height: 78dvh;
+    padding: 8px 20px calc(12px + env(safe-area-inset-bottom));
+    border-radius: 20px 20px 0 0;
+    background: var(--surface);
+    box-shadow: var(--shadow-sheet);
+  }
+  .rt-sheet > * {
+    flex: none;
+  }
+  .rt-sheet .rt-more {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    border-top: 1px solid var(--line);
+  }
+  /* 버스를 볼 때도 지도가 절반쯤 보이게 한다 */
+  .rt-sheet .rt-bus {
+    max-height: 40dvh;
+  }
+  /* 찾은 곳이 많아도 지도를 누를 자리를 남긴다 */
+  .rt-sheet .rt-places {
+    max-height: 32dvh;
+  }
+  /* 글자를 적는 동안에는 찾은 곳만 크게 보인다 */
+  .rt-typing {
+    bottom: var(--keyboard);
+    padding-bottom: 8px;
+  }
+  .rt-typing .rt-modes,
+  .rt-typing .rt-actions {
+    display: none;
+  }
+  .rt-sheet.rt-typing .rt-places {
+    max-height: min(40dvh, calc(100dvh - var(--keyboard) - 230px));
+  }
+  .rt-actions {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: 1fr;
+    gap: 8px;
+  }
+  .rt-actions button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    min-height: var(--touch-md);
+    padding: 4px 8px;
+    border: 0;
+    border-radius: var(--r-md);
+    background: var(--gray-100);
+    color: var(--ink-900);
+    font-size: var(--text-sm);
+    font-weight: 600;
+  }
+  .rt-actions .icon {
+    flex: none;
+    color: var(--ink-500);
+  }
+  /* 길을 보는 동안에는 검색과 목록, AI 입력창을 치워 지도를 넓게 쓴다 */
+  .home--route .home-controls,
+  .home--route .search-here,
+  .home--route .picks-pill,
+  .home--route .chat-dock {
+    display: none;
+  }
+}
+@media (max-width: 1023px) and (max-height: 500px) {
+  .rt-sheet {
+    right: 50%;
+    max-height: 100dvh;
+    overflow-y: auto;
+  }
+}

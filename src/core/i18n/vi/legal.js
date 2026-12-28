@@ -49,14 +49,14 @@ export const legal = {
     'Điều 2 (Cách thu thập và sử dụng thông tin vị trí)',
   '1. 사용자가 \'내 주변에서 찾기\'나 \'내 주변 식당 보기\'를 누르고 기기의 위치 권한을 허용하면, 앱이 기기에서 현재 위치를 한 번 읽습니다. 마지막으로 내 주변을 본 기기에서는 다음에 앱을 열 때도 한 번 읽으며, 지역을 고르거나 위치 권한을 끄면 읽지 않습니다.':
     '1. Khi Người dùng chạm "Tìm gần tôi" hoặc "Xem quán gần tôi" và cho phép thiết bị dùng vị trí, ứng dụng đọc vị trí hiện tại từ thiết bị một lần. Trên thiết bị lần cuối xem quán ở gần, ứng dụng cũng đọc một lần khi mở lại lần sau; nếu chọn khu vực hoặc tắt quyền vị trí thì ứng dụng không đọc.',
-  '2. 현재 위치는 반경 3km(사용자가 넓히면 최대 10km) 안의 식당을 찾고 거리를 계산하는 데만 쓰며, 이 계산은 사용자의 기기 안에서 합니다. 식당 정보는 시·군·구 단위로 묶어 받으므로, 서버는 어느 시·군·구의 식당을 요청했는지만 알 수 있습니다.':
-    '2. Vị trí hiện tại chỉ dùng để tìm nhà hàng trong bán kính 3km (tối đa 10km nếu Người dùng mở rộng) và tính khoảng cách, việc tính toán diễn ra trong thiết bị của Người dùng. Thông tin nhà hàng được nhận theo nhóm quận, huyện, nên máy chủ chỉ biết Người dùng đã yêu cầu nhà hàng của quận, huyện nào.',
+  '2. 현재 위치는 반경 3km(사용자가 넓히면 최대 10km) 안의 식당을 찾고 거리와 가는 길을 계산하는 데만 쓰며, 이 계산은 사용자의 기기 안에서 합니다. 식당 정보는 시·군·구 단위로 묶어 받으므로, 서버는 어느 시·군·구의 식당을 요청했는지만 알 수 있습니다.':
+    '2. Vị trí hiện tại chỉ dùng để tìm nhà hàng trong bán kính 3km (tối đa 10km nếu Người dùng mở rộng) và tính khoảng cách, đường đi, việc tính toán diễn ra trong thiết bị của Người dùng. Thông tin nhà hàng được nhận theo nhóm quận, huyện, nên máy chủ chỉ biết Người dùng đã yêu cầu nhà hàng của quận, huyện nào.',
   '3. 회사는 현재 위치 좌표를 회사의 서버로 보내거나 저장하지 않으며, 제3자에게 제공하지 않습니다. 지역을 고르거나 앱을 닫으면 사라집니다.':
     '3. Công ty không gửi hay lưu tọa độ vị trí hiện tại trên máy chủ của Công ty và không cung cấp cho bên thứ ba. Tọa độ biến mất khi chọn khu vực hoặc đóng ứng dụng.',
   '4. 홈 지도는 앱과 같은 서버에서 받습니다. 내 위치로 지도를 옮기면 그 주변(가로세로 약 8km) 지도 파일을 요청하지만, 현재 위치 좌표는 보내지 않습니다. 사장님이 가게 위치를 정하는 지도는 OpenStreetMap에서 받으며, 이때 IP 주소와 화면에 보이는 지도 범위가 OpenStreetMap에 전달됩니다.':
     '4. Bản đồ ở trang chính được tải từ cùng máy chủ với ứng dụng. Khi chuyển bản đồ đến vị trí của bạn, ứng dụng yêu cầu tệp bản đồ của vùng xung quanh (khoảng 8km mỗi chiều) nhưng không gửi tọa độ vị trí hiện tại. Bản đồ để chủ quán đặt vị trí quán được tải từ OpenStreetMap; khi đó địa chỉ IP và phạm vi bản đồ trên màn hình được chuyển đến OpenStreetMap.',
-  '5. \'길찾기\'를 누르면 카카오맵이 열리고 가게의 이름과 위치만 넘깁니다. 카카오맵에서 현재 위치를 쓰는 것은 카카오의 약관을 따릅니다.':
-    '5. Khi chạm "Chỉ đường", KakaoMap mở ra và chỉ nhận tên cùng vị trí của quán. Việc dùng vị trí hiện tại trong KakaoMap tuân theo điều khoản của Kakao.',
+  '5. \'길찾기\'를 누르면 앱이 기기에서 현재 위치를 한 번 읽어 경로를 계산합니다. 계산은 사용자의 기기 안에서 하며, 길찾기를 닫으면 현재 위치는 사라집니다. 이때 출발하는 곳과 가게 주변의 길 파일(가로세로 약 5km에서 20km)을 앱과 같은 서버에 요청하지만, 현재 위치 좌표는 보내지 않습니다. 지도를 쓸 수 없는 기기에서 \'길찾기\'를 누르거나 \'카카오맵으로 안내\'를 누르면 카카오맵이 열리고 가게의 이름과 위치만 넘깁니다. 카카오맵에서 현재 위치를 쓰는 것은 카카오의 약관을 따릅니다.':
+    '5. Khi bạn nhấn \'Chỉ đường\', ứng dụng đọc vị trí hiện tại một lần trên thiết bị để tính đường đi. Việc tính toán diễn ra trên thiết bị của bạn và vị trí sẽ bị xóa khi bạn đóng phần chỉ đường. Khi đó, ứng dụng yêu cầu các tệp đường sá quanh điểm xuất phát và quán (mỗi chiều khoảng 5 km đến 20 km) từ cùng máy chủ với ứng dụng, nhưng không gửi tọa độ vị trí hiện tại. Khi nhấn \'Chỉ đường\' trên thiết bị không hiển thị được bản đồ hoặc nhấn \'Dẫn đường bằng KakaoMap\', KakaoMap sẽ mở và chỉ nhận tên cùng vị trí của quán. Việc KakaoMap sử dụng vị trí hiện tại tuân theo điều khoản của Kakao.',
   '제3조 (개인위치정보주체의 권리)':
     'Điều 3 (Quyền của chủ thể thông tin vị trí cá nhân)',
   '사용자는 기기의 설정이나 브라우저 권한 설정을 통해 언제든지 위치 정보 이용에 대한 동의를 철회할 수 있으며, 위치 권한을 허용하지 않더라도 직접 지역(예: 제주시, 서귀포시 등)을 선택하여 기본 서비스를 이용할 수 있습니다.':
@@ -101,8 +101,8 @@ export const legal = {
     'Thu thập dưới dạng lịch sử sử dụng: số ngẫu nhiên tạo trên thiết bị, thời điểm truy cập, nguồn truy cập (tên trang), loại thiết bị, có phải thành viên không, loại màn hình đã xem và thời gian dùng, số lần chạm nút chỉ đường · gọi điện · KakaoMap · đặt chỗ. Lượt xem từng quán và tính năng nào khiến bạn đăng nhập · đăng ký chỉ được tính tổng theo ngày, không gắn với lượt truy cập. Tên, email, số thành viên, thông tin sức khỏe, vị trí và từ khóa tìm kiếm không được đưa vào.',
   '오류와 속도 기록으로 모으는 것: 앱 오류의 종류와 난 화면, 앱 버전, 첫 화면이 보이기까지 걸린 시간. 계정이나 방문과 연결하지 않고 횟수만 셉니다. \'이용 기록 남기기\'를 끄면 모으지 않습니다.':
     'Thu thập dưới dạng ghi chép lỗi và tốc độ: loại lỗi và màn hình xảy ra lỗi, phiên bản ứng dụng, thời gian đến khi màn hình đầu tiên hiện ra. Chỉ đếm số lần, không gắn với tài khoản hay lượt truy cập. Không thu thập nếu bạn tắt "Ghi lại cách tôi dùng ứng dụng".',
-  '현재 위치는 기기 안에서 가까운 식당을 찾는 데만 쓰며, 회사의 서버로 보내거나 저장하지 않습니다.':
-    'Vị trí hiện tại chỉ dùng trong thiết bị để tìm quán ở gần, không gửi hay lưu trên máy chủ của Công ty.',
+  '현재 위치는 기기 안에서 가까운 식당과 가는 길을 찾는 데만 쓰며, 회사의 서버로 보내거나 저장하지 않습니다.':
+    'Vị trí hiện tại chỉ dùng trong thiết bị để tìm quán ở gần và đường đến đó, không gửi hay lưu trên máy chủ của Công ty.',
   '만 14세 미만은 가입할 수 없으며, 만 14세 미만의 개인정보를 모으지 않습니다.':
     'Người dưới 14 tuổi không thể đăng ký và chúng tôi không thu thập thông tin cá nhân của người dưới 14 tuổi.',
   '개인정보의 수집 및 이용 목적':
@@ -353,6 +353,10 @@ export const legal = {
     'Cơ sở an tâm thực phẩm (hạng vệ sinh nhà hàng)',
   '식품의약품안전처, 음식점 위생등급 지정 현황':
     'Bộ An toàn Thực phẩm và Dược phẩm: danh sách nhà hàng được xếp hạng vệ sinh',
+  '모범음식점':
+    'Nhà hàng kiểu mẫu',
+  '행정안전부, 모범음식점 정보':
+    'Bộ Hành chính và An toàn: thông tin Nhà hàng kiểu mẫu',
   '나트륨 줄이기 실천음식점':
     'Nhà hàng giảm natri',
   '식품의약품안전처, 나트륨 줄이기 실천음식점 지정업체 대장':
@@ -393,6 +397,8 @@ export const legal = {
     'Cơ quan Người tiêu dùng Hàn Quốc, thông tin giá hàng thiết yếu Chamgagyeok',
   '지도':
     'Bản đồ',
+  '출발지 찾기의 장소 이름: Overture Maps Foundation을 통해 받은 Meta, Microsoft(CDLA Permissive 2.0), Foursquare(Apache 2.0) 자료':
+    'Tên địa điểm khi tìm điểm xuất phát: dữ liệu của Meta, Microsoft (CDLA Permissive 2.0) và Foursquare (Apache 2.0), nhận qua Overture Maps Foundation',
   '© OpenStreetMap 기여자(ODbL), Overture Maps Foundation':
     '© Những người đóng góp OpenStreetMap (ODbL), Overture Maps Foundation',
   '알아두실 점':
@@ -421,6 +427,29 @@ export const legal = {
     'Hiển thị món và giá do khách báo, đếm số người báo cùng giá và lọc nội dung bịa',
   '알려 준 메뉴와 가격은 직접 지우거나 탈퇴할 때까지 보관하며, 1년이 지난 가격은 보여 주지 않습니다.':
     'Món và giá bạn báo được lưu cho đến khi bạn tự xóa hoặc xóa tài khoản. Giá quá một năm sẽ không hiển thị.',
+  '앱 안 길찾기 관련 항목은 그 기능을 제공하기 시작한 날부터 적용됩니다.':
+    'Các mục liên quan đến chỉ đường trong ứng dụng áp dụng từ ngày bắt đầu cung cấp chức năng này.',
   '메뉴와 가격 알려 주기 관련 항목은 그 기능을 제공하기 시작한 날부터 적용됩니다.':
     'Các mục về báo món và giá áp dụng từ ngày bắt đầu cung cấp tính năng đó.',
+  '사장님 라운지의 직원 · 재고 · 가계부 이용 시(선택): 사장님이 적은 직원의 이름 또는 부르는 이름, 하는 일, 급여, 일한 시간, 급여를 준 기록, 근로계약서를 썼는지, 건강진단 다시 받을 날(결과는 받지 않음), 그만둔 날, 센 재고, 매출과 지출. 주민번호, 계좌, 전화번호, 서류 사진은 받지 않습니다. 사장님은 직원의 정보를 적기 전에 직원에게 알려야 합니다. 다른 사장님, 손님, 직원에게 보이지 않습니다.': 'Khi dùng phần nhân viên, hàng tồn và sổ thu chi trong khu dành cho chủ quán (không bắt buộc): tên hoặc tên gọi của nhân viên do chủ quán nhập, công việc, tiền lương, giờ làm, ghi chép trả lương, đã lập hợp đồng lao động hay chưa, ngày khám sức khỏe tiếp theo (không thu kết quả), ngày nghỉ việc, số hàng đã kiểm, doanh thu và chi phí. Không thu số đăng ký cư trú, tài khoản, số điện thoại hay ảnh giấy tờ. Chủ quán phải báo cho nhân viên trước khi nhập thông tin của họ. Thông tin không hiển thị cho chủ quán khác, khách hay nhân viên.',
+  '직원의 근무 시간과 급여 셈, 재고 확인, 가계부 보여 주기. 광고 상품을 고르는 데는 쓰지 않습니다.': 'Tính giờ làm và lương của nhân viên, kiểm tra hàng tồn, hiển thị sổ thu chi. Không dùng để chọn sản phẩm quảng cáo.',
+  '직원, 재고, 가계부 기록은 직접 지우거나 가게 연결을 끊거나 탈퇴할 때까지 보관합니다.': 'Ghi chép về nhân viên, hàng tồn và sổ thu chi được lưu đến khi bạn tự xóa, ngắt liên kết quán hoặc xóa tài khoản.',
+  '사장님 라운지의 직원, 재고, 가계부 관련 항목은 그 화면을 제공하기 시작한 날부터 적용됩니다.': 'Các mục về nhân viên, hàng tồn và sổ thu chi trong khu dành cho chủ quán áp dụng từ ngày bắt đầu cung cấp các màn hình đó.',
+  '식당의 영업시간과 쉬는 날을 알려 줄 때(선택): 식당, 고른 영업시간과 쉬는 요일(또는 맞다고 누른 것), 알려 준 때. 알려 준 내용은 이름 없이 모두에게 보이고, 누가 알려 줬는지는 다른 회원이나 식당에 보이지 않습니다.': 'Khi chia sẻ giờ mở cửa và ngày nghỉ của quán (tùy chọn): quán, giờ và thứ nghỉ bạn đã chọn (hoặc xác nhận là đúng), thời điểm gửi. Nội dung được hiển thị cho mọi người mà không kèm tên, thành viên khác và quán không biết ai đã gửi.',
+  '손님이 알려 준 영업시간과 쉬는 날 보여 주기, 몇 사람이 같게 알려 줬는지 세기, 장난으로 누른 것 거르기': 'Hiển thị giờ mở cửa và ngày nghỉ do khách chia sẻ, đếm số người cho biết giống nhau và lọc thông tin đùa',
+  '알려 준 영업시간과 쉬는 날은 직접 지우거나 탈퇴할 때까지 보관하며, 1년이 지난 것은 보여 주지 않습니다.': 'Giờ mở cửa và ngày nghỉ bạn chia sẻ được lưu đến khi bạn xóa hoặc hủy tài khoản. Thông tin quá một năm không được hiển thị.',
+  '영업시간과 쉬는 날 알려 주기 관련 항목은 그 기능을 제공하기 시작한 날부터 적용됩니다.': 'Các mục về chia sẻ giờ mở cửa và ngày nghỉ áp dụng từ ngày bắt đầu cung cấp tính năng.',
+  '사장님 라운지의 근태 달력 · 내 일정 이용 시(선택): 사장님이 적은 직원의 근무 예정, 휴일, 휴가, 병가, 결근 표시(병명과 까닭은 받지 않음), 사장님 본인의 일정(날짜, 시간, 내용). 다른 사장님, 손님, 직원에게 보이지 않습니다.':
+    "Khi dùng lịch chấm công và Lịch của tôi trong khu dành cho chủ quán (tùy chọn): ngày dự kiến làm, ngày nghỉ, nghỉ phép, nghỉ ốm, vắng mặt mà chủ quán ghi cho nhân viên (không thu thập tên bệnh hay lý do) và lịch cá nhân của chủ quán (ngày, giờ, nội dung). Chủ quán khác, khách và nhân viên không nhìn thấy.",
+  '직원 근태 달력과 사장님 개인 일정 보여 주기. 광고 상품을 고르는 데는 쓰지 않습니다.':
+    "Hiển thị lịch chấm công của nhân viên và lịch cá nhân của chủ quán. Không dùng để chọn sản phẩm quảng cáo.",
+  '근태 표시와 사장님 일정은 직접 지우거나 가게 연결을 끊거나 탈퇴할 때까지 보관합니다.':
+    "Đánh dấu chấm công và lịch của chủ quán được lưu cho đến khi bạn tự xóa, ngắt kết nối quán hoặc xóa tài khoản.",
+  '사장님 라운지의 근태 달력과 내 일정 관련 항목은 그 화면을 제공하기 시작한 날부터 적용됩니다.':
+    "Các mục về lịch chấm công và Lịch của tôi trong khu dành cho chủ quán được áp dụng từ ngày các màn hình đó được cung cấp.",
+  '식당 사진: 한국관광공사 서버에서 받습니다. 사진이 있는 식당을 열면 사용자의 브라우저에서 IP 주소가 전달됩니다.': 'Ảnh quán ăn: được tải từ máy chủ của Tổng cục Du lịch Hàn Quốc. Khi bạn mở một quán có ảnh, trình duyệt của bạn gửi địa chỉ IP.',
+  '식당 사진 관련 항목은 사진을 보여 주기 시작한 날부터 적용됩니다.': 'Các mục về ảnh quán ăn được áp dụng từ ngày bắt đầu hiển thị ảnh.',
+  '식당 사진': 'Ảnh quán ăn',
+  '한국관광공사 국문 관광정보의 사진(공공누리 제1유형 또는 제3유형)을 관광공사 서버에서 그대로 불러와 보여드립니다. 자르거나 고치지 않습니다.': 'Ảnh trong thông tin du lịch tiếng Hàn của Tổng cục Du lịch Hàn Quốc (giấy phép KOGL loại 1 hoặc loại 3) được tải nguyên trạng từ máy chủ của cơ quan này. Chúng tôi không cắt hay chỉnh sửa ảnh.',
+  '사진을 내리고 싶은 사장님이나 사진에 찍힌 분은 식당 화면의 \'정보가 달라요\'로 알려 주세요. 로그인하지 않아도 보낼 수 있습니다.': 'Chủ quán muốn gỡ ảnh, hoặc người có mặt trong ảnh, vui lòng báo qua mục báo sai thông tin trên màn hình quán. Không cần đăng nhập.',
 }

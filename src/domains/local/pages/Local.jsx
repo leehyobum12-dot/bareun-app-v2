@@ -7,6 +7,7 @@ import Icon from '@/shared/ui/Icon'
 import { useAuth } from '@/domains/auth'
 import { useAppState } from '@/shared/hooks/useAppState'
 import { DISTRICTS } from '@/shared/constants/region'
+import { ListWait } from '@/shared/ui/loading/Loading'
 import LocalFrame from '../components/LocalFrame'
 import { useLocalList } from '../hooks/useLocal'
 import { bizName, menuName, placeName, rich, storeName, tr } from '@/core/i18n'
@@ -60,7 +61,7 @@ export default function Local() {
         )}
         {isError && !data ? (
           <EmptyState title={tr('동네 손맛을 불러오지 못했어요')} description={tr('인터넷 연결을 확인한 뒤 다시 시도해 주세요.')} actionLabel={tr('다시 시도')} onAction={() => refetch()} />
-        ) : !data ? <p className="lc-wait" role="status">{tr('불러오는 중이에요.')}</p> : !stores.length ? (
+        ) : !data ? <ListWait className="lc-wait" /> : !stores.length ? (
           <EmptyState title={data.length ? tr('{area}에는 아직 없어요', { area: placeName(area) }) : tr('아직 소개한 식당이 없어요')} description={tr('음식에 정성을 들이는 동네 식당을 아신다면 추천해 주세요. 서로 다른 손님 3명이 추천하면 확인한 뒤 소개해요.')} />
         ) : (
           <ul className="lc-list">{stores.map((s) => <StoreCard key={s.id} store={s} />)}</ul>

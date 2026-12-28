@@ -75,20 +75,26 @@
     white-space: normal;
   }
 }
-/* 머리말 단추. 휴대폰에서는 앱 이름이 잘리지 않게 지구본만 남긴다 */
-.home-header .lang-button {
+/* 머리말 단추. 휴대폰에서는 언어 이름이 보이게 소개 한 줄과 로그인 그림을 뺀다 */
+.home-header .lang-menu {
   margin-left: auto;
 }
 @media (max-width: 479px) {
   .home-header {
-    gap: 8px;
+    gap: 6px;
+  }
+  .home-header:has(.lang-menu) .brand {
+    gap: 6px;
   }
   .home-header .lang-button {
-    width: var(--touch-sm);
-    justify-content: center;
-    padding: 0;
+    gap: 4px;
+    padding: 0 8px;
   }
-  .home-header .lang-button span {
+  .home-header .lang-menu + .home-mypage {
+    padding: 0 10px;
+  }
+  .home-header:has(.lang-menu) .brand em,
+  .home-header .lang-menu + .home-mypage .icon {
     display: none;
   }
 }
@@ -1088,8 +1094,69 @@ body:has(.home--chat) .toast-stack {
   font-size: var(--text-xs);
   color: var(--ink-500);
 }
-.rd-news .rd-report {
+.rd-news .rd-report,
+.rd-events .rd-open--open {
+  color: var(--safe-600);
+}
+.rd-row .rd-open--break,
+.rd-row .rd-open--closed {
+  color: var(--danger-600);
+}
+.rd-report {
   margin-bottom: 0;
+}
+.rd-events {
+  display: grid;
+  gap: 10px;
+}
+.rd-event {
+  padding: 14px 16px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r-md);
+  overflow-wrap: anywhere;
+}
+.rd-event p,
+.rd-event h3 {
+  margin: 0;
+}
+.rd-event-from {
+  font-size: var(--text-xs);
+  font-weight: 600;
+  color: var(--brand-700);
+}
+.rd-event h3 {
+  font-size: var(--text-lg);
+  font-weight: 700;
+}
+.rd-event-price {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 8px;
+}
+.rd-event-price s {
+  font-size: var(--text-sm);
+  color: var(--ink-500);
+}
+.rd-event-price strong {
+  font-size: var(--text-xl);
+}
+.rd-event dl {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 2px 12px;
+  margin: 8px 0;
+  font-size: var(--text-sm);
+}
+.rd-event dt {
+  color: var(--ink-500);
+}
+.rd-event dd {
+  margin: 0;
+}
+.rd-event-how {
+  font-size: var(--text-sm);
+  color: var(--ink-700);
 }
 .rd-list {
   margin: 14px 0 0;

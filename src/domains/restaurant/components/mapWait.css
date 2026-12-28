@@ -1,0 +1,58 @@
+/* 지도를 기다리는 자리. 색과 움직임만 여기에 두고, 놓는 위치는 화면별 파일에 둔다 */
+.map-wait {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  background: var(--gray-200);
+  pointer-events: none;
+}
+.map-wait.done {
+  visibility: hidden;
+  opacity: 0;
+  transition: opacity var(--dur-slow) var(--ease-standard), visibility 0s var(--dur-slow);
+}
+.map-wait-in {
+  display: grid;
+  justify-items: center;
+  color: var(--ink-700);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  animation: fade var(--dur-base) var(--ease-out) .2s both;
+}
+.map-wait-in > p {
+  margin: 8px 0 0;
+}
+.map-wait-in button {
+  pointer-events: auto;
+}
+.map-wait-road {
+  fill: none;
+  stroke: var(--surface);
+  stroke-width: 8;
+  stroke-linecap: round;
+  stroke-dasharray: 1;
+  animation: road 2.4s var(--ease-standard) infinite;
+}
+.map-wait-pin {
+  fill: var(--brand-600);
+  animation: pin 2.4s calc(var(--i) * .25s) var(--ease-out) infinite;
+}
+.map-wait-pin circle {
+  fill: var(--on-color);
+}
+@keyframes road {
+  0% { stroke-dashoffset: 1; }
+  45%, 100% { stroke-dashoffset: 0; }
+}
+@keyframes pin {
+  0%, 10% { opacity: 0; transform: translateY(-14px); }
+  25%, 85% { opacity: 1; transform: none; }
+  100% { opacity: 0; transform: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .map-wait-pin {
+    animation: none;
+  }
+}

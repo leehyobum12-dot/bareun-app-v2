@@ -54,12 +54,29 @@ export function groupByProvince(regions) {
   return [...groups.values()].sort((a, b) => rank(a) - rank(b));
 }
 
-/** 지역 이름으로 찾는다. '부산 해운대', '해운대구', '수원'을 모두 받는다 */
-export function findRegions(regions, text) {
-  const words = text.trim().split(/\s+/).filter(Boolean);
+// 시·군·구 이름은 아니지만 사람들이 흔히 부르는 곳
+const WELL_KNOWN = [
+  { names: ['명동', 'myeongdong'], province: '서울', sigungu: '중구' },
+  { names: ['홍대', 'hongdae'], province: '서울', sigungu: '마포구' },
+  { names: ['이태원', 'itaewon'], province: '서울', sigungu: '용산구' },
+  { names: ['인사동', 'insadong'], province: '서울', sigungu: '종로구' },
+  { names: ['서면', 'seomyeon'], province: '부산', sigungu: '부산진구' },
+];
+
+/** 영어는 대소문자, 띄어쓰기, 붙임표를 가리지 않는다 */
+const plain = (text) => text.toLowerCase().replace(/[-'’.]/g, '');
+
+/**
+ * 지역 이름으로 찾는다. '부산 해운대', '해운대구', '수원'을 모두 받는다.
+ * label(region)은 화면 언어로 적은 이름이라, 그 말로도 찾는다
+ */
+export function findRegions(regions, text, label = () => '') {
+  const words = plain(text).trim().split(/\s+/).filter(Boolean);
   if (!words.length) return [];
   return regions.filter((r) => {
-    const name = `${r.province} ${shortProvince(r.province)} ${r.sigungu}`;
+    const short = shortProvince(r.province);
+    const known = WELL_KNOWN.filter((k) => k.province === short && k.sigungu === r.sigungu).flatMap((k) => k.names);
+    const name = plain(`${r.province} ${short} ${r.sigungu} ${label(r)} ${known.join(' ')}`);
     return words.every((w) => name.includes(w));
   });
 }
