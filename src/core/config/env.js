@@ -88,3 +88,9 @@ export const OWNER_TALK_ENABLED = import.meta.env.VITE_OWNER_TALK === 'true'
  * 켜는 차례는 README.md의 "사장님 소식과 팔로우 켜기"
  */
 export const OWNER_FEED_ENABLED = import.meta.env.VITE_OWNER_FEED === 'true'
+
+/**
+ * 친구와 채팅. 메뉴와 처리방침 항목이 같은 값을 쓴다. DB에도 친구와 채팅을 따로 열고 닫는 값이 있다(friends.sql).
+ * 켜기 전에: 처리방침과 이용 규칙을 확정하고, 신고를 볼 사람을 정한다. 순서는 README '친구와 채팅 켜기'
+ */
+export const FRIENDS_ENABLED = import.meta.env.VITE_FRIENDS === 'true'

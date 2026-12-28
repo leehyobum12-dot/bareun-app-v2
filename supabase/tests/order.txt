@@ -55,3 +55,4 @@ owner_market
 diary_form
 owner_talk
 owner_feed
+friends

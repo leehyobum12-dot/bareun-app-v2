@@ -11,6 +11,7 @@ import Icon from '@/shared/ui/Icon'
 import { useNotifications } from '../hooks/useNotifications'
 import { useFeedOn, useFollows } from '@/domains/feed/hooks/useFeed'
 import { useStamps } from '@/domains/stamps/hooks/useStamps'
+import { useFriends } from '@/domains/friends/hooks/useFriends'
 import { gradeOf } from '@/domains/stamps/lib/stamps'
 import { LanguageRow } from '@/shared/ui/LanguageButton'
 import LogoutOthers from '@/shared/ui/LogoutOthers'
@@ -46,6 +47,7 @@ export default function MyPage() {
   const feedOn = useFeedOn()
   const { data: follows } = useFollows()
   const { unread } = useNotifications()
+  const { data: friends, news } = useFriends() // 관리자가 닫아 두었으면 받지 못해 줄도 보이지 않는다
   const diseases = user?.healthProfile?.diseases ?? []
   const [withdrawing, setWithdrawing] = useState(false)
   const [clearing, setClearing] = useState(false)
@@ -141,13 +143,18 @@ export default function MyPage() {
             </div>
           </section>
 
-          {/* 친구 화면이 생기면 이 묶음의 첫 줄에 "친구"(/friends)가 들어간다 */}
-          {feedOn && (
+          {(friends || feedOn) && (
             <section className="mp-group">
               <h2>{tr('내 사람들')}</h2>
               <div className="card mp-menu">
-                <Row icon="store" label={tr('팔로우한 사장님')} onClick={() => navigate('/following')}
-                  value={follows?.fresh > 0 && <span className="mp-value">{tr('새 소식 {n}', { n: follows.fresh })}</span>} />
+                {friends && (
+                  <Row icon="users" label={tr('친구')} onClick={() => navigate('/friends')}
+                    value={news > 0 && <span className="mp-count" aria-label={tr('새 친구 소식 {n}개', { n: news })}>{news > 99 ? '99+' : news}</span>} />
+                )}
+                {feedOn && (
+                  <Row icon="store" label={tr('팔로우한 사장님')} onClick={() => navigate('/following')}
+                    value={follows?.fresh > 0 && <span className="mp-value">{tr('새 소식 {n}', { n: follows.fresh })}</span>} />
+                )}
               </div>
             </section>
           )}
