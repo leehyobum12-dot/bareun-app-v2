@@ -177,6 +177,8 @@ export async function openMap(page) {
 /** 지도가 먼저 보이고 목록은 접혀 있다 */
 export async function openList(page) {
   await openMap(page)
+  // 밥상에서 넘어온 직후에는 목록이 아직 없을 수 있다. 기다리지 않으면 접힌 채로 지나간다
+  if (page.viewportSize().width < 1024) await page.locator('.sheet-toggle').waitFor()
   const closed = page.locator('.sheet-toggle[aria-expanded=false]')
   if (await closed.count()) await closed.click()
 }
