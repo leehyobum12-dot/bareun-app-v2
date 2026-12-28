@@ -18,6 +18,7 @@ import { useStamps } from '../hooks/useStamps'
 import { addMonths, feelings, monthCells, nthText } from '../lib/diary'
 import '../components/diary.css'
 import '../components/diaryForm.css'
+import '../components/desktop/diary.desktop.css'
 
 const WEEK = ['2026-11-01', '2026-11-02', '2026-11-03', '2026-11-04', '2026-11-05', '2026-11-06', '2026-11-07'] // 일요일부터
 
@@ -137,13 +138,15 @@ export default function Diary() {
           <PhotoGallery onOpen={setWriting} />
         ) : (
           <>
-            {/* 달을 넘기는 동안 앞 달의 기록이 새 달의 칸에 섞이지 않게 비워 둔다 */}
-            <Calendar month={shown} today={data.today} oldest={data.oldest} entries={isPlaceholderData ? [] : data.entries} onMonth={setMonth} />
-            {isPlaceholderData ? <ListWait className="di-load" /> : (
-              <ol className="di-list">
-                {data.entries.map((e, i) => <Entry key={e.id} entry={e} first={data.entries[i - 1]?.on !== e.on} urls={urls} onOpen={(id) => navigate(`/r/${id}`, { state: { fromApp: true } })} onWrite={setWriting} />)}
-              </ol>
-            )}
+            <div className="di-book">
+              {/* 달을 넘기는 동안 앞 달의 기록이 새 달의 칸에 섞이지 않게 비워 둔다 */}
+              <Calendar month={shown} today={data.today} oldest={data.oldest} entries={isPlaceholderData ? [] : data.entries} onMonth={setMonth} />
+              {isPlaceholderData ? <ListWait className="di-load" /> : (
+                <ol className="di-list">
+                  {data.entries.map((e, i) => <Entry key={e.id} entry={e} first={data.entries[i - 1]?.on !== e.on} urls={urls} onOpen={(id) => navigate(`/r/${id}`, { state: { fromApp: true } })} onWrite={setWriting} />)}
+                </ol>
+              )}
+            </div>
             <p className="di-wait">{tr('일기는 나만 볼 수 있어요. 그림은 식당의 대표 메뉴나 업종에 맞춰 골랐어요.')}</p>
           </>
         )}

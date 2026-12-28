@@ -272,11 +272,3 @@
 .di-tabs .chip {
   min-height: var(--touch-md);
 }
-
-@media (min-width: 1024px) {
-  .di-sheet .di-actions {
-    bottom: -24px;
-    margin: 12px -24px -24px;
-    padding: 12px 24px 24px;
-  }
-}
