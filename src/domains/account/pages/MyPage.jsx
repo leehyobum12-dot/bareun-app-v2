@@ -10,6 +10,7 @@ import { HEALTH_INPUT_ENABLED } from '@/core/config/env'
 import Icon from '@/shared/ui/Icon'
 import { useNotifications } from '../hooks/useNotifications'
 import { useStamps } from '@/domains/stamps/hooks/useStamps'
+import { useFriends } from '@/domains/friends/hooks/useFriends'
 import { gradeOf } from '@/domains/stamps/lib/stamps'
 import { LanguageRow } from '@/shared/ui/LanguageButton'
 import LogoutOthers from '@/shared/ui/LogoutOthers'
@@ -43,6 +44,7 @@ export default function MyPage() {
   const { data: stamps } = useStamps()
   const grade = stamps && gradeOf(stamps)
   const { unread } = useNotifications()
+  const { data: friends, news } = useFriends() // 관리자가 닫아 두었으면 받지 못해 줄도 보이지 않는다
   const diseases = user?.healthProfile?.diseases ?? []
   const [withdrawing, setWithdrawing] = useState(false)
   const [clearing, setClearing] = useState(false)
@@ -137,6 +139,16 @@ export default function MyPage() {
               <Row icon="map-pin" label={tr('내가 추천한 식당')} onClick={() => navigate('/local/mine')} />
             </div>
           </section>
+
+          {friends && (
+            <section className="mp-group">
+              <h2>{tr('내 사람들')}</h2>
+              <div className="card mp-menu">
+                <Row icon="users" label={tr('친구')} onClick={() => navigate('/friends')}
+                  value={news > 0 && <span className="mp-count" aria-label={tr('새 친구 소식 {n}개', { n: news })}>{news > 99 ? '99+' : news}</span>} />
+              </div>
+            </section>
+          )}
 
           <div className="card mp-menu mp-owner">
             <Row icon="store" label={isOwner ? tr('사장님 라운지로 돌아가기') : tr('가게 등록하고 사장님 되기')} onClick={() => navigate('/owner')} />

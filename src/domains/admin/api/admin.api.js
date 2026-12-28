@@ -160,6 +160,20 @@ export const AdminApi = {
   async banMarket(post, days, reason) {
     return rpc('admin_ban_market', { p_post: post, p_days: days, p_reason: reason }, '처리하지 못했습니다.')
   },
+  /* 친구와 채팅 (supabase/sql/friends.sql). 대화를 읽는 기능은 없고, 회원이 신고하며 고른 메시지만 온다 */
+  async getFriends() {
+    return rpc('admin_friends', {}, '친구와 채팅을 불러오지 못했습니다.')
+  },
+  async openFriends(open, chat) {
+    return rpc('admin_open_friends', { p_open: open, p_chat: chat }, '바꾸지 못했습니다. 잠시 후 다시 시도해 주세요.')
+  },
+  /** ban: none, 7, 30, long(풀 때까지) */
+  async closeFriendReport(id, ban, reason) {
+    return rpc('admin_close_friend_report', { p_id: id, p_ban: ban, p_reason: reason }, '처리하지 못했습니다.')
+  },
+  async unbanFriend(user) {
+    return rpc('admin_unban_friend', { p_user: user }, '처리하지 못했습니다.')
+  },
   /** before: 화면에서 본 값. 그사이 다른 사람이 바꿨으면 DB가 저장을 막는다 */
   async editStore(id, before, after, note) {
     return rpc('admin_edit_store', { p_id: id, p_before: before, p_after: after, p_note: note }, '식당 정보를 저장하지 못했습니다.')

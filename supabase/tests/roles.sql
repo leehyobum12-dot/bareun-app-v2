@@ -436,6 +436,61 @@ insert into storage.objects (bucket_id, name) select 'visit_photos', t.photo('me
 select t.blocked('member', '한 종류의 다섯 번째 사진', t.add_photo(t.photo('member', '900', 6)), 'row-level security'),
        t.allowed('member', '다른 종류의 사진', t.add_photo(replace(t.photo('member', '900', 6), 'people', 'food'))), t.blocked('member', '모르는 종류의 사진', t.add_photo(replace(t.photo('member', '900', 6), 'people', 'etc')), 'row-level security');
 
+-- 친구와 채팅: 닫혀 있으면 아무도 못 쓰고, 열면 서로 받아들인 두 사람만 주고받는다
+select t.blocked('member', '닫힌 친구 화면', 'select public.friend_board()', '아직 열지'), t.blocked('member', '닫힌 초대', 'select public.make_friend_invite()', '아직 열지'), t.blocked('anon', '비회원 친구 화면', 'select public.friend_board()');
+select t.blocked('admin', '친구를 닫고 채팅만 열기', 'select public.admin_open_friends(false, true)', '먼저'), t.allowed('admin', '친구만 열기', 'select public.admin_open_friends(true, false)');
+select t.nothing(who, '친구 표 직접 보기: ' || name, 'select 1 from public.' || name) from unnest(array['anon', 'member', 'admin']) who,
+  unnest(array['friend_state', 'friend_people', 'friend_invites', 'friends', 'friend_messages', 'friend_blocks', 'friend_reports', 'friend_bans']) name;
+select t.blocked('member', '별명 없이 초대', 'select public.make_friend_invite()', '별명을'), t.blocked('member', '동의 없이 별명', $$select public.save_friend_name('밥친구', false)$$, '동의'),
+       t.blocked('member', '운영자처럼 보이는 별명', $$select public.save_friend_name('바른 운영자', true)$$, '쓸 수 없는'), t.blocked('member', '전화번호 별명', $$select public.save_friend_name('01012345678', true)$$),
+       t.allowed('member', '별명 정하기', $$select public.save_friend_name(' 밥친구 ', true)$$), t.allowed('other', '별명 정하기', $$select public.save_friend_name('국수파', true)$$), t.allowed('owner', '별명 정하기', $$select public.save_friend_name('사장', true)$$),
+       t.allowed('member', '초대 만들기', 'select public.make_friend_invite()');
+create function t.invite() returns uuid language sql stable as $$ select id from public.friend_invites where user_id = t.id('member') order by closed_at is null desc limit 1 $$;
+create function t.room() returns uuid language sql stable as $$ select id from public.friends where t.id('member') in (a, b) and t.id('other') in (a, b) order by ended_at is null desc limit 1 $$;
+select t.sees('other', '초대한 사람의 별명', format('select public.see_friend_invite(%L)', t.invite()), '{"me": "국수파", "name": "밥친구", "state": "open"}'), t.sees('member', '내가 보낸 초대', format('select public.see_friend_invite(%L)', t.invite()), '{"state": "mine"}');
+select t.blocked('member', '내 초대를 내가 받기', format('select public.join_friend_invite(%L)', t.invite()), '쓸 수 없는'), t.allowed('other', '초대 받아들이기', format('select public.join_friend_invite(%L)', t.invite())),
+       t.blocked('owner', '이미 다른 사람이 쓴 초대', format('select public.join_friend_invite(%L)', t.invite()), '쓸 수 없는'), t.sees('owner', '이미 쓴 초대에는 별명이 없음', format('select public.see_friend_invite(%L)', t.invite()), '{"state": "closed"}');
+select t.ok('확인하기 전에는 친구가 아님', not exists (select 1 from public.friends)), t.blocked('other', '초대받은 사람이 대신 확인', format('select public.answer_friend_invite(%L, true)', t.invite()), '이미 답한');
+select t.allowed('member', '친구로 받기', format('select public.answer_friend_invite(%L, true)', t.invite()));
+create function t.send(friend uuid, id int, body text, store bigint default null) returns text language sql stable as $$
+  select format('select public.send_friend_message(%L, %L, %L, %s)', '10000000-0000-4000-8000-' || lpad(id::text, 12, '0'), friend, body, coalesce(store::text, 'null')) $$;
+select t.blocked('member', '채팅을 닫았을 때 글 보내기', t.send(t.room(), 1, '점심 먹자'), '채팅은 아직'), t.allowed('member', '채팅을 닫아도 식당 보내기', t.send(t.room(), 2, null, 1)), t.allowed('admin', '채팅 열기', 'select public.admin_open_friends(true, true)');
+select t.blocked('member', '글과 식당을 함께', t.send(t.room(), 1, '점심', 1), '골라'), t.blocked('member', '빈 글', t.send(t.room(), 1, '  '), '골라'), t.blocked('member', '바깥 주소', t.send(t.room(), 1, '여기 봐 bit.ly/abc'), '바깥 주소'), t.blocked('member', '없는 식당', t.send(t.room(), 1, null, 999999), '보낼 수 없는'),
+       t.allowed('member', '글 보내기', t.send(t.room(), 1, '점심 먹자. 12.5시?')), t.allowed('member', '같은 글 다시 보내기', t.send(t.room(), 1, '점심 먹자. 12.5시?')), t.allowed('other', '답하기', t.send(t.room(), 3, '좋아')),
+       t.blocked('owner', '남의 방에 보내기', t.send(t.room(), 4, '끼어들기'), '찾을 수'), t.blocked('owner', '남의 방 보기', format('select public.friend_chat(%L)', t.room()), '찾을 수'), t.blocked('admin', '관리자가 대화 보기', format('select public.friend_chat(%L)', t.room()), '찾을 수');
+select t.ok('두 번 눌러도 한 번만 감', count(*) = 2) from public.friend_messages where sender_id = t.id('member');
+select t.ok('안 읽은 동안 알림은 한 번, 내용은 없음', count(*) = 1 and bool_and(title || body !~ '점심')) from public.notifications where user_id = t.id('other') and deeplink like '/friends/%';
+select t.sees('other', '안 읽은 수', $$select public.friend_board() -> 'friends' -> 0 ->> 'unread'$$, '2'), t.sees('other', '대화 보기', format('select jsonb_array_length(public.friend_chat(%L) -> ''messages'')', t.room()), '3'), t.sees('other', '읽은 뒤', $$select public.friend_board() -> 'friends' -> 0 ->> 'unread'$$, '0');
+select t.sees('other', '회원 번호가 답에 없음', format('select (public.friend_board()::text || public.friend_chat(%L)::text) ~ %L', t.room(), t.id('member') || '|' || t.id('other')), 'false');
+select t.allowed('other', '여기 좋아요', $$select public.like_friend_store('10000000-0000-4000-8000-000000000002', true)$$), t.allowed('member', '내가 보낸 식당에 좋아요', $$select public.like_friend_store('10000000-0000-4000-8000-000000000002', false)$$), t.allowed('owner', '남의 방 식당에 좋아요', $$select public.like_friend_store('10000000-0000-4000-8000-000000000002', false)$$);
+select t.ok('좋아요는 받은 친구만 바꿈', liked) from public.friend_messages where store_name is not null;
+create function t.report(picked int[], note text) returns text language sql stable as $$
+  select format('select public.report_friend(gen_random_uuid(), %L, ''abuse'', %L, %L)', t.room(), note, (select array_agg(('10000000-0000-4000-8000-' || lpad(i::text, 12, '0'))::uuid) from unnest(picked) i)) $$;
+select t.blocked('other', '내 메시지만 골라 신고', t.report(array[3], ''), '고르거나'), t.blocked('owner', '남의 방 신고', t.report(array[1], ''), '찾을 수'), t.allowed('other', '신고', t.report(array[1, 3], '자꾸 보내요'));
+select t.ok('고른 상대 메시지만 신고에 담김', jsonb_array_length(messages) = 1 and messages -> 0 ->> 'text' ~ '점심') from public.friend_reports;
+select t.sees('admin', '신고 보기', $$select public.admin_friends() -> 'reports' -> 0 ->> 'name'$$, '밥친구');
+select t.ok('신고를 본 기록이 남음', count(*) = 1) from public.access_log where action = 'friends';
+select t.allowed('admin', '이용 제한', format('select public.admin_close_friend_report(%L, ''7'', ''욕설'')', id)) from public.friend_reports;
+select t.blocked('member', '제한된 회원이 보내기', t.send(t.room(), 5, '안녕'), '제한'), t.sees('member', '제한된 까닭', $$select public.friend_board() -> 'ban' ->> 'reason'$$, '욕설'), t.allowed('admin', '제한 풀기', format('select public.admin_unban_friend(%L)', t.id('member'))), t.allowed('member', '다시 보내기', t.send(t.room(), 5, '안녕'));
+select t.allowed('other', '차단', format('select public.block_friend(%L)', t.room()));
+select t.blocked('member', '차단한 사람에게 보내기', t.send(t.room(), 6, '왜'), '지금은 보낼 수 없'), t.sees('other', '차단한 사람은 목록에 없음', $$select jsonb_array_length(public.friend_board() -> 'friends')$$, '0'), t.sees('member', '차단당한 것은 알리지 않음', $$select public.friend_board()::text ~ '차단'$$, 'false'),
+       t.allowed('member', '새 초대', 'select public.make_friend_invite()');
+select t.sees('other', '차단한 사람의 초대', format('select public.see_friend_invite(%L)', t.invite()), '{"state": "closed"}'), t.allowed('other', '남의 차단 풀기', format('select public.unblock_friend(%s)', (select id from public.friend_blocks))), t.sees('other', '차단을 푼 뒤의 초대', format('select public.see_friend_invite(%L) ->> ''state''', t.invite()), 'open');
+update public.friend_invites set created_at = now() - interval '8 days';
+select t.sees('other', '7일이 지난 초대', format('select public.see_friend_invite(%L)', t.invite()), '{"state": "closed"}');
+insert into public.friend_invites (user_id) select t.id('member') from generate_series(1, 10);
+select t.blocked('member', '하루 열한 번째 초대', 'select public.make_friend_invite()', '10번');
+insert into public.friends (a, b) values (t.id('member'), t.id('owner'));
+insert into public.friend_messages (id, friend_id, sender_id, body) select gen_random_uuid(), f.id, t.id('owner'), '글' || i from public.friends f, generate_series(1, 20) i where f.ended_at is null;
+select t.blocked('owner', '1분에 스물한 번째 글', t.send(id, 7, '또'), '너무 빨리') from public.friends where ended_at is null;
+update public.friends set a = null where ended_at is null;
+select t.ok('탈퇴하면 친구가 끝나고 대화는 30일 남음', count(*) = 0) from public.friends where ended_at is null;
+select t.sees('owner', '탈퇴한 친구의 이름', $$select public.friend_board() -> 'friends' -> 0 ->> 'name'$$, '탈퇴한 회원');
+update public.friends set ended_at = now() - interval '31 days';
+update public.friend_reports set closed_at = now() - interval '4 years';
+select public.clean_friends();
+select t.ok('보관 기간이 지난 것은 지움', (select count(*) from public.friends) + (select count(*) from public.friend_messages) + (select count(*) from public.friend_reports) + (select count(*) from public.friend_invites where created_at < now() - interval '30 days') = 0);
+
 -- 9. 로그인한 사람이 만든 표와 함수가 지켜야 할 것
 select t.ok('표에 줄 단위 보호(RLS)가 켜져 있음: ' || relname, relrowsecurity) from pg_class c
  where relnamespace = 'public'::regnamespace and relkind in ('r', 'p') and not exists (select 1 from pg_depend d where d.objid = c.oid and d.deptype = 'e');

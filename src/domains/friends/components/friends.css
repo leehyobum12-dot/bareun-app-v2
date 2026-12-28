@@ -1,0 +1,112 @@
+/* 친구, 초대, 채팅. 메뉴 묶음(mp-group)과 수 표시(mp-count)는 마이페이지 것을 함께 쓴다 */
+.fr{display:flex;flex-direction:column;min-height:100dvh;background:var(--bg);word-break:keep-all;overflow-wrap:anywhere}
+.fr-in{width:100%;max-width:640px;margin:0 auto;padding-inline:16px}
+.fr-top{position:sticky;top:0;z-index:3;padding-top:env(safe-area-inset-top);background:var(--bg)}
+.fr-top .fr-in{display:flex;align-items:center;gap:10px;min-height:60px}
+.fr-top h1{flex:1;min-width:0;margin:0;overflow:hidden;font-size:var(--text-lg);font-weight:700;text-overflow:ellipsis;white-space:nowrap}
+.fr-more{flex:none;min-height:44px;padding:0 4px;border:0;background:none;color:var(--ink-700);font-size:var(--text-sm);font-weight:600}
+.fr-body{flex:1;display:grid;grid-template-columns:minmax(0,1fr);align-content:start;gap:12px;padding-block:4px 28px}
+.fr-body .mp-group{margin-top:8px}
+.fr-hint{margin:0;font-size:var(--text-sm);line-height:1.55;color:var(--ink-500)}
+.fr-center{text-align:center}
+.fr-ban{margin:0;padding:14px 16px;border-radius:var(--r-md);background:var(--warn-100);font-size:var(--text-sm);line-height:1.55}
+.fr-ban a{color:inherit;font-weight:700}
+
+.fr-ask h2{margin:0 0 6px;font-size:var(--text-2xl);font-weight:700;line-height:1.35;letter-spacing:-.02em}
+.fr-ask p{margin:0;color:var(--ink-700);line-height:1.55}
+.fr-ask--center{display:grid;justify-items:center;padding:28px 0 16px;text-align:center}
+.fr-avatar{flex:none;display:grid;place-items:center;width:48px;height:48px;border-radius:50%;font-size:var(--text-lg);font-weight:700}
+.fr-avatar.big{width:92px;height:92px;margin-bottom:18px;font-size:var(--text-3xl)}
+.fr-avatar--0{background:var(--plate-leaf)}
+.fr-avatar--1{background:var(--plate-peach)}
+.fr-avatar--2{background:var(--plate-butter)}
+.fr-avatar--3{background:var(--info-200)}
+
+.fr-list{margin:0;padding:0;overflow:hidden;list-style:none}
+.fr-list > li + li{border-top:1px solid var(--line)}
+.fr-row,.fr-wait{display:flex;align-items:center;gap:12px;padding:12px 16px;color:inherit;text-decoration:none}
+.fr-row:is(:hover,:active){background:var(--gray-50)}
+.fr-row:focus-visible{outline-offset:-3px}
+.fr-list p{flex:1;min-width:0;margin:0}
+.fr-list strong,.fr-list small{display:block;line-height:1.45;overflow-wrap:anywhere}
+.fr-list strong{font-size:var(--text-base);font-weight:700}
+.fr-list small{font-size:var(--text-sm);color:var(--ink-500)}
+.fr-row small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fr-row > span:last-child{flex:none;display:grid;justify-items:end;gap:4px}
+.fr-row time{font-size:var(--text-xs);color:var(--ink-500)}
+.fr-wait{flex-wrap:wrap}
+.fr-wait > div{display:flex;gap:8px;width:100%}
+.fr-wait > div .btn{flex:1}
+.fr-links{display:flex;flex-wrap:wrap;gap:0 20px}
+.fr-link{min-height:44px;padding:0;border:0;background:none;color:var(--ink-700);font-size:var(--text-sm);font-weight:600;text-align:left;text-decoration:underline;text-underline-offset:3px}
+
+.fr-form{display:grid;gap:16px}
+.fr-form .fr-hint{margin-top:6px}
+.fr-consent{padding:16px;border-radius:var(--r-lg);background:var(--surface)}
+.fr-consent h2{margin:0 0 12px;font-size:var(--text-base);font-weight:700}
+.fr-consent dl,.fr-shown{display:grid;gap:10px;margin:0}
+.fr-shown{padding:16px}
+.fr-consent dt,.fr-shown dt{font-size:var(--text-sm);font-weight:700}
+.fr-consent dd,.fr-shown dd{margin:2px 0 0;font-size:var(--text-sm);line-height:1.55;color:var(--ink-700)}
+.fr-check{display:flex;align-items:center;gap:12px;min-height:var(--touch-md);font-size:var(--text-base);line-height:1.45;cursor:pointer}
+.fr-check input{flex:none;width:22px;height:22px;margin:0;accent-color:var(--brand-600)}
+.fr-check span{min-width:0;overflow-wrap:anywhere}
+.fr-check small{display:block;font-size:var(--text-xs);color:var(--ink-500)}
+
+.fr-sheet{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;max-height:90dvh;overflow-y:auto;word-break:keep-all;overflow-wrap:anywhere}
+.fr-sheet > header{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.fr-sheet header h2{overflow-wrap:anywhere}
+.fr-sheet .label{margin:0}
+.fr-overlay{z-index:1500} /* 확인창(1900)보다 아래 */
+.fr-stack{display:grid;gap:10px}
+.fr-stack .btn{padding:8px 12px;font-size:var(--text-base);line-height:1.3}
+.fr-kakao.btn{background:var(--kakao-bg);color:var(--kakao-ink)}
+.fr-kakao.btn:hover:not(:disabled){background:var(--kakao-bg)}
+.fr-preview{margin:0;padding:14px 16px;border-radius:var(--r-md);background:var(--gray-100)}
+.fr-preview figcaption{font-size:var(--text-xs);color:var(--ink-500)}
+.fr-sheet .fr-preview p{margin:4px 0 0;font-size:var(--text-base);line-height:1.5;color:var(--ink-900);overflow-wrap:anywhere}
+.fr-notes{display:grid;grid-template-columns:minmax(0,1fr);gap:6px;margin:0;padding-left:20px;font-size:var(--text-sm);line-height:1.55;color:var(--ink-700)}
+.fr-manual{display:grid;gap:8px;font-size:var(--text-sm);font-weight:700}
+.fr-choices{min-width:0;margin:0;padding:0;border:0}
+.fr-choices legend{padding:0;font-size:var(--text-sm);font-weight:700}
+.fr-sheet .fr-choices p,.fr-sheet p.fr-hint{margin:0}
+.fr-pick{max-height:220px;margin-top:6px;padding:4px 14px;overflow-y:auto;border:1px solid var(--line-strong);border-radius:var(--r-md)}
+.fr-stores{display:grid;gap:4px;margin:0;padding:0;list-style:none}
+.fr-stores button{display:flex;align-items:center;gap:12px;width:100%;min-height:64px;padding:6px 8px;border:0;border-radius:var(--r-md);background:none;color:inherit;text-align:left}
+.fr-stores button:is(:hover,:active){background:var(--gray-50)}
+.fr-stores .dish{width:52px}
+.fr-stores span{flex:1;min-width:0}
+.fr-stores strong,.fr-stores small{display:block;line-height:1.4;overflow-wrap:anywhere}
+.fr-stores small{font-size:var(--text-sm);color:var(--ink-500)}
+
+/* ── 대화 ── */
+.fr-older{justify-self:center}
+.fr-talk{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;margin:0;padding:0;list-style:none;overflow-anchor:none}
+.fr-day{margin:12px 0 4px;text-align:center;font-size:var(--text-xs);color:var(--ink-500)}
+.fr-msg{display:flex;flex-wrap:wrap;align-items:flex-end;gap:4px 8px}
+.fr-msg.mine{flex-direction:row-reverse}
+.fr-msg time{flex:none;font-size:var(--text-xs);color:var(--ink-500)}
+.fr-bubble{max-width:76%;margin:0;padding:10px 14px;border-radius:18px 18px 18px 6px;background:var(--surface);line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere}
+.mine .fr-bubble{border-radius:18px 18px 6px;background:var(--brand-200)}
+.fr-store{display:grid;justify-items:start;gap:8px;width:min(76%,260px);padding:14px}
+.fr-store > small{display:flex;align-items:center;gap:4px;font-size:var(--text-xs);color:var(--ink-500)}
+.fr-store strong{line-height:1.4;overflow-wrap:anywhere}
+.fr-store .btn{width:100%;text-decoration:none}
+.fr-store .chip{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;padding:0 10px}
+.fr-store .chip:not(.on){background:var(--gray-100)}
+.fr-liked{display:flex;align-items:center;gap:6px;font-size:var(--text-sm);font-weight:700;color:var(--brand-600)}
+.fr-failed{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:0 14px;width:100%;font-size:var(--text-sm);color:var(--danger-600)}
+.fr-failed button{min-height:44px;padding:0;border:0;background:none;color:inherit;font-weight:700;text-decoration:underline;text-underline-offset:3px}
+
+.fr-foot{position:sticky;bottom:0;z-index:2;padding:10px 0 calc(10px + env(safe-area-inset-bottom));background:var(--surface);box-shadow:0 -4px 20px rgba(120,60,0,.1)}
+.fr-write{display:flex;align-items:flex-end;gap:8px}
+.fr-plus,.fr-send{flex:none;display:grid;place-items:center;width:var(--touch-md);height:var(--touch-md);padding:0;border:0;border-radius:50%}
+.fr-plus{background:var(--gray-100);color:var(--ink-700)}
+.fr-send{background:var(--brand-600);color:var(--on-color)}
+.fr-send:disabled{background:var(--gray-200);color:var(--ink-300)}
+/* 글이 길어지면 칸도 따라 커진다. 같은 글을 뒤에 깔아 높이를 맞춘다 */
+.fr-grow{flex:1;display:grid;min-width:0}
+.fr-grow::after{content:attr(data-text) ' ';visibility:hidden;white-space:pre-wrap}
+.fr-grow::after,.fr-grow textarea{grid-area:1/1;min-width:0;max-height:132px;padding:11px 16px;border:1px solid var(--line-strong);border-radius:24px;font:inherit;line-height:1.45;overflow-wrap:anywhere;overflow-y:auto}
+.fr-grow textarea{width:100%;min-height:var(--touch-md);background:var(--gray-50);color:inherit;resize:none}
+.fr-grow textarea:focus{outline:none;border-color:var(--brand-500);box-shadow:var(--ring-brand)}

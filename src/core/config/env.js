@@ -76,3 +76,9 @@ export const HEALTH_INPUT_ENABLED = import.meta.env.VITE_HEALTH_INPUT_ENABLED ==
  * 켜기 전에: 이용 규칙(marketRules.js)과 처리방침을 확정하고, 통신판매업 신고가 필요한지 확인한다.
  */
 export const OWNER_MARKET_ENABLED = import.meta.env.VITE_OWNER_MARKET === 'true'
+
+/**
+ * 친구와 채팅. 메뉴와 처리방침 항목이 같은 값을 쓴다. DB에도 친구와 채팅을 따로 열고 닫는 값이 있다(friends.sql).
+ * 켜기 전에: 처리방침과 이용 규칙을 확정하고, 신고를 볼 사람을 정한다. 순서는 README '친구와 채팅 켜기'
+ */
+export const FRIENDS_ENABLED = import.meta.env.VITE_FRIENDS === 'true'
