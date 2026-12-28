@@ -131,3 +131,18 @@ test('지금 숫자를 읽지 못해도 상황별 할 일은 볼 수 있다', as
   await page.getByText('사이트가 아예 열리지 않을 때').click()
   await expect(page.getByRole('link', { name: 'Vercel 장애 안내' })).toBeVisible()
 })
+
+test('관리자는 이유를 적어야 신고된 글을 가리거나 지운다', async ({ page, db }) => {
+  Object.assign(db.rpc, {
+    admin_market: () => ({ open: false, posts: [{ id: 'p1', kind: 'sell', category: 'fire', title: '3구 업소용 화구', price: 120000, place: '서귀포시 중문동', state: '매일 닦아서 썼어요', faults: '없어요', electric: false, gas: 'LPG', mark: '23-1234', photos: [], status: 'open', at: ago(5), store: '바다식당', reason: null, hidden_until: null, ban: null }], reports: [{ id: 'r1', post: 'p1', title: '3구 업소용 화구', reason: 'banned', note: '각인이 없어요', at: ago(3) }] }),
+    admin_act_market: () => null,
+  })
+  await page.goto('/admin/market')
+  await expect(page.getByText('게시판이 닫혀 있어요')).toBeVisible()
+  await expect(page.getByText('각인이 없어요')).toBeVisible()
+  const hide = page.getByRole('button', { name: '30일 가리기' })
+  await expect(hide).toBeDisabled()
+  await page.getByRole('textbox', { name: /이유/ }).fill('각인을 확인해요')
+  await hide.click()
+  await expect.poll(() => db.called('admin_act_market')[0]).toEqual({ p_post: 'p1', p_action: 'hide', p_reason: '각인을 확인해요' })
+})

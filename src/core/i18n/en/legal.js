@@ -446,6 +446,16 @@ export const legal = {
     "Showing the staff attendance calendar and the owner's personal schedule. Not used to choose advertised products.",
   '근태 표시와 사장님 일정은 직접 지우거나 가게 연결을 끊거나 탈퇴할 때까지 보관합니다.':
     "Attendance marks and the owner's schedule are kept until you delete them, disconnect the store or close your account.",
+  '가게 물건 거래 이용 시(선택): 파는 사장님은 상호, 대표자 이름, 주소, 전화번호, 이메일, 사업자등록번호, 통신판매업 신고번호(신고한 경우), 올린 글과 사진. 사는 사장님은 상호, 전화번호, 연락 요청. 신고한 내용과 차단한 사장님, 이용을 제한한 경우 그 사유와 기간. 올린 글과 사진, 읍·면·동까지의 지역은 게시판을 쓰는 사장님에게 보입니다.':
+    "When using shop equipment trading (optional): sellers provide their business name, representative's name, address, phone number, email, business registration number, mail-order business report number (if reported), and the posts and photos they upload. Buyers provide their business name, phone number and contact requests. We also keep reports you make, owners you block and, if your use is restricted, the reason and period. Your posts, photos and area (down to the town or neighbourhood) are visible to owners who use the board.",
+  '가게 물건 거래 글 보여 주기, 판매자 확인, 연락 이어 주기, 신고와 다툼 처리. 광고 상품을 고르는 데는 쓰지 않습니다.':
+    'Showing shop equipment trading posts, verifying sellers, connecting owners, and handling reports and disputes. Not used to choose advertised products.',
+  '가게 물건 거래의 글과 사진은 거래가 끝나거나 지운 뒤 6개월, 연락 기록은 1년, 신고 기록은 처리한 날부터 3년 동안 보관합니다. 탈퇴하면 글을 바로 내리고, 법에 따라 남겨야 하는 기록만 이 기간 동안 따로 보관합니다.':
+    'Shop equipment trading posts and photos are kept for 6 months after the trade ends or the post is deleted, contact records for 1 year, and report records for 3 years after they are handled. If you delete your account, your posts are taken down at once and only the records the law requires are kept separately for these periods.',
+  '가게 물건 거래에서 연락 요청을 받아들이면, 동의를 받아 연락하는 상대 사장님 한 명에게 정보를 보여 줍니다. 파는 사장님은 상호, 대표자 이름, 주소, 전화번호, 이메일, 사업자등록번호와 통신판매업 신고번호(신고한 경우)를, 사는 사장님은 상호와 전화번호를 보여 줍니다. 거래 연락과 판매자 확인에만 쓰며, 화면에는 거래가 끝나고 30일까지 보입니다.':
+    "In shop equipment trading, when a contact request is accepted we show information, with consent, to the one owner you are dealing with. Sellers show their business name, representative's name, address, phone number, email, business registration number and mail-order business report number (if reported); buyers show their business name and phone number. It is used only to arrange the trade and verify the seller, and stays on screen until 30 days after the trade ends.",
+  '가게 물건 거래 관련 항목은 그 게시판을 제공하기 시작한 날부터 적용됩니다.':
+    'The items on shop equipment trading apply from the day the board opens.',
   '사장님 라운지의 근태 달력과 내 일정 관련 항목은 그 화면을 제공하기 시작한 날부터 적용됩니다.':
     "The items on the attendance calendar and My Schedule in the owner lounge apply from the day those screens become available.",
   '식당 사진: 한국관광공사 서버에서 받습니다. 사진이 있는 식당을 열면 사용자의 브라우저에서 IP 주소가 전달됩니다.': 'Restaurant photos: loaded from the Korea Tourism Organization\'s server. When you open a restaurant that has a photo, your browser sends your IP address.',

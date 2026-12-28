@@ -94,6 +94,7 @@ async function answer(route, db) {
   if (db.fail.has(name)) return send({ message: '시험용 실패', code: 'X' }, 500)
 
   if (area === 'auth') return name === 'logout' ? route.fulfill({ status: 204, headers: CORS }) : send(db.user)
+  if (area === 'storage' && Array.isArray(body?.paths)) return send(body.paths.map((path) => ({ path, signedURL: `/object/sign/x/${path}?token=1`, error: null })))
   if (area === 'storage') return send(url.pathname.includes('/sign/') ? { signedURL: '/object/sign/x?token=1' } : { Key: 'k', path: 'x', Id: '1' })
   if (area === 'functions') return send(name === 'bus' ? BUS[body?.action] ?? {} : { success: true })
   if (rest[0] === 'rpc') {
