@@ -199,8 +199,9 @@ export const AdminApi = {
   async showStore(id, show, note) {
     return rpc('admin_show_store', { p_id: id, p_show: show, p_note: note }, '처리하지 못했습니다.')
   },
-  async getLogs({ store = null, before = null }) {
-    return rpc('admin_logs', { p_store: store, p_before: before }, '작업 기록을 불러오지 못했습니다.')
+  /** auto: 수집 저장소가 저절로 채운 것(store_auto_fill)도 함께. 식당별로 볼 때는 늘 함께 온다 */
+  async getLogs({ store = null, before = null, auto = false }) {
+    return rpc('admin_logs', { p_store: store, p_before: before, p_auto: auto }, '작업 기록을 불러오지 못했습니다.')
   },
   /** 개인정보를 열어 본 기록과 최근 30일 동안 접속한 곳 */
   async getAccessLogs(before = null) {
