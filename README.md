@@ -289,11 +289,11 @@ Vercel과 다른 점: `assets` 파일은 무료 요청 횟수를 아끼려고 Wo
 
 사장님끼리 별명으로 글을 나누는 게시판은 꺼 두었습니다. 이용 규칙(`src/shared/legal/talkRules.js`)과 처리방침을 확정하고, 신고를 볼 사람을 정한 뒤에 켭니다.
 
-1. `supabase/sql/owner_talk.sql`을 `supabase/sql/owner_market.sql` 다음에 실행합니다. 실행해도 닫힌 채로 있습니다.
+1. `supabase/sql/owner_talk.sql`을 `supabase/sql/owner_market.sql` 다음에 실행합니다. 실행해도 닫힌 채로 있습니다. 이어서 `supabase/sql/talk_words.sql`을 실행합니다.
 2. `.env.production`에 `VITE_OWNER_TALK=true`를 넣고 배포합니다. 메뉴와 처리방침 항목이 함께 나옵니다.
 3. 관리자 > 사장님 이야기에서 읽을거리를 올리고 게시판을 엽니다. 급히 닫을 때도 여기서 닫습니다.
 
-자동 확인에 쓰는 말은 `src/domains/owner/lib/talk.js`와 `owner_talk.sql`에 똑같이 적습니다. 다르면 `npm test`가 알려 줍니다.
+자동 확인에 쓰는 말은 `src/domains/owner/lib/talk.js`와 `talk_words.sql`에 똑같이 적습니다. 다르면 `npm test`가 알려 줍니다.
 
 ### 사장님 소식과 팔로우 켜기
 

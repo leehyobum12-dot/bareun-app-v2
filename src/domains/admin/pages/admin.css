@@ -28,6 +28,12 @@
   .admin-menu a{flex:none;gap:6px;padding-inline:9px}
   .admin-guest{position:absolute;top:12px;right:20px;gap:6px;background:var(--bg);border-radius:999px;font-size:var(--text-xs)}
 }
+/* 묶음이 아홉 개여도 좁은 휴대폰에서 화면이 옆으로 밀리지 않는다 */
+@media(max-width:379px){
+  .admin-groups{padding-inline:4px;overflow-x:auto;scrollbar-width:none}
+  .admin-groups::-webkit-scrollbar{display:none}
+  .admin-nav .admin-groups a{padding-inline:2px}
+}
 .admin-main{padding:20px;display:flex;flex-direction:column;gap:14px;padding-bottom:calc(40px + env(safe-area-inset-bottom))}
 .admin-item-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
 .admin-new{background:var(--brand-600);color:var(--on-color);font-size:var(--text-xs);font-weight:700;padding:4px 10px;border-radius:6px}
