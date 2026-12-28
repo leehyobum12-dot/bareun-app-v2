@@ -53,7 +53,7 @@ const shareConfig = ({ VITE_SUPABASE_URL: url, VITE_SUPABASE_ANON_KEY: key }) =>
   url && key && {
     name: 'share-config',
     generateBundle() {
-      this.emitFile({ type: 'asset', fileName: 'share-config.json', source: JSON.stringify({ url, key }) })
+      this.emitFile({ type: 'asset', fileName: 'share-config.json', source: JSON.stringify({ url: url.trim(), key: key.trim() }) })
     },
   }
 
