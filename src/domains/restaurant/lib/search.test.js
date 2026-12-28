@@ -1,7 +1,7 @@
 // node --test src/domains/restaurant/lib/search.test.js
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { searchColumns, searchWords, suggestKeyword } from './search.js'
+import { searchColumns, searchWords, spellings, suggestKeyword } from './search.js'
 
 test('검색어를 낱말로 나눈다', () => {
   assert.deepEqual(searchWords('성산  해장국'), ['성산', '해장국'])
@@ -25,4 +25,9 @@ test('잘못 쓴 말에 비슷한 메뉴나 동네를 권한다', () => {
   assert.equal(suggestKeyword('에월', stores, ['애월읍']), null) // '애월읍'과는 자모 네 개가 다르다
   assert.equal(suggestKeyword('해장국', stores), null)
   assert.equal(suggestKeyword('떡볶이', stores), null)
+})
+
+test('다르게 적는 같은 말을 함께 찾는다', () => {
+  assert.deepEqual(spellings('흑돼지돈가스'), ['흑돼지돈가스', '흑돼지돈까스', '흑돼지돈카츠'])
+  assert.deepEqual(spellings('갈치'), ['갈치'])
 })
