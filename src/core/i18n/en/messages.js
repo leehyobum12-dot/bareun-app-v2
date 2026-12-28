@@ -332,6 +332,7 @@ export const messages = {
   '공공 지정': 'Certified',
   '공공 지정 {count}개를 확인했어요': ({ count }) => `${count} official ${count === 1 ? 'designation' : 'designations'} confirmed`,
   '인증 명단 {date} 기준': 'Certification lists as of {date}',
+  '최근 3달 회원 {people}명이 다녀갔어요': 'Visited by {people} members in the last 3 months',
   '확인된 공공 지정이 없어요': 'No official designation on record',
   '나트륨 정보는 아직 없어요': 'No sodium info yet',
   '{official}개 확인': ({ official }) => `${official} ${official === 1 ? 'certification' : 'certifications'}`,
