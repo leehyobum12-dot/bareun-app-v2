@@ -1,7 +1,6 @@
 // 투표 링크와 이 기기의 투표 번호
 import { MAX_PICKS } from './draw.js'
 
-const KEY = 'group-picks'
 const KEEP_MS = 7 * 24 * 60 * 60 * 1000 // DB에서 지워지는 때와 같다
 
 /** 시·군·구를 다섯 글자로 줄인 값. 링크에 한글 지역 이름을 넣으면 카카오톡에서 아주 길어진다 */
@@ -49,35 +48,47 @@ export function countVotes(votes, options) {
 }
 
 /* ── 이 기기에서 만들거나 연 투표. 투표마다 다른 번호를 써서 서로 이어지지 않게 한다 ── */
-const inMemory = new Map() // 저장소를 막아 둔 브라우저에서는 창을 닫을 때까지만 기억한다
+function ballotsIn(key) {
+  const inMemory = new Map() // 저장소를 막아 둔 브라우저에서는 창을 닫을 때까지만 기억한다
 
-const read = () => {
-  try {
-    const list = JSON.parse(localStorage.getItem(KEY)) ?? []
-    return list.filter((p) => Date.now() - p.at < KEEP_MS)
-  } catch {
-    return [...inMemory.values()]
+  const list = () => {
+    try {
+      const saved = JSON.parse(localStorage.getItem(key)) ?? []
+      return saved.filter((p) => Date.now() - p.at < KEEP_MS)
+    } catch {
+      return [...inMemory.values()]
+    }
+  }
+
+  return {
+    list,
+    /** 이 투표에서 쓰는 내 번호. 처음 여는 투표면 새로 만들고, 다시 열 수 있게 고를 것들(what)과 함께 적는다 */
+    voterOf(id, what) {
+      const saved = list()
+      const known = saved.find((p) => p.id === id) ?? inMemory.get(id)
+      if (known) return known.voter
+      const mine = { id, ...what, voter: crypto.randomUUID(), at: Date.now() }
+      inMemory.set(id, mine)
+      try { localStorage.setItem(key, JSON.stringify([mine, ...saved].slice(0, 20))) } catch { /* 창을 닫을 때까지만 */ }
+      return mine.voter
+    },
+    /** id를 주지 않으면 모두 지운다 */
+    forget(id) {
+      if (id) inMemory.delete(id)
+      else inMemory.clear()
+      try {
+        if (id) localStorage.setItem(key, JSON.stringify(list().filter((p) => p.id !== id)))
+        else localStorage.removeItem(key)
+      } catch { /* 저장한 것이 없다 */ }
+    },
   }
 }
 
-export const myBallots = read
+export const storeBallots = ballotsIn('group-picks') // { stores: 식당 번호들, codes: 지역 값들 }
+export const menuBallots = ballotsIn('menu-picks') // { dishes: 음식들 }
 
-/** 이 투표에서 쓰는 내 번호. 처음 여는 투표면 새로 만든다 */
-export function voterOf(id, storeIds, codes) {
-  const list = read()
-  const known = list.find((p) => p.id === id) ?? inMemory.get(id)
-  if (known) return known.voter
-  const mine = { id, stores: storeIds, codes, voter: crypto.randomUUID(), at: Date.now() }
-  inMemory.set(id, mine)
-  try { localStorage.setItem(KEY, JSON.stringify([mine, ...list].slice(0, 20))) } catch { /* 창을 닫을 때까지만 */ }
-  return mine.voter
-}
-
-export function forgetBallots(id) {
-  if (id) inMemory.delete(id)
-  else inMemory.clear()
-  try {
-    if (id) localStorage.setItem(KEY, JSON.stringify(read().filter((p) => p.id !== id)))
-    else localStorage.removeItem(KEY)
-  } catch { /* 저장한 것이 없다 */ }
+/** 이전 사람의 투표를 모두 잊는다 */
+export function forgetBallots() {
+  storeBallots.forget()
+  menuBallots.forget()
 }

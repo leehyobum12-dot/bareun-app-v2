@@ -525,9 +525,14 @@ export default function Home() {
         {unmapped.length > 0 && tr(' {unmapped}은(는) 아직 기준이 없어 필터에 반영되지 않아요.', { unmapped: unmapped.map((d) => tr(d)).join('·') })}
       </p>
       {wide && (
-        <button type="button" className="guide-join" onClick={() => navigate('/today')}>
-          <Icon name="shuffle" size={18} />{tr('오늘 여기 어때요 · 3곳 뽑기')}<Icon name="chevron-right" size={18} />
-        </button>
+        <div className="guide-picks">
+          <button type="button" className="guide-join" onClick={() => navigate('/today')}>
+            <Icon name="shuffle" size={18} />{tr('오늘 여기 어때요 · 3곳 뽑기')}
+          </button>
+          <button type="button" className="guide-join" onClick={() => navigate('/menu')}>
+            <Icon name="utensils" size={18} />{tr('메뉴 투표 · 돌리기')}
+          </button>
+        </div>
       )}
       {HEALTH_INPUT_ENABLED && !user && (
         <button type="button" className="guide-join" onClick={() => join('health')}>
@@ -704,7 +709,7 @@ export default function Home() {
         {/* ── 지도 ── 마커를 누르면 바로 가게 상세가 열림 */}
         <div className={`map-stage ${choosing ? 'map-stage--table' : ''}`}>
           {!wide && scope && controls}
-          {choosing && <FoodTable onFood={(name) => enter('list', name)} onDraw={() => navigate('/today')} />}
+          {choosing && <FoodTable onFood={(name) => enter('list', name)} onDraw={() => navigate('/today')} onMenu={() => navigate('/menu')} />}
           {!choosing && !noMap && (
             <Suspense fallback={null}>
               <StoreMap stores={mapStores} start={start} places={provinceMarkers} selectedId={storeId ?? pointed} position={nearAt} radius={nearRadius}
