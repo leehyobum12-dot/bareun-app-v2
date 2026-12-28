@@ -148,7 +148,8 @@ export default function StoreMap({ stores, start, places, selectedId, position, 
   }, [map]);
 
   useEffect(() => { map?.getSource(STORES).setData(toGeoJSON(stores)); }, [map, stores]);
-  useEffect(() => { if (map) selectStore(map, selectedId); }, [map, selectedId]);
+  const selected = selectedId == null ? undefined : stores.find((s) => String(s.id) === String(selectedId));
+  useEffect(() => { if (map) selectStore(map, selected); }, [map, selected]);
   useEffect(() => { if (map) showAllNames(map, Boolean(allNames)); }, [map, allNames]);
 
   const fitAll = () => {

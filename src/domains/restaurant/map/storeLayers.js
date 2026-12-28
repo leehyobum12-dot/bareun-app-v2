@@ -8,7 +8,7 @@ import { storeName, tr } from '@/core/i18n';
 export const STORES = 'stores';
 export const CLUSTER = 'store-cluster';
 export const PIN = 'store-pin';
-export const PIN_ON = 'store-pin-on';
+export const PIN_ON = 'store-pin-on'; // 묶음 안에 있어도 보이도록 자료를 따로 둔다
 
 export const toGeoJSON = (stores) => ({
   type: 'FeatureCollection',
@@ -100,14 +100,15 @@ export function addStoreLayers(map, stores) {
     paint: { 'text-color': token('--brand-700') },
   });
   map.addLayer(pinLayer(PIN, false));
-  map.addLayer(pinLayer(PIN_ON, true));
+  map.addSource(PIN_ON, { type: 'geojson', data: nothing });
+  map.addLayer(pinLayer(PIN_ON, true, PIN_ON));
   selectStore(map, null);
 }
 
-export function selectStore(map, id) {
-  const selected = ['==', ['get', 'id'], String(id ?? '')];
-  map.setFilter(PIN, ['all', ['!', isGroup], ['!', selected]]);
-  map.setFilter(PIN_ON, ['all', ['!', isGroup], selected]);
+/** 고른 식당의 핀을 키운다. store가 없으면 모두 되돌린다 */
+export function selectStore(map, store) {
+  map.setFilter(PIN, ['all', ['!', isGroup], ['!=', ['get', 'id'], String(store?.id ?? '')]]);
+  map.getSource(PIN_ON).setData(toGeoJSON(store ? [store] : []));
 }
 
 /** 이름이 서로 겹쳐도 모두 보인다 (AI가 추천한 몇 곳만 남았을 때) */

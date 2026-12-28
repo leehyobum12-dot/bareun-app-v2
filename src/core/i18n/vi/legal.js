@@ -185,8 +185,6 @@ export const legal = {
     'Mục, quốc gia và cách chuyển cho Cloudflare: địa chỉ IP và nhật ký truy cập; Hoa Kỳ và các nước khác nơi Cloudflare đặt máy chủ; gửi qua kết nối mã hóa mỗi lần bạn mở ứng dụng. Mục đích: truyền tải màn hình ứng dụng và bảo mật. Thời gian lưu: trong thời gian Cloudflare cần để cung cấp dịch vụ và thực hiện nghĩa vụ pháp lý. Liên hệ: privacyquestions@cloudflare.com. Nếu bạn không dùng ứng dụng thì không có gì được chuyển đi.',
   '{day1}부터 웹 서비스 호스팅을 맡는 회사가 Vercel Inc.에서 아래 회사로 바뀝니다.':
     'Từ {day1}, công ty lưu trữ dịch vụ web sẽ đổi từ Vercel Inc. sang công ty dưới đây.',
-  '글꼴: jsDelivr에서 받습니다. 글꼴을 받을 때 사용자의 브라우저에서 IP 주소가 전달됩니다.':
-    'Phông chữ: tải từ jsDelivr. Khi tải phông chữ, trình duyệt của người dùng gửi địa chỉ IP.',
   '알림: 알림을 켜면 사용자의 브라우저를 만든 회사(Google, Apple, Mozilla, Microsoft 등)의 알림 서버를 거쳐 암호화된 알림이 전달됩니다. 알림을 끄면 더 이상 보내지 않습니다.':
     'Thông báo: khi bật thông báo, thông báo mã hóa được chuyển qua máy chủ thông báo của công ty làm ra trình duyệt của người dùng (Google, Apple, Mozilla, Microsoft, v.v.). Khi tắt, chúng tôi không gửi nữa.',
   '사장님이 가게 위치를 정하는 지도: OpenStreetMap(영국 OpenStreetMap Foundation)에서 받습니다. 이 지도를 볼 때 사용자의 브라우저에서 IP 주소와 보고 있는 지도 범위가 전달됩니다. 홈 지도는 앱과 같은 서버에서 받으므로 전달되지 않습니다.':
