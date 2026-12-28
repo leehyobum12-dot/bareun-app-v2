@@ -16,14 +16,18 @@
   text-wrap: balance;
   word-break: keep-all;
 }
-.wd-ai-copy p {
+.wd-ai-copy h2 + p {
   margin: 16px 0 24px;
   color: var(--ink-700);
   font-size: var(--text-lg);
   word-break: keep-all;
 }
 .wd-ai .ai-examples {
-  margin-bottom: 28px;
+  margin-bottom: 16px;
+}
+.wd-ai .ai-point {
+  min-height: 2.9em; /* 질문을 바꿔도 아래 단추가 움직이지 않게 */
+  margin-bottom: 20px;
 }
 .wd-ai .chip {
   min-height: var(--touch-md);

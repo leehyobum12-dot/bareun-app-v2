@@ -14,6 +14,7 @@ import { useModalA11y } from '@/shared/hooks/useModalA11y'
 import { useSlideSheet } from '@/shared/hooks/useSlideSheet'
 import { useMediaQuery, WIDE_SCREEN } from '@/shared/hooks/useMediaQuery'
 import StoreBoard from './StoreBoard'
+import StorePhoto from './StorePhoto'
 import MenuBoard from './MenuBoard'
 import HourRows, { HourAsk, hourItems } from './HourRows'
 import DetailHead from './mobile/DetailHead'
@@ -88,7 +89,12 @@ export default function RestaurantDetailModal({ restaurant: r, onClose, onDirect
   const sodium = level && { title: tr('나트륨 {label}', { label: tr(level.label) }), text: sodiumLine }
   const canGo = Boolean(r.lat && r.lng)
   const go = () => onDirections(r)
-  const board = <StoreBoard storeId={r.id} onReport={setReporting} />
+  const board = (
+    <>
+      <StoreBoard storeId={r.id} onReport={setReporting} />
+      <StorePhoto key={r.id} name={storeName(r.store_name)} facts={publicFacts} />
+    </>
+  )
   const menu = (
     <>
       <HourAsk store={r} facts={publicFacts} onJoin={onJoin} />
