@@ -65,6 +65,37 @@ test('음성 입력이 틀리게 적은 모양', () => {
   assert.deepEqual(pick('식용유 2통 남 았어 식용유 2통 남았어', 'qty'), [{ qty: 2 }])
 })
 
+test('고쳐 말하면 마지막 값을 쓴다', () => {
+  assert.deepEqual(pick('갈치 다섯 마리 십만 원 줬어. 아니, 십오만 원이야. 샀어', 'qty', 'total'), [{ qty: 5, total: 150000 }])
+  assert.deepEqual(pick('소주 남은 거 열두 병 아니 열한 병이다', 'name', 'qty'), [{ name: '소주', qty: 11 }])
+  assert.deepEqual(pick('민수 열 시 아니 아홉 시부터 네 시까지', 'start', 'end'), [{ start: '09:00', end: '16:00' }])
+  assert.deepEqual(pick('월세 이백오십 아니 이백칠십 아 맞다 이백칠십만원 이체했어', 'amount'), [{ amount: 2700000 }])
+  assert.equal(moneyValue('이백칠십 이백칠십만'), 2700000)
+  assert.equal(read('카드 25만 원 아니 카드 26만 원').corrected, true)
+  assert.equal(read('카드 25만 원').corrected, false)
+})
+
+test('평소 말투의 매출과 지출', () => {
+  assert.deepEqual(pick('카드 이십칠만이천 원 들어왔고 현금은 팔만오천', 'category', 'amount'), [{ category: 'card', amount: 272000 }, { category: 'cash', amount: 85000 }])
+  assert.deepEqual(pick('전기세 이번 달 한 육십이만 원 나왔어', 'category', 'amount'), [{ category: 'utility', amount: 620000 }])
+  assert.deepEqual(pick('어제 상품권으로 오만 원 받았어', 'category', 'amount'), [{ category: 'other_sales', amount: 50000 }])
+  assert.deepEqual(pick('알바비 민수 주급 칠십만 원 줬어', 'type', 'category', 'amount'), [{ type: 'cost', category: 'labor', amount: 700000 }])
+  assert.deepEqual(pick('육십 몇만 원은 찍었겠지 배달', 'amount'), [])
+})
+
+test('하나 값으로 말한 것과 따로 말한 값', () => {
+  assert.deepEqual(pick('계란 한 판에 오천 원씩 세 판 샀어', 'qty', 'total'), [{ qty: 3, total: 15000 }])
+  assert.deepEqual(pick('두부 세 모 샀어, 모당 삼천 원씩', 'qty', 'total'), [{ qty: 3, total: 9000 }])
+  assert.deepEqual(pick('소주 열두 병 샀고요, 총 사십팔만 원 드렸어요', 'qty', 'total'), [{ qty: 12, total: 480000 }])
+  assert.deepEqual(pick('주전자 칠천 원짜리 두 개 샀어', 'name', 'qty', 'total'), [{ name: '주전자', qty: 2, total: 14000 }])
+})
+
+test('이름 없이 이어 말한 시간과 앞으로의 일', () => {
+  assert.deepEqual(pick('민수 어제 몇 시부터 일했지? 아, 열한 시부터 다섯 시까지 했어', 'start', 'end'), [{ start: '11:00', end: '17:00' }])
+  assert.deepEqual(pick('준호는 여섯 시에 와서 열두 시 반에 가', 'start', 'end'), [{ start: '18:00', end: '00:30' }])
+  assert.deepEqual(read('내일 준호한테 세 시까지 와 달라고 해야 해').items, [])
+})
+
 test('애매하거나 아직 안 한 일은 지어내지 않는다', () => {
   for (const text of ['민수 오늘 안 나왔어', '내일 양파 두 망 사야 해', '손님이 두 명 왔어', '냉장고 2개가 이상해', '민수 시급 올려 줘']) {
     assert.deepEqual(read(text).items, [], text)
