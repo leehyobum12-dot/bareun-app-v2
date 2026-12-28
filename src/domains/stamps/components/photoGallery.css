@@ -138,10 +138,3 @@
   text-decoration: underline;
   text-underline-offset: 3px;
 }
-
-@media (min-width: 1024px) {
-  .pg ul {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 8px;
-  }
-}

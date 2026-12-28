@@ -53,4 +53,5 @@ support_programs
 store_photos
 owner_market
 diary_form
+owner_talk
 friends

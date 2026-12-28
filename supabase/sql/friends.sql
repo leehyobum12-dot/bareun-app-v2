@@ -488,7 +488,7 @@ $$;
 
 -- 6. 관리자
 alter table public.access_log drop constraint access_log_action_check;
-alter table public.access_log add constraint access_log_action_check check (action in ('enter', 'reviews', 'review', 'doc', 'docs_clear', 'feedback', 'members', 'friends'));
+alter table public.access_log add constraint access_log_action_check check (action in ('enter', 'reviews', 'review', 'doc', 'docs_clear', 'feedback', 'members', 'talk', 'friends'));
 
 create function public.admin_friends()
 returns jsonb

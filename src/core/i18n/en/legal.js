@@ -463,6 +463,14 @@ export const legal = {
   '식당 사진': 'Restaurant photos',
   '한국관광공사 국문 관광정보의 사진(공공누리 제1유형 또는 제3유형)을 관광공사 서버에서 그대로 불러와 보여드립니다. 자르거나 고치지 않습니다.': 'Photos from the Korea Tourism Organization\'s Korean tourism information (Korea Open Government License Type 1 or Type 3) are loaded as they are from the organization\'s server. We do not crop or alter them.',
   '사진을 내리고 싶은 사장님이나 사진에 찍힌 분은 식당 화면의 \'정보가 달라요\'로 알려 주세요. 로그인하지 않아도 보낼 수 있습니다.': 'Owners who want a photo taken down, or people who appear in a photo, can tell us through \'Report wrong info\' on the restaurant screen. You do not need to sign in.',
+  '사장님 이야기 이용 시(선택): 별명, 업종, 시·도, 직원 규모, 쓴 글과 댓글, 도움돼요, 신고한 내용과 차단한 사장님, 이용을 제한한 경우 그 사유와 기간. 고르는 경우에만 운영 방식(파는 방식, 메뉴, 손님이 오는 방식, 예약, 가게 형태). 별명, 업종, 직원 규모, 글과 댓글은 게시판을 쓰는 사장님에게 보이고, 같은 시·도 사장님에게는 같은 지역의 글로 표시됩니다. 가게 이름과 고른 운영 방식은 보이지 않습니다.':
+    'When using Owner Talk (optional): nickname, type of business, province, staff size, posts and comments, helpful marks, reports made and owners blocked, and, if use is restricted, the reason and period. Operating style (pricing, menu, how guests come, reservations, independent or franchise) only if you choose it. Nickname, type of business, staff size, posts and comments are shown to owners who use the board, and owners in the same province see them marked as posts from the same region. Restaurant names and the chosen operating style are not shown.',
+  '사장님 이야기 글 보여 주기, 비슷한 가게의 글 골라 주기, 신고 처리. 광고 상품을 고르는 데는 쓰지 않습니다.':
+    'Showing Owner Talk posts, picking posts from similar restaurants, and handling reports. Not used to choose advertised products.',
+  '사장님 이야기의 소개, 글, 댓글은 직접 지우거나 그만두거나 가게 연결을 끊거나 탈퇴할 때까지 보관합니다. 운영자가 지운 글과 신고 기록(신고된 글 포함)은 처리한 날부터 3년 동안 보관합니다.':
+    'Owner Talk profiles, posts and comments are kept until you delete them, leave the board, disconnect your restaurant or close your account. Posts removed by the operator and report records (including the reported post) are kept for 3 years after handling.',
+  '사장님 이야기 관련 항목은 그 게시판을 제공하기 시작한 날부터 적용됩니다.':
+    'Items about Owner Talk apply from the day the board is first provided.',
 
   /* ── 친구와 채팅 ── */
   '친구와 채팅 이용 시(선택): 직접 정한 별명, 동의한 때, 보낸 초대와 친구 관계, 주고받은 메시지와 식당, 읽은 때, 차단한 사람, 신고한 까닭과 내용 · 신고하면서 고른 메시지, 이용을 제한한 경우 그 사유와 기간. 전화번호부와 카카오톡 친구 목록은 받지 않습니다. 친구에게는 별명과 보낸 메시지 · 식당만 보입니다.': 'When you use friends and chat (optional): the nickname you choose, when you agreed, invitations sent and friendships, messages and restaurants exchanged, when you read them, people you blocked, the reason and details of reports and the messages picked for them, and the reason and period of any restriction. We do not receive your phone contacts or KakaoTalk friend list. Friends see only your nickname and the messages and restaurants you send.',

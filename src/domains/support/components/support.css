@@ -36,3 +36,28 @@
 .support-reply p{margin-top:2px}
 .support-none{margin:0;font-size:var(--text-sm);color:var(--ink-500)}
 @media(min-width:600px){.support-kinds{grid-template-columns:1fr 1fr}}
+
+/* 도움말 챗봇 */
+.support .hb-card{display:flex;flex-direction:column;gap:12px}
+.support .hb-card h2{margin:0}
+.support .hb-card p{margin:0;font-size:var(--text-sm);line-height:1.6;color:var(--ink-700);word-break:keep-all}
+.hb-human{align-self:center;margin-left:auto;color:var(--brand-600)}
+.hb-log{display:flex;flex-direction:column;gap:12px;padding:0 20px}
+.hb-turn{display:flex;flex-direction:column;gap:10px}
+.hb-bubble{width:fit-content;max-width:min(88%,34em);padding:12px 16px;border-radius:var(--r-md);background:var(--surface);box-shadow:var(--shadow-1);line-height:1.6;overflow-wrap:anywhere;word-break:keep-all}
+.hb-bubble small{display:block;font-size:var(--text-xs);font-weight:600;color:var(--ink-500)}
+.hb-bubble p{margin:0}
+.hb-bubble a{color:var(--brand-600);font-weight:600}
+.hb-bubble .btn{margin-top:12px}
+.hb-me{margin:0 0 0 auto;background:var(--brand-600);color:var(--on-color)}
+.hb-chips{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.hb > .hb-chips{padding:20px}
+.hb .support-top{position:sticky;top:0;z-index:1;background:var(--bg)}
+.hb-log > *{scroll-margin-top:84px}
+.hb-chips span{flex-basis:100%;font-size:var(--text-sm);font-weight:600;color:var(--ink-700)}
+.hb-chips .chip{flex:0 1 auto;border:1px solid var(--line-strong);text-align:left}
+.support form.hb-ask{position:sticky;bottom:0;display:flex;align-items:center;gap:8px;margin:0;padding:12px 20px calc(12px + env(safe-area-inset-bottom));background:var(--bg)}
+.support form.hb-ask > *{margin:0}
+.hb-ask input{flex:1;min-width:0;height:var(--touch-md);padding:0 18px;border:1px solid var(--line-strong);border-radius:999px;background:var(--surface);color:var(--ink-900)}
+.hb-ask button{display:grid;place-items:center;flex:none;width:var(--touch-md);height:var(--touch-md);padding:0;border:0;border-radius:50%;background:var(--brand-600);color:var(--on-color)}
+.support.hb{padding-bottom:0}

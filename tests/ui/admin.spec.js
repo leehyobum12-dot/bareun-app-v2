@@ -162,3 +162,31 @@ test('친구 신고: 고른 메시지만 보고 이용을 제한한다', async (
   await confirmBox(page).getByRole('button', { name: '열기' }).click()
   await expect(page.getByText('친구와 채팅이 열려 있어요')).toBeVisible()
 })
+
+test('관리자는 확인할 글만 먼저 보고, 이유를 적어 처리한다', async ({ page, db }) => {
+  const post = (id, more) => ({ id, topic: 'save', title: '육수값이 올랐어요', body: '다 같이 가격 올리면 어떨까요?', official: false, comment: false, status: 'open', hidden_until: null, reason: null, appeal: null, hold: null, at: ago(5), name: '밤골목 솥', store: '바다식당', ban: null, ...more })
+  Object.assign(db.rpc, {
+    admin_talk: () => ({ open: false, posts: [post('p1', { status: 'held', hold: 'price' }), post('p2', { title: '보통 글' })],
+      reports: [{ id: 'r1', post: null, copy: '지운 글이에요', reason: 'privacy', note: null, at: ago(3), name: '돌담집', can_ban: true }] }),
+    admin_act_talk: () => null, admin_save_talk: () => null, admin_ban_talk: () => null,
+  })
+  await page.goto('/admin/talk')
+  await expect(page.getByText('게시판이 닫혀 있어요')).toBeVisible()
+  await expect(page.getByText('보통 글')).toBeHidden()
+  const item = page.locator('article', { hasText: '올리기 전 확인' })
+  const show = item.getByRole('button', { name: '보이기' })
+  await expect(show).toBeDisabled()
+  await item.getByRole('textbox', { name: /이유/ }).fill('경험을 묻는 글이에요')
+  await show.click()
+  await expect.poll(() => db.called('admin_act_talk')[0]).toEqual({ p_post: 'p1', p_action: 'show', p_reason: '경험을 묻는 글이에요' })
+  const gone = page.locator('article', { hasText: '지운 글이에요' })
+  await gone.getByRole('textbox', { name: /이유/ }).fill('직원 정보를 올렸어요')
+  await gone.getByRole('button', { name: '사장님 7일 제한' }).click()
+  await confirmBox(page).getByRole('button', { name: '멈추기' }).click()
+  await expect.poll(() => db.called('admin_ban_talk')[0]).toEqual({ p_target: 'r1', p_days: 7, p_reason: '직원 정보를 올렸어요' })
+  await page.getByRole('button', { name: '읽을거리 쓰기' }).click()
+  await page.getByRole('textbox', { name: '제목' }).fill('재고 적는 법')
+  await page.getByRole('textbox', { name: '내용' }).fill('하루 한 번 적어요')
+  await page.getByRole('button', { name: '올리기', exact: true }).click()
+  await expect.poll(() => db.called('admin_save_talk')[0]).toMatchObject({ p_topic: 'save', p_title: '재고 적는 법' })
+})
