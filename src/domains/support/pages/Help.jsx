@@ -1,6 +1,6 @@
 // 신고 · 문의 (/help). 문의는 회원만, 권리 침해 신고는 누구나 보낸다
 import { useEffect, useState } from 'react'
-import { useLocation, useNavigate, useSearchParams } from 'react-router-dom'
+import { useNavigate, useSearchParams } from 'react-router-dom'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useAuth } from '@/domains/auth'
 import { useAppState } from '@/shared/hooks/useAppState'
@@ -122,7 +122,7 @@ export default function Help() {
   const { user } = useAuth()
   const navigate = useNavigate()
   const [params, setParams] = useSearchParams()
-  const fromBot = useLocation().state?.write === true // 챗봇에서 문의하러 왔으면 챗봇을 다시 권하지 않는다
+  const [fromBot] = useState(() => 'body' in readDraft()) // 챗봇에서 문의하러 왔으면 챗봇을 다시 권하지 않는다
   const { off } = useAppState()
   const kind = params.get('kind') === 'rights' ? 'rights' : 'inquiry'
   const storeId = /^\d{1,15}$/.test(params.get('store') ?? '') ? Number(params.get('store')) : null
@@ -139,9 +139,9 @@ export default function Help() {
             <h2>{tr('바로 답을 찾아보세요')}</h2>
             <p>{tr('자주 묻는 것은 챗봇이 기다리지 않게 바로 알려 드려요.')}</p>
             <div className="hb-chips">
-              {FIRST_TOPICS.slice(0, 4).map((t) => <button key={t.key} type="button" className="chip" onClick={() => navigate(`/help/bot?q=${t.key}`)}>{tr(t.ask)}</button>)}
+              {FIRST_TOPICS.slice(0, 4).map((t) => <button key={t.key} type="button" className="chip" onClick={() => navigate(`/help/bot?q=${t.key}`, { state: { fromHelp: true } })}>{tr(t.ask)}</button>)}
             </div>
-            <Button block onClick={() => navigate('/help/bot')}>{tr('챗봇에게 물어보기')}</Button>
+            <Button block onClick={() => navigate('/help/bot', { state: { fromHelp: true } })}>{tr('챗봇에게 물어보기')}</Button>
           </section>
         )}
         <div className="support-kinds" role="group" aria-label={tr('종류')}>
