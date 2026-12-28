@@ -44,6 +44,7 @@
 비회원 기능   public.store_events_now(bigint)
 비회원 기능   public.store_feed(bigint)
 비회원 기능   public.store_regions()
+비회원 기능   public.store_visitors()
 비회원 기능   public.stores_off_today()
 비회원 기능   public.stores_with_events()
 비회원 기능   public.update_restaurant_geog()

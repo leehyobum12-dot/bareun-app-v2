@@ -437,6 +437,20 @@ html:has(.home) {
   font-size: var(--text-sm);
   color: var(--ink-700);
 }
+/* 목록의 다녀간 회원 수 (휴대폰 줄도 같은 모양) */
+.r-card-visit,
+.m-row-visit {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin: 2px 0 0;
+  font-size: var(--text-xs);
+  color: var(--ink-500);
+}
+.r-card-visit .icon,
+.m-row-visit .icon {
+  flex: none;
+}
 .r-card-dist {
   white-space: nowrap;
   color: var(--ink-900);
