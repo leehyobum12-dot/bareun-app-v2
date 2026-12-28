@@ -11,14 +11,14 @@ import { useConfirm } from '@/shared/ui/ConfirmProvider'
 
 const PAGE = 20
 
-export default function LogList({ store = null }) {
+export default function LogList({ store = null, auto = false }) {
   const confirm = useConfirm()
   const toast = useToast()
   const queryClient = useQueryClient()
   const [busy, setBusy] = useState(false)
   const { data, isError, refetch, hasNextPage, fetchNextPage, isFetchingNextPage } = useInfiniteQuery({
-    queryKey: ['admin', 'logs', store],
-    queryFn: ({ pageParam }) => AdminApi.getLogs({ store, before: pageParam }),
+    queryKey: ['admin', 'logs', store, auto],
+    queryFn: ({ pageParam }) => AdminApi.getLogs({ store, before: pageParam, auto }),
     initialPageParam: null,
     getNextPageParam: (last) => (last.length === PAGE ? last.at(-1).id : undefined),
     staleTime: 0,
@@ -65,7 +65,7 @@ export default function LogList({ store = null }) {
               </dl>
             )}
             {l.note && <small>메모: {l.note}</small>}
-            <small>{timeLabel(l.at)}{/^(store_phone_hide|local_auto_)/.test(l.action) ? ' · 자동' : l.admin && ` · ${l.admin}`}</small>
+            <small>{timeLabel(l.at)}{/^(store_phone_hide|store_auto_|local_auto_)/.test(l.action) ? ' · 자동' : l.admin && ` · ${l.admin}`}</small>
           </li>
         ))}
       </ul>
