@@ -45,23 +45,58 @@ test('지역을 바꾼다', async ({ page }) => {
   await expect(cards(page)).toContainText('서귀밥상')
 })
 
-test('음식과 개인 식당·체인점을 겹쳐 고른다', async ({ page }) => {
+test('조건 이름을 펼쳐 여러 개를 겹쳐 고른다', async ({ page }, { project }) => {
+  const phone = project.name === '휴대폰'
   await page.goto('/')
   await openMap(page)
-  const chip = (name) => page.locator('.home-controls').getByRole('button', { name, exact: true })
+  const controls = page.locator('.home-controls')
+  const group = (name) => controls.locator('[aria-expanded]').filter({ hasText: name })
+  const chip = (name) => controls.locator('[aria-pressed]').filter({ hasText: name })
+  // 펼치기 전에도 무엇을 고르는 곳인지 이름이 보인다
+  for (const name of ['음식', '가게 종류', '인증']) await expect(group(name)).toBeInViewport({ ratio: 1 })
+  if (phone) {
+    await expect(chip('고기')).toHaveCount(0)
+    await group('음식').click()
+  }
   await chip('국밥·탕·면').click()
-  await openList(page)
-  await expect(cards(page)).toHaveCount(2)
-  await expect(cards(page).filter({ hasText: '바른국밥' })).toContainText('체인점')
-  // 확실하지 않은 가게에는 이름표가 없다
-  await expect(cards(page).filter({ hasText: '한라면옥' }).locator('.kind-tag')).toHaveCount(0)
+  if (phone) await expect(controls.getByRole('button', { name: '2곳 보기' })).toBeVisible()
+  // 같은 묶음에서 더 고르면 식당이 늘고, 다른 묶음을 고르면 줄어든다
+  await chip('회·해산물').click()
+  await expect(chip('국밥·탕·면')).toHaveAttribute('aria-pressed', 'true')
+  if (phone) await expect(controls.getByRole('button', { name: '4곳 보기' })).toBeVisible()
+  else await expect(cards(page)).toHaveCount(4)
+  await group('가게 종류').click()
   await chip('체인점').click()
+  if (phone) await controls.getByRole('button', { name: '1곳 보기' }).click()
+  await openList(page)
   await expect(cards(page)).toHaveCount(1)
+  await expect(cards(page)).toContainText('바른국밥')
+  // 확실하지 않은 가게(한라면옥)는 둘 다 골라도 나오지 않는다
+  if (phone) await group('가게 종류').click()
   await chip('개인 식당').click()
-  await expect(chip('체인점')).toHaveAttribute('aria-pressed', 'false')
-  await expect(cards(page)).toHaveCount(0)
-  await chip('국밥·탕·면').click()
-  await expect(cards(page).first()).toContainText('개인 식당')
+  await expect(cards(page)).toHaveCount(3)
+  await controls.getByRole('button', { name: '선택 지우기' }).last().click()
+  await expect(cards(page)).toHaveCount(4)
+  await expect(cards(page).filter({ hasText: '한라면옥' }).locator('.kind-tag')).toHaveCount(0)
+})
+
+test('휴대폰에서 펼친 조건은 뒤로 가기나 바깥을 누르면 닫힌다', async ({ page }, { project }) => {
+  test.skip(project.name === 'PC', 'PC는 목록 위에서 접고 편다')
+  await page.goto('/')
+  await openMap(page)
+  const panel = page.locator('.m-filter-panel')
+  await page.locator('.m-filter').filter({ hasText: '인증' }).click()
+  await panel.getByRole('button', { name: '모범음식점' }).click()
+  await panel.getByRole('button', { name: '안심식당' }).click()
+  await page.locator('.m-filter').filter({ hasText: '음식' }).first().click()
+  await expect(panel.getByRole('heading')).toHaveText('음식')
+  await page.goBack()
+  await expect(panel).toHaveCount(0)
+  await expect(page.locator('.m-filter').filter({ hasText: '인증' })).toContainText('2')
+  await page.locator('.m-filter').filter({ hasText: '인증' }).click()
+  await page.locator('.m-filter-back').click({ position: { x: 20, y: 640 } })
+  await expect(panel).toHaveCount(0)
+  await expect(page.locator('.m-filter')).toHaveCount(3)
 })
 
 test('식당 상세를 열고 닫는다', async ({ page }) => {

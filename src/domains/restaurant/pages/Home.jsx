@@ -28,7 +28,6 @@ import LegalModal from '@/shared/ui/LegalModal';
 import { PRIVACY_DOC } from '@/shared/legal/termsContent';
 import { DATA_SOURCES_DOC } from '@/shared/legal/dataSources';
 import { openDriveNavigation } from '@/core/utils/openLink';
-import { CERT_FILTERS, FOODS, STORE_KINDS } from '../constants';
 import { suggestKeyword } from '../lib/search';
 import { formatDistance } from '../lib/distance';
 import { covers, groupByProvince, PROVINCE_AT_ONCE, PROVINCES, regionAt, regionsAround, shortProvince } from '../lib/regions';
@@ -52,6 +51,8 @@ import StoreCardWait from '../components/desktop/StoreCardWait';
 import StoreRow from '../components/mobile/StoreRow';
 import StoreRowWait from '../components/mobile/StoreRowWait';
 import FoodTable from '../components/mobile/FoodTable';
+import FilterMenu from '../components/mobile/FilterMenu';
+import FilterGroups from '../components/desktop/FilterGroups';
 import { useRoute } from '@/domains/route/hooks/useRoute';
 import { useStoreBus } from '@/domains/route/hooks/useStoreBus';
 import { useStopWalk } from '@/domains/route/hooks/useStopWalk';
@@ -105,7 +106,7 @@ export default function Home() {
   const toast = useToast();
 
   // [Zustand] 필터 상태 — 컴포넌트 내부에서 호출
-  const { search, emd, food, storeKind, cert, viewMode, recent, setSearch, setEmd, setFood, setStoreKind, setCert, setViewMode, reset } = useFilterStore();
+  const { search, emd, food, storeKind, cert, viewMode, recent, setSearch, setEmd, setPicks, setViewMode, reset } = useFilterStore();
   const debounced = useDebounce(search, 500);
 
   // 넓은 화면(PC·가로 태블릿)은 목록과 지도를 나란히, 좁은 화면은 지도 위로 목록을 끌어올린다
@@ -143,9 +144,9 @@ export default function Home() {
   const filters = useMemo(() => ({
     regions: regions ?? null,
     emd: emd !== '전체 동네' ? emd : null,
-    food,
-    storeKind,
-    cert,
+    food: food.length ? food : null,
+    storeKind: storeKind.length ? storeKind : null,
+    cert: cert.length ? cert : null,
     avoidTags: buildAvoidTags(user?.healthProfile),
     // 영어로 적은 음식·동네·식당 이름은 한국어로 바꿔 찾는다
     keyword: searchKeyword(typed, knownStores(queryClient, regions)) || null,
@@ -374,6 +375,8 @@ export default function Home() {
   // browse: 휴대폰에서 음식을 골라 지도와 목록으로 들어간 상태. 한 칸으로 쌓아 뒤로가기로 밥상에 돌아온다
   const browse = Boolean(location.state?.browse);
   const openPicker = (province) => { if (!picking) navigate('/', { state: { pick: true, province, fromApp: true, browse } }); };
+  // filter: 휴대폰에서 펼친 조건 묶음(음식, 가게 종류, 인증). 이것도 한 칸이고, 다른 묶음으로 옮길 때는 바꾼다
+  const openFilter = (key) => navigate('/', { replace: Boolean(location.state?.filter), state: { filter: key, fromApp: true, browse } });
   const chatOff = useAppState().off.chat; // 관리자가 채팅을 꺼 두면 안내 글이 들어 있다
   const dock = CHAT_ENABLED && !(dockClosed && !user && chatOff === undefined);
   const chatOpen = CHAT_ENABLED && chatOff === undefined && Boolean(user) && Boolean(location.state?.chat);
@@ -444,9 +447,9 @@ export default function Home() {
    * 가게 링크로 바로 들어왔거나 AI 추천을 보는 중이거나 전국을 볼 때는 묻지 않는다
    */
   const choosing = !wide && Boolean(scope) && !nationwide && !browse && !mapPicks && !storeId;
-  const enter = (view, chosen = null) => {
+  const enter = (view, chosen) => {
     showWhole();
-    setFood(chosen);
+    setPicks('food', chosen ? [chosen] : []);
     setViewMode(view);
     navigate('/', { state: { browse: true, fromApp: true } });
   };
@@ -471,14 +474,6 @@ export default function Home() {
         {search && <button className="search-clear" onClick={() => setSearch('')} aria-label={tr('지우기')}><Icon name="close" size={14} strokeWidth={2.6} /></button>}
       </div>
 
-      {!national && !choosing && (
-        <nav className="scroll-x foodbar" aria-label={tr('음식')}>
-          {FOODS.map(({ name, dish }) => (
-            <button key={name} className={`chip chip-food ${food === name ? 'on' : ''}`} aria-pressed={food === name}
-              onClick={() => setFood(food === name ? null : name)}><Dish kind={dish} />{tr(name)}</button>
-          ))}
-        </nav>
-      )}
       <div className="scroll-x filterbar">
         <button type="button" className="locate on" aria-haspopup="dialog" aria-label={tr('보는 지역: {place}. 바꾸기', { place: scopeName })} onClick={() => openPicker()}>
           <Icon name={scope?.kind === 'near' ? 'locate' : nationwide || spot ? 'map' : 'map-pin'} size={18} />
@@ -491,21 +486,10 @@ export default function Home() {
             {['전체 동네', ...emds].map(e => <option key={e} value={e}>{placeName(e)}</option>)}
           </select>
         )}
-        {!national && !choosing && <>
-        <nav className="chips-row" aria-label={tr('가게 종류')}>
-          {STORE_KINDS.map(({ label, value, icon }) => (
-            <button key={value} className={`chip chip-cert ${storeKind === value ? 'on' : ''}`} aria-pressed={storeKind === value}
-              onClick={() => setStoreKind(storeKind === value ? null : value)}><Icon name={icon} size={16} />{tr(label)}</button>
-          ))}
-        </nav>
-        <nav className="chips-row" aria-label={tr('인증')}>
-          {CERT_FILTERS.map(({ label, value }) => (
-            <button key={value} className={`chip chip-cert ${cert === value ? 'on' : ''}`} aria-pressed={cert === value}
-              onClick={() => setCert(cert === value ? null : value)}><Icon name="shield" size={16} />{tr(label)}</button>
-          ))}
-        </nav>
-        </>}
       </div>
+      {!national && !choosing && (wide ? <FilterGroups /> : (
+        <FilterMenu open={location.state?.filter} count={countReady ? count : null} onOpen={openFilter} onClose={closeSheet} />
+      ))}
     </div>
   );
 

@@ -1,8 +1,12 @@
 // src/domains/restaurant/stores/filterStore.js
 
 import { create } from 'zustand'
+import { FILTER_GROUPS } from '../constants'
 import { addRecent, forgetScope, readScope, saveScope } from '../lib/savedScope'
 import { readView, saveView } from '../lib/savedView'
+
+const NONE = [] // 매번 새 배열을 만들면 조건이 바뀐 것으로 보고 식당을 다시 고른다
+const NO_PICKS = Object.fromEntries(FILTER_GROUPS.map(({ key }) => [key, NONE]))
 
 /*
  * [Zustand] 보는 범위와 식당 검색 필터 상태
@@ -22,7 +26,7 @@ export const useFilterStore = create((set, get) => ({
   ...readScope(), // scope, recent
   search: '',
   emd: '전체 동네',
-  // food: 고른 음식 (FOODS의 name), storeKind: 'solo'(개인 식당) | 'chain'(체인점), cert: 고른 인증 (CERT_FILTERS의 value). 없으면 null
+  // food, storeKind, cert: 묶음(FILTER_GROUPS)마다 고른 값들. 여러 개 고를 수 있고, 없으면 빈 배열
   // viewMode: 'map'(지도, 기본) | 'list'(목록) | 'hidden'(목록을 숨긴 지도). 상세를 갔다 오거나 새로고침해도 유지
   ...readView(),
 
@@ -42,10 +46,14 @@ export const useFilterStore = create((set, get) => ({
   setViewMode: (v) => set({ viewMode: v }),
   setSearch: (v) => set({ search: v }),
   setEmd: (v) => set({ emd: v }),
-  setFood: (v) => set({ food: v }),
-  setStoreKind: (v) => set({ storeKind: v }),
-  setCert: (v) => set({ cert: v }),
-  reset: () => set({ search: '', emd: '전체 동네', food: null, storeKind: null, cert: null }),
+  setPicks: (key, values) => set({ [key]: values.length ? values : NONE }),
+  /** 고르거나 뺀다. 고른 순서와 상관없이 같은 조건이면 받아 둔 식당을 다시 쓰도록 화면에 놓인 순서로 둔다 */
+  togglePick: (key, value) => set((now) => {
+    const { options } = FILTER_GROUPS.find((g) => g.key === key)
+    const values = options.map((o) => o.value).filter((v) => (v === value) !== now[key].includes(v))
+    return { [key]: values.length ? values : NONE }
+  }),
+  reset: () => set({ search: '', emd: '전체 동네', ...NO_PICKS }),
 }))
 
 useFilterStore.subscribe(saveView)

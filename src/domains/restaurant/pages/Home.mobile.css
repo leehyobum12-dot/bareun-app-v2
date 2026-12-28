@@ -27,10 +27,6 @@
     height: max(48px, 2.4em);
     padding: 0 16px;
   }
-  .map-stage .foodbar {
-    margin-top: 0;
-    padding-block: 8px 0;
-  }
   .map-stage .filterbar {
     margin-top: 0;
     padding-block: 8px;
@@ -70,6 +66,112 @@
   .map-stage .chip-food {
     padding-inline-start: 8px;
   }
+
+  /* ── 조건 묶음: 이름을 누르면 아래로 펼쳐진다 ── */
+  .map-stage .home-controls:has(.m-filter-panel) {
+    z-index: 1150; /* 펼친 칸이 끌어올린 목록(1100)보다 위 */
+  }
+  .m-filters {
+    padding: 0 var(--gap) 8px;
+  }
+  .map-stage .m-filter {
+    display: flex;
+    flex: 1 1 auto;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    min-width: min-content;
+    padding-inline: 14px 10px;
+    white-space: nowrap;
+  }
+  .m-filter b {
+    font-weight: 700;
+  }
+  .m-filter .icon {
+    flex: none;
+    transform: rotate(90deg);
+    transition: transform var(--dur-base) var(--ease-standard);
+  }
+  .m-filter[aria-expanded='true'] .icon {
+    transform: rotate(-90deg);
+  }
+  .m-filter-back {
+    position: fixed;
+    inset: 0;
+    z-index: -1; /* 검색과 묶음 이름은 그대로 누를 수 있게 그 뒤에 둔다. 고르는 대로 바뀌는 지도가 보이게 어둡게 하지 않는다 */
+  }
+  .m-filter-panel {
+    position: absolute;
+    top: 100%;
+    inset-inline: var(--gap);
+    display: flex;
+    flex-direction: column;
+    max-width: 480px;
+    max-height: calc(100dvh - var(--header-h) - var(--controls-h) - var(--dock-h) - 12px);
+    border-radius: var(--r-lg);
+    background: var(--surface);
+    box-shadow: var(--shadow-3);
+  }
+  .m-filter-head {
+    display: flex;
+    flex: none;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0 10px;
+    padding: 16px 20px 10px;
+  }
+  .m-filter-head h2 {
+    margin: 0;
+    font-size: var(--text-lg);
+    font-weight: 700;
+  }
+  .m-filter-head p {
+    margin: 0;
+    color: var(--ink-700);
+    font-size: var(--text-sm);
+  }
+  .m-filter-options {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: 2px 16px;
+  }
+  .map-stage .m-filter-options .chip {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 48px;
+    padding: 4px 10px;
+    background: var(--gray-100);
+    box-shadow: none;
+    text-align: left;
+    line-height: 1.25;
+  }
+  .map-stage .m-filter-options .chip.on {
+    background: var(--brand-600);
+  }
+  .m-filter-options .chip span {
+    flex: 1;
+    min-width: 0;
+    word-break: keep-all;
+    overflow-wrap: anywhere;
+  }
+  .m-filter-options .chip .icon {
+    flex: none;
+  }
+  .m-filter-end {
+    display: flex;
+    flex: none;
+    gap: 8px;
+    padding: 14px 16px 16px;
+  }
+  .m-filter-end .btn:last-child {
+    flex: 1;
+  }
+
   /* 결과 없음 안내와 확대 단추가 겹치지 않게 */
   .map-stage:has(.map-notice) .map-zoom {
     display: none;
@@ -620,5 +722,37 @@
   .m-detail-wait-row {
     width: 100%;
     height: 56px;
+  }
+}
+
+/* 가로로 든 휴대폰: 검색, 지역, 조건 묶음을 한 줄에 놓고 고를 것은 한 줄에 넷씩 */
+@media (max-height: 500px) and (max-width: 1023px) {
+  .m-filters {
+    flex: none;
+    max-width: 50%;
+    padding: 8px var(--gap) 8px 0;
+  }
+  .m-filter-panel {
+    display: grid;
+    grid-template: auto minmax(0, 1fr) / 1fr auto;
+    inset-inline: auto var(--gap);
+    width: min(600px, 100% - 2 * var(--gap));
+    max-width: none;
+  }
+  .m-filter-options {
+    grid-column: 1 / -1;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    padding-bottom: 12px;
+  }
+  .m-filter-end {
+    grid-area: 1 / 2;
+    padding-block: 10px;
+  }
+}
+
+/* 칸이 좁으면 고른 표시는 색으로만 하고 이름에 자리를 준다 */
+@media (max-width: 359px), (max-height: 500px) and (max-width: 1023px) {
+  .m-filter-options .chip .icon:last-child {
+    display: none;
   }
 }
