@@ -50,8 +50,8 @@ export default function Alerts() {
               {list.map((n) => (
                 <li key={n.id}>
                   <button type="button" className={`mp-noti ${n.is_read ? 'read' : ''}`} onClick={() => open(n)}>
-                    <strong>{!n.is_read && <i role="img" aria-label={tr('안 읽음')} />}{n.title}</strong>
-                    <p>{n.body}</p>
+                    <strong>{!n.is_read && <i role="img" aria-label={tr('안 읽음')} />}{tr(n.title)}</strong>
+                    <p>{tr(n.body)}</p>
                     <time dateTime={n.created_at}>{new Date(n.created_at).toLocaleString(locale(), { dateStyle: 'medium', timeStyle: 'short' })}</time>
                   </button>
                 </li>

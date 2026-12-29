@@ -56,6 +56,7 @@ import FoodTable from '../components/mobile/FoodTable';
 import FilterMenu from '../components/mobile/FilterMenu';
 import FilterGroups from '../components/desktop/FilterGroups';
 import Abroad from '@/domains/foreign/components/Abroad';
+import AskLink from '@/domains/foreign/components/AskLink';
 import InKorea from '@/domains/foreign/components/InKorea';
 import TripHead from '@/domains/foreign/components/TripHead';
 import { useTrip } from '@/domains/foreign/lib/trip';
@@ -714,6 +715,7 @@ export default function Home() {
             ))}
         </InKorea>
       )}
+      <AskLink />
       {!user && <button type="button" className="owner-join" onClick={() => join('owner')}>{tr('사장님이신가요?')}</button>}
     </div>
   );

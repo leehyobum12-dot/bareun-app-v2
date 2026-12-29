@@ -9,7 +9,7 @@ import Button from '@/shared/ui/Button'
 import Icon from '@/shared/ui/Icon'
 import { useToast } from '@/shared/ui/ToastProvider'
 import { SupportApi } from '../api/support.api'
-import { KIND_NAMES, MAX_BODY, REASONS, reasonName, STATUS_NAMES } from '../lib/feedback'
+import { EMAIL, KIND_NAMES, MAX_BODY, REASONS, reasonName, STATUS_NAMES } from '../lib/feedback'
 import { dropDraft, FIRST_TOPICS, readDraft } from '../lib/helpBot'
 import '../components/support.css'
 import { locale, storeName, tr } from '@/core/i18n'
@@ -158,6 +158,7 @@ export default function Help() {
             <h2>{tr('로그인하고 문의하기')}</h2>
             <p>{tr('답변을 앱 알림으로 보내 드리려면 로그인이 필요해요. 전화번호나 영업시간이 틀린 식당은 로그인하지 않아도 식당 상세의 ‘정보가 달라요’로 알려 주실 수 있어요.')}</p>
             <Button block onClick={() => navigate('/login', { state: { feature: 'help' } })}>{tr('로그인하기')}</Button>
+            <p className="support-mail">{tr('로그인하기 어려우면 이메일로 보내 주세요. 답변도 이메일로 드려요.')} <a href={`mailto:${EMAIL}`}>{EMAIL}</a></p>
           </section>
         ) : (
           <FeedbackForm key={kind} kind={kind} storeId={kind === 'rights' ? storeId : null} />

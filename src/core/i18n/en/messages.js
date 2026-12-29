@@ -1394,4 +1394,13 @@ export const messages = {
   '돼지고기가 들어가나요?': 'Does it contain pork?',
   '물 좀 주세요.': 'Water, please',
   '카드로 계산할 수 있나요?': 'Can I pay by card?',
+  '궁금한 점이나 불편한 점을 알려 주세요': 'Ask a question or tell us about a problem',
+  '로그인하기 어려우면 이메일로 보내 주세요. 답변도 이메일로 드려요.': "If you can't log in, email us. We'll reply by email.",
+  '주문할 때 쓸 문장을 고르면 한국어로 크게 보여 드려요. 직원에게 휴대폰을 보여 주세요. 고른 문장은 저장하지 않아요.': 'Pick the phrases you need and we show them in large Korean text. Show your phone to the staff. Your choices are not saved.',
+  '주문 카드 열기': 'Open the order card',
+  '한국 정부가 지정한 해외 우수 한식당을 도시별로 볼 수 있어요. 지금 문을 여는지는 가시기 전에 식당에 확인해 주세요.': "See outstanding Korean restaurants abroad, designated by Korea's government, by city. Check with the restaurant that it is open before you go.",
+  '해외 한식당 보기': 'See Korean restaurants abroad',
+  '문의에 답변이 왔어요': 'You have a reply to your question',
+  '신고를 처리했어요': 'We have handled your report',
+  '신고 · 문의에서 확인해 주세요.': 'See it in Report · Ask.',
 }

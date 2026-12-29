@@ -89,3 +89,13 @@ test('한국어로 보는 손님의 홈은 그대로다', async ({ page }, { pro
   await expect(page.locator('.m-table')).toBeVisible()
   await expect(page.locator('.fr-trip')).toHaveCount(0)
 })
+
+test('외국인 홈에서 문의로 가고, 로그인하지 않아도 이메일로 물어볼 수 있다', async ({ page }, { project }) => {
+  phoneOnly(project)
+  await inEnglish(page)
+  await page.goto('/')
+  await page.getByRole('link', { name: /Contact us/ }).click()
+  await expect(page).toHaveURL(/\/help$/)
+  await expect(page.getByRole('link', { name: /@gmail\.com/ })).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Log in', exact: true })).toBeVisible()
+})
