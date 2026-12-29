@@ -52,7 +52,7 @@ export default function AccessLogs() {
             ))}
           </ul>
         )}
-        {hasNextPage && <Button variant="ghost" block disabled={isFetchingNextPage} onClick={() => fetchNextPage()} style={{ marginTop: 16 }}>{isFetchingNextPage ? '불러오는 중…' : '더 보기'}</Button>}
+        {hasNextPage && <Button variant="ghost" block disabled={isFetchingNextPage} onClick={() => fetchNextPage()} className="tool-more">{isFetchingNextPage ? '불러오는 중…' : '더 보기'}</Button>}
       </Card>
     </>
   )

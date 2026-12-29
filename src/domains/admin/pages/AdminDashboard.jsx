@@ -189,8 +189,8 @@ export default function AdminDashboard() {
           </div>
           <p className="tool-hint" role="status">{word ? `${found.length}건 찾음` : `모두 ${items.length}건`}</p>
           {!found.length && <EmptyState title="맞는 신청이 없어요" description="다른 말로 찾아 보세요." />}
-          {found.slice(0, shown).map((item, i) => (
-            <article key={item.id} className="card reveal" style={{ '--d': `${(i % PAGE) * 50}ms`, padding: 20 }}>
+          {found.slice(0, shown).map((item) => (
+            <article key={item.id} className="card reveal admin-item">
               <div className="admin-item-head">
                 <span className="admin-new">{!item.biz_reg_url ? '작성 중' : item.reject_reason ? '재제출' : '신규 접수'}</span>
                 <span className="admin-date">{new Date(item.updated_at ?? item.created_at).toLocaleDateString('ko-KR')}</span>
@@ -205,11 +205,11 @@ export default function AdminDashboard() {
               {item.reject_reason && <p className="admin-prev">지난 반려 사유: {item.reject_reason}</p>}
 
               {item.biz_reg_url ? (
-                <Button variant="ghost" block onClick={() => viewDoc(item.id, item.biz_reg_url, '사업자등록증')} style={{ marginBottom: 8 }}>
+                <Button variant="ghost" block onClick={() => viewDoc(item.id, item.biz_reg_url, '사업자등록증')} className="admin-paper">
                   <Icon name="search" size={18} />사업자등록증 확인
                 </Button>
               ) : (
-                <Button variant="ghost" block disabled style={{ marginBottom: 8, opacity: 0.6 }}>
+                <Button variant="ghost" block disabled className="admin-paper">
                   사업자등록증 미제출
                 </Button>
               )}
@@ -220,14 +220,12 @@ export default function AdminDashboard() {
               <div className="admin-actions">
                 <Button
                   variant="danger-ghost"
-                  style={{ flex: 1 }}
                   disabled={busyId === item.id}
                   onClick={() => openRejectModal(item)}
                 >
                   반려
                 </Button>
                 <Button
-                  style={{ flex: 1 }}
                   disabled={busyId === item.id || !item.biz_reg_url || lacksCert(item) || !readyIds[item.id]}
                   onClick={() => handleApprove(item)}
                 >

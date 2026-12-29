@@ -28,7 +28,7 @@
   gap: 12px;
   height: var(--header-h);
   padding: env(safe-area-inset-top) var(--gap) 0;
-  background: var(--sun-400);
+  background: var(--signature);
   transition: box-shadow var(--dur-base) var(--ease-standard);
 }
 .home-header.scrolled {
@@ -79,7 +79,7 @@
 .home-header .lang-menu {
   margin-left: auto;
 }
-@media (max-width: 479px) {
+@media (max-width: 599px) {
   .home-header {
     gap: 6px;
   }
@@ -122,11 +122,9 @@
   background: var(--gray-50);
 }
 
-/* ── 인사말 ── */
+/* ── 인사말 ── 바탕색을 그대로 써서 노란 머리말과 나뉘고, 그 위의 흰 단추가 보인다 */
 .guide {
   padding: 16px var(--gap) 48px;
-  border-radius: 0 0 var(--r-xl) var(--r-xl);
-  background: var(--sun-400);
 }
 .guide-title {
   margin: 0;
@@ -151,7 +149,7 @@
 .guide-tag {
   padding: 3px 12px;
   border-radius: 999px;
-  background: var(--surface);
+  background: var(--gray-200);
   font-size: var(--text-sm);
   font-weight: 700;
 }
@@ -283,7 +281,7 @@
   color: var(--on-color);
 }
 .locate.on svg {
-  color: var(--sun-400);
+  color: var(--brand-300);
 }
 .locate.on .locate-more {
   color: inherit;
@@ -490,11 +488,15 @@ html:has(.home) {
   flex: none;
   min-height: 44px;
 }
+/* 이 자리가 보이면 다음 식당을 더 받는다 */
+.feed-sentinel {
+  height: 10px;
+}
 .disclaimer {
   margin: 20px var(--gap) 0;
   padding: 14px 18px;
   border-radius: var(--r-md);
-  background: var(--sun-200);
+  background: var(--gray-200);
   font-size: var(--text-xs);
   line-height: 1.6;
   color: var(--ink-700);
@@ -640,7 +642,7 @@ html:has(.home) {
   white-space: nowrap;
 }
 .picks-pill b {
-  color: var(--sun-400);
+  color: var(--brand-300);
 }
 
 /* ── 끌어올리는 목록 ── */
@@ -769,7 +771,6 @@ html:has(.home) {
 }
 .list-sheet .guide {
   padding: 14px var(--gap) 0;
-  background: none;
 }
 .list-sheet .guide-title {
   display: none;
@@ -834,7 +835,7 @@ html:has(.home) {
   width: 64px;
   padding: 4px;
   border-radius: var(--r-md);
-  background: var(--sun-200);
+  background: var(--gray-100);
 }
 .today-dish .dish {
   width: 100%;
@@ -1346,9 +1347,6 @@ body:has(.home--chat) .toast-stack {
   .home--split .home-list {
     padding-bottom: calc(32px + var(--dock-h));
     min-width: 0;
-  }
-  .home--split .guide {
-    border-radius: 0 0 var(--r-xl) 0;
   }
   /* 검색창만 따라다니고, 필터는 마우스로도 다 보이게 줄을 바꿔 모두 펼친다 */
   .home--split .home-controls {

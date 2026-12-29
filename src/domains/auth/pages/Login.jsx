@@ -55,13 +55,13 @@ export default function Login() {
 
           <div className="login-actions">
             <OAuthButtons feature={feature} storeId={storeId} />
-            <Button variant="soft" size="lg" className="login-browse reveal" style={{ '--d': '200ms' }}
+            <Button variant="soft" size="lg" className="login-browse reveal"
               onClick={() => { finishIntro(); navigate('/', { replace: true }) }}>
               {tr('로그인 없이 식당 둘러보기')}
             </Button>
           </div>
 
-          <p className="login-terms reveal" style={{ '--d': '200ms' }}>
+          <p className="login-terms reveal">
             {tr('처음 가입하시면 다음 화면에서 동의를 받아요.')}
             <br />
             <button type="button" className="login-terms-link" onClick={() => setOpenDoc(SERVICE_TERMS_DOC)}>{tr('이용약관')}</button>
@@ -73,7 +73,7 @@ export default function Login() {
 
           {openDoc && <LegalModal doc={openDoc} onClose={() => setOpenDoc(null)} />}
 
-          <div className="login-trust reveal" style={{ '--d': '260ms' }}>
+          <div className="login-trust reveal">
             {tr('공공데이터 기반 영양 정보이며 의료 진단을 대신하지 않습니다')}
           </div>
         </div>

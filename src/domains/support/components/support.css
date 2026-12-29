@@ -22,6 +22,8 @@
 .support form > *{margin-bottom:18px}
 .support form > :last-child{margin-bottom:0}
 .support-login p{margin:0 0 14px;font-size:var(--text-sm);color:var(--ink-700)}
+.support-login .support-mail{margin:14px 0 0;overflow-wrap:anywhere}
+.support-mail a{color:var(--brand-600);font-weight:600}
 .support-list{margin:0;padding:0;list-style:none}
 .support-list li{padding:16px 0;border-top:1px solid var(--line)}
 .support-list li:first-child{padding-top:0;border-top:0}

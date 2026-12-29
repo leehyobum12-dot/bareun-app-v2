@@ -29,7 +29,7 @@
 .risk-cases summary .icon{flex:none;color:var(--ink-500)}
 .risk-cases details[open] summary .icon{transform:rotate(90deg)}
 
-@media(min-width:768px){
+@media(min-width:600px){
   .risk-list dl > div,.risk-cases dl > div{display:grid;grid-template-columns:104px minmax(0,1fr);gap:12px}
   .risk-list dt,.risk-cases dt{line-height:inherit;font-size:var(--text-sm)}
 }

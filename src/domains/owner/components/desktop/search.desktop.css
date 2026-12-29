@@ -271,7 +271,7 @@
     left: 0;
     width: 30px;
     border-radius: 50%;
-    background: var(--sun-200);
+    background: var(--gray-100);
     font-size: var(--text-sm);
     font-weight: 700;
     line-height: 30px;
@@ -297,7 +297,7 @@
     margin: 0;
     padding: 16px;
     border-radius: 16px;
-    background: var(--sun-50);
+    background: var(--gray-50);
     list-style: none;
   }
   .dfind-guide ul li {

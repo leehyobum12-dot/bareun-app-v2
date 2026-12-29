@@ -7,7 +7,6 @@
 .chat-field input{flex:1;min-width:0;height:100%;border:0;outline:0;background:none;color:var(--ink-900)}
 .chat-field input{text-overflow:ellipsis}
 .chat-field input::placeholder{font-size:var(--text-sm);color:var(--ink-500);opacity:1}
-@media(max-width:379px){.chat-field input::placeholder{font-size:var(--text-xs)}}
 .chat-send{display:grid;place-items:center;flex:none;width:42px;height:42px;padding:0;border:0;border-radius:50%;
   background:var(--brand-600);color:var(--on-color)}
 .chat-send:disabled{opacity:.45}
@@ -43,7 +42,7 @@
 .chat-pick:hover{border-color:var(--brand-300)}
 .chat-pick-top{display:flex;align-items:center;gap:12px}
 .chat-pick-top > svg{flex:none;color:var(--ink-500)}
-.chat-pick-plate{position:relative;display:grid;place-items:center;flex:none;width:60px;height:60px;border-radius:16px;background:var(--sun-200)}
+.chat-pick-plate{position:relative;display:grid;place-items:center;flex:none;width:60px;height:60px;border-radius:16px;background:var(--gray-100)}
 .chat-pick-plate .dish{width:50px}
 .chat-pick-plate b{position:absolute;top:-6px;left:-6px;display:grid;place-items:center;width:24px;height:24px;border:2px solid var(--surface);
   border-radius:50%;background:var(--brand-600);color:var(--on-color);font-size:var(--text-xs);line-height:1}

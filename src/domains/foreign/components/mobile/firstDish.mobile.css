@@ -1,0 +1,51 @@
+/* 핸드폰의 먼저 맛볼 음식. PC는 desktop/firstDishes.desktop.css에서 고친다 */
+.fdm {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 16px 8px;
+  border-radius: var(--r-lg);
+  background: var(--gray-100);
+}
+.fdm .soban {
+  flex: none;
+  width: 124px;
+}
+.fdm > div:last-child {
+  flex: 1;
+  min-width: 0;
+}
+.fdm p {
+  margin: 0;
+  color: var(--ink-700);
+  font-size: var(--text-sm);
+  line-height: 1.45;
+}
+.fdm h3 {
+  margin: 2px 0;
+  font-size: var(--text-lg);
+  font-weight: 700;
+  line-height: 1.3;
+}
+.fdm h3 span {
+  display: inline-block;
+  color: var(--ink-700);
+  font-size: var(--text-sm);
+  font-weight: 500;
+}
+.fdm button {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  min-height: var(--touch-sm);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--brand-700);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  text-align: left;
+}
+.fdm button .icon {
+  flex: none;
+}

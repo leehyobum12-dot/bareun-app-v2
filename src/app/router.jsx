@@ -81,6 +81,8 @@ const AdminLog = lazy(() => import('@/domains/admin/pages/AdminLog'))
 const AdminStatus = lazy(() => import('@/domains/admin/pages/AdminStatus'))
 const AdminRisks = lazy(() => import('@/domains/admin/pages/AdminRisks'))
 const AdminUsage = lazy(() => import('@/domains/admin/pages/AdminUsage'))
+const AbroadPage = lazy(() => import('@/domains/foreign/pages/AbroadPage'))
+const OrderCard = lazy(() => import('@/domains/foreign/pages/OrderCard'))
 const AdminVisitors = lazy(() => import('@/domains/admin/pages/AdminVisitors'))
 
 /* ── 공통 UI ── */
@@ -268,6 +270,10 @@ const routes = [
   /* 신고와 문의. 권리 침해 신고는 가입하지 않아도 할 수 있어야 한다 */
   { path: '/help', element: page(Help) },
   { path: '/help/bot', element: page(HelpBot) },
+
+  /* 외국어로 보는 손님: 해외 한식당과 한국어 주문 카드 */
+  { path: '/abroad', element: page(AbroadPage) },
+  { path: '/order', element: page(OrderCard) },
 
   /* 동네 손맛: 인증 식당과 따로 모은 손님 추천 식당 */
   { path: '/local', element: page(Local) },

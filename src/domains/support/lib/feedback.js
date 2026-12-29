@@ -29,3 +29,6 @@ export function newPhoneIn(body, oldPhone) {
     .map((m) => formatPhoneNumber(m[1])).filter((v) => PHONE.test(v) && digits(v) !== digits(oldPhone))
   return found.at(-1) ?? ''
 }
+
+/** 이용약관에 적힌 문의 주소. 로그인할 수 없는 사람에게 알려 준다 */
+export const EMAIL = 'leehyobum12@gmail.com'

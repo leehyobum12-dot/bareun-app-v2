@@ -61,12 +61,12 @@ export default function Terms() {
         <p className="ob-eyebrow reveal">{tr('바른인증식당')}</p>
         <h1 className="ob-title reveal">{rich('서비스 이용을 위해<br>약관에 동의해 주세요')}</h1>
 
-        <div className="ob-disclaimer reveal" style={{ '--d': '60ms' }}>
+        <div className="ob-disclaimer reveal">
           <strong>{tr('식당 정보 안내')}</strong>
           <p>{rich('본 서비스의 나트륨·식재료 정보는 <b>공공데이터 추정치</b>이며 실제 조리법에 따라 오차가 있을 수 있습니다. 중증 질환이나 치명적 알레르기가 있으신 경우 취식 전 반드시 식당에 직접 확인해 주세요.')}</p>
         </div>
 
-        <div className="card reveal" style={{ '--d': '100ms', padding: 20 }}>
+        <div className="card reveal ob-card">
           <label className="consent-all">
             <input type="checkbox" checked={allAgreed} onChange={toggleAll} />
             <span>{rich('필수 항목에 <b>모두 동의</b>합니다')}</span>
@@ -87,11 +87,11 @@ export default function Terms() {
         </div>
 
         <Button size="lg" block disabled={!allAgreed || busy} onClick={handleAgree}
-          className="reveal" style={{ '--d': '140ms', marginTop: 24 }}>
+          className="reveal ob-agree">
           {busy ? tr('저장 중…') : tr('동의하고 계속하기')}
         </Button>
 
-        <Button variant="soft" block disabled={busy} onClick={browse} style={{ marginTop: 12 }}>
+        <Button variant="soft" block disabled={busy} onClick={browse} className="ob-browse">
           {tr('가입하지 않고 식당 둘러보기')}
         </Button>
 

@@ -7,9 +7,8 @@ import Button from '@/shared/ui/Button'
 import Icon from '@/shared/ui/Icon'
 import { lang, tr } from '@/core/i18n'
 import { findAnswer, FIRST_TOPICS, keepDraft, MORE_TOPICS, topicBy } from '../lib/helpBot'
+import { EMAIL } from '../lib/feedback'
 import '../components/support.css'
-
-const EMAIL = 'leehyobum12@gmail.com' // 이용약관에 적힌 문의 주소
 
 const Bot = ({ children }) => <div className="hb-bubble"><small>{tr('자동 답변')}</small>{children}</div>
 

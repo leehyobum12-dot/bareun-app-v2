@@ -7,12 +7,13 @@ import { HEALTH_INPUT_ENABLED } from '@/core/config/env'
 import { useAuth } from '@/domains/auth'
 import { CHAT_ENABLED } from '@/domains/chat/config'
 import { LOUNGE_FEATURES } from '@/domains/owner/components/LoungeScenes'
+import { cultureOf } from '@/domains/foreign/lib/culture'
 import { regionsQuery } from '@/domains/restaurant/lib/storeQueries'
 import { useAppState } from '@/shared/hooks/useAppState'
 import { useMediaQuery, WIDE_SCREEN } from '@/shared/hooks/useMediaQuery'
 import LegalModal from '@/shared/ui/LegalModal'
 import { PRIVACY_DOC, SERVICE_TERMS_DOC } from '@/shared/legal/termsContent'
-import { isTranslated, locale, tr } from '@/core/i18n'
+import { isTranslated, lang, locale, tr } from '@/core/i18n'
 import { SCENES } from '../components/FeatureDemo'
 import { finishIntro } from '../lib/intro'
 import WelcomeDesktop from '../components/desktop/WelcomeDesktop'
@@ -41,7 +42,14 @@ export default function Welcome({ onStart }) {
       navigate('/', { state: { chat: true, fromApp: true } })
     },
   } : null
-  const points = [
+  // 외국어로 보는 손님에게는 여행에 쓰는 기능을 소개하고, 그 언어의 손님이 먼저 볼 음식을 보여 준다
+  const dishes = isTranslated() ? cultureOf(lang()).dishes : null
+  const points = dishes ? [
+    { icon: 'shield', title: tr('정부·지자체가 지정한 식당'), text: tr('안심식당, 식품안심업소, 모범음식점, 나트륨 줄이기 실천음식점을 모았어요.') },
+    { icon: 'message', title: tr('한국어로 주문하기'), text: tr('문장을 고르고 휴대폰을 보여 주세요') },
+    { icon: 'navigation', title: tr('가게까지 가는 길 안내'), text: tr('자동차, 도보, 버스 길을 앱 안에서 찾아요.') },
+    { icon: 'globe', title: tr('해외 한식당'), text: tr('떠나기 전에 가까운 도시의 한식당을 볼 수 있어요.') },
+  ] : [
     { icon: 'shield', title: tr('정부·지자체가 지정한 식당'), text: tr('안심식당, 식품안심업소, 모범음식점, 나트륨 줄이기 실천음식점을 모았어요.') },
     { icon: 'map-pin', title: tr('내 주변을 지도에서 한눈에'), text: tr('지역, 음식, 인증으로 골라 볼 수 있어요.') },
     { icon: 'navigation', title: tr('가게까지 가는 길 안내'), text: tr('자동차, 도보, 버스 길을 앱 안에서 찾아요.') },
@@ -73,7 +81,7 @@ export default function Welcome({ onStart }) {
   const View = wide ? WelcomeDesktop : WelcomeMobile
   return (
     <>
-      <View points={points} count={count} legal={legal} ai={ai} features={features} lounge={lounge} showLogin={!user} onStart={start} />
+      <View dishes={dishes} points={points} count={count} legal={legal} ai={ai} features={features} lounge={lounge} showLogin={!user} onStart={start} />
       {openDoc && <LegalModal doc={openDoc} onClose={() => setOpenDoc(null)} />}
     </>
   )

@@ -80,8 +80,8 @@ export default function MenuManager({ store, suggested = null, onBack, onSaved }
             <input id="est_sodium_mg" className="input" type="number" inputMode="numeric" placeholder="예) 850"
               {...register('est_sodium_mg')} />
             {errors.est_sodium_mg && <p className="field-error">{errors.est_sodium_mg.message}</p>}
-            <p className="field-hint" style={{ display: 'flex', alignItems: 'center', gap: 8, marginTop: 10 }}>
-              <span style={{ flex: 'none' }}>미리보기</span> <SodiumBadge sodium={Number(sodiumValue)} isMeasurable={false} />
+            <p className="field-hint ow-sodium-preview">
+              <span>미리보기</span> <SodiumBadge sodium={Number(sodiumValue)} isMeasurable={false} />
             </p>
             <p className="field-hint">직접 입력한 수치는 손님에게 '추정'으로 표시됩니다.</p>
           </div>
