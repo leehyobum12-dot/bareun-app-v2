@@ -3,7 +3,9 @@
 import { useState } from 'react'
 import PickFrame from '@/domains/picks/components/PickFrame'
 import Icon from '@/shared/ui/Icon'
-import { tr } from '@/core/i18n'
+import { lang, tr } from '@/core/i18n'
+import LocalTips from '../components/LocalTips'
+import { cultureOf, orderPhrases } from '../lib/culture'
 import { PHRASES, toggle } from '../lib/order'
 import '../components/foreign.css'
 
@@ -19,7 +21,7 @@ export default function OrderCard() {
       <section className="fr-part" aria-labelledby="fr-say">
         <h2 id="fr-say">{tr('무엇을 말할까요?')}</h2>
         <div className="fr-phrases">
-          {PHRASES.map((phrase) => (
+          {orderPhrases(PHRASES, cultureOf(lang()).phrases).map((phrase) => (
             <button key={phrase} type="button" aria-pressed={chosen.includes(phrase)} onClick={() => setChosen((now) => toggle(now, phrase))}>
               {tr(phrase)}{chosen.includes(phrase) && <Icon name="check" size={20} />}
             </button>
@@ -27,6 +29,7 @@ export default function OrderCard() {
         </div>
       </section>
       <p className="fr-note">{tr('고른 문장은 저장하지 않아요. 알레르기가 있으면 드시기 전에 직원에게 꼭 확인해 주세요.')}</p>
+      <LocalTips />
     </PickFrame>
   )
 }

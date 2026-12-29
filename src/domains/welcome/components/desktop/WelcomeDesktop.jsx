@@ -4,14 +4,15 @@ import OAuthButtons from '@/domains/auth/components/OAuthButtons'
 import BrandMark from '@/shared/ui/BrandMark'
 import Button from '@/shared/ui/Button'
 import Icon from '@/shared/ui/Icon'
-import LanguageButton from '@/shared/ui/LanguageButton'
+import LanguageButton, { ForeignEntry } from '@/shared/ui/LanguageButton'
 import { tr } from '@/core/i18n'
 import MapScene from '../MapScene'
+import FirstTasteDesktop from './FirstTasteDesktop'
 import AiIntroDesktop from './AiIntroDesktop'
 import FeaturesDesktop from './FeaturesDesktop'
 import './welcome.desktop.css'
 
-export default function WelcomeDesktop({ points, count, legal, ai, features, lounge, showLogin, onStart }) {
+export default function WelcomeDesktop({ dishes, points, count, legal, ai, features, lounge, showLogin, onStart }) {
   const aiSection = useRef(null)
   return (
     <main className="wd">
@@ -25,6 +26,7 @@ export default function WelcomeDesktop({ points, count, legal, ai, features, lou
           <p className="wd-sub">{tr('정부·지자체가 지정한 식당을 모았어요. 지도에서 보고 메뉴와 위치를 확인하세요.')}</p>
           <p className="wd-count">{count}</p>
           <Button size="lg" className="wd-go" onClick={onStart}>{tr('식당 찾아보기')}<Icon name="arrow-right" size={22} /></Button>
+          {!dishes && <ForeignEntry className="wd-foreign" />}
           {showLogin && (
             <section className="wd-login" aria-labelledby="wd-login-title">
               <h2 id="wd-login-title">{tr('로그인하면 식당을 저장하고 다녀온 기록을 남길 수 있어요')}</h2>
@@ -32,8 +34,9 @@ export default function WelcomeDesktop({ points, count, legal, ai, features, lou
             </section>
           )}
         </div>
-        <div className="wd-scene"><MapScene view="40 60 660 520" /></div>
+        <div className="wd-scene"><MapScene view="40 60 660 520" dishes={dishes?.map((d) => d.dish)} /></div>
       </div>
+      {dishes && <FirstTasteDesktop dishes={dishes} />}
       <ul className="wd-points">
         {points.map(({ icon, title, text }) => (
           <li key={icon}><Icon name={icon} size={28} /><div><strong>{title}</strong><p>{text}</p></div></li>

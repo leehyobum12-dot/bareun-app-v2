@@ -58,6 +58,7 @@ import FilterGroups from '../components/desktop/FilterGroups';
 import Abroad from '@/domains/foreign/components/Abroad';
 import AskLink from '@/domains/foreign/components/AskLink';
 import InKorea from '@/domains/foreign/components/InKorea';
+import FirstDishesDesktop from '@/domains/foreign/components/desktop/FirstDishesDesktop';
 import TripHead from '@/domains/foreign/components/TripHead';
 import { useTrip } from '@/domains/foreign/lib/trip';
 import { useRoute } from '@/domains/route/hooks/useRoute';
@@ -553,6 +554,7 @@ export default function Home() {
           </>}
         </div>
       )}
+      {wide && isTranslated() && <FirstDishesDesktop onFood={(name) => (national ? openPicker() : setPicks('food', [name]))} />}
       {HEALTH_INPUT_ENABLED && !user && (
         <button type="button" className="guide-join" onClick={() => join('health')}>
           <Icon name="heart" size={18} />{tr('내 건강에 맞게 보기')}<Icon name="chevron-right" size={18} />
