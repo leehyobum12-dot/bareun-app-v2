@@ -79,7 +79,7 @@
 .home-header .lang-menu {
   margin-left: auto;
 }
-@media (max-width: 479px) {
+@media (max-width: 599px) {
   .home-header {
     gap: 6px;
   }

@@ -105,7 +105,7 @@ input,select,textarea{font:inherit}
 
 /* 화면 틀: 글과 입력 위주 화면은 읽기 좋은 폭으로, --wide는 화면 전체 폭 */
 .frame{max-width:480px;margin:0 auto;min-height:100dvh}
-@media(min-width:768px){.frame{max-width:640px}}
+@media(min-width:600px){.frame{max-width:640px}}
 .frame--wide{max-width:none}
 
 /* 스크롤 유틸 */
