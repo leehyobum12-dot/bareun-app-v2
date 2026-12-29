@@ -71,3 +71,29 @@
 .fr-phrases .icon{flex:none;color:var(--brand-600)}
 @media (min-width:1024px){.fr-phrases{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .fr-near .where{display:grid;gap:12px}
+
+/* 한국 식당에서 다를 수 있는 점 */
+.fr-tips {
+  display: grid;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.fr-tips li {
+  display: flex;
+  gap: 12px;
+  color: var(--ink-700);
+  font-size: var(--text-sm);
+  line-height: 1.5;
+}
+.fr-tips .icon {
+  flex: none;
+  color: var(--brand-600);
+}
+/* PC에서는 네 가지 음식을 두 줄로 나란히 */
+@media (min-width: 1024px) {
+  .fr-dishes {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
