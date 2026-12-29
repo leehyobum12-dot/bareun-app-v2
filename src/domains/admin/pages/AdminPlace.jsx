@@ -320,7 +320,7 @@ export default function AdminPlace() {
                     <li key={f.id}><div><strong>{reasonName('report', f.reason)}</strong><small>{timeLabel(f.created_at)}</small></div>{f.body && <p className="tool-body">{f.body}</p>}</li>
                   ))}
                 </ul>
-                <Button size="sm" variant="ghost" onClick={() => navigate('/admin/feedback')} style={{ marginTop: 12 }}>신고 · 문의로 가기</Button>
+                <Button size="sm" variant="ghost" onClick={() => navigate('/admin/feedback')} className="tool-after">신고 · 문의로 가기</Button>
               </Card>
             )}
             <NewsCard storeId={store.id} />

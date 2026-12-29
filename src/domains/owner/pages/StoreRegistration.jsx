@@ -273,19 +273,19 @@ export default function StoreRegistration({ initialData, onBack, onDone }) {
 
         <main className="ow-main">
           <h2 className="ow-greet reveal">{isClaim ? '마지막 단계입니다!' : '환영합니다, 사장님'}</h2>
-          <p className="ow-greet-sub reveal" style={{ '--d': '40ms' }}>
+          <p className="ow-greet-sub reveal">
             안전한 서비스 운영을 위해 <b>사업자 및 공공 인증 서류</b>가 필요합니다.
           </p>
 
           {isClaim && (
-            <div className="ow-banner ow-banner-info reveal" style={{ '--d': '60ms' }}>
+            <div className="ow-banner ow-banner-info reveal">
               <Icon name="shield" size={22} />
               <div><strong>공공데이터 정보 보호 중</strong>
                 <p>소유권 확인을 위해 최초 연동 시 상호명·주소는 수정할 수 없습니다. 주소는 승인 후 [가게 정보 수정]에서 바꿀 수 있습니다.</p></div>
             </div>
           )}
 
-          <form onSubmit={handleSubmit(onSubmit, () => toast.error('빠진 항목이 있어요. 빨간 글씨를 확인해 주세요.'))} className="card reveal" style={{ '--d': '80ms', padding: 24 }}>
+          <form onSubmit={handleSubmit(onSubmit, () => toast.error('빠진 항목이 있어요. 빨간 글씨를 확인해 주세요.'))} className="card reveal ow-register">
             <h3 className="ow-section">사업자 신원 인증</h3>
             <div className="field">
               <label className="label" htmlFor="biz_reg_number">사업자등록번호 <span className="req">*</span></label>
@@ -328,7 +328,7 @@ export default function StoreRegistration({ initialData, onBack, onDone }) {
             </div>
             <div className="field">
               <span className="label">사업자등록증 사진 <span className="req">*</span></span>
-              <input type="file" accept="image/*" ref={fileRef} onChange={onBizFile} style={{ display: 'none' }} />
+              <input type="file" accept="image/*" ref={fileRef} onChange={onBizFile} hidden />
               <button type="button" className="ow-filebox" onClick={() => fileRef.current.click()}>
                 <Icon name="plus" size={20} />{bizFile ? '다른 사진으로 변경하기' : '터치하여 앨범에서 선택'}
               </button>
@@ -351,24 +351,23 @@ export default function StoreRegistration({ initialData, onBack, onDone }) {
             </div>
 
             {certs.map((c) => (
-              <div key={c} className="field" style={{ marginTop: 12 }}>
+              <div key={c} className="field ow-cert-file">
                 <span className="label">{c} 증명서 사진</span>
-                <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
+                <div className="ow-cert-pick">
                   <input
                     type="file"
                     accept="image/*"
                     onChange={(e) => onCertFile(c, e)}
-                    style={{ display: 'none' }}
+                    hidden
                     id={certInputId(c)}
                   />
                   <button
                     type="button"
                     className="ow-filebox"
                     onClick={() => document.getElementById(certInputId(c))?.click()}
-                    style={{ flex: 1 }}
                   >
                     <Icon name="file-check" size={20} />
-                    {certFiles[c] ? <>파일 선택 완료 <Icon name="check" size={16} style={{ verticalAlign: '-2px' }} /> (클릭하여 변경)</> : `${c} 증명서 첨부`}
+                    {certFiles[c] ? <>파일 선택 완료 <Icon name="check" size={16} /> (클릭하여 변경)</> : `${c} 증명서 첨부`}
                   </button>
 
                   {certFiles[c] && (
@@ -377,7 +376,6 @@ export default function StoreRegistration({ initialData, onBack, onDone }) {
                       variant="danger-ghost"
                       onClick={() => removeCertFile(c)}
                       aria-label={`${c} 증명서 제거`}
-                      style={{ padding: '8px 12px', minWidth: 'auto' }}
                     >
                       <Icon name="close" size={18} />
                     </Button>
@@ -389,7 +387,6 @@ export default function StoreRegistration({ initialData, onBack, onDone }) {
                     src={certFiles[c].preview}
                     alt={`${c} 미리보기`}
                     className="ow-preview"
-                    style={{ height: 80, objectFit: 'cover', marginTop: 8 }}
                   />
                 )}
               </div>
@@ -399,8 +396,7 @@ export default function StoreRegistration({ initialData, onBack, onDone }) {
             <h3 className="ow-section">가게 기본 정보</h3>
             <div className="field">
               <label className="label" htmlFor="store_name">가게 이름 <span className="req">*</span></label>
-              <input id="store_name" className="input" readOnly={isClaim}
-                style={isClaim ? { background: 'var(--surface-warm)', color: 'var(--ink-500)' } : undefined}
+              <input id="store_name" className={`input ${isClaim ? 'ow-locked' : ''}`} readOnly={isClaim}
                 {...register('store_name')} />
               {errors.store_name && <p className="field-error">{errors.store_name.message}</p>}
             </div>
@@ -434,7 +430,7 @@ export default function StoreRegistration({ initialData, onBack, onDone }) {
                   variant="ghost"
                   size="sm"
                   onClick={() => setShowAddr(true)}
-                  style={{ marginBottom: 10 }}
+                  className="ow-addr-find"
                 >
                   <Icon name="search" size={18} />주소 검색
                 </Button>
@@ -495,7 +491,7 @@ export default function StoreRegistration({ initialData, onBack, onDone }) {
               <button type="button" className="ow-consent-link" onClick={() => setOpenDoc(true)}>사장님 이용약관 보기</button>
             </section>
 
-            <Button type="submit" size="lg" block disabled={busy || !agreed || !agreedNts} style={{ marginTop: 8 }}>
+            <Button type="submit" size="lg" block disabled={busy || !agreed || !agreedNts}>
               {busy ? '제출 중…' : isClaim ? '서류 제출하기' : '가게 등록 신청하기'}
             </Button>
           </form>

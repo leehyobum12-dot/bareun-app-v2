@@ -189,12 +189,12 @@ export default function OwnerDashboard() {
       {status === 'pending' && (
         <div className="ow-banner ow-banner-warn">
           <Icon name="info" size={22} />
-          <div style={{ flex: 1 }}>
+          <div>
             <strong>서류 심사 대기 중입니다</strong>
             <p>승인 전까지 메뉴·정보 수정이 제한됩니다. (영업일 기준 1~2일)</p>
-            <div style={{ display: 'flex', gap: 8, marginTop: 4 }}>
-              <Button size="sm" style={{ flex: 1 }} onClick={() => open('registration')}>계속 작성</Button>
-              <Button variant="danger-ghost" size="sm" style={{ flex: 1 }} onClick={cancel}>연동 취소</Button>
+            <div className="ow-banner-actions">
+              <Button size="sm" onClick={() => open('registration')}>계속 작성</Button>
+              <Button variant="danger-ghost" size="sm" onClick={cancel}>연동 취소</Button>
             </div>
           </div>
         </div>
@@ -204,13 +204,13 @@ export default function OwnerDashboard() {
       {status === 'rejected' && (
         <div className="ow-banner ow-banner-danger">
           <Icon name="alert" size={22} />
-          <div style={{ flex: 1 }}>
+          <div>
             <strong>서류가 반려되었습니다</strong>
             {verification.reject_reason && <p className="ow-reject-reason">사유: {verification.reject_reason}</p>}
             <p>사유를 확인하고 다시 제출하거나, 연동을 취소할 수 있습니다.</p>
-            <div style={{ display: 'flex', gap: 8, marginTop: 4 }}>
-              <Button size="sm" style={{ flex: 1 }} onClick={() => open('registration')}>재제출</Button>
-              <Button variant="danger-ghost" size="sm" style={{ flex: 1 }} onClick={cancel}>연동 취소</Button>
+            <div className="ow-banner-actions">
+              <Button size="sm" onClick={() => open('registration')}>재제출</Button>
+              <Button variant="danger-ghost" size="sm" onClick={cancel}>연동 취소</Button>
             </div>
           </div>
         </div>
@@ -219,7 +219,7 @@ export default function OwnerDashboard() {
       {statusError && !status && (
         <div className="ow-banner ow-banner-warn">
           <Icon name="alert" size={22} />
-          <div style={{ flex: 1 }}>
+          <div>
             <strong>심사 상태를 불러오지 못했습니다</strong>
             <p>확인될 때까지 수정이 잠겨 있습니다.</p>
             <Button size="sm" onClick={() => refetchStatus()}>다시 시도</Button>

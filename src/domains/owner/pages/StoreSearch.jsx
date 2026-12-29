@@ -22,11 +22,11 @@ export default function StoreSearch({ rejected, found, onFound, onBack, onClaim,
       banner={rejected && (
         <div className="ow-banner ow-banner-danger">
           <Icon name="alert" size={22} />
-          <div style={{ flex: 1 }}>
+          <div>
             <strong>[{rejected.store.store_name}] 서류가 반려되었습니다</strong>
             {rejected.reject_reason && <p className="ow-reject-reason">사유: {rejected.reject_reason}</p>}
             <p>사유를 확인하고 서류를 다시 제출해 주세요.</p>
-            <Button size="sm" block style={{ marginTop: 4 }} onClick={() => onClaim(rejected.store)}>서류 다시 제출하기</Button>
+            <Button size="sm" block onClick={() => onClaim(rejected.store)}>서류 다시 제출하기</Button>
           </div>
         </div>
       )}

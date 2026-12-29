@@ -160,3 +160,44 @@ button.ow-back{display:grid;place-items:center;width:44px;height:44px;margin-lef
 .menu-tag{padding:2px 8px;border:1px solid var(--line-strong);border-radius:8px;color:var(--ink-900);font-weight:500;overflow-wrap:anywhere}
 .menu-rest{color:var(--ink-500)}
 .menu-biz{display:block;font-size:var(--text-sm);color:var(--ink-700)}
+
+/* 기다리는 카드 (Skeleton.jsx): 이름, 주소, 배지 자리 */
+.skeleton-card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 18px;
+}
+.skeleton-card .skeleton {
+  width: 55%;
+  height: 20px;
+}
+.skeleton-card .skeleton:nth-child(2) {
+  width: 85%;
+  height: 13px;
+}
+.skeleton-card .skeleton:nth-child(3) {
+  width: 110px;
+  height: 26px;
+  border-radius: 999px;
+}
+
+/* 오류 안내 화면 (ErrorBoundary) */
+.crash {
+  display: grid;
+  place-items: center;
+}
+.crash-text {
+  padding: 32px;
+  text-align: center;
+}
+.crash-text h1 {
+  margin-bottom: 10px;
+  font-family: var(--font-display);
+  font-size: var(--text-xl);
+}
+.crash-text p {
+  margin-bottom: 28px;
+  color: var(--ink-500);
+  font-size: var(--text-sm);
+}

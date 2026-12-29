@@ -614,7 +614,7 @@ export default function Home() {
         )}
 
         {!shownArea && isFetchingNextPage && <ItemWait />}
-        {list.hasMore && !list.loading && <div ref={sentinelRef} style={{ height: 10 }} />}
+        {list.hasMore && !list.loading && <div ref={sentinelRef} className="feed-sentinel" />}
         {!list.hasMore && !list.loading && list.cards.length > 0 && <p className="feed-end">{tr('마지막 식당이에요')}</p>}
       </div>}
 

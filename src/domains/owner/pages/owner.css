@@ -91,6 +91,24 @@
     font-size: 20px
 }
 
+.ow-banner > div {
+    flex: 1
+}
+
+.ow-banner .btn-block {
+    margin-top: 4px
+}
+
+.ow-banner-actions {
+    display: flex;
+    gap: 8px;
+    margin-top: 4px
+}
+
+.ow-banner-actions .btn {
+    flex: 1
+}
+
 .ow-banner strong {
     display: block;
     font-size: var(--text-sm);
@@ -241,6 +259,66 @@
     display: block
 }
 
+/* 인증 증명서: 고르는 단추와 빼는 단추를 나란히, 사진은 작게 */
+.ow-cert-file {
+    margin-top: 12px
+}
+
+.ow-cert-pick {
+    display: flex;
+    align-items: center;
+    gap: 8px
+}
+
+.ow-cert-pick .ow-filebox {
+    flex: 1
+}
+
+.ow-cert-pick .btn {
+    padding: 8px 12px
+}
+
+.ow-cert-file .ow-preview {
+    height: 80px;
+    margin-top: 8px;
+    object-fit: cover
+}
+
+/* 서류 제출과 정보 수정 */
+.ow-register {
+    padding: 24px
+}
+
+.ow-register > .btn {
+    margin-top: 8px
+}
+
+.input.ow-locked {
+    background: var(--surface-warm);
+    color: var(--ink-500)
+}
+
+.ow-note {
+    margin-top: 4px;
+    font-size: var(--text-xs);
+    color: var(--ink-500)
+}
+
+.btn.ow-addr-find {
+    margin-bottom: 10px
+}
+
+.field .field-hint.ow-sodium-preview {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 10px
+}
+
+.ow-sodium-preview > span:first-child {
+    flex: none
+}
+
 /* 배지 이름이 길어(나트륨 줄이기 실천음식점) 좁은 화면에서는 한 줄에 하나씩 */
 .ow-cert-grid {
     display: grid;
@@ -288,6 +366,11 @@
     font-size: var(--text-sm);
     font-weight: 700;
     color: var(--ink-700)
+}
+
+.ow-addrbox .ow-addr-lot {
+    font-size: var(--text-xs);
+    color: var(--ink-500)
 }
 
 .ow-addrbox span {
@@ -346,6 +429,10 @@
     font-weight: 700;
     color: var(--ink-300);
     margin-bottom: 14px
+}
+
+.ow-danger .btn + .btn {
+    margin-top: 10px
 }
 
 .ow-danger p {
@@ -439,6 +526,15 @@
     transform: rotate(90deg) scale(.9);
 }
 
+.ow-addrmodal-fail {
+    padding: 48px 24px;
+    text-align: center
+}
+
+.ow-addrmodal-fail p {
+    margin-bottom: 16px
+}
+
 .ow-addrmodal-body {
     flex: 1;
     width: 100%;
@@ -495,6 +591,11 @@
     min-height: 0;
     z-index: 0;
 }
+.ow-pin-map .leaflet-container {
+    width: 100%;
+    height: 100%
+}
+
 .ow-pin-map .leaflet-container:focus-visible {
     outline: 3px solid var(--brand-600);
     outline-offset: -3px;

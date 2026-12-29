@@ -69,14 +69,14 @@ export default function HealthStep1() {
           </button>
         )}
         <div className="ob-progress reveal">
-          <div className="ob-progress-track"><i style={{ width: '50%' }} /></div>
+          <div className="ob-progress-track"><i className="half" /></div>
           <span>1 / 2</span>
         </div>
         <h1 className="ob-title reveal">{rich('건강 상태를<br>알려주세요')}</h1>
-        <p className="ob-sub reveal" style={{ '--d': '40ms' }}>{rich('해당하는 질환을 모두 선택해 주세요.<br>식당을 걸러드릴 때 사용합니다.')}</p>
+        <p className="ob-sub reveal">{rich('해당하는 질환을 모두 선택해 주세요.<br>식당을 걸러드릴 때 사용합니다.')}</p>
 
-        {DISEASE_CATEGORIES.map((cat, ci) => (
-          <section key={cat.id} className="reveal" style={{ '--d': `${80 + ci * 60}ms`, marginBottom: 24 }}>
+        {DISEASE_CATEGORIES.map((cat) => (
+          <section key={cat.id} className="reveal ob-cat">
             <h2 className="ob-cat-name">
               <span className="ob-cat-ic" aria-hidden="true"><Icon name={cat.icon} size={20} /></span>
               {tr(cat.name)}
@@ -109,7 +109,7 @@ export default function HealthStep1() {
           </section>
         )}
 
-        <Button size="lg" block disabled={busy || (selected.length > 0 && !agreed)} onClick={handleNext} style={{ marginTop: 8 }}>
+        <Button size="lg" block disabled={busy || (selected.length > 0 && !agreed)} onClick={handleNext} className="ob-next">
           {busy ? tr('저장 중…') : selected.length ? tr('다음 단계') : isEditing ? tr('저장') : tr('건너뛰기')}
         </Button>
       </div>

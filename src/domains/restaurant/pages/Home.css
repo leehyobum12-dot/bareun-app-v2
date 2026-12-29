@@ -488,6 +488,10 @@ html:has(.home) {
   flex: none;
   min-height: 44px;
 }
+/* 이 자리가 보이면 다음 식당을 더 받는다 */
+.feed-sentinel {
+  height: 10px;
+}
 .disclaimer {
   margin: 20px var(--gap) 0;
   padding: 14px 18px;
