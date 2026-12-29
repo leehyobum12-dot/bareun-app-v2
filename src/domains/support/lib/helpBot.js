@@ -41,6 +41,18 @@ export const TOPICS = [
     words: /(정보|전화|번호|영업 ?시간|메뉴|가격|위치|주소|휴무|쉬는 ?날|인증).{0,12}(달라|다르|다른|틀|잘못|바뀌|바뀐|안 ?맞)|폐업|문[을]? ?닫(았|은)|없어진 ?(가게|식당)|wrong|incorrect|outdated|closed down|有误|有誤|错误|錯誤|倒闭|停業|間違|閉店|không đúng|sai thông tin|đóng cửa/i,
   },
   {
+    key: 'order', ask: '한국어로 주문하기', reason: 'use',
+    answer: '주문할 때 쓸 문장을 고르면 한국어로 크게 보여 드려요. 직원에게 휴대폰을 보여 주세요. 고른 문장은 저장하지 않아요.',
+    to: ['주문 카드 열기', '/order'],
+    words: /한국어로.{0,6}(주문|말)|주문.{0,6}한국어|주문 ?카드|(order|speak|say).{0,12}korean|(韩语|韓語).{0,4}(点|點|说|說)|韓国語で(注文|話|言)|(gọi món|nói).{0,12}tiếng hàn/i,
+  },
+  {
+    key: 'abroad', ask: '해외 한식당', reason: 'use',
+    answer: '한국 정부가 지정한 해외 우수 한식당을 도시별로 볼 수 있어요. 지금 문을 여는지는 가시기 전에 식당에 확인해 주세요.',
+    to: ['해외 한식당 보기', '/abroad'],
+    words: /해외.{0,8}(한식|식당)|외국에 있는|(abroad|overseas|outside (of )?korea)|(海外|国外|國外).{0,6}(韩|韓|店|餐)|nước ngoài/i,
+  },
+  {
     key: 'cert', ask: '인증 마크가 뭐예요?', reason: 'etc',
     answer: '식품안심업소, 모범음식점, 나트륨 줄이기 실천음식점, 안심식당은 정부나 지방자치단체가 지정한 식당이에요. 어떤 인증을 받았는지는 식당 화면에 나와요. 맛이나 안전을 저희가 보증한다는 뜻은 아니에요.',
     to: ['식당 찾으러 가기', '/'],
@@ -68,7 +80,7 @@ export const TOPICS = [
     key: 'language', ask: '언어 바꾸기', reason: 'use',
     answer: '마이페이지의 ‘언어’에서 바꿀 수 있어요. 한국어, 영어, 중국어 간체와 번체, 일본어, 베트남어가 있어요.',
     to: ['마이페이지로 가기', '/mypage'],
-    words: /언어|영어|중국어|일본어|베트남어|language|english|语言|語言|言語|日本語|ngôn ngữ/i,
+    words: /언어|한국어|영어|중국어|일본어|베트남어|language|english|语言|語言|言語|日本語|ngôn ngữ/i,
   },
   {
     key: 'local', ask: '동네 식당 추천하기', reason: 'use',

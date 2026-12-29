@@ -1389,4 +1389,13 @@ export const messages = {
   '돼지고기가 들어가나요?': 'Món này có thịt heo không?',
   '물 좀 주세요.': 'Cho tôi xin nước',
   '카드로 계산할 수 있나요?': 'Tôi trả bằng thẻ được không?',
+  '궁금한 점이나 불편한 점을 알려 주세요': 'Hãy cho chúng tôi biết thắc mắc hoặc điều bất tiện',
+  '로그인하기 어려우면 이메일로 보내 주세요. 답변도 이메일로 드려요.': 'Nếu khó đăng nhập, hãy gửi email cho chúng tôi. Chúng tôi cũng trả lời qua email.',
+  '주문할 때 쓸 문장을 고르면 한국어로 크게 보여 드려요. 직원에게 휴대폰을 보여 주세요. 고른 문장은 저장하지 않아요.': 'Chọn câu bạn cần, chúng tôi sẽ hiện bằng chữ Hàn cỡ lớn. Hãy đưa điện thoại cho nhân viên xem. Các câu đã chọn không được lưu.',
+  '주문 카드 열기': 'Mở thẻ gọi món',
+  '한국 정부가 지정한 해외 우수 한식당을 도시별로 볼 수 있어요. 지금 문을 여는지는 가시기 전에 식당에 확인해 주세요.': 'Bạn có thể xem theo thành phố các quán ăn Hàn xuất sắc ở nước ngoài do chính phủ Hàn Quốc chọn. Hãy hỏi quán xem có mở cửa không trước khi đến.',
+  '해외 한식당 보기': 'Xem quán ăn Hàn ở nước ngoài',
+  '문의에 답변이 왔어요': 'Câu hỏi của bạn đã có trả lời',
+  '신고를 처리했어요': 'Chúng tôi đã xử lý báo cáo của bạn',
+  '신고 · 문의에서 확인해 주세요.': 'Hãy xem trong mục Báo cáo · Hỏi đáp.',
 }
