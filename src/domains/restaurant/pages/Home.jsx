@@ -55,6 +55,11 @@ import StoreRowWait from '../components/mobile/StoreRowWait';
 import FoodTable from '../components/mobile/FoodTable';
 import FilterMenu from '../components/mobile/FilterMenu';
 import FilterGroups from '../components/desktop/FilterGroups';
+import Abroad from '@/domains/foreign/components/Abroad';
+import AskLink from '@/domains/foreign/components/AskLink';
+import InKorea from '@/domains/foreign/components/InKorea';
+import TripHead from '@/domains/foreign/components/TripHead';
+import { useTrip } from '@/domains/foreign/lib/trip';
 import { useRoute } from '@/domains/route/hooks/useRoute';
 import { useStoreBus } from '@/domains/route/hooks/useStoreBus';
 import { useStopWalk } from '@/domains/route/hooks/useStopWalk';
@@ -89,6 +94,7 @@ const sponsorAfter = (i) => {
   return Number.isInteger(nth) && nth >= 0 && nth < SPONSOR_MAX ? nth : -1;
 };
 
+const FOREIGN_FEW = 3; // 외국인 홈에 바로 보여 주는 식당 수
 const CARDS_STEP = 20; // 기기에서 고른 식당 목록을 한 번에 더 보여 주는 수
 const FEW = 5; // 내 주변 식당이 이보다 적으면 더 넓게 볼지 묻는다
 const SPOT_STEPS = [3000, 5000, 10000, 20000]; // '이 지역에서 찾기'가 한 번에 찾는 거리(m)
@@ -452,7 +458,12 @@ export default function Home() {
    * 휴대폰은 어디에서 먹을지 정한 뒤 무엇을 먹을지부터 묻는다 (밥상).
    * 가게 링크로 바로 들어왔거나 AI 추천을 보는 중이거나 전국을 볼 때는 묻지 않는다
    */
-  const choosing = !wide && Boolean(scope) && !nationwide && !browse && !mapPicks && !storeId;
+  // 외국어로 보는 손님에게는 밥상 대신 외국인 홈을 보여 준다. 지역을 고르기 전에도 나오고, 그 위에 상세를 열 수 있다
+  const foreign = !wide && isTranslated();
+  const [trip, setTrip] = useTrip();
+  const overHome = !storeId || (foreign && fromApp && !location.state?.route);
+  const choosing = !wide && (foreign || (Boolean(scope) && !nationwide)) && !browse && !mapPicks && overHome;
+  const beforeTrip = choosing && foreign && trip === 'before';
   const enter = (view, chosen) => {
     showWhole();
     setPicks('food', chosen ? [chosen] : []);
@@ -467,6 +478,7 @@ export default function Home() {
   const onSearch = (text) => {
     setSearch(text);
     if (!choosing || !text) return;
+    if (!scope) setScope({ kind: 'all' });
     setViewMode('list');
     navigate('/', { state: { browse: true, fromApp: true } });
   };
@@ -535,6 +547,10 @@ export default function Home() {
           <button type="button" className="guide-join" onClick={() => navigate('/menu')}>
             <Icon name="utensils" size={18} />{tr('메뉴 투표 · 돌리기')}
           </button>
+          {isTranslated() && <>
+            <button type="button" className="guide-join" onClick={() => navigate('/abroad')}><Icon name="globe" size={18} />{tr('해외 한식당')}</button>
+            <button type="button" className="guide-join" onClick={() => navigate('/order')}><Icon name="message" size={18} />{tr('한국어로 주문하기')}</button>
+          </>}
         </div>
       )}
       {HEALTH_INPUT_ENABLED && !user && (
@@ -684,6 +700,26 @@ export default function Home() {
     </div>
   );
 
+  // 외국인 홈: 여행 전에는 해외 한식당을, 한국에서는 고른 지역의 식당 몇 곳을 바로 보여 준다
+  const foreignHome = choosing && foreign && (
+    <div className="fr-home">
+      {beforeTrip ? <Abroad /> : (
+        <InKorea title={national ? null : listName} onFood={(name) => (national ? openPicker() : enter('list', name))} onAll={national || !list.cards.length ? null : () => enter('list')}>
+          {national ? ask || <Button block variant="soft" onClick={() => openPicker()}><Icon name="map-pin" size={20} />{tr('지역 고르기')}</Button>
+            : list.loading ? [0, 1, 2].map((i) => <StoreRowWait key={i} />)
+            : list.failed ? <EmptyState title={tr('식당을 불러오지 못했어요')} description={tr('인터넷 연결을 확인한 뒤 다시 시도해 주세요.')} actionLabel={tr('다시 시도')} onAction={() => list.retry()} />
+            : list.cards.length === 0 ? noMatch
+            : list.cards.slice(0, FOREIGN_FEW).map((r) => (
+              <StoreRow key={r.id} restaurant={r} off={offToday?.[r.id]} photo={photos?.[r.id]} visitors={visitors?.[r.id]}
+                showDistance={Boolean(near)} healthFilterActive={Boolean(filters.avoidTags)} onOpen={openDetail} onDirections={openDirections} />
+            ))}
+        </InKorea>
+      )}
+      <AskLink />
+      {!user && <button type="button" className="owner-join" onClick={() => join('owner')}>{tr('사장님이신가요?')}</button>}
+    </div>
+  );
+
   return (
     <MobileFrame as="main" wide>
       <div className={`home ${wide ? 'home--split' : 'home--map'} ${dock ? 'home--chat' : ''} ${mapPicks ? 'home--picks' : ''} ${routeStore ? 'home--route' : ''}`} style={wide ? undefined : { '--peek-h': `${lifted}px` }}>
@@ -711,8 +747,9 @@ export default function Home() {
 
         {/* ── 지도 ── 마커를 누르면 바로 가게 상세가 열림 */}
         <div className={`map-stage ${choosing ? 'map-stage--table' : ''}`}>
-          {!wide && scope && controls}
-          {choosing && <FoodTable onFood={(name) => enter('list', name)} onDraw={() => navigate('/today')} onMenu={() => navigate('/menu')} />}
+          {choosing && foreign && <TripHead trip={trip} onTrip={setTrip} />}
+          {!wide && (scope || choosing) && !beforeTrip && controls}
+          {choosing && (foreign ? foreignHome : <FoodTable onFood={(name) => enter('list', name)} onDraw={() => navigate('/today')} onMenu={() => navigate('/menu')} />)}
           {!choosing && !noMap && (
             <Suspense fallback={null}>
               <StoreMap stores={mapStores} start={start} places={provinceMarkers} selectedId={storeId ?? pointed} position={nearAt} radius={nearRadius}
@@ -771,7 +808,7 @@ export default function Home() {
         <RegionPicker regions={index} failed={indexFailed} onRetry={retryIndex} scope={scope} recent={recent} province={location.state.province} locating={locating}
           onNear={async () => { if (await findNear()) closeSheet(); }}
           onPick={({ province, sigungu }) => { changeScope({ kind: 'region', province, sigungu: sigungu ?? null }); closeSheet(); }}
-          onAll={() => { changeScope({ kind: 'all' }); closeSheet(); }}
+          onAll={() => { changeScope({ kind: 'all' }); if (foreign) navigate('/', { replace: true, state: { browse: true, fromApp: true } }); else closeSheet(); }}
           onClose={closeSheet} />
       )}
 

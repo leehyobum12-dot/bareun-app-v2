@@ -75,7 +75,7 @@ const deviceType = () => {
 }
 
 /** 한국 시간대의 기기인지. 여행 준비 중인지 한국에 와 있는지 어림하는 데 쓴다. 일본은 시차가 없어 이름으로 견준다 */
-const onKoreaTime = () => ['Asia/Seoul', 'ROK'].includes(Intl.DateTimeFormat().resolvedOptions().timeZone)
+export const onKoreaTime = () => ['Asia/Seoul', 'ROK'].includes(Intl.DateTimeFormat().resolvedOptions().timeZone)
 
 export const canRecord = () =>
   Boolean(USAGE_HOST) &&
