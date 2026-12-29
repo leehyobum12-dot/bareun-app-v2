@@ -65,11 +65,3 @@ export const startCity = ({ saved, zone, language }) =>
 /** 구글 지도에서 이름으로 찾는 주소 (https://developers.google.com/maps/documentation/urls/get-started) */
 export const mapUrl = (store, city) =>
   `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${store.name} ${city.place}`)}`
-
-/** 여행 전에 알아 두면 좋은 음식. name과 note는 화면 글자의 열쇠 */
-export const DISHES = [
-  { name: '비빔밥', dish: 'rice', note: '밥과 채소를 비벼 먹어요' },
-  { name: '칼국수', dish: 'noodle', note: '따뜻한 국물 국수' },
-  { name: '생선구이', dish: 'fish', note: '밥과 함께 나올 때가 많아요' },
-  { name: '떡볶이', dish: 'snack', note: '매콤한 떡 요리' },
-]

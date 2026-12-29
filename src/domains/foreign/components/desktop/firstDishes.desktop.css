@@ -1,0 +1,52 @@
+/* PC의 먼저 맛볼 음식. 핸드폰은 mobile/firstDish.mobile.css에서 고친다 */
+.fdd {
+  margin-top: 20px;
+}
+.fdd h3 {
+  margin: 0 0 10px;
+  font-size: var(--text-base);
+  font-weight: 700;
+}
+.fdd > div {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+.fdd button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  padding: 10px 12px;
+  border: 0;
+  border-radius: var(--r-md);
+  background: var(--surface);
+  box-shadow: var(--shadow-1);
+  color: var(--ink-900);
+  text-align: left;
+}
+.fdd .dish {
+  flex: none;
+  width: 56px;
+  height: 56px;
+}
+.fdd span {
+  min-width: 0;
+  line-height: 1.35;
+}
+.fdd :is(b, small) {
+  display: block;
+}
+.fdd b {
+  font-size: var(--text-sm);
+  font-weight: 700;
+}
+.fdd small {
+  color: var(--ink-700);
+  font-size: var(--text-xs);
+}
+@media (hover: hover) {
+  .fdd button:hover {
+    background: var(--gray-100);
+  }
+}
