@@ -135,8 +135,8 @@ export default function Today() {
           : <EmptyState title={tr('고른 식당이 없어요')} description={tr('아래 단추를 누르면 새로 골라 드려요.')} />
       ) : (
         <ul className="pk-list" aria-live="polite">
-          {list.map(({ store, keep }, i) => (
-            <li key={`${store.id}-${keep ? 'keep' : round}`} className={`card pk-card ${keep ? 'on' : 'reveal'}`} style={{ '--d': `${i * 70}ms` }}>
+          {list.map(({ store, keep }) => (
+            <li key={`${store.id}-${keep ? 'keep' : round}`} className={`card pk-card ${keep ? 'on' : 'reveal'}`}>
               <Link to={`/r/${store.id}`} state={{ fromApp: true }} className="pk-open"><PickStore store={store} distance={away(spot, store)} /><Icon name="chevron-right" size={20} /></Link>
               <div className="pk-tools">
                 <button type="button" aria-pressed={keep} aria-label={tr('{store_name} 고정', { store_name: storeName(store.store_name) })} onClick={() => toggleKeep(store.id)}><Icon name={keep ? 'check' : 'bookmark'} size={18} />{keep ? tr('고정함') : tr('고정')}</button>

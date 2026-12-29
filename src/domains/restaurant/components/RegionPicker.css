@@ -75,7 +75,7 @@
 }
 .rp-near .icon:first-child,
 .rp-near svg:first-child {
-  color: var(--sun-400);
+  color: var(--brand-300);
 }
 .rp-near:disabled {
   opacity: .7;

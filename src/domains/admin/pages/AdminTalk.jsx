@@ -84,7 +84,7 @@ function Item({ post, reports, onDone, onEdit }) {
         {post.status === 'removed' && <span className="status-tone">운영자가 지움</span>}
       </div>
       <small>{[post.official ? '운영자 읽을거리' : post.name, post.store, TOPICS[post.topic], koreaDay(post.at)].filter(Boolean).join(' · ')}</small>
-      <p style={{ whiteSpace: 'pre-line' }}>{post.body}</p>
+      <p className="tool-lines">{post.body}</p>
       {post.status === 'held' && <p>{post.hold && <strong>{HOLDS[post.hold]?.[0] ?? '확인할 말이 있어요'}. </strong>}아직 다른 사장님에게 보이지 않아요. 규칙에 맞는지 애매하면 보이지 말아 주세요.</p>}
       {post.reason && <p>전에 적은 이유: {post.reason}</p>}
       {post.appeal && <p><strong>글쓴이 의견:</strong> {post.appeal}</p>}
@@ -121,7 +121,7 @@ function Writer({ post, onClose, onDone }) {
           {Object.entries(TOPICS).map(([key, name]) => <button key={key} type="button" className={`chip ${form.topic === key ? 'on' : ''}`} aria-pressed={form.topic === key} onClick={() => setForm((f) => ({ ...f, topic: key }))}>{name}</button>)}
         </div>
         <label><span className="label">제목</span><input className="input" maxLength={60} value={form.title} onChange={set('title')} /></label>
-        <label><span className="label">내용</span><textarea className="input" style={{ minHeight: 220, padding: 12 }} maxLength={4000} value={form.body} onChange={set('body')} /></label>
+        <label><span className="label">내용</span><textarea className="input tool-long" maxLength={4000} value={form.body} onChange={set('body')} /></label>
         <div className="admin-actions">
           <Button type="button" variant="ghost" onClick={onClose}>닫기</Button>
           <Button type="submit" disabled={busy || form.title.trim().length < 2 || form.body.trim().length < 2}>올리기</Button>
@@ -198,7 +198,7 @@ export default function AdminTalk() {
                   <div className="tool-items">
                     {gone.map((r) => (
                       <article key={r.id} className="usage-card tool-item">
-                        <p style={{ whiteSpace: 'pre-line' }}>{r.copy}</p>
+                        <p className="tool-lines">{r.copy}</p>
                         <small>{[r.name, REASONS[r.reason], koreaDay(r.at)].filter(Boolean).join(' · ')}</small>
                         {r.can_ban && <Acts target={r.id} name={r.name} acts={[]} canBan onDone={refresh} />}
                       </article>

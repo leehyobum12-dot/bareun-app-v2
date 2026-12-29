@@ -72,20 +72,20 @@ export default function HealthStep2() {
           <Icon name="arrow-left" size={24} />
         </button>
         <div className="ob-progress reveal">
-          <div className="ob-progress-track"><i style={{ width: '100%' }} /></div>
+          <div className="ob-progress-track"><i /></div>
           <span>2 / 2</span>
         </div>
         <h1 className="ob-title reveal">{rich('조금 더 자세히<br>알려주세요')}</h1>
-        <p className="ob-sub reveal" style={{ '--d': '40ms' }}>{tr('선택하신 질환의 현재 단계를 알려주세요.')}</p>
+        <p className="ob-sub reveal">{tr('선택하신 질환의 현재 단계를 알려주세요.')}</p>
 
-        {targets.map((d, i) => {
+        {targets.map((d) => {
           const q = STAGE_QUESTIONS[d]
           const options = [
             ...q.options,
             { id: UNKNOWN_STAGE, label: '잘 모르겠어요', desc: '추후에 다시 설정할 수 있어요', tone: 'unknown' },
           ]
           return (
-            <section className="ob-stage reveal" style={{ '--d': `${80 + i * 60}ms` }} key={d}>
+            <section className="ob-stage reveal" key={d}>
               <h2 className="ob-stage-title">{tr(q.title)}</h2>
               {q.subtitle && <p className="ob-stage-sub">{tr(q.subtitle)}</p>}
               <div className="ob-stage-list">

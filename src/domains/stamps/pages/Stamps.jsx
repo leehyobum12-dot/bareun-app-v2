@@ -11,6 +11,7 @@ import Seal from '../components/mobile/Seal'
 import GradeCard from '../components/GradeCard'
 import { countStamps, gradeOf, GUIDE, guideBadges, MONTH_GOAL, monthGoal } from '../lib/stamps'
 import '../components/stamps.css'
+import '../components/desktop/stamps.desktop.css'
 import { tr } from '@/core/i18n'
 
 function StampGrid({ list }) {

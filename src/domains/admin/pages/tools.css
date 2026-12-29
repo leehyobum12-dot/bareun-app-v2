@@ -92,11 +92,11 @@
 .tool-switches em{margin-left:6px;font-size:var(--text-xs);font-style:normal;color:var(--ink-500)}
 .tool-switches small{line-height:1.5;word-break:keep-all}
 
-@media(min-width:700px){
+@media(min-width:600px){
   .tool-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
   .tool-chores{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
-@media(min-width:1000px){.tool-items{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(min-width:1024px){.tool-items{grid-template-columns:repeat(2,minmax(0,1fr))}}
 
 /* 손님 추천 */
 .tool-quotes{display:grid;gap:8px;margin:12px 0 0;padding:0;list-style:none}
@@ -125,3 +125,18 @@
 .tool-members .btn{flex-shrink:0;white-space:nowrap}
 .tool-item .tool-same{display:block;min-height:var(--touch-sm);font-size:var(--text-xs)}
 .tool-days{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+
+/* 글쓴이가 바꾼 줄을 그대로 보여 준다 */
+.tool-lines {
+  white-space: pre-line;
+}
+.input.tool-long {
+  min-height: 220px;
+  padding: 12px;
+}
+.btn.tool-after {
+  margin-top: 12px;
+}
+.btn.tool-more {
+  margin-top: 16px;
+}

@@ -75,3 +75,22 @@ button.ob-back{margin-top:-16px;margin-bottom:8px}
 .ob-consent dt{color:var(--ink-700)}
 .ob-consent dd{margin:0;font-weight:700;color:var(--ink-900)}
 .ob-consent .consent-check{padding-top:14px;border-top:1px solid var(--line)}
+
+.ob-progress-track .half {
+  width: 50%;
+}
+.ob-card {
+  padding: 20px;
+}
+.ob-cat {
+  margin-bottom: 24px;
+}
+.btn.ob-agree {
+  margin-top: 24px;
+}
+.btn.ob-browse {
+  margin-top: 12px;
+}
+.btn.ob-next {
+  margin-top: 8px;
+}

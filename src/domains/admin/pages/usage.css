@@ -26,7 +26,7 @@
 .usage-sub{margin:2px 0 0;font-size:var(--text-sm);color:var(--ink-500)}
 .usage-card .usage-seg{margin-top:12px;background:var(--bg);border-color:transparent}
 .usage-card .usage-seg button{padding:0 12px}
-@media(max-width:380px){.usage-card .usage-seg{gap:0}.usage-card .usage-seg button{padding:0 8px;font-size:var(--text-xs)}}
+@media(max-width:599px){.usage-card .usage-seg{gap:0}.usage-card .usage-seg button{padding:0 8px}}
 .usage-none{margin:16px 0 0;font-size:var(--text-sm);color:var(--ink-500)}
 .usage-help{margin:16px 0 0;padding-top:12px;border-top:1px solid var(--line);font-size:var(--text-xs);color:var(--ink-500)}
 .usage-help code{padding:2px 6px;border-radius:6px;background:var(--bg);font-size:12px;color:var(--ink-700)}
@@ -95,16 +95,16 @@
 .usage-meter.high i{background:var(--danger-600)}
 .usage-rank .usage-meter{display:block;height:8px;margin-top:4px}
 .usage-rank .usage-meter i{height:100%;margin:0;border-radius:999px}
-@media(min-width:1000px){.usage-fill{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 40px}}
+@media(min-width:1024px){.usage-fill{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 40px}}
 
-@media(min-width:768px){
+@media(min-width:600px){
   .usage{padding-inline:28px;gap:20px}
   .usage-body{gap:20px;align-items:start}
   .usage-tiles,.usage-wide,.usage-body > .empty{grid-column:1 / -1}
   .usage-tiles{grid-template-columns:repeat(3,minmax(0,1fr))}
   .usage-scores{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
-@media(min-width:1000px){
+@media(min-width:1024px){
   .usage-body{grid-template-columns:repeat(2,minmax(0,1fr))}
   .usage-scores{grid-template-columns:repeat(4,minmax(0,1fr))}
   .usage-body > .usage-card{height:100%}

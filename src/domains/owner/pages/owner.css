@@ -3,9 +3,9 @@
     align-items: center;
     justify-content: space-between;
     padding: 16px 20px;
-    background: var(--sun-400);
+    background: var(--surface);
     /* 태블릿·PC에서 가운데 폭을 넘어 화면 끝까지 같은 색으로 이어지게 */
-    box-shadow: 0 0 0 100vmax var(--sun-400);
+    box-shadow: 0 0 0 100vmax var(--surface);
     clip-path: inset(0 -100vmax)
 }
 
@@ -89,6 +89,24 @@
 
 .ow-banner>span {
     font-size: 20px
+}
+
+.ow-banner > div {
+    flex: 1
+}
+
+.ow-banner .btn-block {
+    margin-top: 4px
+}
+
+.ow-banner-actions {
+    display: flex;
+    gap: 8px;
+    margin-top: 4px
+}
+
+.ow-banner-actions .btn {
+    flex: 1
 }
 
 .ow-banner strong {
@@ -241,6 +259,66 @@
     display: block
 }
 
+/* 인증 증명서: 고르는 단추와 빼는 단추를 나란히, 사진은 작게 */
+.ow-cert-file {
+    margin-top: 12px
+}
+
+.ow-cert-pick {
+    display: flex;
+    align-items: center;
+    gap: 8px
+}
+
+.ow-cert-pick .ow-filebox {
+    flex: 1
+}
+
+.ow-cert-pick .btn {
+    padding: 8px 12px
+}
+
+.ow-cert-file .ow-preview {
+    height: 80px;
+    margin-top: 8px;
+    object-fit: cover
+}
+
+/* 서류 제출과 정보 수정 */
+.ow-register {
+    padding: 24px
+}
+
+.ow-register > .btn {
+    margin-top: 8px
+}
+
+.input.ow-locked {
+    background: var(--surface-warm);
+    color: var(--ink-500)
+}
+
+.ow-note {
+    margin-top: 4px;
+    font-size: var(--text-xs);
+    color: var(--ink-500)
+}
+
+.btn.ow-addr-find {
+    margin-bottom: 10px
+}
+
+.field .field-hint.ow-sodium-preview {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 10px
+}
+
+.ow-sodium-preview > span:first-child {
+    flex: none
+}
+
 /* 배지 이름이 길어(나트륨 줄이기 실천음식점) 좁은 화면에서는 한 줄에 하나씩 */
 .ow-cert-grid {
     display: grid;
@@ -288,6 +366,11 @@
     font-size: var(--text-sm);
     font-weight: 700;
     color: var(--ink-700)
+}
+
+.ow-addrbox .ow-addr-lot {
+    font-size: var(--text-xs);
+    color: var(--ink-500)
 }
 
 .ow-addrbox span {
@@ -346,6 +429,10 @@
     font-weight: 700;
     color: var(--ink-300);
     margin-bottom: 14px
+}
+
+.ow-danger .btn + .btn {
+    margin-top: 10px
 }
 
 .ow-danger p {
@@ -439,6 +526,15 @@
     transform: rotate(90deg) scale(.9);
 }
 
+.ow-addrmodal-fail {
+    padding: 48px 24px;
+    text-align: center
+}
+
+.ow-addrmodal-fail p {
+    margin-bottom: 16px
+}
+
 .ow-addrmodal-body {
     flex: 1;
     width: 100%;
@@ -495,6 +591,11 @@
     min-height: 0;
     z-index: 0;
 }
+.ow-pin-map .leaflet-container {
+    width: 100%;
+    height: 100%
+}
+
 .ow-pin-map .leaflet-container:focus-visible {
     outline: 3px solid var(--brand-600);
     outline-offset: -3px;
@@ -675,7 +776,7 @@
   display: flex;
   gap: 4px;
 }
-@media (max-width: 767px) {
+@media (max-width: 1023px) {
   .owner .ow-main {
     padding-top: 16px;
   }
@@ -695,11 +796,21 @@
     display: none;
   }
 }
-@media (min-width: 768px) {
+@media (min-width: 600px) {
   .owner .ow-main {
     gap: 20px;
     padding: 20px 28px 40px;
   }
+}
+/* 태블릿: 옆 메뉴가 없으므로 한 줄 화면을 가운데에 읽기 좋은 폭으로 둔다 */
+@media (min-width: 600px) and (max-width: 1023px) {
+  .owner .admin-page {
+    width: 100%;
+    max-width: 736px;
+    margin-inline: auto;
+  }
+}
+@media (min-width: 1024px) {
   /* 입력 칸과 목록은 읽기 좋은 폭으로 */
   .owner .ow-main:not(.ow-cols) > :is(.ow-form, .desk-card, .ow-danger, .btn, .sup-lines, .sup-add) {
     width: 100%;
@@ -713,7 +824,7 @@
     margin: 0;
   }
 }
-@media (min-width: 1000px) {
+@media (min-width: 1024px) {
   .ow-cols {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
