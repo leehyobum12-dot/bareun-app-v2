@@ -6,7 +6,7 @@ import '../guide.css'
 
 export default function GuideArticle() {
   const { slug } = useParams()
-  const article = GUIDE_BY_SLUG[slug]
+  const article = Object.hasOwn(GUIDE_BY_SLUG, slug) ? GUIDE_BY_SLUG[slug] : null
   if (!article) return <Navigate to="/guide" replace />
 
   return (

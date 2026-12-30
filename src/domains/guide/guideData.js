@@ -767,4 +767,9 @@ export const GUIDE_ARTICLES = [
   },
 ]
 
-export const GUIDE_BY_SLUG = Object.fromEntries(GUIDE_ARTICLES.map((article) => [article.slug, article]))
+// URL slugs are user-controlled. A null-prototype map keeps inherited names
+// such as "toString" from being mistaken for guide articles.
+export const GUIDE_BY_SLUG = Object.assign(
+  Object.create(null),
+  Object.fromEntries(GUIDE_ARTICLES.map((article) => [article.slug, article]))
+)

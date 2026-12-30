@@ -123,7 +123,13 @@ export default defineConfig(({ mode }) => ({
          // 관리자 화면은 그 화면을 열 때 받는다. 모든 손님이 미리 받으면 첫 방문의 요청 수가 크게 는다
          // 언어 자료도 고른 언어만 받는다. 받은 것은 sw.js가 저장한다
          // 글꼴은 글자 묶음 92개로 나뉘어 있어 화면에 나온 글자의 것만 받는다. 이것도 sw.js가 저장한다
-         globIgnores: ['assets/admin/**', 'assets/Admin*.css', 'assets/lang/**', 'assets/fonts/**'],
+         globIgnores: [
+           'assets/admin/**',
+           'assets/Admin*.css',
+           'assets/lang/**',
+           'assets/fonts/**',
+           'assets/web-*.js', // Capacitor Browser is imported only when a native app opens an external link.
+         ],
       },
       // 홈 화면 아이콘은 설치할 때 휴대폰이 직접 받는다
       includeManifestIcons: false,
