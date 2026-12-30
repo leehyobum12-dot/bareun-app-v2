@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 안드로이드 13부터 배경화면 색을 입히는 한 가지 색 아이콘. 색은 휴대폰이 정하므로 체크 자리는 뚫어 둔다 -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="768"
+    android:viewportHeight="768">
+    <group android:translateX="128" android:translateY="128">
+        <path
+            android:pathData="M196 206c-22-24 22-46 0-74M256 206c-22-24 22-46 0-74M316 206c-22-24 22-46 0-74"
+            android:strokeColor="#FFFFFF"
+            android:strokeWidth="22"
+            android:strokeLineCap="round" />
+        <path
+            android:pathData="M112 244h288a16 16 0 0 1 16 17c-4 62-40 108-92 128v11a16 16 0 0 1-16 16H204a16 16 0 0 1-16-16v-11c-52-20-88-66-92-128a16 16 0 0 1 16-17ZM215.9 306.1L242 332.2L300.1 274.1A14 14 0 0 1 319.9 293.9L251.9 361.9A14 14 0 0 1 232.1 361.9L196.1 325.9A14 14 0 0 1 215.9 306.1Z"
+            android:fillColor="#FFFFFF"
+            android:fillType="evenOdd" />
+    </group>
+</vector>

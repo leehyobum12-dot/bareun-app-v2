@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- public/favicon.svg의 그릇. 512 크기 그림을 768 칸 가운데에 두어, 휴대폰이 어떤 모양으로 잘라도 그릇은 잘리지 않는다 -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="768"
+    android:viewportHeight="768">
+    <group android:translateX="128" android:translateY="128">
+        <path
+            android:pathData="M196 206c-22-24 22-46 0-74M256 206c-22-24 22-46 0-74M316 206c-22-24 22-46 0-74"
+            android:strokeColor="#FFD9B8"
+            android:strokeWidth="22"
+            android:strokeLineCap="round" />
+        <path
+            android:pathData="M112 244h288a16 16 0 0 1 16 17c-4 62-40 108-92 128v11a16 16 0 0 1-16 16H204a16 16 0 0 1-16-16v-11c-52-20-88-66-92-128a16 16 0 0 1 16-17Z"
+            android:fillColor="#FFF9F4" />
+        <path
+            android:pathData="M206 316l36 36l68-68"
+            android:strokeColor="#C63D0F"
+            android:strokeWidth="28"
+            android:strokeLineCap="round"
+            android:strokeLineJoin="round" />
+    </group>
+</vector>

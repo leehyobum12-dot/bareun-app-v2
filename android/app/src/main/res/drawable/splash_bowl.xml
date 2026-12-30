@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- index.html의 boot-bowl과 같은 그림, 같은 크기(72dp). 288dp는 안드로이드가 정한 시작 화면 그림의 크기다 -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="288dp"
+    android:height="288dp"
+    android:viewportWidth="192"
+    android:viewportHeight="192">
+    <group android:translateX="72" android:translateY="72">
+        <path
+            android:pathData="M4 21h40c0 10-6 17-13 20v3H17v-3C10 38 4 31 4 21z"
+            android:fillColor="#C8430C" />
+        <path
+            android:pathData="M16 29l6 6l11-11"
+            android:strokeColor="#FFFFFF"
+            android:strokeWidth="4"
+            android:strokeLineCap="round"
+            android:strokeLineJoin="round" />
+        <path
+            android:pathData="M17 14c-3-4 3-5 0-10M25 14c-3-4 3-5 0-10M33 14c-3-4 3-5 0-10"
+            android:strokeColor="#C8430C"
+            android:strokeWidth="3"
+            android:strokeLineCap="round" />
+    </group>
+</vector>
