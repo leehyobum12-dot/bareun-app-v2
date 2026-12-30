@@ -322,6 +322,8 @@ export const messages = {
   '식당 목록을 불러오지 못했습니다.': "We couldn't load the restaurant list.",
   '가게 소식을 불러오지 못했습니다.': "We couldn't load the restaurant's news.",
   '오늘 쉬는 가게를 불러오지 못했습니다.': "We couldn't load today's closures.",
+  '자료 날짜를 불러오지 못했습니다.': 'We couldn\'t load the data dates.',
+  '다녀간 회원 수를 불러오지 못했습니다.': 'We couldn\'t load the visitor counts.',
   '지도 정보를 불러오지 못했습니다.': "We couldn't load the map info.",
   '식당 목록': 'Restaurant list',
   '지도 보기': 'Map',
