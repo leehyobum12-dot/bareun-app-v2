@@ -3,14 +3,17 @@ import Dish from '@/shared/ui/Dish'
 import Icon from '@/shared/ui/Icon'
 import { recordAction } from '@/core/lib/usage'
 import { openExternalLink } from '@/core/utils/openLink'
-import { isTranslated, tr } from '@/core/i18n'
-import { CITIES, DISHES, KINDS, mapUrl } from '../lib/abroad'
+import { isTranslated, lang, tr } from '@/core/i18n'
+import { CITIES, KINDS, mapUrl } from '../lib/abroad'
+import { cultureOf } from '../lib/culture'
 import { useCity } from '../lib/trip'
+import LocalTips from './LocalTips'
 import OrderLink from './OrderLink'
 import './foreign.css'
 
 export default function Abroad() {
   const [city, setCity] = useCity()
+  const { dishes } = cultureOf(lang())
   const find = (store) => {
     recordAction('directions')
     openExternalLink(mapUrl(store, city))
@@ -45,7 +48,7 @@ export default function Abroad() {
       <section className="fr-part" aria-labelledby="fr-dishes">
         <h3 id="fr-dishes">{tr('알아 두면 좋은 음식')}</h3>
         <ul className="fr-dishes">
-          {DISHES.map(({ name, dish, note }) => (
+          {dishes.map(({ name, dish, note }) => (
             <li key={name}>
               <Dish kind={dish} />
               <div><b>{tr(name)}</b>{isTranslated() && <span lang="ko">{name}</span>}<small>{tr(note)}</small></div>
@@ -53,6 +56,7 @@ export default function Abroad() {
           ))}
         </ul>
       </section>
+      <LocalTips />
       <OrderLink />
     </>
   )

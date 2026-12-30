@@ -144,3 +144,63 @@
   font-size: var(--text-xs);
   text-decoration: underline;
 }
+/* 외국인 칸(한국어 화면)과 먼저 맛볼 음식(외국어 화면) */
+.wd-foreign {
+  max-width: 480px;
+  margin-top: 24px;
+  background: var(--surface);
+}
+.wd-foreign .foreign-entry-langs {
+  gap: 6px;
+}
+.wd-foreign button {
+  padding: 0 10px;
+}
+.wd-taste {
+  margin-top: 32px;
+}
+.wd-taste h2 {
+  margin: 0 0 16px;
+  font-size: var(--text-xl);
+  font-weight: 700;
+}
+.wd-taste ul {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.wd-taste li {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 16px;
+  border-radius: var(--r-lg);
+  background: var(--surface);
+  box-shadow: var(--shadow-1);
+}
+.wd-taste .dish {
+  flex: none;
+  width: 84px;
+  height: 84px;
+}
+.wd-taste div {
+  min-width: 0;
+  line-height: 1.4;
+}
+.wd-taste :is(b, span, small) {
+  display: block;
+}
+.wd-taste b {
+  font-weight: 700;
+}
+.wd-taste span {
+  color: var(--ink-700);
+  font-size: var(--text-sm);
+}
+.wd-taste small {
+  color: var(--ink-500);
+  font-size: var(--text-sm);
+}

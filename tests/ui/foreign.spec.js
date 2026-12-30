@@ -37,7 +37,7 @@ test.describe('한국에서 여는 손님', () => {
     await expect(page).toHaveURL(/\/r\/\d+$/)
     await page.goBack()
     await expect(page.getByRole('button', { name: 'In Korea' })).toBeVisible()
-    await page.getByRole('button', { name: 'Meat & BBQ' }).click()
+    await page.getByRole('button', { name: 'Meat & BBQ', exact: true }).click()
     await expect(page.locator('.sheet-toggle')).toBeVisible()
     await expect(page.locator('.fr-home')).toHaveCount(0)
     await page.goBack()
@@ -98,4 +98,31 @@ test('외국인 홈에서 문의로 가고, 로그인하지 않아도 이메일�
   await expect(page).toHaveURL(/\/help$/)
   await expect(page.getByRole('link', { name: /@gmail\.com/ })).toBeVisible()
   await expect(page.getByRole('button', { name: 'Log in', exact: true })).toBeVisible()
+})
+
+test('소개의 외국인 칸에서 언어를 고르면 그 언어의 화면이 이어진다', async ({ page }, { project }) => {
+  await page.addInitScript(() => { if (!sessionStorage.fresh) { sessionStorage.fresh = '1'; localStorage.removeItem('intro-seen') } })
+  await page.goto('/')
+  const entry = page.getByRole('region', { name: /외국인이신가요/ })
+  await expect(entry.getByRole('button')).toHaveCount(5)
+  await entry.getByRole('button', { name: '日本語' }).click()
+  await expect(entry).toHaveCount(0)
+  await expect(page.getByRole('region', { name: 'まず味わいたい料理' }).getByRole('listitem').first()).toContainText('サムギョプサル')
+  await page.getByRole('button', { name: 'お店を探す' }).first().click()
+  await expect(page.locator('.home')).toBeVisible()
+  if (project.name === 'PC') {
+    await page.locator('.fdd').getByRole('button', { name: /韓定食/ }).click()
+    await expect(page.locator('.fdd')).toBeVisible()
+  } else {
+    await expect(page.locator('.fdm')).toContainText('サムギョプサル')
+    await expect(page.getByText('ご飯の器は持ち上げず')).toBeVisible()
+  }
+})
+
+test('고른 언어에 따라 먼저 보이는 음식과 주문 문장이 다르다', async ({ page }) => {
+  await page.addInitScript(() => { localStorage.lang = 'zh-TW' })
+  await page.goto('/order')
+  await expect(page.locator('.fr-phrases button').nth(1)).toHaveText('裡面有牛肉嗎？')
+  await page.goto('/abroad')
+  await expect(page.locator('.fr-dishes li').first()).toContainText('烤鰻魚')
 })

@@ -1,4 +1,4 @@
-// 언어를 바꾸는 단추(누르면 아래로 목록이 열린다)와 마이페이지의 언어 줄
+// 언어를 바꾸는 단추(누르면 아래로 목록이 열린다), 소개 화면의 '외국인이신가요?' 칸, 마이페이지의 언어 줄
 import { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { lang, LANGUAGES, setLanguage, tr } from '@/core/i18n'
@@ -122,6 +122,24 @@ export default function LanguageButton({ className = '', full = false }) {
       </button>
       {open && <LanguageOptions onClose={() => { setOpen(false); button.current?.focus() }} />}
     </div>
+  )
+}
+
+/**
+ * 한국어 화면에서 외국인 손님을 부르는 칸. 언어를 누르면 바로 그 언어의 외국인 화면으로 바뀐다.
+ * 한국어를 못 읽는 사람이 찾는 칸이라 영어를 함께 적고, 단추에는 그 언어의 이름을 적는다
+ */
+export function ForeignEntry({ className = '' }) {
+  const { busy, change } = useChange(() => {})
+  return (
+    <section className={`foreign-entry ${className}`} aria-labelledby="foreign-entry-title">
+      <h2 id="foreign-entry-title">{tr('외국인이신가요?')} <span lang="en">Visiting Korea?</span></h2>
+      <div className="foreign-entry-langs">
+        {LANGUAGES.filter((l) => l.code !== 'ko').map(({ code, name }) => (
+          <button key={code} type="button" lang={code} aria-busy={busy === code} disabled={busy !== null} onClick={() => change(code)}>{name}</button>
+        ))}
+      </div>
+    </section>
   )
 }
 
