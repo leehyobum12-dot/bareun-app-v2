@@ -16,6 +16,11 @@ test('SEO pages include server-readable metadata, source details, and the comple
   assert.match(byPath.get('/terms').html, /바른인증식당 서비스 이용약관/)
 })
 
+test('prerendered help page keeps the public contact email link', () => {
+  const page = createPrerenderPages().find(({ path }) => path === '/help')
+  assert.match(page.html, /이메일: <a href="mailto:leehyobum12@gmail\.com">leehyobum12@gmail\.com<\/a>/)
+})
+
 test('sitemap contains only the phase-one SEO route set and guide article slugs', () => {
   const pages = createPrerenderPages()
   const sitemap = createSitemap(pages)

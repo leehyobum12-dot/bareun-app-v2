@@ -96,7 +96,9 @@ test('외국인 홈에서 문의로 가고, 로그인하지 않아도 이메일�
   await page.goto('/')
   await page.getByRole('link', { name: /Contact us/ }).click()
   await expect(page).toHaveURL(/\/help$/)
-  await expect(page.getByRole('link', { name: /@gmail\.com/ })).toBeVisible()
+  const emailLinks = page.getByRole('link', { name: /@gmail\.com/ })
+  await expect(emailLinks).toHaveCount(1)
+  await expect(emailLinks).toBeVisible()
   await expect(page.getByRole('button', { name: 'Log in', exact: true })).toBeVisible()
 })
 

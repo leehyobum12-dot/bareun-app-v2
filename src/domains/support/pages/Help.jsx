@@ -134,7 +134,6 @@ export default function Help() {
           <button className="ow-back" onClick={() => (window.history.state?.idx > 0 ? navigate(-1) : navigate('/'))} aria-label={tr('뒤로')}><Icon name="arrow-left" size={24} /></button>
           <h1>{tr('신고 · 문의')}</h1>
         </div>
-        <p className="support-mail">이메일 문의: <a href={`mailto:${EMAIL}`}>{EMAIL}</a></p>
         {kind === 'inquiry' && !fromBot && (
           <section className="card hb-card">
             <h2>{tr('바로 답을 찾아보세요')}</h2>
