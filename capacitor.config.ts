@@ -5,6 +5,8 @@ const config: CapacitorConfig = {
   appId: 'com.bareun.restaurant',
   appName: '바른인증식당',
   webDir: 'dist',
+  // 시작 화면에서 웹 화면으로 넘어갈 때 깜빡이지 않게 같은 바탕색을 쓴다 (tokens.css의 --gray-100)
+  backgroundColor: '#F3F1EE',
 
   server: {
     // Android에서 https 스킴 사용 (Supabase Auth PKCE 호환)
@@ -12,15 +14,6 @@ const config: CapacitorConfig = {
   },
 
   plugins: {
-    // 스플래시 스크린
-    SplashScreen: {
-      launchShowDuration: 2000,
-      backgroundColor: '#FFF3D9',
-      androidSplashResourceName: 'splash',
-      splashFullScreen: true,
-      splashImmersive: true,
-    },
-
     // 상태바
     StatusBar: {
       style: 'dark',

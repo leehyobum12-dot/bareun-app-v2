@@ -1,4 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="ic_launcher_background">#FFFFFF</color>
+    <color name="ic_launcher_background">#C63D0F</color>
+    <!-- 웹 화면의 바탕색(tokens.css의 gray-100)과 같다 -->
+    <color name="splash_background">#F3F1EE</color>
 </resources>
