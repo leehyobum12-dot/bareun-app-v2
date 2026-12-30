@@ -151,8 +151,8 @@ export const legal = {
     'Địa chỉ thiết bị dùng cho thông báo bị xóa khi bạn tắt thông báo hoặc xóa tài khoản.',
   '파기 방법: 데이터베이스의 기록과 저장소의 파일을 되살릴 수 없게 삭제합니다. 종이로 보관하는 개인정보는 없습니다.':
     'Cách hủy: xóa bản ghi trong cơ sở dữ liệu và tệp trong kho lưu trữ sao cho không thể khôi phục. Chúng tôi không lưu thông tin cá nhân trên giấy.',
-  '사고로 데이터가 사라질 때를 대비해 매일 백업을 만들어 회사가 관리하는 PC에 암호화해서 보관합니다. 회원 정보와 건강 정보, 사장님 서류가 든 백업은 5일이 지나면 지우므로, 탈퇴하거나 직접 지운 정보와 심사가 끝난 서류 사진도 그때 백업에서 사라집니다. 백업은 데이터를 되살릴 때만 쓰며, 그때 이미 지운 정보가 함께 되살아나면 확인해서 다시 지웁니다.':
-    'Để phòng sự cố mất dữ liệu, chúng tôi tạo bản sao lưu mỗi ngày và lưu ở dạng mã hóa trên máy tính do Công ty quản lý. Bản sao lưu chứa thông tin thành viên, thông tin sức khỏe và giấy tờ chủ quán bị xóa sau 5 ngày, nên thông tin bạn đã xóa hoặc bị xóa cùng tài khoản và ảnh giấy tờ đã xét duyệt xong cũng biến mất khỏi bản sao lưu khi đó. Bản sao lưu chỉ dùng để khôi phục dữ liệu; nếu thông tin đã xóa được khôi phục theo, chúng tôi sẽ kiểm tra và xóa lại.',
+  '사고로 데이터가 사라질 때를 대비해 매일 백업을 만들어 암호화해서 보관합니다. 데이터베이스 백업은 위탁 업체인 Supabase의 서울 서버에 두고 7일이 지나면 지웁니다. 회사가 관리하는 PC에 따로 백업을 만들 때는 회원 정보와 건강 정보, 사장님 서류가 든 것을 5일이 지나면 지웁니다. 탈퇴하거나 직접 지운 정보와 심사가 끝난 서류 사진도 그때 백업에서 사라집니다. 백업은 데이터를 되살릴 때만 쓰며, 그때 이미 지운 정보가 함께 되살아나면 확인해서 다시 지웁니다.':
+    'Để phòng sự cố mất dữ liệu, chúng tôi tạo bản sao lưu mỗi ngày và lưu ở dạng mã hóa. Bản sao lưu cơ sở dữ liệu được lưu trên máy chủ tại Seoul của Supabase, đơn vị được ủy thác, và bị xóa sau 7 ngày. Khi chúng tôi tạo thêm bản sao lưu riêng trên máy tính do Công ty quản lý, bản chứa thông tin thành viên, thông tin sức khỏe và giấy tờ chủ quán bị xóa sau 5 ngày. Thông tin bạn đã xóa hoặc bị xóa cùng tài khoản và ảnh giấy tờ đã xét duyệt xong cũng biến mất khỏi bản sao lưu khi đó. Bản sao lưu chỉ dùng để khôi phục dữ liệu; nếu thông tin đã xóa được khôi phục theo, chúng tôi sẽ kiểm tra và xóa lại.',
   '이용 기록은 모은 날부터 6개월 동안 보관한 뒤 지웁니다. 계정과 연결되어 있지 않아 탈퇴할 때 따로 찾아 지울 수 없습니다. \'이용 기록 남기기\'를 끄면 기기에 저장된 번호를 지울 수 있습니다.':
     'Lịch sử sử dụng được lưu 6 tháng kể từ ngày thu thập rồi xóa. Vì không gắn với tài khoản nên không thể tìm và xóa riêng khi bạn xóa tài khoản. Bạn có thể xóa số lưu trên thiết bị bằng cách tắt "Ghi lại cách tôi dùng ứng dụng".',
   '앱 오류 기록은 30일, 속도 기록은 6개월 동안 보관한 뒤 지웁니다.':
@@ -317,8 +317,8 @@ export const legal = {
     'Xác nhận thành viên, cung cấp tính năng dành cho thành viên, gửi thông báo và trả lời câu hỏi',
   '보관 기간':
     'Thời gian lưu',
-  '회원 탈퇴할 때까지. 암호화한 백업에서는 그 뒤 5일이 지나면 지웁니다. 법령에서 더 보관하도록 정한 기록은 그 기간 동안 보관합니다.':
-    'Đến khi bạn xóa tài khoản. Trong bản sao lưu mã hóa, thông tin bị xóa 5 ngày sau đó. Hồ sơ mà luật yêu cầu lưu lâu hơn sẽ được lưu theo thời hạn đó.',
+  '회원 탈퇴할 때까지. 암호화한 백업에서는 그 뒤 7일이 지나면 지웁니다. 법령에서 더 보관하도록 정한 기록은 그 기간 동안 보관합니다.':
+    'Đến khi bạn xóa tài khoản. Trong bản sao lưu mã hóa, thông tin bị xóa 7 ngày sau đó. Hồ sơ mà luật yêu cầu lưu lâu hơn sẽ được lưu theo thời hạn đó.',
   '동의하지 않으면':
     'Nếu không đồng ý',
   '동의하지 않을 수 있습니다. 회원 전용 기능은 쓸 수 없지만 지도, 식당 목록, 가게 상세는 가입하지 않아도 볼 수 있습니다.':
@@ -331,8 +331,8 @@ export const legal = {
     'Bệnh và giai đoạn bạn chọn (thông tin nhạy cảm)',
   '피할 음식으로 확인된 식당을 빼고 보여 드리기':
     'Bỏ các quán được xác nhận có món bạn nên tránh',
-  '직접 지우거나 탈퇴할 때까지 (암호화한 백업에서는 5일이 지나면 지움)':
-    'Đến khi bạn tự xóa hoặc xóa tài khoản (bản sao lưu mã hóa bị xóa sau 5 ngày)',
+  '직접 지우거나 탈퇴할 때까지 (암호화한 백업에서는 7일이 지나면 지움)':
+    'Đến khi bạn tự xóa hoặc xóa tài khoản (bản sao lưu mã hóa bị xóa sau 7 ngày)',
   '거부할 권리':
     'Quyền từ chối',
   '동의하지 않아도 다른 기능은 모두 쓸 수 있어요. 건강 필터만 쓸 수 없어요.':
