@@ -5,18 +5,19 @@ import { MEMBER_COOKIE, isLoginReturn, sponsorPage, sponsorStarted } from './spo
 const isMember = (request) =>
   (request.headers.get('cookie') ?? '').split(';').some((c) => c.trim().startsWith(`${MEMBER_COOKIE}=`))
 
-// 배포마다 새로 시작하므로 한 번 읽은 index.html을 계속 써도 된다
+// Cache only the app shell; prerendered documents are supplied per request.
 let page = null
 
 /** 광고용 화면. 아무것도 돌려주지 않으면 평소 화면과 vercel.json의 정책을 보내면 된다 */
-export async function guestPage(request, loadPage) {
+export async function guestPage(request, loadPage, document = null) {
   if (request.method !== 'GET' || isMember(request) || isLoginReturn(request.url)) return
   try {
-    page ??= await loadPage()
-    const start = page.match(/<meta name="sponsor-start" content="([\d-]+)">/)?.[1]
+    if (!document) page ??= await loadPage()
+    const html = document ?? page
+    const start = html.match(/<meta name="sponsor-start" content="([\d-]+)">/)?.[1]
     if (!sponsorStarted(start) && new URL(request.url).pathname !== '/sponsor-check') return
-    const { html, policy } = sponsorPage(page)
-    return new Response(html, {
+    const { html: securedHtml, policy } = sponsorPage(html)
+    return new Response(securedHtml, {
       headers: {
         'Content-Type': 'text/html; charset=utf-8',
         'Cache-Control': 'private, no-cache', // 일회용 번호가 든 화면을 여러 사람이 나눠 쓰지 않게

@@ -65,7 +65,7 @@
 | 인증 | Supabase Auth OAuth (Kakao · Google) |
 | 외부 API (앱) | Kakao 우편번호 서비스, 카카오맵 링크(앱 밖 길찾기) |
 | 데이터 수집 (별도 저장소) | Python 3.11+, Pydantic 2, httpx · asyncio, pandas, Prefect 3, spaCy, 공공데이터포털 API, 한국관광공사 TourAPI, Naver Geocoding |
-| 배포 | 운영은 Vercel (GitHub `main`에 합치면 운영 배포). Cloudflare Workers로 옮길 준비를 마쳤고 PR마다 미리보기를 만듦 (`wrangler.jsonc`, `cloudflare/`) |
+| 배포 | 운영 및 SEO 검증 기준은 Cloudflare Workers (`wrangler.jsonc`, `cloudflare/`). `WORKERS_CI=1 npm run build`로 정적 공개 페이지와 사이트맵도 생성 |
 | 모니터링 | Sentry(운영 DSN 연결 전), 자체 모니터링(`monitor` Edge Function), 슬랙 알림 |
 | 앱 | Capacitor 8 (Android · iOS) |
 
@@ -80,7 +80,9 @@ src/
 ├─ shared/         ui(배지 · 버튼 · 빈 화면 등), hooks, constants(지역 · 인증 · 태그)
 ├─ domains/        도메인 단위 수직 슬라이스
 │  ├─ auth/          로그인
-│  ├─ onboarding/    약관 · 건강 정보
+│  ├─ onboarding/    가입 약관 동의 · 건강 정보
+│  ├─ legal/         공개 개인정보처리방침 · 이용약관
+│  ├─ guide/         공개 SEO 가이드
 │  ├─ restaurant/    홈 (검색 · 필터 · 지도 · 상세)
 │  ├─ route/         앱 안 길찾기 (경로 계산 · 꺾는 곳 안내 · 정류장과 버스)
 │  ├─ picks/         오늘 여기 어때요 · 같이 고르기 · 메뉴 고르기
@@ -94,6 +96,7 @@ src/
 └─ sw.js           서비스 워커
 supabase/functions/  Edge Functions: delete-account, send-push, ai-chat, monitor, market-prices, retail-prices, check-business, chain-brands, bus
 cloudflare/          Cloudflare Workers (보안 헤더 · 봇 차단 · 광고 정책)
+tools/seo/           빌드 후 공개 페이지 프리렌더링 · sitemap.xml 생성
 tools/map/           지도 자료 만들기
 docs/DESIGN.md       디자인 규칙 (색 · 글씨 · 모양 · 움직임, 충돌 없이 고치는 방법)
 android/ · ios/      Capacitor 프로젝트
@@ -213,17 +216,33 @@ AI 채팅을 켜는 순서: `supabase/sql/ai_chat.sql` 실행, 비밀 값 등록
 4. 승인되면 반응형 디스플레이 광고 단위를 2개 만들어 **Cloudflare의 빌드 변수**(Settings > Build)에 `VITE_SPONSOR_SLOT_LIST`, `VITE_SPONSOR_SLOT_DETAIL`로 넣고, `VITE_SPONSOR_START`에 7일 뒤 이후의 시작일(`2027-01-15` 형식)을 넣어 다시 빌드합니다. Vercel에서 빌드하면 이 값들이 저절로 꺼집니다(`vite.config.js`). 개인정보 처리방침에는 바로 나오고 광고는 시작일부터 나옵니다.
 5. 시작일이 되면 비회원 화면이 구글 광고를 허용하는 보안 정책으로 열립니다(`cloudflare/worker.js`가 알아서 합니다). 구글은 주소 허용 목록을 지원하지 않고 [nonce와 strict-dynamic 방식](https://support.google.com/adsense/answer/16283098)만 지원합니다. 회원 화면은 `vercel.json`의 엄격한 정책을 그대로 씁니다. 켜기 전에는 `/sponsor-check` 주소로 정책이 제대로 나가는지 볼 수 있습니다.
 
-Cloudflare로 옮기는 순서(광고를 켜기 전에 합니다. Vercel 무료 요금제는 상업적으로 쓸 수 없습니다). 애드센스 심사가 끝날 때까지 운영은 Vercel에 둡니다.
+Cloudflare Workers 배포 및 SEO 확인 (운영·검증 기준 환경: Cloudflare Workers).
 
-1. Cloudflare의 Workers에서 이 저장소를 연결합니다. 빌드 명령은 `npm run build`, 배포 명령은 `npx wrangler deploy`입니다. 설정은 `wrangler.jsonc`에 있고, 보안 헤더와 봇 차단은 `vercel.json`을 그대로 읽어 씁니다(`cloudflare/rules.js`). `VITE_SUPABASE_URL`과 `VITE_SUPABASE_ANON_KEY`는 빌드 변수로 옮깁니다.
-2. 시험 주소(`workers.dev`)를 `anon_origin_guard.sql`의 주소 목록에 넣어야 시험 주소에서 식당이 보입니다. 로그인까지 시험하려면 Supabase Auth의 Redirect URLs에도 넣습니다. 옮긴 뒤 둘 다 지웁니다.
-3. 옮기는 날을 `.env.production`의 `VITE_HOST_MOVE`에 넣어 7일 전에 배포합니다. 처리방침에 미리 알리는 글과 적용일이 나오고, Cloudflare가 빌드한 화면은 수탁자가 저절로 Cloudflare로 나옵니다. 날짜가 밀리거나 되돌리면 이 값도 고치거나 비웁니다.
-4. 옮기기 2~3일 전에 도메인을 Cloudflare에 더하고, 지금 DNS 기록을 빠짐없이 옮겨 **모두 'DNS only'로** 둔 뒤 네임서버를 바꿉니다. DNSSEC이 켜져 있으면 먼저 끄고, CAA 기록이 있으면 Cloudflare의 인증 기관도 허용하는지 봅니다. 이때까지 손님은 그대로 Vercel에서 화면을 받습니다. 인증서는 도메인이 활성화된 뒤 15분에서 24시간 안에 나옵니다.
-5. 화면을 넘기기 전에 Cloudflare 설정을 맞춥니다. SSL/TLS 방식은 'Full (strict)'('Flexible'이면 Vercel과 서로 넘겨 화면이 열리지 않습니다), Bot Fight Mode, 웹 분석(Web Analytics) 자동 설정, Rocket Loader, 이메일 주소 숨기기, robots.txt 관리 기능은 끄고, AI 봇 정책은 모두 허용으로 둡니다. 봇은 이 저장소가 막습니다. 켜 두면 화면에 코드를 끼워 넣거나 `public/robots.txt`를 바꿔 보안 정책과 어긋나고, 우리 점검(`uptime.yml`, `monitor`)까지 막을 수 있습니다.
-6. Edge Certificates의 인증서가 'Active'인지 확인한 뒤 Worker의 Domains & Routes에 `bareun-restaurant.shop/*`와 `www.bareun-restaurant.shop/*`를 Route로 더하고(실패하면 Fail closed), 두 DNS 기록을 'Proxied'로 바꿉니다. 이 순간부터 Cloudflare가 화면을 보냅니다. Route는 대시보드에만 두며, `wrangler.jsonc`에 `routes`가 없으면 배포해도 지워지지 않습니다. 바꾼 뒤 `/robots.txt`와 `/ads.txt`가 저장소와 같은지 봅니다.
-7. 되돌리려면 두 DNS 기록을 다시 'DNS only'로 바꿉니다. 옮긴 뒤에는 Vercel이 인증서를 새로 받지 못하므로, 옮기는 날 적어 둔 Vercel 인증서의 만료일까지만 되돌릴 수 있습니다. 며칠 문제가 없으면 Vercel의 깃허브 연결을 끊습니다.
+1. Cloudflare Workers에 저장소를 연결하고 빌드에서 `WORKERS_CI=1`을 설정합니다. 로컬 검사는 `WORKERS_CI=1 npm run check`, 배포 명령은 `npx wrangler deploy`입니다. 배포 설정은 `wrangler.jsonc`에 있고, 보안 헤더와 봇 차단 규칙은 `vercel.json`을 공유합니다(`cloudflare/rules.js`). `VITE_SUPABASE_URL`과 `VITE_SUPABASE_ANON_KEY`도 빌드 변수로 설정합니다.
+2. Cloudflare 빌드는 처리방침의 호스팅 수탁자를 Cloudflare로 표시합니다. 빌드 후 `/`, `/intro`, `/help`, `/privacy`, `/terms`, `/abroad`, `/guide`와 `src/domains/guide/guideData.js`의 각 글이 `dist/`에 정적 프리렌더링되고 `dist/sitemap.xml`이 생성됩니다. 식당 상세(`/r/:storeId`)와 회원·투표 등 기능 경로는 1단계 사이트맵에서 제외합니다.
+3. 배포 후 `/robots.txt`, `/sitemap.xml`, `/ads.txt`와 공개 페이지를 확인합니다. Cloudflare 설정은 Bot Fight Mode, Rocket Loader, 자동 `robots.txt` 관리가 저장소의 봇·콘텐츠 정책을 덮어쓰지 않도록 점검합니다. 정적 파일과 프리렌더 페이지는 Worker가 우선 서빙하고, 없는 `.txt`·`.xml` 파일은 앱 셸 대신 404를 반환합니다. 규칙 테스트: `node --test cloudflare/worker.test.js`.
 
-Vercel과 다른 점: `assets` 파일은 무료 요청 횟수를 아끼려고 Worker를 거치지 않아서 봇 이름으로 막지 않습니다. 화면과 나머지 파일은 똑같이 막습니다. 내 컴퓨터에서 시험: `WORKERS_CI=1 npm run build && npx wrangler dev`. 규칙 시험: `node --test cloudflare/worker.test.js`
+### SEO·애드센스 공개 페이지 개편 기록
+
+**반영 이유:** 애드센스 심사와 검색엔진 검토에서 공개 페이지를 안정적으로 읽을 수 있도록, Cloudflare Workers 기준으로 크롤러 허용 규칙, 공개 법률 문서, 가이드 문서, 정적 프리렌더링과 사이트맵을 서버 단위까지 맞췄습니다. `/r/:storeId`와 회원 전용 경로는 1단계 공개 대상과 분리하고, 약관 동의처럼 가입 시 필요한 화면은 공개 약관과 혼동되지 않도록 별도 경로로 관리합니다.
+
+**반영된 기능:**
+- `public/robots.txt`에 Googlebot 계열과 애드센스 크롤러 허용 규칙을 추가하고, `https://bareun-restaurant.shop/sitemap.xml`을 등록했습니다.
+- `src/sw.js`와 `src/core/security/navigationDenylist.js`에서 `robots.txt`, `sitemap.xml`, `ads.txt`, 공개 프리렌더 라우트를 내비게이션 앱 셸 폴백에서 제외했습니다.
+- `src/app/router.jsx`에 공개 `/intro`, `/help`, `/privacy`, `/terms`, `/guide`, `/guide/:slug`를 구성하고 온보딩 약관은 `/onboarding/terms`로 이동했습니다.
+- `src/domains/legal/PublicLegal.jsx`, `src/shared/legal/termsContent.data.js`, `src/shared/legal/termsContent.js`, `src/shared/legal/dataSources.js`로 공개 이용약관·개인정보처리방침과 기존 온보딩 문서를 분리해 재사용하도록 구성했습니다.
+- `src/domains/guide/guideData.js`에 가이드 총 12편을 수록했습니다. 각 가이드의 `paragraphs`, `bullets`, `table`, `relatedLinks`는 React 페이지와 프리렌더 모두에서 의미 있는 HTML로 출력합니다.
+- `src/domains/guide/pages/`, `src/domains/guide/guide.css`, `src/domains/restaurant/pages/Home.jsx`에 가이드 목록·상세 화면과 크롤러 탐색용 푸터를 추가했습니다.
+- `tools/seo/prerender.js`가 `/`, `/intro`, `/help`, `/privacy`, `/terms`, `/abroad`, `/guide`, 가이드 상세 12개를 프리렌더링하고 `dist/sitemap.xml`에 총 19개 공개 URL을 생성합니다. 식당 상세와 인증·투표 경로는 제외합니다.
+- `cloudflare/worker.js`와 `src/core/security/guestPage.js`는 프리렌더 HTML을 정적 자산에서 먼저 찾고, 누락된 `.txt`·`.xml` 요청은 앱 셸로 대체하지 않고 `404`로 반환하도록 처리했습니다.
+
+**주요 수정 위치:**
+- 크롤링·라우팅: `public/robots.txt`, `src/sw.js`, `src/core/security/navigationDenylist.js`, `src/app/router.jsx`
+- 공개 법률·가이드: `src/domains/legal/`, `src/domains/guide/`, `src/shared/legal/termsContent.js`, `src/shared/legal/termsContent.data.js`
+- Worker·프리렌더: `cloudflare/worker.js`, `src/core/security/guestPage.js`, `tools/seo/prerender.js`
+- 검증: `cloudflare/worker.test.js`, `src/core/security/navigationDenylist.test.js`, `tools/seo/prerender.test.js`, `tests/ui/member.spec.js`
+
+**검증 기록:** `WORKERS_CI=1 npm run check`로 lint와 전체 테스트를 실행해 326개 테스트가 모두 통과하고 19개 공개 페이지를 프리렌더링했습니다. 생성된 sitemap은 가이드 상세 12개를 포함하며 `/r/:storeId`, `/today`, `/pick/:id`, `/menu`, `/local`, `/order`, `/onboarding`을 포함하지 않습니다.
 
 회원에게 쿠팡 상품을 보여 주는 순서: 쿠팡 파트너스에 가입하고 앱에 링크를 넣어도 되는지 약관을 확인한 뒤, `src/core/config/shop.js`에 상품과 파트너스 링크를, Cloudflare의 빌드 변수 `VITE_SHOP_START`에 7일 뒤 이후의 시작일을 넣어 배포합니다. 상품은 모든 회원에게 똑같이 나옵니다. 건강 정보로 상품을 고르거나 효능을 적지 않습니다.
 

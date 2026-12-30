@@ -11,5 +11,5 @@ export function getOnboardingResumePath(user) {
   if (!user) return '/login'
   if (user.onboardingCompleted) return '/'
   if (HEALTH_INPUT_ENABLED && user.termsAgreed) return '/health/step1'
-  return '/terms'
+  return '/onboarding/terms'
 }

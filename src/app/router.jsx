@@ -84,6 +84,9 @@ const AdminUsage = lazy(() => import('@/domains/admin/pages/AdminUsage'))
 const AbroadPage = lazy(() => import('@/domains/foreign/pages/AbroadPage'))
 const OrderCard = lazy(() => import('@/domains/foreign/pages/OrderCard'))
 const AdminVisitors = lazy(() => import('@/domains/admin/pages/AdminVisitors'))
+const PublicLegal = lazy(() => import('@/domains/legal/PublicLegal'))
+const GuideIndex = lazy(() => import('@/domains/guide/pages/GuideIndex'))
+const GuideArticle = lazy(() => import('@/domains/guide/pages/GuideArticle'))
 
 /* ── 공통 UI ── */
 /**
@@ -191,7 +194,7 @@ function RequireOnboarding() {
 function RequireTerms() {
   const { user, loading } = useAuth()
   if (loading) return <AppWait />
-  if (!user?.termsAgreed) return <Navigate to="/terms" replace />
+  if (!user?.termsAgreed) return <Navigate to="/onboarding/terms" replace />
   if (!HEALTH_INPUT_ENABLED) return <Navigate to="/mypage" replace />
   return <Outlet />
 }
@@ -266,6 +269,10 @@ const routes = [
 
   /* 앱 소개를 다시 보거나 홍보 링크로 쓰는 주소 */
   { path: '/intro', element: page(Welcome) },
+  { path: '/privacy', element: page(PublicLegal, 'document') },
+  { path: '/terms', element: page(PublicLegal, 'document') },
+  { path: '/guide', element: page(GuideIndex, 'document') },
+  { path: '/guide/:slug', element: page(GuideArticle, 'document') },
 
   /* 신고와 문의. 권리 침해 신고는 가입하지 않아도 할 수 있어야 한다 */
   { path: '/help', element: page(Help) },
@@ -297,7 +304,7 @@ const routes = [
       {
         element: <RequireOnboarding />,
         children: [
-          { path: '/terms', element: page(Terms) },
+          { path: '/onboarding/terms', element: page(Terms) },
         ],
       },
 

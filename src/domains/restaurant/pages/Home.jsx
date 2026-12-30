@@ -805,6 +805,14 @@ export default function Home() {
         {chatOpen && <ChatPanel avoidTags={filters.avoidTags} diseases={diseases} onOpenStore={openDetail} onClose={closeSheet} />}
         {dock && (chatOff !== undefined ? <ChatDockOff message={chatOff} /> : user ? <ChatDock onOpen={openChat} /> : <ChatDockLocked onJoin={() => join('chat')} onClose={closeDock} />)}
       </div>
+      <footer className="home-footer" aria-label={tr('사이트 안내')}>
+        <a href="/intro">{tr('서비스 소개')}</a>
+        <a href="/guide">{tr('식당 정보 가이드')}</a>
+        <a href="/abroad">{tr('해외 한식당')}</a>
+        <a href="/privacy">{tr('개인정보처리방침')}</a>
+        <a href="/terms">{tr('서비스 이용약관')}</a>
+        <a href="/help">{tr('문의 · 신고')}</a>
+      </footer>
 
       {picking && (
         <RegionPicker regions={index} failed={indexFailed} onRetry={retryIndex} scope={scope} recent={recent} province={location.state.province} locating={locating}

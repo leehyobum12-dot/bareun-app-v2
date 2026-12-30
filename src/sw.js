@@ -25,6 +25,7 @@ import { NavigationRoute, registerRoute } from 'workbox-routing'
 import { CacheFirst, NetworkOnly } from 'workbox-strategies'
 import { ExpirationPlugin } from 'workbox-expiration'
 import { MEMBER_COOKIE, isLoginReturn, sponsorPage, sponsorStarted } from './core/security/sponsorPage.js'
+import { NAVIGATION_DENYLIST } from './core/security/navigationDenylist.js'
 
 /**
  * [v3.2.1] 레거시 캐시 정리 (마이그레이션)
@@ -128,7 +129,7 @@ try {
     const res = await page(options) // options.request를 index.html로 바꾸므로 주소는 options.url로 본다
     if (!sponsorStarted(SPONSOR_START) || isLoginReturn(options.url) || !(await isGuest())) return res
     return forGuest(res)
-  }, { denylist: [/^\/(ads\.txt|sponsor-check)$/] }))
+  }, { denylist: NAVIGATION_DENYLIST }))
 } catch (e) {
   console.warn('[sw] NavigationRoute 스킵 (dev):', e.message)
 }
