@@ -4,6 +4,7 @@ import { test } from 'node:test'
 import { createPrerenderPages, createSitemap, renderPage } from './prerender.js'
 import { NAVIGATION_DENYLIST } from '../../src/core/security/navigationDenylist.js'
 import { GUIDE_ARTICLES, GUIDE_BY_SLUG } from '../../src/domains/guide/guideData.js'
+import { createTermsContent } from '../../src/shared/legal/termsContent.data.js'
 
 test('SEO pages include server-readable metadata, source details, and the complete overseas restaurant list', () => {
   const pages = createPrerenderPages()
@@ -19,6 +20,28 @@ test('SEO pages include server-readable metadata, source details, and the comple
 test('prerendered help page keeps the public contact email link', () => {
   const page = createPrerenderPages().find(({ path }) => path === '/help')
   assert.match(page.html, /이메일: <a href="mailto:leehyobum12@gmail\.com">leehyobum12@gmail\.com<\/a>/)
+})
+
+test('legal document data contains current main retention, effective date, hosting, ads, and shop terms', () => {
+  const docs = createTermsContent({
+    ON_CLOUDFLARE: true,
+    SPONSOR_ENABLED: true,
+    SPONSOR_START: '2027-01-01',
+    SHOP_ENABLED: true,
+    SHOP_START: '2027-01-01',
+  })
+  const privacy = docs.PRIVACY_DOC.sections.flatMap(({ paragraphs = [] }) => paragraphs).join('\n')
+  const consent = docs.MEMBER_CONSENT_DOC.sections.flatMap(({ paragraphs = [] }) => paragraphs).join('\n')
+  const health = docs.HEALTH_CONSENT_DOC.rows.map(([, value]) => value).join('\n')
+
+  assert.match(privacy, /2027년 1월 1일부터 적용됩니다\. \(이전 시행일: 2026년 12월 30일\)/)
+  assert.match(privacy, /Supabase의 서울 서버에 두고 7일이 지나면 지웁니다/)
+  assert.match(privacy, /회사가 관리하는 PC에 따로 백업/)
+  assert.match(privacy, /Google LLC의 애드센스 광고가 나옵니다/)
+  assert.match(privacy, /회원에게 보이는 쿠팡 상품/)
+  assert.match(consent, /암호화한 백업에서는 그 뒤 7일이 지나면 지웁니다/)
+  assert.match(health, /암호화한 백업에서는 7일이 지나면 지움/)
+  assert.match(privacy, /Cloudflare, Inc. — 위탁 업무: 웹 서비스 호스팅/)
 })
 
 test('sitemap contains only the phase-one SEO route set and guide article slugs', () => {

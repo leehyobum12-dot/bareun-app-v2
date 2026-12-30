@@ -6,6 +6,7 @@ import {
 } from '@/core/config/env'
 import { SHOP_ENABLED, SHOP_START } from '@/core/config/shop'
 import { createTermsContent } from './termsContent.data.js'
+export { createTermsContent }
 
 const documents = createTermsContent({
   AI_CHAT_ENABLED, FRIENDS_ENABLED, HEALTH_INPUT_ENABLED, HOST_MOVE, ON_CLOUDFLARE,
