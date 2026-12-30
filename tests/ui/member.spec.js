@@ -4,7 +4,7 @@ import { ago, confirmBox, expect, ME, PNG, test } from './app.js'
 test('가입할 때 약관에 동의해야 넘어간다', async ({ page, signIn, db }) => {
   await signIn({ onboarding_completed: false, terms_agreed: false })
   await page.goto('/')
-  await expect(page).toHaveURL(/\/terms$/)
+  await expect(page).toHaveURL(/\/onboarding\/terms$/)
   const next = page.getByRole('button', { name: '동의하고 계속하기' })
   await expect(next).toBeDisabled()
   await page.locator('.consent-all').click()

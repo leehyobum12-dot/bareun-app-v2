@@ -3,7 +3,13 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import worker from './worker.js'
 
-const FILES = { '/': '<head></head>앱', '/sw.js': 'sw', '/robots.txt': 'robots' }
+const FILES = {
+  '/': '<head></head>앱',
+  '/sw.js': 'sw',
+  '/robots.txt': 'robots',
+  '/sitemap.xml': '<urlset>site map</urlset>',
+  '/intro/index.html': '<!doctype html><html><head><meta name="sponsor-start" content="2020-01-01"></head><body><main>소개 본문</main></body></html>',
+}
 const env = {
   ASSETS: {
     fetch: async (request) => {
@@ -41,4 +47,18 @@ test('수집 봇은 막고 robots.txt와 검색 봇은 연다', async () => {
   assert.equal((await get(`${HOME}/`, 'GPTBot/1.0')).status, 403)
   assert.equal((await get(`${HOME}/robots.txt`, 'GPTBot/1.0')).status, 200)
   assert.equal((await get(`${HOME}/`, 'Googlebot/2.1')).status, 200)
+  assert.equal((await get(`${HOME}/sitemap.xml`, 'Googlebot/2.1')).status, 200)
+})
+
+test('프리렌더 문서를 우선 제공하고 광고 설정이 켜지면 해당 문서에 nonce와 CSP를 적용한다', async () => {
+  const res = await get(`${HOME}/intro`)
+  const html = await res.text()
+  assert.match(html, /소개 본문/)
+  assert.match(html, /<meta property="csp-nonce"/)
+  assert.match(res.headers.get('content-security-policy'), /script-src 'nonce-/)
+})
+
+test('없는 정적 파일은 앱 셸로 대체하지 않고 404로 응답한다', async () => {
+  assert.equal((await get(`${HOME}/missing.txt`)).status, 404)
+  assert.equal((await get(`${HOME}/missing.xml`)).status, 404)
 })

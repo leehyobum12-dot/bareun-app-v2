@@ -4,9 +4,6 @@ import { guestPage } from '../src/core/security/guestPage.js'
 import { storePreview } from '../src/core/share/storePreview.js'
 import { headersFor, isBlockedBot } from './rules.js'
 
-/** 없으면 index.html 대신 404를 보내야 하는 파일 */
-const REAL_FILE = /^\/(sw|registerSW)\.js$/
-
 export default {
   async fetch(request, env) {
     const url = new URL(request.url)
@@ -24,25 +21,45 @@ export default {
     }
 
     const load = (path) => env.ASSETS.fetch(new Request(new URL(path, url), request))
-    // index.html도 파일로 본다. 서비스 워커가 저장해 두고 일회용 번호를 직접 넣으므로 번호가 없는 원본이어야 한다
+    // The app shell is cached by the service worker and must remain nonce-free at rest.
     const isFile = url.pathname.includes('.')
 
     const preview = await storePreview(request, load)
-    let res = preview ?? (isFile ? null : await guestPage(request, async () => {
+    if (preview) return withHeaders(preview, url.pathname, isTest)
+
+    if (isFile) {
+      const filePath = url.pathname === '/index.html' ? '/' : url.pathname
+      const file = await load(filePath)
+      if (file.status === 404) return new Response(null, { status: 404 })
+      return withHeaders(file, url.pathname, isTest)
+    }
+
+    const assetPath = `${url.pathname.replace(/\/+$/, '')}/index.html`
+    const prerendered = await load(assetPath)
+    if (prerendered.ok) {
+      const html = await prerendered.text()
+      const secured = await guestPage(request, async () => html, html)
+      return withHeaders(secured ?? new Response(html, prerendered), url.pathname, isTest, Boolean(secured))
+    }
+
+    const res = await guestPage(request, async () => {
       const home = await env.ASSETS.fetch(new URL('/', url))
       if (!home.ok) throw new Error(`index.html ${home.status}`)
       return home.text()
-    }))
-    const isGuestPage = Boolean(res) && !preview
-    if (!res && isFile) res = await load(url.pathname === '/index.html' ? '/' : url.pathname)
-    if (!res || (res.status === 404 && !REAL_FILE.test(url.pathname))) res = await load('/')
+    })
+    if (res) return withHeaders(res, url.pathname, isTest, true)
 
-    const out = new Response(res.body, res)
-    for (const { key, value } of headersFor(url.pathname)) {
-      if (!(isGuestPage && key === 'Content-Security-Policy')) out.headers.set(key, value)
-    }
-    // 시험 주소가 검색에 나와 운영 사이트와 겹치지 않게 한다
-    if (isTest) out.headers.set('X-Robots-Tag', 'noindex')
-    return out
+    const shell = await load('/')
+    if (shell.status === 404) return new Response(null, { status: 404 })
+    return withHeaders(shell, url.pathname, isTest)
   },
+}
+
+function withHeaders(response, path, isTest, hasGuestPolicy = false) {
+  const out = new Response(response.body, response)
+  for (const { key, value } of headersFor(path)) {
+    if (!(hasGuestPolicy && key === 'Content-Security-Policy')) out.headers.set(key, value)
+  }
+  if (isTest) out.headers.set('X-Robots-Tag', 'noindex')
+  return out
 }

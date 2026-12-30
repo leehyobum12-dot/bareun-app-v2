@@ -28,7 +28,7 @@ Disallow: /admin
 Disallow: /owner
 Disallow: /mypage
 Disallow: /health
-Disallow: /terms
+Disallow: /onboarding
 
 # 4. AI. 구글·애플 검색에는 영향이 없고 AI 학습에 쓰는 것만 거부하는 이름도 있어 따로 적는다
 User-agent: Google-Extended
@@ -58,3 +58,5 @@ Disallow: /
 # 5. 나머지 모두
 User-agent: *
 Disallow: /
+
+Sitemap: https://bareun-restaurant.shop/sitemap.xml
