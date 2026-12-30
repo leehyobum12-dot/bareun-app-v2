@@ -152,8 +152,8 @@ export const legal = {
     'The device address for notifications is deleted when you turn off notifications or delete your account.',
   '파기 방법: 데이터베이스의 기록과 저장소의 파일을 되살릴 수 없게 삭제합니다. 종이로 보관하는 개인정보는 없습니다.':
     'How we destroy it: records in the database and files in storage are deleted so that they cannot be restored. We do not keep personal information on paper.',
-  '사고로 데이터가 사라질 때를 대비해 매일 백업을 만들어 회사가 관리하는 PC에 암호화해서 보관합니다. 회원 정보와 건강 정보, 사장님 서류가 든 백업은 5일이 지나면 지우므로, 탈퇴하거나 직접 지운 정보와 심사가 끝난 서류 사진도 그때 백업에서 사라집니다. 백업은 데이터를 되살릴 때만 쓰며, 그때 이미 지운 정보가 함께 되살아나면 확인해서 다시 지웁니다.':
-    "In case data is lost in an accident, we make a backup every day and keep it encrypted on a PC managed by the Company. Backups containing member information, health information and owners' documents are deleted after 5 days, so information removed when you delete it or your account, and document photos whose review is finished, disappear from the backups then as well. Backups are used only to restore data. If information that was already deleted comes back during a restore, we check for it and delete it again.",
+  '사고로 데이터가 사라질 때를 대비해 매일 백업을 만들어 암호화해서 보관합니다. 데이터베이스 백업은 위탁 업체인 Supabase의 서울 서버에 두고 7일이 지나면 지웁니다. 회사가 관리하는 PC에 따로 백업을 만들 때는 회원 정보와 건강 정보, 사장님 서류가 든 것을 5일이 지나면 지웁니다. 탈퇴하거나 직접 지운 정보와 심사가 끝난 서류 사진도 그때 백업에서 사라집니다. 백업은 데이터를 되살릴 때만 쓰며, 그때 이미 지운 정보가 함께 되살아나면 확인해서 다시 지웁니다.':
+    "In case data is lost in an accident, we make a backup every day and keep it encrypted. Database backups are kept on the Seoul servers of our processor, Supabase, and deleted after 7 days. When we also make a separate backup on a PC managed by the Company, backups containing member information, health information and owners' documents are deleted after 5 days. Information removed when you delete it or your account, and document photos whose review is finished, disappear from the backups then as well. Backups are used only to restore data. If information that was already deleted comes back during a restore, we check for it and delete it again.",
   "이용 기록은 모은 날부터 6개월 동안 보관한 뒤 지웁니다. 계정과 연결되어 있지 않아 탈퇴할 때 따로 찾아 지울 수 없습니다. '이용 기록 남기기'를 끄면 기기에 저장된 번호를 지울 수 있습니다.":
     "Records of use are kept for 6 months from the day they are collected and then deleted. They are not linked to an account, so they cannot be found and deleted separately when you delete your account. You can delete the number stored on your device by turning off 'Record how I use the app'.",
   '앱 오류 기록은 30일, 속도 기록은 6개월 동안 보관한 뒤 지웁니다.':
@@ -318,8 +318,8 @@ export const legal = {
     'To identify members, provide member-only features, send notifications and reply to questions',
   '보관 기간':
     'How long we keep it',
-  '회원 탈퇴할 때까지. 암호화한 백업에서는 그 뒤 5일이 지나면 지웁니다. 법령에서 더 보관하도록 정한 기록은 그 기간 동안 보관합니다.':
-    'Until you delete your account. It is deleted from encrypted backups 5 days later. Records that the law requires us to keep longer are kept for that period.',
+  '회원 탈퇴할 때까지. 암호화한 백업에서는 그 뒤 7일이 지나면 지웁니다. 법령에서 더 보관하도록 정한 기록은 그 기간 동안 보관합니다.':
+    'Until you delete your account. It is deleted from encrypted backups 7 days later. Records that the law requires us to keep longer are kept for that period.',
   '동의하지 않으면':
     "If you don't agree",
   '동의하지 않을 수 있습니다. 회원 전용 기능은 쓸 수 없지만 지도, 식당 목록, 가게 상세는 가입하지 않아도 볼 수 있습니다.':
@@ -332,8 +332,8 @@ export const legal = {
     'The conditions and stages you choose (sensitive information)',
   '피할 음식으로 확인된 식당을 빼고 보여 드리기':
     'To leave out restaurants known to serve food you should avoid',
-  '직접 지우거나 탈퇴할 때까지 (암호화한 백업에서는 5일이 지나면 지움)':
-    'Until you delete it or your account (deleted from encrypted backups after 5 days)',
+  '직접 지우거나 탈퇴할 때까지 (암호화한 백업에서는 7일이 지나면 지움)':
+    'Until you delete it or your account (deleted from encrypted backups after 7 days)',
   '거부할 권리':
     'Right to refuse',
   '동의하지 않아도 다른 기능은 모두 쓸 수 있어요. 건강 필터만 쓸 수 없어요.':
