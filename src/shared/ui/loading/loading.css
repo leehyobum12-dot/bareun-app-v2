@@ -84,6 +84,11 @@
   flex: 1;
   gap: 8px;
 }
+.wait-doc {
+  display: grid;
+  gap: 10px;
+  padding: 20px;
+}
 .wait-tiles,
 .wait-month {
   display: grid;
