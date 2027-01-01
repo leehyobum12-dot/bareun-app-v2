@@ -59,13 +59,19 @@ const SHAPES = {
   rows: () => many(5, row),
   tiles: () => <div className="wait-tiles">{many(9, tile)}</div>,
   month: () => <div className="wait-month">{many(35, day)}</div>,
+  document: () => (
+    <div className="wait-doc">
+      <span className="skeleton wait-line wait-line--title" />
+      {many(6, (i) => <span key={i} className={`skeleton wait-line ${i % 3 === 2 ? 'wait-line--short' : 'wait-line--long'}`} />)}
+    </div>
+  ),
 }
 
-/** 화면 안의 내용을 기다리는 칸. shape: rows(목록), tiles(도장), month(달력) */
+/** 화면 안의 내용을 기다리는 칸. shape: rows(목록), tiles(도장), month(달력), document(안내 · 약관 글). 모르는 모양이면 목록으로 보인다 */
 export function ListWait({ shape = 'rows', className = '' }) {
   return (
     <div className={className}>
-      <section className="card" aria-hidden="true">{SHAPES[shape]()}</section>
+      <section className="card" aria-hidden="true">{(SHAPES[shape] ?? SHAPES.rows)()}</section>
       <WaitNote />
     </div>
   )
