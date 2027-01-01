@@ -12,7 +12,7 @@ import AiIntroDesktop from './AiIntroDesktop'
 import FeaturesDesktop from './FeaturesDesktop'
 import './welcome.desktop.css'
 
-export default function WelcomeDesktop({ dishes, points, count, legal, ai, features, lounge, showLogin, onStart }) {
+export default function WelcomeDesktop({ dishes, points, count, links, ai, features, lounge, showLogin, onStart }) {
   const aiSection = useRef(null)
   return (
     <main className="wd">
@@ -59,7 +59,7 @@ export default function WelcomeDesktop({ dishes, points, count, legal, ai, featu
           <Button variant="soft" size="lg" onClick={lounge.onOpen}>{tr('가게 등록하기')}</Button>
         </FeaturesDesktop>
       )}
-      {legal}
+      {links}
     </main>
   )
 }

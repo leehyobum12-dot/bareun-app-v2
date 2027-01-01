@@ -12,7 +12,7 @@ export default function GuideArticle() {
   return (
     <MobileFrame as="main" wide>
       <article className="public-document guide-document">
-        <nav className="public-breadcrumb" aria-label="현재 위치"><Link to="/guide">가이드</Link><span aria-hidden="true">/</span><span>{article.category}</span></nav>
+        <nav className="public-breadcrumb" aria-label="현재 위치"><Link to="/">{tr('바른인증식당')}</Link><span aria-hidden="true">/</span><Link to="/guide">가이드</Link><span aria-hidden="true">/</span><span>{article.category}</span></nav>
         <header>
           <p className="public-eyebrow">{article.category}</p>
           <h1>{article.title}</h1>
@@ -44,6 +44,14 @@ export default function GuideArticle() {
             )}
           </section>
         ))}
+        <section className="guide-sources" aria-labelledby="guide-sources-title">
+          <h2 id="guide-sources-title">{tr('참고한 자료')}</h2>
+          <ul>
+            {article.sources.map(({ label, url }) => (
+              <li key={url}><a href={url} target="_blank" rel="noopener noreferrer">{label}</a></li>
+            ))}
+          </ul>
+        </section>
         {article.relatedLinks?.length > 0 && (
           <nav className="guide-related-links" aria-label="관련 가이드">
             <h2>{tr('관련 가이드')}</h2>

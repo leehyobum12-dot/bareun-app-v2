@@ -94,8 +94,6 @@ export const messages = {
   '{title} 다시 보기': 'Replay: {title}',
   '움직이는 그림으로 더 보기': 'See how it works',
   '지금 시작하기': 'Start now',
-  '예정': 'Coming soon',
-  '건강 정보를 넣으면 피할 음식으로 확인된 식당을 빼고 보여 드리는 기능을 준비하고 있어요.': 'We’re preparing a feature that hides places known to serve food you should avoid, based on your health info.',
   '사장님이라면 라운지를 써 보세요': 'Own a restaurant? Try the owner lounge',
   '가게를 등록하고 승인되면 쓸 수 있어요.': 'Available once your restaurant is registered and approved.',
   '질문 예시': 'Example questions',
@@ -1441,4 +1439,5 @@ export const messages = {
   '수정 {date}': 'Updated {date}',
   '가이드 목록으로': 'Back to the guide',
   '관련 가이드': 'Related guides',
+  '참고한 자료': 'Sources',
 }

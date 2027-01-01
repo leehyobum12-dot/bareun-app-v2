@@ -1,0 +1,15 @@
+.site-links {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0 16px;
+  padding: 12px var(--gap, 0px);
+}
+.site-links a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--touch-sm);
+  color: var(--ink-500);
+  font-size: var(--text-xs);
+  text-underline-offset: 3px;
+}

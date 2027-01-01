@@ -232,7 +232,7 @@ Cloudflare Workers 배포 및 SEO 확인 (운영·검증 기준 환경: Cloudfla
 - `src/app/router.jsx`에 공개 `/intro`, `/help`, `/privacy`, `/terms`, `/guide`, `/guide/:slug`를 구성하고 온보딩 약관은 `/onboarding/terms`로 이동했습니다.
 - `src/domains/legal/PublicLegal.jsx`, `src/shared/legal/termsContent.data.js`, `src/shared/legal/termsContent.js`, `src/shared/legal/dataSources.js`로 공개 이용약관·개인정보처리방침과 기존 온보딩 문서를 분리해 재사용하도록 구성했습니다.
 - `src/domains/guide/guideData.js`에 가이드 총 12편을 수록했습니다. 각 가이드의 `paragraphs`, `bullets`, `table`, `relatedLinks`는 React 페이지와 프리렌더 모두에서 의미 있는 HTML로 출력합니다.
-- `src/domains/guide/pages/`, `src/domains/guide/guide.css`, `src/domains/restaurant/pages/Home.jsx`에 가이드 목록·상세 화면과 크롤러 탐색용 푸터를 추가했습니다.
+- `src/domains/guide/pages/`, `src/domains/guide/guide.css`에 가이드 목록·상세 화면을 추가했습니다. 가이드와 약관으로 가는 링크(`src/domains/guide/components/SiteLinks.jsx`)는 소개 화면 아래와 홈 목록 끝에 있습니다.
 - `tools/seo/prerender.js`가 `/`, `/intro`, `/help`, `/privacy`, `/terms`, `/abroad`, `/guide`, 가이드 상세 12개를 프리렌더링하고 `dist/sitemap.xml`에 총 19개 공개 URL을 생성합니다. 식당 상세와 인증·투표 경로는 제외합니다.
 - `cloudflare/worker.js`와 `src/core/security/guestPage.js`는 프리렌더 HTML을 정적 자산에서 먼저 찾고, 누락된 `.txt`·`.xml` 요청은 앱 셸로 대체하지 않고 `404`로 반환하도록 처리했습니다.
 

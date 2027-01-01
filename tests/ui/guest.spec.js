@@ -34,6 +34,19 @@ test('휴대폰은 밥상에서 음식을 고르고 뒤로 가면 다시 고른�
   await expect(cards(page).filter({ hasText: '애월갈치' })).toBeVisible()
 })
 
+test('목록 끝의 링크로 가이드와 처리방침을 연다', async ({ page }) => {
+  await page.goto('/')
+  await openList(page)
+  const links = page.getByRole('navigation', { name: '사이트 안내' })
+  // 아래에 붙어 있는 AI 입력창에 가리면 누를 수 없어 실패한다
+  await links.getByRole('link', { name: '식당 정보 가이드' }).click()
+  await expect(page).toHaveURL(/\/guide$/)
+  await page.goBack()
+  await openList(page)
+  await links.getByRole('link', { name: '개인정보처리방침' }).click()
+  await expect(page).toHaveURL(/\/privacy$/)
+})
+
 test('지역을 바꾼다', async ({ page }) => {
   await page.goto('/')
   await openList(page)
@@ -249,14 +262,26 @@ test.describe('처음 온 손님', () => {
 
   test('앱의 특징 그림은 화면에 들어올 때 움직이고 다시 볼 수 있다', async ({ page }) => {
     await page.goto('/')
-    const health = page.locator('.fd').filter({ hasText: '내 건강에 맞지 않는 곳은 빼고 봐요' })
-    await expect(health.locator('.fd-scene')).not.toHaveClass(/on/)
-    await health.scrollIntoViewIfNeeded()
-    await expect(health.locator('.fd-scene')).toHaveClass(/on/)
-    await expect(health.locator('.fd-gone').first()).toHaveCSS('opacity', '0')
-    await health.getByRole('button', { name: /다시 보기/ }).click()
-    await expect(health.locator('.fd-gone').first()).toHaveCSS('opacity', '1')
-    await expect(health.getByText('예정', { exact: true })).toBeVisible()
+    const stamps = page.locator('.fd').filter({ hasText: '다녀올수록 밥상이 푸짐해져요' })
+    const lastDish = stamps.locator('.fd-table span').last()
+    await expect(stamps.locator('.fd-scene')).not.toHaveClass(/on/)
+    await stamps.scrollIntoViewIfNeeded()
+    await expect(stamps.locator('.fd-scene')).toHaveClass(/on/)
+    await expect(lastDish).toHaveCSS('opacity', '1')
+    await stamps.getByRole('button', { name: /다시 보기/ }).click()
+    await expect(lastDish).toHaveCSS('opacity', '0')
+  })
+
+  test('아직 쓸 수 없는 기능은 소개하지 않고, 가이드를 읽고 돌아올 수 있다', async ({ page }) => {
+    await page.goto('/')
+    const guides = page.getByRole('region', { name: '식당 정보 가이드' })
+    await expect(guides.getByRole('listitem')).toHaveCount(3)
+    await expect(page.locator('.fd').filter({ hasText: '내 건강에 맞지 않는 곳은 빼고 봐요' })).toHaveCount(0)
+    await guides.getByRole('link', { name: /인증 네 가지는/ }).click()
+    await expect(page).toHaveURL(/\/guide\/certified-restaurants-comparison$/)
+    await expect(page.getByRole('region', { name: '참고한 자료' }).getByRole('link').first()).toHaveAttribute('href', /^https:\/\//)
+    await page.getByRole('link', { name: '바른인증식당', exact: true }).click()
+    await expect(page.getByRole('heading', { level: 1 })).toContainText('안심되는 밥상')
   })
 
   test('사장님 라운지 소개에서 가게 등록으로 넘어간다', async ({ page }) => {

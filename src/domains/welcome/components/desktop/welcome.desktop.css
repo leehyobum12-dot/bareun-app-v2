@@ -130,19 +130,8 @@
   color: var(--ink-700);
   font-size: var(--text-sm);
 }
-.wd .wc-legal {
-  display: flex;
-  gap: 8px;
-  margin: 12px 0 0 -8px;
-}
-.wd .wc-legal button {
-  min-height: var(--touch-sm);
-  padding: 0 8px;
-  border: 0;
-  background: none;
-  color: var(--ink-500);
-  font-size: var(--text-xs);
-  text-decoration: underline;
+.wd .site-links {
+  justify-content: flex-start;
 }
 /* 외국인 칸(한국어 화면)과 먼저 맛볼 음식(외국어 화면) */
 .wd-foreign {
