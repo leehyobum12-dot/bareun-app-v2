@@ -39,7 +39,7 @@ const BUS = {
 function pick(rows, url) {
   const search = decodeURIComponent(url.search)
   const words = [...search.matchAll(/ilike\."?[%*]([^%*]+)[%*]/g)].map((m) => m[1])
-  const sigungu = [...search.matchAll(/sigungu\.in\.\(([^)]+)\)/g)].flatMap((m) => m[1].replaceAll('"', '').split(','))
+  const sigungu = [...search.matchAll(/sigungu\.(?:in\.\(([^)]+)\)|eq\.("[^"]+"))/g)].flatMap((m) => (m[1] ?? m[2]).replaceAll('"', '').split(','))
   const from = Number(url.searchParams.get('offset') ?? 0)
   return rows.filter((row) => {
     for (const [key, value] of url.searchParams) {
@@ -67,6 +67,8 @@ function newServer() {
     tables: { restaurants: stores(), profiles: [], user_health: [], owner_verifications: [], notifications: [], device_tokens: [], ai_chat_consents: [], standard_food_db: [] },
     rpc: {
       store_regions: () => regions(db.tables.restaurants),
+      search_stores: ({ p_words: words, p_offset: from, p_limit: limit }) => db.tables.restaurants
+        .filter((s) => words.every((same) => same.some((w) => Object.values(s).join(' ').includes(w)))).slice(from, from + limit),
       data_dates: () => ({ certs: '2026-12-21' }),
       store_visitors: () => ({}),
       store_covers: () => ({}),

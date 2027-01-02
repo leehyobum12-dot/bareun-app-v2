@@ -1,6 +1,7 @@
 // src/domains/restaurant/api/restaurant.api.js
 
 import { from, rpc, run } from '@/core/lib/api';
+import { supabase } from '@/core/lib/supabase';
 import { PAGE_SIZE, RESTAURANT_PUBLIC_COLUMNS } from '../constants';
 import { searchColumns, searchWords, spellings } from '../lib/search';
 import { orIlikePattern, orArrayLiteral } from '@/shared/utils/postgrestSearch';
@@ -9,15 +10,18 @@ import { tr } from '@/core/i18n';
 /**
  * 고른 지역들의 조건. '중구'처럼 여러 도시에 있는 이름이 있어 시·도와 늘 함께 비교한다.
  * regions: [{ province, sigungu }] sigungu가 없으면 시·도 전체
+ * 한 곳이면 in이 아니라 eq로 묻는다. in이면 DB가 그 지역을 모두 읽고 줄을 세운 뒤에야 첫 20곳을 준다
  */
 function regionConditions(regions) {
   const byProvince = new Map();
   for (const { province, sigungu } of regions) {
     byProvince.set(province, [...(byProvince.get(province) ?? []), sigungu]);
   }
-  return [...byProvince].map(([province, names]) => (names.some((name) => !name)
-    ? `province.eq.${province}`
-    : `and(province.eq.${province},sigungu.in.(${names.map((name) => `"${name}"`).join(',')}))`)).join(',');
+  return [...byProvince].map(([province, names]) => {
+    if (names.some((name) => !name)) return `province.eq.${province}`;
+    const quoted = names.map((name) => `"${name}"`);
+    return `and(province.eq.${province},sigungu.${quoted.length > 1 ? `in.(${quoted.join(',')})` : `eq.${quoted[0]}`})`;
+  }).join(',');
 }
 
 /**
@@ -41,6 +45,24 @@ function applySearchFilters(q, filters) {
   return q;
 }
 
+/**
+ * 조건에 맞는 공개 식당을 번호 순으로 offset번째부터 limit곳.
+ * 전국에서 말로 찾을 때는 DB 함수를 부른다. 표를 바로 읽으면 드문 말은 끝까지 훑어 제한 시간을 넘긴다 (supabase/sql/search_speed.sql)
+ */
+async function listRange(columns, filters, offset, limit, errorMessage) {
+  const words = filters.regions || filters.emd ? [] : searchWords(filters.keyword);
+  const found = words.length
+    ? supabase.rpc('search_stores', {
+      p_words: words.map(spellings),
+      p_food: filters.food, p_kind: filters.storeKind, p_cert: filters.cert, p_avoid: filters.avoidTags?.length ? filters.avoidTags : null,
+      p_offset: offset, p_limit: limit,
+    }).select(columns)
+    : applySearchFilters(from('restaurants').select(columns).eq('is_verified', true).eq('is_closed', false), filters)
+      .order('id').range(offset, offset + limit - 1);
+  const { data } = await run(found, errorMessage);
+  return data ?? [];
+}
+
 /** Supabase 기본 최대 응답 행 수(1,000)와 같은 값 */
 export const MAX_ROWS = 1000;
 
@@ -52,14 +74,7 @@ const PAGES_AT_ONCE = 2;
  * 지역을 정하지 않은 전국 검색은 결과가 수만 곳일 수 있어 첫 쪽만 받는다
  */
 async function listAll(columns, filters, errorMessage) {
-  const getPage = async (page) => {
-    const q = applySearchFilters(
-      from('restaurants').select(columns).eq('is_verified', true).eq('is_closed', false),
-      filters
-    );
-    const { data } = await run(q.order('id').range(page * MAX_ROWS, (page + 1) * MAX_ROWS - 1), errorMessage);
-    return data ?? [];
-  };
+  const getPage = (page) => listRange(columns, filters, page * MAX_ROWS, MAX_ROWS, errorMessage);
   if (!filters.regions) return getPage(0);
   if (!filters.regions.length) return []; // 가까운 곳에 식당이 있는 지역이 없다
   const { regions: _, ...others } = filters;
@@ -116,20 +131,8 @@ export const RestaurantApi = {
   /**
    * 필터 기반 식당 목록 조회 (위치 무관)
    */
-  async listByFilter({ filters, page }) {
-    let q = from('restaurants')
-      .select(RESTAURANT_PUBLIC_COLUMNS)
-      .eq('is_verified', true)
-      .eq('is_closed', false);
-
-    q = applySearchFilters(q, filters);
-
-    const { data } = await run(
-      q.order('id').range(page * PAGE_SIZE, (page + 1) * PAGE_SIZE - 1),
-      tr('식당 목록을 불러오지 못했습니다.')
-    );
-    return data ?? [];
-  },
+  listByFilter: ({ filters, page }) =>
+    listRange(RESTAURANT_PUBLIC_COLUMNS, filters, page * PAGE_SIZE, PAGE_SIZE, tr('식당 목록을 불러오지 못했습니다.')),
 
   /** 사장님이 알린 오늘 영업과 최근 소식, 공공 자료의 영업시간과 가격, 손님이 알려 준 메뉴 */
   getBoard: (id) => rpc('store_board', { p_store: id }, tr('가게 소식을 불러오지 못했습니다.')),

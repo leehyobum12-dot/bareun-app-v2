@@ -298,6 +298,8 @@ Cloudflare Workers 배포 및 SEO 확인 (운영·검증 기준 환경: Cloudfla
 
 홈의 지역 목록을 빠르게 하려면 `supabase/sql/region_cache.sql`을 `supabase/sql/store_facts.sql` 다음에 실행합니다. 지역별 식당 수를 10분마다 세어 두고 앱은 그 값을 읽으므로, 식당을 넣거나 숨기면 지역 목록의 숫자는 늦어도 10분 뒤에 바뀝니다. 바로 바꾸려면 `select public.refresh_regions();`를 실행합니다.
 
+전국 검색을 빠르게 하려면 `supabase/sql/friend_log.sql` 다음에 `supabase/sql/search_speed.sql`을 실행한 뒤 앱을 배포합니다. **앱보다 DB가 먼저입니다**(앱이 새 함수 `search_stores`를 부릅니다). 전국에서 찾을 때만 이 함수를 쓰고, 지역 안에서 찾을 때는 그 지역의 식당만 읽습니다. 함수가 찾는 칸은 `src/domains/restaurant/lib/search.js`의 `searchColumns`와, 주는 칸은 `RESTAURANT_PUBLIC_COLUMNS`와 같아야 합니다. 이때부터 지역별 식당 수는 식당이 달라졌을 때만 다시 셉니다.
+
 관리자 보안 화면의 "로그인한 곳"은 `supabase/sql/admin_sessions.sql`을 먼저 실행하고 앱을 배포합니다. 순서가 바뀌면 목록만 비고, 모두 로그아웃은 그대로 쓸 수 있습니다.
 
 관리자 "회원" 화면(글쓰기 멈추기)과 신고 · 문의 찾기는 `supabase/sql/menu_tips.sql` 다음에 `supabase/sql/member_control.sql`을 실행하고 앱을 배포합니다. 앱이 먼저면 회원 화면과 신고 · 문의 목록이 열리지 않습니다.

@@ -13,6 +13,20 @@ test('홈에서 식당을 찾는다', async ({ page, db }) => {
   expect(db.called('store_regions').length).toBeGreaterThan(0)
 })
 
+test('지역에 없는 식당을 전국에서 찾는다', async ({ page, db }) => {
+  await page.goto('/')
+  await page.evaluate(() => localStorage.setItem('home-scope', JSON.stringify({ scope: { kind: 'region', province: '제주특별자치도', sigungu: '서귀포시' }, recent: [] })))
+  await page.reload()
+  await openList(page)
+  await expect(cards(page)).toHaveCount(1)
+  await page.getByRole('textbox', { name: '식당 검색' }).fill('애월갈치')
+  await page.getByRole('button', { name: '전국에서 찾기' }).first().click()
+  await openList(page)
+  await expect(cards(page)).toHaveCount(1)
+  await expect(cards(page)).toContainText('애월갈치')
+  expect(db.called('search_stores')[0].p_words).toEqual([['애월갈치']])
+})
+
 test('휴대폰은 밥상에서 음식을 고르고 뒤로 가면 다시 고른다', async ({ page }, { project }) => {
   test.skip(project.name === 'PC', 'PC는 목록 위의 단추로 고른다')
   await page.goto('/')

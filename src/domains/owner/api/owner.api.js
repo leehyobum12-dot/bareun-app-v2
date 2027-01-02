@@ -3,7 +3,7 @@
 import { from, isNetworkError, rpc, run, toAppError } from '@/core/lib/api'
 import { supabase } from '@/core/lib/supabase'
 import { CERT_NAME_TO_KEY } from '@/shared/constants/cert'
-import { pickStart } from '../lib/startPoint'
+import { pickStart, regionsOf } from '../lib/startPoint'
 
 const generateUuid = () => {
   if (typeof crypto?.randomUUID === 'function') return crypto.randomUUID();
@@ -94,10 +94,13 @@ export const OwnerApi = {
   /** 주소 근처에서 시작할 지도 위치. city는 '제주시'처럼 주소에 든 시·군·구 이름이다 */
   async findStartPoint({ address, city, emd }) {
     if (!city) return null
+    // 지역으로 찾으면 그 시·군·구의 식당만 읽는다. 주소에 city가 든 식당을 찾으면 전국의 식당을 모두 읽는다
+    const regions = regionsOf(await rpc('store_regions', undefined, '지도 위치를 찾지 못했습니다.'), address, city)
+    if (!regions.length) return null
     const { data } = await run(
       from('restaurants').select('road_name, emd, lat, lng')
         .eq('is_closed', false).eq('is_verified', true).not('lat', 'is', null)
-        .like('road_name', `%${city} %`).limit(MAX_ROWS),
+        .or(regions.map((r) => `and(province.eq.${r.province},sigungu.eq."${r.sigungu}")`).join(',')).limit(MAX_ROWS),
       '지도 위치를 찾지 못했습니다.'
     )
     return pickStart(data ?? [], address, emd)

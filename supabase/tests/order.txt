@@ -63,3 +63,4 @@ talk_check
 store_covers
 usage_language
 friend_log
+search_speed
