@@ -48,7 +48,10 @@ export function deviceLanguage(wanted = navigator.languages ?? [navigator.langua
 }
 
 const koreanOnly = () => typeof window !== 'undefined' && KOREAN_ONLY.test(window.location.pathname)
-const KOREAN_TITLE = typeof document === 'undefined' ? '' : document.title
+const APP_TITLE = '바른인증식당 — 전국 인증 식당 찾기' // index.html의 제목과 같다
+// 가이드처럼 미리 만든 문서로 들어오면 제목이 그 글의 것이다. 다른 화면으로 옮기면 앱의 제목으로 바꾼다
+const LANDING = typeof document === 'undefined' ? null : { path: window.location.pathname, title: document.title }
+const koreanTitle = () => (window.location.pathname === LANDING.path ? LANDING.title : APP_TITLE)
 const pack = () => (chosen && !koreanOnly() ? packs[chosen] ?? null : null)
 
 /** 지금 화면의 언어 */
@@ -60,7 +63,7 @@ export const locale = () => known(lang()).locale
 /** 문서의 언어와 제목을 화면에 맞춘다. 화면을 옮길 때마다 부른다 */
 export function showLanguage() {
   document.documentElement.lang = lang()
-  document.title = pack()?.TITLE ?? KOREAN_TITLE
+  document.title = pack()?.TITLE ?? koreanTitle()
 }
 
 // 검색 로봇은 영어로 다니므로, 검색 결과에 한국어 화면이 나오게 한국어로 보여 준다
