@@ -27,6 +27,9 @@ const SOURCES = {
   overseas: { label: '농림축산식품부, 2025 해외 우수 한식당 지정 공고', url: 'https://www.mafra.go.kr/bbs/home/791/575921/artclView.do' },
   allergyDuty: { label: '식품의약품안전처, 영양성분 · 알레르기 표시 의무 대상 확대(2021년 7월)', url: 'https://www.korea.kr/news/policyNewsView.do?newsId=148890102' },
   allergyAdded: { label: '식품의약품안전처, 알레르기 유발물질 표시대상 4종 추가(2026년 11월)', url: 'https://mfds.go.kr/brd/m_99/view.do?seq=50539' },
+  baeknyeonRule: { label: '국가법령정보센터, 소상공인 보호 및 지원에 관한 법률 시행규칙 제1조의4(백년소상공인 지정 유효기간 5년)', url: 'https://law.go.kr/LSW/lsRvsDocListP.do?lsId=011657&chrClsCd=010202&lsRvsGubun=all' },
+  modelScore: { label: '정부24, 모범음식점 신규 모집 공고(식품의약품안전처 예규 제86호, 점검표 112점 만점 중 85점 이상)', url: 'https://m.gov.kr/portal/locgovNews/4883426?Mcode=11182&pageIndex=371&hideurl=N' },
+  hygieneRenewal: { label: '국가법령정보센터, 식품위생법 시행규칙 제61조의3(식품안심업소 연장 신청은 만료 60일 전까지)', url: 'https://www.law.go.kr/%EB%B2%95%EB%A0%B9/%EC%8B%9D%ED%92%88%EC%9C%84%EC%83%9D%EB%B2%9C%EC%8B%9C%ED%96%89%EA%B7%9C%EC%B9%99/%EC%A0%9C62%EC%A1%B0' },
   healthCheck: { label: '식품의약품안전처, 식품 취급 종사자 건강진단 안내(2024년 12월)', url: 'https://www.korea.kr/news/customizedNewsView.do?newsId=148937148' },
 }
 
@@ -38,7 +41,7 @@ export const GUIDE_ARTICLES = [
     category: '정부·지자체 인증 비교',
     publishedAt: '2026-12-30',
     updatedAt: '2027-01-01',
-    sources: [SOURCES.hygieneRule, SOURCES.safeStore, SOURCES.modelRule, SOURCES.sodiumStore],
+    sources: [SOURCES.hygieneRule, SOURCES.hygieneRenewal, SOURCES.safeStore, SOURCES.modelRule, SOURCES.modelScore, SOURCES.sodiumStore],
     relatedLinks: [
       { label: '식품안심업소(구 위생등급제) 85점 기준 자세히 보기', to: '/guide/food-hygiene-grade-guide' },
       { label: '안심식당 3대 수칙과 모범음식점 차이 보기', to: '/guide/safe-restaurant-criteria' },
@@ -75,7 +78,7 @@ export const GUIDE_ARTICLES = [
             [
               '모범음식점',
               '시·군·구(식품위생법에 따라 지정)',
-              '전체 일반음식점 5% 이내, 위생·서비스·좋은식단 이행 등 세부 기준 85점 이상',
+              '전체 일반음식점 5% 이내, 위생·서비스·좋은식단 이행 등 세부 지정기준 점검표(112점 만점) 85점 이상',
               '지자체별 연 1회 심사로 운영되며, 주류 위주 업소 등은 제외',
             ],
             [
@@ -111,7 +114,7 @@ export const GUIDE_ARTICLES = [
     category: '정부·지자체 인증 비교',
     publishedAt: '2026-12-30',
     updatedAt: '2027-01-01',
-    sources: [SOURCES.hygieneRule, SOURCES.hygieneInfo, SOURCES.foodLaw],
+    sources: [SOURCES.hygieneRule, SOURCES.hygieneInfo, SOURCES.foodLaw, SOURCES.hygieneRenewal],
     relatedLinks: [
       { label: '4대 정부·지자체 인증 식당 한눈에 비교하기', to: '/guide/certified-restaurants-comparison' },
       { label: '사장님을 위한 위생등급 신청 준비 체크리스트', to: '/guide/owner-certification-hygiene-guide' },
@@ -160,7 +163,7 @@ export const GUIDE_ARTICLES = [
     category: '정부·지자체 인증 비교',
     publishedAt: '2026-12-30',
     updatedAt: '2027-01-01',
-    sources: [SOURCES.safeStore, SOURCES.modelRule],
+    sources: [SOURCES.safeStore, SOURCES.modelRule, SOURCES.modelScore],
     relatedLinks: [
       { label: '4대 정부·지자체 인증 식당 총정리', to: '/guide/certified-restaurants-comparison' },
       { label: '가족·부모님과 여행할 때 인증 식당 고르는 4가지 기준', to: '/guide/family-dining-checklist' },
@@ -182,7 +185,7 @@ export const GUIDE_ARTICLES = [
       {
         heading: '모범음식점은 "전체 5% 이내"의 종합 우수 업소를 뽑습니다',
         paragraphs: [
-          '모범음식점은 시·군·구 관할 지자체가 음식문화개선운동추진위원회 심의를 거쳐 매년 선정하는 제도입니다. 가장 눈에 띄는 특징은 관내 전체 일반음식점 수의 5% 이내로 지정 비율이 제한된다는 점입니다. 단순히 기본 수칙만 지키면 되는 것이 아니라, 세부 지정기준 점검표에서 85점 이상을 받아야 하고 「좋은식단」 이행기준도 충족해야 합니다.',
+          '모범음식점은 시·군·구 관할 지자체가 음식문화개선운동추진위원회 심의를 거쳐 매년 선정하는 제도입니다. 가장 눈에 띄는 특징은 관내 전체 일반음식점 수의 5% 이내로 지정 비율이 제한된다는 점입니다. 단순히 기본 수칙만 지키면 되는 것이 아니라, 세부 지정기준 점검표(112점 만점)에서 85점 이상을 받아야 하고 「좋은식단」 이행기준도 충족해야 합니다.',
           '평가 항목은 음식문화개선(소형·복합 찬기 사용, 개인 접시 제공 등), 위생(건물 환경·객장·조리장·화장실 청결), 서비스(종사자 친절도·이용시설 관리), 맛과 지역 기여도까지 폭넓게 구성됩니다. 또한 영업 개시 후 6개월 미만인 신규 업소, 식품위생법 위반으로 영업정지 이상의 행정처분을 받은 업소, 주류 위주 호프·소주방, 특정 요일·시간대만 영업하는 곳은 모범음식점 지정 대상에서 제외됩니다.',
         ],
       },
@@ -218,7 +221,7 @@ export const GUIDE_ARTICLES = [
     category: '정부·지자체 인증 비교',
     publishedAt: '2026-12-30',
     updatedAt: '2027-01-01',
-    sources: [SOURCES.baeknyeon, SOURCES.penalties],
+    sources: [SOURCES.baeknyeon, SOURCES.baeknyeonRule, SOURCES.penalties],
     relatedLinks: [
       { label: '바른인증식당 동네 손맛 목록 둘러보기', to: '/local' },
       { label: '전국 인증 식당 공공데이터 교차검증 기준 보기', to: '/guide/public-data-restaurant-verification' },

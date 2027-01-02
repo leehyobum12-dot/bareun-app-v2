@@ -85,7 +85,7 @@ test('all related guide links resolve to a router path or a published guide', ()
 })
 
 test('every guide cites official sources, and the first screen links to published guides', () => {
-  const official = /(^|\.)(go\.kr|korea\.kr|who\.int)$/
+  const official = /(^|\.)(go\.kr|gov\.kr|korea\.kr|who\.int)$/
   const pages = new Map(createPrerenderPages().map((page) => [page.path, page.html]))
   for (const { slug, sources } of GUIDE_ARTICLES) {
     assert.ok(sources?.length, `${slug} must cite a source`)
