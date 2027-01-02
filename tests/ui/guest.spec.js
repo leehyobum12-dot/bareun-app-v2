@@ -13,14 +13,15 @@ test('홈에서 식당을 찾는다', async ({ page, db }) => {
   expect(db.called('store_regions').length).toBeGreaterThan(0)
 })
 
-test('지역에 없는 식당을 전국에서 찾는다', async ({ page, db }) => {
+test('지역에 없는 식당을 전국에서 찾는다', async ({ page, db }, { project }) => {
   await page.goto('/')
   await page.evaluate(() => localStorage.setItem('home-scope', JSON.stringify({ scope: { kind: 'region', province: '제주특별자치도', sigungu: '서귀포시' }, recent: [] })))
   await page.reload()
   await openList(page)
   await expect(cards(page)).toHaveCount(1)
   await page.getByRole('textbox', { name: '식당 검색' }).fill('애월갈치')
-  await page.getByRole('button', { name: '전국에서 찾기' }).first().click()
+  const nationwide = page.getByRole('button', { name: '전국에서 찾기' })
+  await (project.name === '휴대폰' ? nationwide.last() : nationwide.first()).click() // 휴대폰에서는 펼친 목록이 지도의 단추를 가린다
   await openList(page)
   await expect(cards(page)).toHaveCount(1)
   await expect(cards(page)).toContainText('애월갈치')
