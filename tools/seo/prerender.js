@@ -50,8 +50,8 @@ const tableMarkup = (table) => table
   ? `<table><thead><tr>${table.headers.map((header) => `<th scope="col">${escapeHtml(header)}</th>`).join('')}</tr></thead>
     <tbody>${table.rows.map((row) => `<tr>${row.map((cell) => `<td>${escapeHtml(cell)}</td>`).join('')}</tr>`).join('')}</tbody></table>`
   : ''
-const sectionMarkup = (section, headingTag = 'h2') => `
-  <section>${section.heading ? `<${headingTag}>${escapeHtml(section.heading.replace(/^\d+\. /, ''))}</${headingTag}>` : ''}
+const sectionMarkup = (section) => `
+  <section>${section.heading ? `<h2>${escapeHtml(section.heading.replace(/^\d+\. /, ''))}</h2>` : ''}
     ${(section.paragraphs ?? []).map(paragraph).join('')}
     ${listMarkup(section.list)}
     ${listMarkup(section.bullets)}

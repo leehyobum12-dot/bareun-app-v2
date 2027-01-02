@@ -95,6 +95,12 @@ test('guide prerender renders paragraphs, bullets, tables, and related links sem
   assert.match(comparisonPage.html, /<td>안심식당<\/td>/)
 })
 
+test('every prerendered tag has a real name', () => {
+  for (const { path, html } of createPrerenderPages()) {
+    assert.doesNotMatch(html, /<\/?\d/, `${path} has a tag named after a number`)
+  }
+})
+
 test('generated document has unique page metadata, canonical URL, and crawlable body', () => {
   const page = createPrerenderPages().find(({ path }) => path === '/privacy')
   const shell = '<html><head><title>old title</title><meta name="description" content="old description"></head><body><div id="root"><div>boot</div></div><noscript>enable js</noscript><script type="module" src="/src/main.jsx"></script></body></html>'
