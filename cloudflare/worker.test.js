@@ -8,13 +8,23 @@ const FILES = {
   '/sw.js': 'sw',
   '/robots.txt': 'robots',
   '/sitemap.xml': '<urlset>site map</urlset>',
+  '/guide/sodium/index.html': '<head></head>나트륨 가이드 본문',
   '/intro/index.html': '<!doctype html><html><head><meta name="sponsor-start" content="2020-01-01"></head><body><main>소개 본문</main></body></html>',
 }
+// Cloudflare가 dist의 파일을 찾는 방식을 흉내 낸다(html_handling 기본값 auto-trailing-slash).
+// 폴더의 index.html은 '/intro/'로 불러야 200이고, '/intro'나 '/intro/index.html'에는 파일이 있어도 307로 답한다
 const env = {
   ASSETS: {
     fetch: async (request) => {
       const { pathname } = new URL(request.url ?? request)
-      return pathname in FILES ? new Response(FILES[pathname]) : new Response(null, { status: 404 })
+      const moved = (location) => new Response(null, { status: 307, headers: { location } })
+      if (pathname.endsWith('/index.html')) return moved(pathname.slice(0, -'index.html'.length))
+      if (`${pathname}/index.html` in FILES) return moved(`${pathname}/`)
+      const file = pathname in FILES ? pathname : `${pathname}index.html`
+      if (!(file in FILES)) return new Response(null, { status: 404 })
+      const etag = `"${file}"`
+      if (request.headers?.get('if-none-match') === etag) return new Response(null, { status: 304, headers: { etag } })
+      return new Response(FILES[file], { headers: { etag } })
     },
   },
 }
@@ -56,6 +66,20 @@ test('프리렌더 문서를 우선 제공하고 광고 설정이 켜지면 해�
   assert.match(html, /소개 본문/)
   assert.match(html, /<meta property="csp-nonce"/)
   assert.match(res.headers.get('content-security-policy'), /script-src 'nonce-/)
+})
+
+test('가이드 주소는 첫 화면이 아니라 그 글의 문서를 보낸다', async () => {
+  for (const path of ['/guide/sodium', '/guide/sodium/']) {
+    const res = await get(`${HOME}${path}`)
+    assert.equal(res.status, 200)
+    assert.match(await res.text(), /나트륨 가이드 본문/)
+  }
+})
+
+test('받아 둔 문서가 그대로인지 묻는 요청에도 첫 화면을 보내지 않는다', async () => {
+  const etag = (await get(`${HOME}/guide/sodium`)).headers.get('etag')
+  const again = await worker.fetch(new Request(`${HOME}/guide/sodium`, { headers: { 'if-none-match': etag } }), env)
+  assert.match(await again.text(), /나트륨 가이드 본문/)
 })
 
 test('없는 정적 파일은 앱 셸로 대체하지 않고 404로 응답한다', async () => {

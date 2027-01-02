@@ -34,9 +34,10 @@ export default {
       return withHeaders(file, url.pathname, isTest)
     }
 
-    const assetPath = `${url.pathname.replace(/\/+$/, '')}/index.html`
-    const prerendered = await load(assetPath)
-    if (prerendered.ok) {
+    // 가이드와 약관처럼 미리 만든 문서. 첫 화면('/')은 아래에서 보낸다
+    const folder = url.pathname.replace(/\/+$/, '')
+    const prerendered = folder ? await env.ASSETS.fetch(documentRequest(`${folder}/`, request)) : null
+    if (prerendered?.ok) {
       const html = await prerendered.text()
       const secured = await guestPage(request, async () => html, html)
       return withHeaders(secured ?? new Response(html, prerendered), url.pathname, isTest, Boolean(secured))
@@ -53,6 +54,17 @@ export default {
     if (shell.status === 404) return new Response(null, { status: 404 })
     return withHeaders(shell, url.pathname, isTest)
   },
+}
+
+/**
+ * 폴더 안의 index.html을 달라는 요청. '/guide/index.html'로 부르면 Cloudflare가 파일 대신 307로 답하므로 '/guide/'로 부른다.
+ * 바뀌었는지만 묻는 머리말을 넘기면 304가 와서 문서가 없는 것으로 보이므로 뺀다
+ */
+function documentRequest(path, request) {
+  const copy = new Request(new URL(path, request.url), request)
+  copy.headers.delete('if-none-match')
+  copy.headers.delete('if-modified-since')
+  return copy
 }
 
 function withHeaders(response, path, isTest, hasGuestPolicy = false) {
