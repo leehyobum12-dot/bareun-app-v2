@@ -5,6 +5,34 @@ export const GUIDE_CATEGORIES = [
   '데이터 검증·이용 안내',
 ]
 
+// 글의 근거로 삼은 공식 자료. 원문을 열어 글과 맞는지 확인한 것만 넣는다
+const SOURCES = {
+  hygieneRule: { label: '식품의약품안전처, 식품접객업소등 위생등급 지정 및 운영관리 규정', url: 'https://law.go.kr/admRulLsInfoP.do?admRulId=57104&efYd=0' },
+  hygieneInfo: { label: '식품안전나라, 식품안심업소 안내', url: 'https://www.foodsafetykorea.go.kr/portal/board/boardDetail.do?menu_no=3396&menu_grp=MENU_NEW02&bbs_no=newbbs11' },
+  foodLaw: { label: '국가법령정보센터, 식품위생법 시행규칙', url: 'https://www.law.go.kr/%EB%B2%95%EB%A0%B9/%EC%8B%9D%ED%92%88%EC%9C%84%EC%83%9D%EB%B2%95%EC%8B%9C%ED%96%89%EA%B7%9C%EC%B9%99' },
+  modelRule: { label: '식품의약품안전처, 모범업소 지정 및 운영관리 규정', url: 'https://www.law.go.kr/LSW//admRulInfoP.do?admRulSeq=2100000065069&chrClsCd=010201' },
+  safeStore: { label: '농림축산식품부, 안심식당 지정 요건과 사후관리 설명(2024년 3월)', url: 'https://www.korea.kr/briefing/actuallyView.do?newsId=148926643' },
+  sodiumStore: { label: '식품안전나라, 나트륨 줄이기 실천음식점 운영 관리 지침(2017)', url: 'https://www.foodsafetykorea.go.kr/portal/board/boardDetail.do?menu_no=2880&bbs_no=bbs110&ntctxt_no=1065772&menu_grp=MENU_NEW05' },
+  sodiumTips: { label: '대한민국 정책브리핑, 건강한 식생활 위한 나트륨 섭취 줄이는 방법(식품의약품안전처 자료)', url: 'https://www.korea.kr/news/healthView.do?newsId=148860840' },
+  whoSodium: { label: '세계보건기구(WHO), Sodium reduction (영문)', url: 'https://www.who.int/news-room/fact-sheets/detail/sodium-reduction' },
+  whoDiet: { label: '세계보건기구(WHO), Healthy diet (영문)', url: 'https://www.who.int/news-room/fact-sheets/detail/healthy-diet' },
+  kidney: { label: '질병관리청 국가건강정보포털, 만성콩팥병', url: 'https://health.kdca.go.kr/healthinfo/biz/health/gnrlzHealthInfo/gnrlzHealthInfo/gnrlzHealthInfoView.do?cntnts_sn=5457' },
+  gout: { label: '질병관리청 국가건강정보포털, 통풍', url: 'https://health.kdca.go.kr/healthinfo/biz/health/gnrlzHealthInfo/gnrlzHealthInfo/gnrlzHealthInfoView.do?cntnts_sn=6732' },
+  baeknyeon: { label: '중소벤처기업부, 백년가게 · 백년소공인 신규 지정(2025년 6월)', url: 'https://www.korea.kr/news/policyNewsView.do?newsId=148944428' },
+  penalties: { label: '식품의약품안전처, 행정처분결과(식품접객업) 공개 자료', url: 'https://www.foodsafetykorea.go.kr/api/openApiInfo.do?menu_grp=MENU_GRP31&menu_no=661&show_cnt=10&start_idx=1&svc_no=I2630' },
+  safeData: { label: '공공데이터포털, 농림축산식품부 안심식당 정보', url: 'https://www.data.go.kr/data/15061948/openapi.do' },
+  hygieneData: { label: '공공데이터포털, 식품의약품안전처 식품안심업소(위생등급) 지정 현황', url: 'https://www.data.go.kr/data/15060883/openapi.do' },
+  storeData: { label: '공공데이터포털, 행정안전부 일반음식점 인허가', url: 'https://www.data.go.kr/data/15045016/fileData.do' },
+  tourData: { label: '공공데이터포털, 한국관광공사 국문 관광정보 서비스', url: 'https://www.data.go.kr/data/15101578/openapi.do' },
+  overseas: { label: '농림축산식품부, 2025 해외 우수 한식당 지정 공고', url: 'https://www.mafra.go.kr/bbs/home/791/575921/artclView.do' },
+  allergyDuty: { label: '식품의약품안전처, 영양성분 · 알레르기 표시 의무 대상 확대(2021년 7월)', url: 'https://www.korea.kr/news/policyNewsView.do?newsId=148890102' },
+  allergyAdded: { label: '식품의약품안전처, 알레르기 유발물질 표시대상 4종 추가(2026년 11월)', url: 'https://mfds.go.kr/brd/m_99/view.do?seq=50539' },
+  baeknyeonRule: { label: '국가법령정보센터, 소상공인 보호 및 지원에 관한 법률 시행규칙 제1조의4(백년소상공인 지정 유효기간 5년)', url: 'https://law.go.kr/LSW/lsRvsDocListP.do?lsId=011657&chrClsCd=010202&lsRvsGubun=all' },
+  modelScore: { label: '정부24, 모범음식점 신규 모집 공고(식품의약품안전처 예규 제86호, 점검표 112점 만점 중 85점 이상)', url: 'https://m.gov.kr/portal/locgovNews/4883426?Mcode=11182&pageIndex=371&hideurl=N' },
+  hygieneRenewal: { label: '국가법령정보센터, 식품위생법 시행규칙 제61조의3(식품안심업소 연장 신청은 만료 60일 전까지)', url: 'https://www.law.go.kr/%EB%B2%95%EB%A0%B9/%EC%8B%9D%ED%92%88%EC%9C%84%EC%83%9D%EB%B2%95%EC%8B%9C%ED%96%89%EA%B7%9C%EC%B9%99/%EC%A0%9C61%EC%A1%B0%EC%9D%983' },
+  healthCheck: { label: '식품의약품안전처, 식품 취급 종사자 건강진단 안내(2024년 12월)', url: 'https://www.korea.kr/news/customizedNewsView.do?newsId=148937148' },
+}
+
 export const GUIDE_ARTICLES = [
   {
     slug: 'certified-restaurants-comparison',
@@ -12,7 +40,8 @@ export const GUIDE_ARTICLES = [
     description: '식당 출입구에 붙은 4가지 정부·지자체 인증 표지판이 각각 무엇을 평가하고 누가 지정하는지, 2026년 개편 기준에 맞춰 한눈에 비교합니다.',
     category: '정부·지자체 인증 비교',
     publishedAt: '2026-12-30',
-    updatedAt: '2026-12-30',
+    updatedAt: '2027-01-01',
+    sources: [SOURCES.hygieneRule, SOURCES.hygieneRenewal, SOURCES.safeStore, SOURCES.modelRule, SOURCES.modelScore, SOURCES.sodiumStore],
     relatedLinks: [
       { label: '식품안심업소(구 위생등급제) 85점 기준 자세히 보기', to: '/guide/food-hygiene-grade-guide' },
       { label: '안심식당 3대 수칙과 모범음식점 차이 보기', to: '/guide/safe-restaurant-criteria' },
@@ -48,8 +77,8 @@ export const GUIDE_ARTICLES = [
             ],
             [
               '모범음식점',
-              '시·군·구(행정안전부·지자체 운영)',
-              '전체 일반음식점 5% 이내, 위생·서비스·좋은식단 이행 등 세부 기준 85점 이상',
+              '시·군·구(식품위생법에 따라 지정)',
+              '전체 일반음식점 5% 이내, 위생·서비스·좋은식단 이행 등 세부 지정기준 점검표(112점 만점) 85점 이상',
               '지자체별 연 1회 심사로 운영되며, 주류 위주 업소 등은 제외',
             ],
             [
@@ -84,7 +113,8 @@ export const GUIDE_ARTICLES = [
     description: '2026년 3월 개정으로 매우우수·우수·좋음 3단계가 식품안심업소 하나로 통합되었습니다. 85점 평가 기준, 3년 유효기간, 매장 표지판 확인 요령을 정리합니다.',
     category: '정부·지자체 인증 비교',
     publishedAt: '2026-12-30',
-    updatedAt: '2026-12-30',
+    updatedAt: '2027-01-01',
+    sources: [SOURCES.hygieneRule, SOURCES.hygieneInfo, SOURCES.foodLaw, SOURCES.hygieneRenewal],
     relatedLinks: [
       { label: '4대 정부·지자체 인증 식당 한눈에 비교하기', to: '/guide/certified-restaurants-comparison' },
       { label: '사장님을 위한 위생등급 신청 준비 체크리스트', to: '/guide/owner-certification-hygiene-guide' },
@@ -132,7 +162,8 @@ export const GUIDE_ARTICLES = [
     description: '이름이 비슷해 헷갈리기 쉬운 안심식당과 모범음식점. 각각의 지정 기준(3대 식사문화 수칙 vs 전체 5%·85점 심사)과 외식 상황별 활용법을 정리합니다.',
     category: '정부·지자체 인증 비교',
     publishedAt: '2026-12-30',
-    updatedAt: '2026-12-30',
+    updatedAt: '2027-01-01',
+    sources: [SOURCES.safeStore, SOURCES.modelRule, SOURCES.modelScore],
     relatedLinks: [
       { label: '4대 정부·지자체 인증 식당 총정리', to: '/guide/certified-restaurants-comparison' },
       { label: '가족·부모님과 여행할 때 인증 식당 고르는 4가지 기준', to: '/guide/family-dining-checklist' },
@@ -154,7 +185,7 @@ export const GUIDE_ARTICLES = [
       {
         heading: '모범음식점은 "전체 5% 이내"의 종합 우수 업소를 뽑습니다',
         paragraphs: [
-          '모범음식점은 시·군·구 관할 지자체가 음식문화개선운동추진위원회 심의를 거쳐 매년 선정하는 제도입니다. 가장 눈에 띄는 특징은 관내 전체 일반음식점 수의 5% 이내로 지정 비율이 제한된다는 점입니다. 단순히 기본 수칙만 지키면 되는 것이 아니라, 세부 지정기준 점검표에서 85점 이상을 받아야 하고 「좋은식단」 이행기준도 충족해야 합니다.',
+          '모범음식점은 시·군·구 관할 지자체가 음식문화개선운동추진위원회 심의를 거쳐 매년 선정하는 제도입니다. 가장 눈에 띄는 특징은 관내 전체 일반음식점 수의 5% 이내로 지정 비율이 제한된다는 점입니다. 단순히 기본 수칙만 지키면 되는 것이 아니라, 세부 지정기준 점검표(112점 만점)에서 85점 이상을 받아야 하고 「좋은식단」 이행기준도 충족해야 합니다.',
           '평가 항목은 음식문화개선(소형·복합 찬기 사용, 개인 접시 제공 등), 위생(건물 환경·객장·조리장·화장실 청결), 서비스(종사자 친절도·이용시설 관리), 맛과 지역 기여도까지 폭넓게 구성됩니다. 또한 영업 개시 후 6개월 미만인 신규 업소, 식품위생법 위반으로 영업정지 이상의 행정처분을 받은 업소, 주류 위주 호프·소주방, 특정 요일·시간대만 영업하는 곳은 모범음식점 지정 대상에서 제외됩니다.',
         ],
       },
@@ -169,7 +200,7 @@ export const GUIDE_ARTICLES = [
             ['주관·지정', '농림축산식품부 도입 / 시·군·구 지정', '시·군·구 지자체 지정 (위원회 심의)'],
             ['지정 비율 제한', '별도 상한 없음 (요건 충족 시 지정)', '관내 전체 일반음식점의 5% 이내'],
             ['핵심 점검 요소', '덜어먹기 도구·위생적 수저관리·마스크', '위생·좋은식단·서비스·시설·기여도 85점 이상'],
-            ['재심사·사후관리', '수시 점검, 1개 요건 미비 시 취소 가능', '연 1회 정기 재지정 심사, 행정처분 시 취소'],
+            ['재심사·사후관리', '지자체가 사후관리, 2회 위반하면 지정 취소', '연 1회 정기 재지정 심사, 행정처분 시 취소'],
             ['주요 혜택', '표지판·위생물품 지원, 지도·포털 노출', '지정 후 2년간 출입·검사 면제(행정처분 제외), 융자·홍보 지원'],
           ],
         },
@@ -189,7 +220,8 @@ export const GUIDE_ARTICLES = [
     description: '중소벤처기업부 백년가게가 어떤 기준으로 뽑히는지, 그리고 식당 방문 전 식품안전나라에서 식품접객업 행정처분 이력을 직접 조회하는 방법을 안내합니다.',
     category: '정부·지자체 인증 비교',
     publishedAt: '2026-12-30',
-    updatedAt: '2026-12-30',
+    updatedAt: '2027-01-01',
+    sources: [SOURCES.baeknyeon, SOURCES.baeknyeonRule, SOURCES.penalties],
     relatedLinks: [
       { label: '바른인증식당 동네 손맛 목록 둘러보기', to: '/local' },
       { label: '전국 인증 식당 공공데이터 교차검증 기준 보기', to: '/guide/public-data-restaurant-verification' },
@@ -236,7 +268,8 @@ export const GUIDE_ARTICLES = [
     description: '세계보건기구(WHO) 성인 하루 나트륨 권고량 2,000mg을 바탕으로 외식 한 끼의 나트륨 비중을 낮음·보통·높음으로 나누어 읽는 방법과 주의사항을 정리합니다.',
     category: '저나트륨·건강 외식',
     publishedAt: '2026-12-30',
-    updatedAt: '2026-12-30',
+    updatedAt: '2027-01-01',
+    sources: [SOURCES.whoSodium, SOURCES.kidney],
     relatedLinks: [
       { label: '나트륨 줄이기 실천음식점 활용법과 외식 습관', to: '/guide/low-sodium-restaurant-tips' },
       { label: '외식 시 확인할 5가지 식단 요소 체크리스트', to: '/guide/dining-avoid-tags-guide' },
@@ -307,7 +340,8 @@ export const GUIDE_ARTICLES = [
     description: '식약처 나트륨 줄이기 실천음식점이 무엇을 뜻하는지 정확히 이해하고, 일반 식당에서도 바로 실천할 수 있는 외식 염분 줄이기 요령을 정리합니다.',
     category: '저나트륨·건강 외식',
     publishedAt: '2026-12-30',
-    updatedAt: '2026-12-30',
+    updatedAt: '2027-01-01',
+    sources: [SOURCES.sodiumStore, SOURCES.sodiumTips],
     relatedLinks: [
       { label: '하루 나트륨 2,000mg 대비 한 끼 구간 읽는 법', to: '/guide/sodium-daily-limit-dining-guide' },
       { label: '4대 정부·지자체 인증 식당 차이 총정리', to: '/guide/certified-restaurants-comparison' },
@@ -355,7 +389,8 @@ export const GUIDE_ARTICLES = [
     description: '바른인증식당 건강 필터가 식당 메뉴를 분류할 때 사용하는 5가지 회피 태그의 의미와, 질환 매핑·미매핑 항목을 올바르게 해석하는 기준을 설명합니다.',
     category: '저나트륨·건강 외식',
     publishedAt: '2026-12-30',
-    updatedAt: '2026-12-30',
+    updatedAt: '2027-01-01',
+    sources: [SOURCES.whoDiet, SOURCES.kidney, SOURCES.gout],
     relatedLinks: [
       { label: '하루 나트륨 2,000mg 기준과 한 끼 구간 보기', to: '/guide/sodium-daily-limit-dining-guide' },
       { label: '부모님·가족 여행 시 인증 식당 고르는 4가지 기준', to: '/guide/family-dining-checklist' },
@@ -414,7 +449,7 @@ export const GUIDE_ARTICLES = [
       {
         heading: '이 필터는 의학적 진단이나 식단 처방이 아닙니다',
         paragraphs: [
-          '같은 질환 이름을 가지고 있더라도 개인의 병기, 복용 중인 약, 알레르기 여부, 혈액검사 수치에 따라 피해야 할 음식과 허용 범위는 크게 달라집니다. 예를 들어 만성콩팥병의 경우 나트륨뿐 아니라 칼륨이나 인 섭취 제한이 함께 필요할 수 있고, 통풍의 경우 매운맛보다 퓨린 함량이 높은 내장·등푸른생선·알코올 관리가 핵심이 되기도 합니다.',
+          '같은 질환 이름을 가지고 있더라도 개인의 병기, 복용 중인 약, 알레르기 여부, 혈액검사 수치에 따라 피해야 할 음식과 허용 범위는 크게 달라집니다. 예를 들어 만성콩팥병의 경우 나트륨뿐 아니라 칼륨이나 인 섭취 제한이 함께 필요할 수 있고, 통풍의 경우 매운맛보다 퓨린 함량이 높은 내장류·정어리·조개류와 술 관리가 핵심이 되기도 합니다.',
           '따라서 앱의 5가지 식단 요소 태그와 필터는 "외식 메뉴를 고를 때 빠르게 1차 참고하는 보조 도구"로만 활용하셔야 합니다. 실제 질환 관리나 맞춤형 식이 제한은 반드시 담당 의사나 영양사와 상담해 본인에게 맞는 기준을 확인하고, 식당에서는 원재료와 알레르기 유발 성분을 직원에게 직접 확인하는 것이 안전합니다.',
         ],
       },
@@ -426,7 +461,8 @@ export const GUIDE_ARTICLES = [
     description: '식단 관리가 필요한 가족이나 어르신·아이와 함께 낯선 여행지로 떠날 때, 후기만 믿고 실패하지 않도록 공공 인증과 투표 기능을 활용해 식당을 고르는 실전 순서를 안내합니다.',
     category: '저나트륨·건강 외식',
     publishedAt: '2026-12-30',
-    updatedAt: '2026-12-30',
+    updatedAt: '2027-01-01',
+    sources: [SOURCES.hygieneInfo, SOURCES.safeStore, SOURCES.modelRule, SOURCES.penalties],
     relatedLinks: [
       { label: '안심식당·식품안심업소·모범음식점 차이 총정리', to: '/guide/certified-restaurants-comparison' },
       { label: '백년가게 기준과 방문 전 행정처분 이력 조회법', to: '/guide/baeknyeon-local-restaurant-guide' },
@@ -498,7 +534,8 @@ export const GUIDE_ARTICLES = [
     description: '농림축산식품부·식품의약품안전처·행정안전부·한국관광공사 등 여러 공공데이터를 모아 영업 여부와 전화번호, 동네 손맛 목록을 정제하는 실제 기준을 투명하게 공개합니다.',
     category: '데이터 검증·이용 안내',
     publishedAt: '2026-12-30',
-    updatedAt: '2026-12-30',
+    updatedAt: '2027-01-01',
+    sources: [SOURCES.safeData, SOURCES.hygieneData, SOURCES.storeData, SOURCES.tourData, SOURCES.penalties],
     relatedLinks: [
       { label: '4대 정부·지자체 인증 식당 차이 총정리', to: '/guide/certified-restaurants-comparison' },
       { label: '백년가게 기준과 행정처분 이력 확인 방법', to: '/guide/baeknyeon-local-restaurant-guide' },
@@ -575,7 +612,8 @@ export const GUIDE_ARTICLES = [
     description: '「한식진흥법」에 따라 해외 현지에서 한식 품질을 검증받아 지정되는 해외 우수 한식당의 필수 자격요건과 심사 절차, 바른인증식당 /abroad 활용법을 정리합니다.',
     category: '데이터 검증·이용 안내',
     publishedAt: '2026-12-30',
-    updatedAt: '2026-12-30',
+    updatedAt: '2027-01-01',
+    sources: [SOURCES.overseas],
     relatedLinks: [
       { label: '해외 우수 한식당 지도·도시별 목록(/abroad) 보기', to: '/abroad' },
       { label: '외국인 여행객을 위한 한국 식당 주문 표현과 알레르기 확인법', to: '/guide/korean-restaurant-ordering-tips' },
@@ -618,7 +656,7 @@ export const GUIDE_ARTICLES = [
         heading: '바른인증식당 /abroad 화면과 최근 신규 지정 소식',
         paragraphs: [
           '바른인증식당의 해외 한식당(/abroad) 화면에서는 현재 서비스 코드에 수록된 기준인 7개 도시 21곳의 지정 한식당을 도시별로 모아 보여 주며, 각 식당을 선택하면 Google 지도로 바로 이동해 위치와 최신 영업 정보를 확인할 수 있습니다. 여기에 한국어·영어·중국어(간체·번체)·일본어·베트남어 등 언어별 음식 설명과 식사 예절 안내도 함께 제공합니다.',
-          '농림축산식품부와 한식진흥원은 지정 대상 도시를 점진적으로 넓히고 있으며, 2026년 12월에는 싱가포르, 홍콩, 방콕, 자카르타 등 아시아 4개 도시에서 9곳을 새로 지정했습니다. 지정 이후에도 기준에 맞지 않게 되거나 거짓으로 신청한 사실이 확인되면 지정이 취소될 수 있으므로, 해외 방문 전에는 연결된 지도나 현지 공식 안내에서 최신 영업 상태와 지정 유지 여부를 함께 확인해 보시길 권합니다.',
+          '농림축산식품부와 한식진흥원은 지정 대상 도시를 점진적으로 넓히고 있으며, 2026년에는 싱가포르, 홍콩, 방콕, 자카르타 등 아시아 4개 도시에서 9곳을 새로 지정했습니다. 지정 이후에도 기준에 맞지 않게 되거나 거짓으로 신청한 사실이 확인되면 지정이 취소될 수 있으므로, 해외 방문 전에는 연결된 지도나 현지 공식 안내에서 최신 영업 상태와 지정 유지 여부를 함께 확인해 보시길 권합니다.',
         ],
       },
     ],
@@ -629,7 +667,8 @@ export const GUIDE_ARTICLES = [
     description: '한국 식당에서 맵기·간 조절·알레르기 확인이 필요할 때 직원에게 바로 보여 줄 수 있는 핵심 한국어 표현과, 국내 외식 알레르기 표시 의무 범위를 정확히 안내합니다.',
     category: '데이터 검증·이용 안내',
     publishedAt: '2026-12-30',
-    updatedAt: '2026-12-30',
+    updatedAt: '2027-01-01',
+    sources: [SOURCES.allergyDuty, SOURCES.allergyAdded],
     relatedLinks: [
       { label: '한국어 주문 문장 카드(/order) 바로 열기', to: '/order' },
       { label: '해외 우수 한식당 안내(/guide) 보기', to: '/guide/overseas-korean-restaurant-guide' },
@@ -701,7 +740,8 @@ export const GUIDE_ARTICLES = [
     description: '2026년 기준 식품안심업소(구 위생등급제)와 안심식당 신청 방법, 매년 놓치기 쉬운 식품위생교육(신규 6시간·기존 3시간)과 보건증(1년) 갱신 일정을 한 번에 정리합니다.',
     category: '데이터 검증·이용 안내',
     publishedAt: '2026-12-30',
-    updatedAt: '2026-12-30',
+    updatedAt: '2027-01-01',
+    sources: [SOURCES.foodLaw, SOURCES.healthCheck, SOURCES.hygieneInfo, SOURCES.safeStore],
     relatedLinks: [
       { label: '식품안심업소 2026년 85점 단일화 기준 자세히 보기', to: '/guide/food-hygiene-grade-guide' },
       { label: '안심식당 3대 수칙과 모범음식점 차이 보기', to: '/guide/safe-restaurant-criteria' },

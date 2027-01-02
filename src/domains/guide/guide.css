@@ -37,16 +37,4 @@
 .guide-table-wrapper table { width: 100%; min-width: 640px; border-collapse: collapse; text-align: left; }
 .guide-table-wrapper th, .guide-table-wrapper td { padding: 10px 12px; border: 1px solid #e8e3de; vertical-align: top; }
 .guide-table-wrapper th { background: #f3f1ee; }
-.guide-related-links ul { padding-left: 24px; }
-
-.home-footer {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 12px 20px;
-  padding: 20px 16px max(24px, env(safe-area-inset-bottom));
-  background: #f3f1ee;
-  font-size: .88rem;
-}
-
-.home-footer a { color: #625d58; text-underline-offset: 3px; }
+.guide-related-links ul, .guide-sources ul { padding-left: 24px; }

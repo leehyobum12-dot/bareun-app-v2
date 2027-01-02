@@ -89,8 +89,6 @@ export const messages = {
   '{title} 다시 보기': 'Xem lại: {title}',
   '움직이는 그림으로 더 보기': 'Xem hình minh họa động',
   '지금 시작하기': 'Bắt đầu ngay',
-  '예정': 'Sắp ra mắt',
-  '건강 정보를 넣으면 피할 음식으로 확인된 식당을 빼고 보여 드리는 기능을 준비하고 있어요.': 'Chúng tôi đang chuẩn bị tính năng ẩn các quán được xác nhận có món bạn nên tránh, dựa trên thông tin sức khỏe của bạn.',
   '사장님이라면 라운지를 써 보세요': 'Bạn là chủ quán? Hãy thử phòng chờ dành cho chủ quán',
   '가게를 등록하고 승인되면 쓸 수 있어요.': 'Dùng được sau khi quán được đăng ký và phê duyệt.',
   '질문 예시': 'Câu hỏi mẫu',
@@ -1436,4 +1434,5 @@ export const messages = {
   '수정 {date}': 'Cập nhật ngày {date}',
   '가이드 목록으로': 'Quay lại danh sách hướng dẫn',
   '관련 가이드': 'Hướng dẫn liên quan',
+  '참고한 자료': 'Nguồn tham khảo',
 }

@@ -26,3 +26,7 @@
   padding: 0;
   list-style: none;
 }
+/* 특징이 둘뿐일 때 오른쪽 한 칸이 비지 않게 */
+.wd-features > ul:not(:has(> :nth-child(3))) {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}

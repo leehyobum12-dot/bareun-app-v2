@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
 import { createPrerenderPages, createSitemap, renderPage } from './prerender.js'
 import { NAVIGATION_DENYLIST } from '../../src/core/security/navigationDenylist.js'
+import { FEATURED_GUIDES } from '../../src/domains/guide/featured.js'
 import { GUIDE_ARTICLES, GUIDE_BY_SLUG } from '../../src/domains/guide/guideData.js'
 import { createTermsContent } from '../../src/shared/legal/termsContent.data.js'
 
@@ -80,6 +81,22 @@ test('all related guide links resolve to a router path or a published guide', ()
         assert.ok(routes.has(to), `related link must match a router path: ${to}`)
       }
     }
+  }
+})
+
+test('every guide cites official sources, and the first screen links to published guides', () => {
+  const official = /(^|\.)(go\.kr|gov\.kr|korea\.kr|who\.int)$/
+  const pages = new Map(createPrerenderPages().map((page) => [page.path, page.html]))
+  for (const { slug, sources } of GUIDE_ARTICLES) {
+    assert.ok(sources?.length, `${slug} must cite a source`)
+    for (const { label, url } of sources) {
+      assert.ok(label && url.startsWith('https://') && official.test(new URL(url).hostname), `${slug}: ${url}`)
+      assert.ok(pages.get(`/guide/${slug}`).includes(`href="${url.replaceAll('&', '&amp;')}"`), `${slug} must show ${url}`)
+    }
+  }
+  for (const { slug } of FEATURED_GUIDES) {
+    assert.ok(GUIDE_BY_SLUG[slug], `featured guide must be published: ${slug}`)
+    for (const path of ['/', '/intro']) assert.ok(pages.get(path).includes(`href="/guide/${slug}"`), `${path} must link to ${slug}`)
   }
 })
 

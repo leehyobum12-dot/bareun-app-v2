@@ -98,21 +98,6 @@
   color: var(--ink-700);
   font-size: var(--text-sm);
 }
-.wm .wc-legal {
-  display: flex;
-  justify-content: center;
-  gap: 8px;
-  margin: 8px 0 0;
-}
-.wm .wc-legal button {
-  min-height: var(--touch-sm);
-  padding: 0 8px;
-  border: 0;
-  background: none;
-  color: var(--ink-500);
-  font-size: var(--text-xs);
-  text-decoration: underline;
-}
 .wm-start {
   position: sticky;
   bottom: 0;

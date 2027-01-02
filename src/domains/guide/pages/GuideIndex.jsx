@@ -9,7 +9,7 @@ export default function GuideIndex() {
     <MobileFrame as="main" wide>
       <article className="public-document guide-document">
         <header>
-          <p className="public-eyebrow">바른인증식당 가이드</p>
+          <p className="public-eyebrow"><Link to="/">{tr('바른인증식당')}</Link></p>
           <h1>{tr('식당 정보를 이해하는 가이드')}</h1>
           <p>{tr('인증 식당, 공공데이터, 나트륨 정보를 확인할 때 알아두면 좋은 내용을 안내합니다.')}</p>
         </header>

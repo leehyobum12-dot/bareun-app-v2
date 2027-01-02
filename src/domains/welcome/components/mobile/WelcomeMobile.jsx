@@ -12,7 +12,7 @@ import AiIntroMobile from './AiIntroMobile'
 import FeaturesMobile from './FeaturesMobile'
 import './welcome.mobile.css'
 
-export default function WelcomeMobile({ dishes, points, count, legal, ai, features, lounge, showLogin, onStart }) {
+export default function WelcomeMobile({ dishes, points, count, links, ai, features, lounge, showLogin, onStart }) {
   const more = useRef(null)
   return (
     <main className="wm">
@@ -40,7 +40,7 @@ export default function WelcomeMobile({ dishes, points, count, legal, ai, featur
             </FeaturesMobile>
           )}
         </div>
-        {legal}
+        {links}
       </div>
       <div className="wm-start">
         <Button size="lg" block onClick={onStart}>{tr('식당 찾아보기')}</Button>

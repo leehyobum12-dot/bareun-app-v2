@@ -5,6 +5,7 @@ import { loadEnv } from 'vite'
 import { createTermsContent } from '../../src/shared/legal/termsContent.data.js'
 import { DATA_SOURCES_DOC } from '../../src/shared/legal/dataSources.js'
 import { CITIES, KINDS } from '../../src/domains/foreign/lib/abroad.js'
+import { FEATURED_GUIDES } from '../../src/domains/guide/featured.js'
 import { GUIDE_ARTICLES } from '../../src/domains/guide/guideData.js'
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../..')
@@ -42,6 +43,11 @@ const footer = `
     </nav>
   </footer>`
 
+// 소개 화면(GuideLinks.jsx)에 보이는 것과 같은 가이드 셋
+const featuredGuides = `<section><h2>식당 정보 가이드</h2><ul>${FEATURED_GUIDES.map(({ slug, title, text }) =>
+  `<li><a href="/guide/${slug}">${escapeHtml(title)}</a> ${escapeHtml(text)}</li>`,
+).join('')}</ul><p><a href="/guide">전체 보기</a></p></section>`
+
 const paragraph = (text) => `<p>${escapeHtml(text)}</p>`
 const listMarkup = (items) => items?.length
   ? `<ul>${items.map((item) => `<li>${escapeHtml(item)}</li>`).join('')}</ul>`
@@ -63,11 +69,14 @@ function legalBody(doc) {
 }
 
 function guideBody(article) {
-  return `<nav aria-label="현재 위치"><a href="/guide">가이드</a> / ${escapeHtml(article.category)}</nav>
+  return `<nav aria-label="현재 위치"><a href="/">바른인증식당</a> / <a href="/guide">가이드</a> / ${escapeHtml(article.category)}</nav>
     <header><p>${escapeHtml(article.category)}</p><h1>${escapeHtml(article.title)}</h1>${paragraph(article.description)}
       <p><time datetime="${article.publishedAt}">작성 ${article.publishedAt}</time> · <time datetime="${article.updatedAt}">수정 ${article.updatedAt}</time></p>
     </header>
     ${article.sections.map((section) => sectionMarkup(section)).join('')}
+    <section><h2>참고한 자료</h2><ul>${article.sources.map(({ label, url }) =>
+      `<li><a href="${escapeHtml(url)}">${escapeHtml(label)}</a></li>`,
+    ).join('')}</ul></section>
     ${article.relatedLinks?.length ? `<nav aria-label="관련 가이드"><h2>관련 가이드</h2><ul>${article.relatedLinks.map(({ label, to }) =>
       `<li><a href="${escapeHtml(to)}">${escapeHtml(label)}</a></li>`,
     ).join('')}</ul></nav>` : ''}
@@ -88,13 +97,15 @@ export function createPrerenderPages() {
       description: '정부와 지자체가 지정한 전국 식당을 지도에서 찾아보고 인증·메뉴·위치 정보를 확인하세요.',
       body: `<header><h1>바른인증식당</h1><p>어디서 드시든, 안심되는 밥상</p></header>
         <section><h2>정부·지자체가 지정한 식당을 지도에서 찾아보세요</h2><p>안심식당, 식품안심업소, 모범음식점, 나트륨 줄이기 실천음식점 정보를 모아 지역·음식·인증으로 검색할 수 있습니다. 인증은 지정 정보를 보여주는 것이며, 앱이 식당의 맛이나 현재 안전을 보증하지 않습니다.</p></section>
-        <p><a href="/intro">서비스와 주요 기능 소개</a> · <a href="/guide">식당 정보 가이드</a></p>`,
+        ${featuredGuides}
+        <p><a href="/intro">서비스와 주요 기능 소개</a></p>`,
     },
     {
       path: '/intro', title: '서비스 소개 — 바른인증식당',
       description: '인증 식당을 지도에서 찾고, 메뉴와 위치를 확인하는 바른인증식당의 기능과 정보 기준을 소개합니다.',
       body: `<header><h1>어디서 드시든, 안심되는 밥상</h1><p>정부·지자체가 지정한 식당을 모아 지도에서 메뉴와 위치를 확인할 수 있습니다.</p></header>
-        <section><h2>식당을 찾고 살펴보기</h2><p>지역, 음식, 인증으로 식당을 검색하고 지도에서 위치를 확인할 수 있습니다. 방문 기록과 건강 필터 등 일부 기능은 로그인 후 이용합니다.</p></section>
+        <section><h2>식당을 찾고 살펴보기</h2><p>지역, 음식, 인증으로 식당을 검색하고 지도에서 위치를 확인할 수 있습니다. 방문 기록${enabled('HEALTH_INPUT_ENABLED') ? '과 건강 필터' : ''} 등 일부 기능은 로그인 후 이용합니다.</p></section>
+        ${featuredGuides}
         <section><h2>데이터 출처와 안내</h2>${DATA_SOURCES_DOC.sections.map(sectionMarkup).join('')}</section>`,
     },
     {
