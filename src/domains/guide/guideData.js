@@ -29,7 +29,7 @@ const SOURCES = {
   allergyAdded: { label: '식품의약품안전처, 알레르기 유발물질 표시대상 4종 추가(2026년 11월)', url: 'https://mfds.go.kr/brd/m_99/view.do?seq=50539' },
   baeknyeonRule: { label: '국가법령정보센터, 소상공인 보호 및 지원에 관한 법률 시행규칙 제1조의4(백년소상공인 지정 유효기간 5년)', url: 'https://law.go.kr/LSW/lsRvsDocListP.do?lsId=011657&chrClsCd=010202&lsRvsGubun=all' },
   modelScore: { label: '정부24, 모범음식점 신규 모집 공고(식품의약품안전처 예규 제86호, 점검표 112점 만점 중 85점 이상)', url: 'https://m.gov.kr/portal/locgovNews/4883426?Mcode=11182&pageIndex=371&hideurl=N' },
-  hygieneRenewal: { label: '국가법령정보센터, 식품위생법 시행규칙 제61조의3(식품안심업소 연장 신청은 만료 60일 전까지)', url: 'https://www.law.go.kr/%EB%B2%95%EB%A0%B9/%EC%8B%9D%ED%92%88%EC%9C%84%EC%83%9D%EB%B2%9C%EC%8B%9C%ED%96%89%EA%B7%9C%EC%B9%99/%EC%A0%9C62%EC%A1%B0' },
+  hygieneRenewal: { label: '국가법령정보센터, 식품위생법 시행규칙 제61조의3(식품안심업소 연장 신청은 만료 60일 전까지)', url: 'https://www.law.go.kr/%EB%B2%95%EB%A0%B9/%EC%8B%9D%ED%92%88%EC%9C%84%EC%83%9D%EB%B2%95%EC%8B%9C%ED%96%89%EA%B7%9C%EC%B9%99/%EC%A0%9C61%EC%A1%B0%EC%9D%983' },
   healthCheck: { label: '식품의약품안전처, 식품 취급 종사자 건강진단 안내(2024년 12월)', url: 'https://www.korea.kr/news/customizedNewsView.do?newsId=148937148' },
 }
 
