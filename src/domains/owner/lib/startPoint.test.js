@@ -1,7 +1,7 @@
 // node --test src/domains/owner/lib/startPoint.test.js
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { parseRoad, pickStart } from './startPoint.js'
+import { parseRoad, pickStart, regionsOf } from './startPoint.js'
 
 const at = (road_name, emd, lat, lng) => ({ road_name: `제주특별자치도 제주시 ${road_name}`, emd, lat, lng })
 const stores = [
@@ -11,6 +11,17 @@ const stores = [
   at('애월읍 애월로1길 5', '애월읍', 33.46, 126.31),
 ]
 
+test('주소의 시·도와 시·군·구로 지역을 찾는다', () => {
+  const regions = [['서울특별시', '중구'], ['부산광역시', '중구'], ['충청북도', '청주시 상당구'], ['전남광주통합특별시', '북구'], ['대구광역시', '북구'], ['경기도', '광주시']]
+    .map(([province, sigungu]) => ({ province, sigungu }))
+  const find = (address, city) => regionsOf(regions, address, city).map((r) => `${r.province} ${r.sigungu}`)
+  assert.deepEqual(find('부산 중구 중앙대로 1', '중구'), ['부산광역시 중구'])
+  assert.deepEqual(find('충북 청주시 상당구 상당로 1', '청주시 상당구'), ['충청북도 청주시 상당구'])
+  assert.deepEqual(find('광주 북구 용봉로 1', '북구'), ['전남광주통합특별시 북구'])
+  assert.deepEqual(find('경기 광주시 경안로 1', '광주시'), ['경기도 광주시'])
+  assert.deepEqual(find('', '중구'), ['서울특별시 중구', '부산광역시 중구']) // 시·도를 모르면 이름이 같은 곳 모두
+  assert.deepEqual(find('경기 가평군 가평읍 1', '가평군'), [])
+})
 test('길 이름과 건물 번호를 읽는다', () => {
   assert.deepEqual(parseRoad('제주특별자치도 제주시 애월읍 애월로1길 5-2'), { road: '애월로1길', number: 5 })
   assert.deepEqual(parseRoad('제주시 중앙로 지하 60'), { road: '중앙로', number: 60 })

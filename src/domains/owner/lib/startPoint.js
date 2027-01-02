@@ -2,6 +2,20 @@
 //
 // 앱에 이미 있는 식당의 위치만 쓴다. 저장할 좌표가 아니라 사장님이 핀을 맞추기 시작할 곳이다.
 
+import { shortProvince } from '../../restaurant/lib/regions.js'
+
+/**
+ * 우편번호 서비스가 준 시·군·구(city)에 맞는 지역. '중구'처럼 여러 도시에 있는 이름은 주소의 시·도로 가린다.
+ * 주소에는 시·도가 '경기', '충북', '전남'처럼 줄여 적혀 있다
+ * @param {{ province: string, sigungu: string }[]} regions store_regions가 준 지역
+ */
+export function regionsOf(regions, address, city) {
+  const sido = String(address ?? '').trim().split(/\s+/)[0]
+  const named = regions.filter((r) => r.sigungu === city)
+  const here = named.filter((r) => sido && (r.province.includes(sido) || shortProvince(r.province) === sido))
+  return here.length ? here : named
+}
+
 /** '제주시 애월읍 애월로1길 5-2' → { road: '애월로1길', number: 5 } */
 export function parseRoad(address) {
   const m = String(address ?? '').match(/(\S+(?:로|길))\s*(?:지하\s*)?(\d+)/)

@@ -96,7 +96,7 @@ function restart({ started_at: at }, now) {
 const TIME_LIMITS = { anon: 3000, authenticated: 8000 } // DB가 요청을 끊는 시간 (ms)
 const WHO = { anon: '비회원', authenticated: '회원' }
 const REQUEST_NAMES = {
-  restaurants: '식당 목록과 검색', local_list: '동네 손맛 목록', store_regions: '지역별 식당 수', store_board: '가게 상세', app_state: '공지 확인',
+  restaurants: '식당 목록과 검색', search_stores: '전국 검색', local_list: '동네 손맛 목록', store_regions: '지역별 식당 수', store_board: '가게 상세', app_state: '공지 확인',
   stores_off_today: '오늘 쉬는 식당', profiles: '내 정보', user_health: '건강 정보', my_stamps: '밥도장', group_pick: '같이 고르기',
 }
 const seconds = (ms) => (ms < 100 ? '0.1초 미만' : `${(ms / 1000).toFixed(1)}초`)

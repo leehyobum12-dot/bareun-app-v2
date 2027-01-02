@@ -266,6 +266,24 @@ update public.restaurants set is_closed = true where id = 1;
 select t.sees('anon', '다시 세기 전에는 세어 둔 수', 'select public.store_regions() -> 0 ->> ''count''', '2');
 select public.refresh_regions();
 select t.sees('anon', '다시 센 뒤의 수', 'select public.store_regions() -> 0 ->> ''count''', '1');
+-- 예약 작업은 식당이 달라진 때만 센다
+update public.region_cache set regions = '[{"count": 9}]', counted_at = now(),
+  changes = (select n_tup_ins + n_tup_upd + n_tup_del from pg_stat_all_tables where relid = 'public.restaurants'::regclass);
+select public.refresh_changed_regions();
+select t.sees('anon', '달라진 것이 없으면 다시 세지 않음', 'select public.store_regions() -> 0 ->> ''count''', '9');
+update public.region_cache set changes = -1;
+select public.refresh_changed_regions();
+select t.sees('anon', '달라졌으면 다시 셈', 'select public.store_regions() -> 0 ->> ''count''', '1');
+
+-- 7-2. 전국 검색은 공개된 식당만, 낱말이 모두 든 곳만 준다
+select t.sees('anon', '전국 검색', $$select string_agg(store_name, ',') from public.search_stores('[["없는말", "사장님"], ["한림읍"]]')$$, '사장님 식당');
+select t.sees('anon', '두 글자와 한 글자 검색', $$select count(*) from public.search_stores('[["식당"], ["사"]]') where id = 2$$, '1');
+select t.sees('anon', '숨긴 식당은 검색되지 않음', $$select count(*) from public.search_stores('[["숨긴"]]')$$, '0');
+select t.sees('anon', '문 닫은 식당은 검색되지 않음', $$select count(*) from public.search_stores('[["열린"]]')$$, '0');
+select t.sees('anon', '조건을 겹친 전국 검색', $$select count(*) from public.search_stores('[["사장님"]]', p_cert => '{모범음식점}')$$, '0');
+select t.sees('anon', '%는 글자로 찾음', $$select count(*) from public.search_stores('[["사%님"]]')$$, '0');
+select t.blocked('anon', '빈 검색어로 모두 받기', $$select count(*) from public.search_stores('[]')$$, '검색어');
+select t.blocked('anon', '빈 낱말로 모두 받기', $$select count(*) from public.search_stores('[[""]]')$$, '검색어');
 
 -- 7-2. 점검 사이에 DB가 다시 켜진 것을 남긴다. 켜지기 전의 점검 기록이 있을 때 한 번만
 insert into public.monitor_checks (at, target, ok, ms) values (pg_postmaster_start_time() - interval '1 minute', 'site', true, 1);
